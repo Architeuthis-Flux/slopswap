@@ -45,7 +45,7 @@ browser (and that browser then stops being counted). Make one, store it, and cop
 ```bash
 cd .workers/seen && k=$(openssl rand -base64 32) && printf %s "$k" | wrangler secret put SEEN_KEY && printf %s "$k" | pbcopy
 wrangler deploy                               # publishes the route (wrangler 4.36 or newer, for the limiter)
-node test/seen.test.mjs                       # its answers, with Node's own SQLite standing in for D1: nothing installed
+node test/seen.test.mjs                       # its answers, with SQLite (python3's) standing in for D1: Node 20 or later, nothing installed
 ```
 
 Changing the key later starts everybody's daily hash afresh; nothing else is lost. The table lives in the notebook's

@@ -1,7 +1,11 @@
 // node .workers/seen/test/seen.test.mjs     the visit counter (.workers/seen), asked as Cloudflare would ask it, with
-// Node's own SQLite standing in for D1. No network, nothing installed.
+// SQLite standing in for D1: python3's, the one build.py already needs, so this runs on Node 20 as on any later one
+// (Node's own node:sqlite only came with 22.5). No network, nothing installed.
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import worker, { clean, report } from '../src/index.js';
 
 // ---- what a page may report ----
@@ -32,9 +36,18 @@ assert.deepEqual(r.countries, [{ country: 'US', people: 2 }, { country: 'DE', pe
 assert.deepEqual(report([]), { total: { people: 0, visits: 0, secs: 0, phones: 0 }, days: [], pages: [], used: [], refs: [], countries: [] });
 
 // ---- the Worker, with a database behind it ----
-const sql = new DatabaseSync(':memory:');
-const stmt = (text, args) => ({ bind: (...a) => stmt(text, a), run: async () => { sql.prepare(text).run(...args); return { success: true }; },
-  all: async () => ({ results: sql.prepare(text).all(...args) }), first: async () => sql.prepare(text).get(...args) ?? null });
+// One statement a call, against a database file that lasts as long as this run.
+const dir = mkdtempSync(join(tmpdir(), 'seen-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+const PY = 'import json, sqlite3, sys\ndb = sqlite3.connect(sys.argv[1]); db.row_factory = sqlite3.Row\nq = json.load(sys.stdin)\n'
+  + 'rows = [dict(r) for r in db.execute(q["sql"], q["args"]).fetchall()]\ndb.commit(); json.dump(rows, sys.stdout)\n';
+const sql = (text, args = []) => {
+  const r = spawnSync('python3', ['-c', PY, join(dir, 'seen.db')], { input: JSON.stringify({ sql: text, args }), encoding: 'utf8' });
+  if (r.error) throw new Error('this test needs python3 on the path: ' + r.error.message);
+  if (r.status !== 0) throw new Error('SQLite refused: ' + text + '\n' + r.stderr);
+  return JSON.parse(r.stdout);
+};
+const stmt = (text, args) => ({ bind: (...a) => stmt(text, a), run: async () => { sql(text, args); return { success: true }; },
+  all: async () => ({ results: sql(text, args) }), first: async () => sql(text, args)[0] ?? null });
 const KEY = 'a-key-of-at-least-24-characters';
 const env = (more = {}) => ({ SEEN_KEY: KEY, DB: { prepare: (text) => stmt(text, []) }, SEEN_NOW: String(Date.UTC(2026, 10, 27, 12)), ...more });
 const say = async (body, { e = env(), ip = '203.0.113.9', ua = 'Mozilla/5.0 Chrome', origin = 'https://slopswap.org', method = 'POST' } = {}) => {
@@ -46,7 +59,7 @@ const ask = async (query = '', key = KEY, e = env()) => {
   const res = await worker.fetch(new Request('https://slopswap.org/api/seen' + query, { headers: key ? { authorization: 'Bearer ' + key } : {} }), e);
   return { status: res.status, body: await res.json(), cache: res.headers.get('cache-control') };
 };
-const stored = () => sql.prepare('SELECT * FROM seen ORDER BY at, view').all();
+const stored = () => sql('SELECT * FROM seen ORDER BY at, view');
 
 assert.equal(await say(good, { e: env({ SEEN_KEY: 'short' }) }), 503);                  // no key on the server: nothing is kept, nothing is told
 assert.equal(await say(good), 204);
