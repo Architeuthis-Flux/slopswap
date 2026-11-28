@@ -7,6 +7,7 @@ with the project list and the most recently updated pages.
 Run locally:  python3 build.py && python3 -m http.server -d _site 8000
 """
 import datetime
+import functools
 import hashlib
 import html
 import json
@@ -26,7 +27,7 @@ RECENT = "recent.json"            # written per folder: newest pages first, read
 UNLISTED = ".unlisted"            # a folder holding this file is built as usual but left off the front page
 HEAD_BYTES = 8000                  # only the top of a file is scanned for <title> / stylesheet
 DR_LOCK = '<meta name="darkreader-lock">'   # tells the Dark Reader extension to leave a page alone
-LATEST = 6                         # pages in the front page's "recently updated" list
+LATEST = 10                        # rows the front page's "recently updated" list shows before it is opened to all of them
 ARTICLE_BYTES = 20_000             # ponytail: an index.html bigger than this is an article, not a list of links,
                                    # and may appear under "recently updated"; add a <meta> marker if this misfires
 # Where the site answers: social tags need whole addresses. SLOPSWAP_AT=http://127.0.0.1:8788 builds a copy whose cards
@@ -54,6 +55,7 @@ def meta(p: Path, name: str) -> str:
     return html.unescape(m.group(1)) if m else ""
 
 
+@functools.lru_cache(maxsize=None)     # asked twice a page: for its folder's recent.json and for the front page
 def added_on(p: Path) -> str:
     """Date the page was added to git (renames followed); file mtime for uncommitted pages."""
     try:
@@ -93,9 +95,20 @@ def into_head(s: str, tag: str) -> str:
     return tag + "\n" + s
 
 
+def hidden(p: Path) -> bool:
+    """True for a page that asks to stay out of the lists of recent pages (the front page's and its folder's recent.json)
+    with <meta name="recents" content="hide"> in its head: either order of the two, either kind of quote. The whole head
+    is read, since a page's own styles can run long; a mention inside a script, a style or a comment is not the tag."""
+    s = re.sub(r"<(script|style)\b.*?</\1\s*>|<!--.*?-->", "", p.read_text(errors="replace"), flags=re.S | re.I)
+    end = re.search(r"</head\s*>|<body\b", s, re.I)
+    top = s[:end.start()] if end else s[:HEAD_BYTES]
+    return any(re.search(r"""\bname\s*=\s*["']?recents["'\s/>]""", t, re.I) and re.search(r"""\bcontent\s*=\s*["']?hide["'\s/>]""", t, re.I)
+               for t in re.findall(r"<meta\b[^>]*>", top, re.I))
+
+
 def recent(folder: Path) -> list:
     docs = [{"title": title_of(p), "short": meta(p, "short-title") or title_of(p), "href": p.name, "added": added_on(p)}
-            for p in folder.glob("*.html") if p.name not in ("index.html", "index-cards-draft.html")]
+            for p in folder.glob("*.html") if p.name not in ("index.html", "index-cards-draft.html") and not hidden(p)]
     docs.sort(key=lambda d: d["title"])
     docs.sort(key=lambda d: d["added"], reverse=True)
     return docs
@@ -346,11 +359,29 @@ def project(d: Path) -> dict:
     if not about:
         about = " · ".join(title_of(p) for p in pages if p != idx)
     latest = [] if moved else [
-        {"title": title_of(p), "href": f"{d.name}/" + ("" if p == idx else p.name), "in": name, "ts": touched(p)}
-        for p in pages if p != idx or p.stat().st_size > ARTICLE_BYTES]
-    # a folder is as new as its newest page; an edit to a plain index of links (or to an image) does not move it up
+        {"title": title_of(p), "href": f"{d.name}/" + ("" if p == idx else p.name), "in": name, "ts": touched(p), "added": added_on(p)}
+        for p in pages if (p != idx or p.stat().st_size > ARTICLE_BYTES) and not hidden(p)]
+    # a folder is as new as its newest page; an edit to a plain index of links (or to an image), or to a page that keeps
+    # itself out of the recent lists (see hidden), does not move it up
     ts = max((x["ts"] for x in latest), default=touched(d))
     return {"dir": d.name, "name": name, "about": about, "pages": len(pages), "moved": moved, "ts": ts, "latest": latest}
+
+
+def latest_rows(pages: list, today: datetime.date) -> str:
+    """The front page's list: every listed page as a row, most recently changed first. Rows past LATEST carry `hidden`:
+    styles/latest.js shows them when asked, and with scripts off the first LATEST are the whole list. A row holds both
+    of its dates, when it last changed and when it was added, so the list can be sorted by either (the second is shown
+    under that sort). A date in another year says which."""
+    esc = html.escape
+
+    def when(d: datetime.date) -> str:
+        return f"{d.day} {d:%b}{'' if d.year == today.year else f' {d.year}'}".upper()
+    pages = sorted(sorted(pages, key=lambda x: x["title"].lower()), key=lambda x: x["ts"], reverse=True)
+    return "\n".join(
+        f'      <li data-ts="{x["ts"]}" data-added="{x["added"]}" data-in="{esc(x["in"])}"{" hidden" if i >= LATEST else ""}>'
+        f'<a href="{x["href"]}">{esc(x["title"])}</a><small>{esc(x["in"]).upper()} · <span class="up">{when(datetime.date.fromtimestamp(x["ts"]))}</span>'
+        f'<span class="new">{when(datetime.date.fromisoformat(x["added"]))}</span></small></li>'
+        for i, x in enumerate(pages))
 
 
 def landing(projects: list) -> str:
@@ -361,10 +392,7 @@ def landing(projects: list) -> str:
         f'  <li><h2><a href="{p["dir"]}/">{esc(p["name"])}</a></h2><p>{esc(p["about"])}</p>'
         f'<small>{"MOVED" if p["moved"] else str(p["pages"]) + (" PAGE" if p["pages"] == 1 else " PAGES")} · {day(p["ts"])}</small></li>'
         for p in projects)
-    pages = sorted((x for p in projects for x in p["latest"]), key=lambda x: x["ts"], reverse=True)[:LATEST]
-    latest = "\n".join(
-        f'      <li><a href="{x["href"]}">{esc(x["title"])}</a><small>{esc(x["in"]).upper()} · {day(x["ts"], year=False)}</small></li>'
-        for x in pages)
+    latest = latest_rows([x for p in projects for x in p["latest"]], datetime.date.today())
     live = [p for p in projects if not p["moved"]]
     stats = f'{len(live)} PROJECTS · {sum(p["pages"] for p in live)} PAGES'
     out = (ROOT / "landing.html").read_text()
@@ -430,6 +458,51 @@ def check() -> None:
     # and the visit counter's, every page of every folder
     counted = with_seen(bare, "../")
     assert '<script defer src="../styles/seen.js"></script>' in counted and with_seen(counted, "../") == counted and "social.js" not in counted
+    # a page can keep itself out of the lists of recent pages: <meta name="recents" content="hide"> in its head
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        noon = int(datetime.datetime(2026, 11, 20, 12).timestamp())
+
+        def write(name: str, in_head: str, when: int = noon, body: str = "") -> Path:
+            f = d / name
+            f.write_text(f'<!doctype html><html><head><meta charset="utf-8"><title>{name}</title>{in_head}</head><body>{body}</body></html>')
+            os.utime(f, (when, when))
+            return f
+        tag = '<meta name="recents" content="hide">'
+        a, b = write("a.html", ""), write("b.html", tag, noon + 86400)
+        assert not hidden(a) and hidden(b)
+        for yes in ("<meta content='HIDE' name='Recents'>", "<meta name=recents content=hide>", "<style>" + "x{}" * 10000 + "</style>" + tag,
+                    "<script>var page = '<head></head><body>';</script>" + tag):      # a script that spells out a page does not end the head
+            assert hidden(write("c.html", yes)), yes[:60]
+        for no in ('<meta name="recents" content="show">', '<meta name="description" content="hide">',
+                   "<script>var t = '" + tag + "';</script>", "<!-- " + tag + " -->"):
+            assert not hidden(write("c.html", no)), no[:60]
+        assert not hidden(write("c.html", "", body=tag)) and not hidden(write("c.html", "", body=html.escape(tag)))    # said in the page is not asked for
+        (d / "c.html").unlink()
+        assert [x["href"] for x in recent(d)] == ["a.html"]
+        got = project(d)
+        assert [x["href"] for x in got["latest"]] == [d.name + "/a.html"] and got["latest"][0]["added"] == "2026-11-20", got["latest"]
+        assert got["pages"] == 2 and got["ts"] == noon, got       # the hidden page is the newer one, and does not move its folder up
+        write("a.html", tag)
+        got = project(d)
+        assert got["latest"] == [] and isinstance(got["ts"], int)  # every page hidden: the folder keeps its row and a date
+    # the front page's list: every listed page, most recently changed first; rows past the tenth are there, hidden
+    today = datetime.date(2026, 11, 28)
+
+    def at(y: int, m: int, dd: int) -> int:
+        return int(datetime.datetime(y, m, dd, 12).timestamp())
+    many = [{"title": f"Page {i}", "href": f"V6/p{i}.html", "in": "V6", "ts": at(2026, 11, 1 + i), "added": "2026-10-%02d" % (1 + i)} for i in range(11)]
+    many.append({"title": "A & <B>", "href": "old/x.html", "in": "old things", "ts": at(2025, 6, 15), "added": "2025-06-01"})
+    rows = latest_rows(many, today).split("\n")
+    assert len(rows) == 12 and all(r.lstrip().startswith("<li ") and r.endswith("</li>") for r in rows)
+    assert [" hidden>" in r for r in rows] == [False] * 10 + [True] * 2, "ten show; the rest wait"
+    assert 'href="V6/p10.html"' in rows[0] and 'href="V6/p0.html"' in rows[10] and 'href="old/x.html"' in rows[11]
+    assert 'data-ts="%d" data-added="2026-10-11" data-in="V6"' % at(2026, 11, 11) in rows[0], rows[0]
+    assert '<small>V6 · <span class="up">11 NOV</span><span class="new">11 OCT</span></small>' in rows[0], rows[0]
+    assert ">A &amp; &lt;B&gt;</a>" in rows[11] and 'data-in="old things"' in rows[11] and "<small>OLD THINGS · " in rows[11], rows[11]
+    assert '<span class="up">15 JUN 2025</span><span class="new">1 JUN 2025</span>' in rows[11], rows[11]      # another year says so
+    same = [dict(many[0], title="b", href="V6/b.html"), dict(many[0], title="A", href="V6/a.html")]
+    assert 'href="V6/a.html"' in latest_rows(same, today).split("\n")[0]      # changed at the same moment: by title
 
 
 def main() -> None:

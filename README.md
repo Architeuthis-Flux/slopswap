@@ -67,7 +67,7 @@ The Dark Reader browser extension re-colours a page by guessing what each CSS va
 <script src="../styles/splash.js"></script>
 ```
 
-`build.py` writes `recent.json` into every folder: the pages newest first, dated by the commit that added them (the workflow checks out full history for this; uncommitted pages fall back to their mtime).
+`build.py` writes `recent.json` into every folder: the pages newest first, dated by the commit that added them (the workflow checks out full history for this; uncommitted pages fall back to their mtime). A page that keeps itself out of the recent lists (see "Front page and icons") is left out of it.
 
 ## Converting a claude.ai artifact
 
@@ -94,7 +94,17 @@ python3 build.py && python3 -m http.server -d _site 8000
 
 ## Front page and icons
 
-`landing.html` is the front page. Edit its HTML and CSS there; `build.py` fills three placeholders: `{{latest}}` (the six most recently changed pages), `{{stats}}` and `{{projects}}` (one row per folder, most recently changed first). A folder's row shows its `index.html`'s `<meta name="description">`, falling back to the index title, then to its page titles. Dates are the last commit that touched the page or folder.
+`landing.html` is the front page. Edit its HTML and CSS there; `build.py` fills three placeholders: `{{latest}}` (every listed page as a row, most recently changed first), `{{stats}}` and `{{projects}}` (one row per folder, most recently changed first). A folder's row shows its `index.html`'s `<meta name="description">`, falling back to the index title, then to its page titles. Dates are the last commit that touched the page or folder.
+
+The list of pages shows ten rows (`LATEST` in `build.py`); the rest are in the page, hidden, and `styles/latest.js` brings them out: the label becomes three orders (recently updated, newest, A–Z), a box filters by words in a page's title or its project's name, and a button under the list shows all of them. With scripts off the first ten are the list. The orders and the filter are `arrange()` in that script, tested by `node .tools/latest.test.mjs`; the rows are `latest_rows()` in `build.py`.
+
+To keep one page out of that list, put this in its `<head>`:
+
+```html
+<meta name="recents" content="hide">
+```
+
+The page is still built, still linked from its folder's index and still counted; it is left out of "recently updated" and of its folder's `recent.json`, and changing it no longer moves its folder up the front page. `misc/visitors.html` carries it.
 
 To keep a folder off the front page, put a file named `.unlisted` in it. The folder is still built and its pages open by direct link; it just gets no row, no entry under "recently updated" and no place in the counts. Delete the file to list it again.
 

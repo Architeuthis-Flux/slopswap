@@ -11,8 +11,12 @@
    everything else is edited here.
    Layout: the logo on the left with the name and the newest pages beside it; below, every project as one
    row of a rainbow index, most recently touched first. On phones it all stacks in that order.
+   The list of pages: build.py writes every listed page as a row and hides those past the tenth; styles/latest.js
+   swaps the plain label for the bar (three orders and a filter box) and works the button under the list. With
+   scripts off, the label and the first ten rows are all there is. A row carries two dates, .up (last changed) and
+   .new (added); the second shows only under the NEWEST order, when the list has .by-new.
    The rows and labels are the theme's .ix-rows and .ix-label, shared with the folder indexes. */
-.hero{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1.5rem 3.5rem;align-items:center;margin:.5rem 0 3.5rem}
+.hero{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1.5rem 3.5rem;align-items:start;margin:.5rem 0 3.5rem}   /* start, not center: the list can be opened to four times the logo's height, and the logo should stay put */
 .hero-logo{display:block;width:100%;height:auto}
 .hero h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;margin:0 0 .75rem}
 .hero .tag{font-size:1.1rem;color:var(--muted);max-width:34rem;margin:0 0 1.75rem}
@@ -21,6 +25,21 @@
 .latest a{min-width:0;font-weight:700;text-decoration:none}
 .latest a:hover{text-decoration:underline}
 .latest small{font-family:var(--font-pixel);font-size:.5rem;line-height:1.8;color:var(--muted);white-space:nowrap}
+.latest li[hidden],.latest .new,.latest.by-new .up{display:none}
+.latest.by-new .new{display:inline}
+.latest-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.25rem;margin:0 0 .6rem}
+.latest-bar[hidden],.latest-more[hidden]{display:none}
+.latest-sorts{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem}
+.latest-bar button,.latest-more{font-family:var(--font-pixel);font-size:.6rem;line-height:1.8;color:var(--muted);background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer}
+.latest-bar button:hover,.latest-more:hover{color:var(--fg)}
+.latest-bar button[aria-pressed="true"]{color:var(--fg);box-shadow:0 2px 0 var(--accent)}
+.latest-bar input{flex:0 1 11rem;min-width:7rem;font:inherit;font-size:.85rem;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.1rem 0;margin:0}
+.latest-bar input::placeholder{color:var(--muted);opacity:.8}
+.latest-bar input:focus{outline:0;border-bottom-color:var(--accent)}
+.latest-bar button:focus-visible,.latest-more:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.latest-more{display:block;margin:.8rem 0 0}
+.latest-more[data-n]::after{content:" " attr(data-n)}
+.latest-none{color:var(--muted);margin:.75rem 0 0}
 
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;color:var(--muted);font-size:.9rem}
 
@@ -28,6 +47,7 @@
   .hero{grid-template-columns:1fr;margin-bottom:2.5rem}
   .hero-logo{max-width:17rem;margin:0 auto}
   .latest li{grid-template-columns:1fr}
+  .latest-bar input{flex-basis:100%}
 }
 </style>
 </head>
@@ -39,10 +59,16 @@
   <div>
     <h1>slopswap</h1>
     <p class="tag">Calculators, field guides and bench notes made with Claude, parked here so the links open anywhere.</p>
-    <p class="ix-label">RECENTLY UPDATED</p>
+    <p class="ix-label latest-plain">RECENTLY UPDATED</p>
+    <div class="latest-bar" hidden>
+      <span class="latest-sorts" role="group" aria-label="Order of the list"><button type="button" data-sort="ts" aria-pressed="true">RECENTLY UPDATED</button><button type="button" data-sort="new" aria-pressed="false">NEWEST</button><button type="button" data-sort="az" aria-pressed="false">A–Z</button></span>
+      <input type="search" placeholder="filter: v6, cost…" aria-label="Filter the list by title or project" autocomplete="off" spellcheck="false">
+    </div>
     <ol class="latest">
 {{latest}}
     </ol>
+    <p class="latest-none" hidden>No page by that name.</p>
+    <button type="button" class="latest-more" hidden>SHOW ALL</button>
   </div>
 </header>
 
@@ -58,5 +84,6 @@
 </footer>
 
 </main>
+<script defer src="styles/latest.js"></script>
 </body>
 </html>
