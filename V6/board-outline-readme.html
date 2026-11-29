@@ -556,7 +556,7 @@ shorter side stays shortened). Undo takes a flip back as it does anything else.<
 the turn chosen for a library part that has no mouth and a plan that is its own mirror image both ways (it is turned
 about its own vertical axis, which is right for a button and may be wrong for a connector); the magnetometer tab's
 numbers on a design where the magnetometers were told to stay.</p>
-<h2>Rev A12b to A12f: the extender's own outline, its tab, its outer edge; the view cube</h2>
+<h2>Rev A12b to A12g: the extender's own outline, its tab, its outer edge; the view cube; the panel regrouped</h2>
 <p>Added on 2026-11-28 beside rev A12 (the flip and the humps), without a change to <code>meta.rev</code>. Everything here is geometry in
 the model; nothing is built.</p>
 <p><strong>Fewer settings (A12b).</strong> Dead rows, where the rails start, the waist's depth and the "edge fills the waist" switch are no
@@ -642,6 +642,71 @@ distance, where the named views (Iso, Top, ...) back off to fit the whole unit; 
 (at once with reduced motion). Straight down or up keeps the plan's x to the right. The cube is DOM, not WebGL: each face
 carries the whole rotation itself, because with the rotation on their box a browser could not tell which face was under
 the pointer in any view that saw the box edge on. It moves aside for a view strip docked at the top or the right.</p>
+<p><strong>The Design panel regrouped (A12g).</strong> Each setting was looked at for whether it changes the design or only what is
+drawn, and what it belongs with.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What moved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Breadboard</td>
+<td>gained <em>Fill notches in the one board</em> (it only exists for an integrated wig) from Outline</td>
+</tr>
+<tr>
+<td>0.1 inch grid</td>
+<td>the strip, the top band and the coupler; its four show switches went to Show</td>
+</tr>
+<tr>
+<td>Side port and extender</td>
+<td><em>Show the extender</em> is first; <em>Move it away</em> is gone from here (it is <em>Extender away</em> under View and in the strip)</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>lost <em>Fill notches</em> and <em>Spacer ring wall</em></td>
+</tr>
+<tr>
+<td>Stack, bottom to top</td>
+<td>gained <em>Spacer ring wall</em> (it is about the ring layers)</td>
+</tr>
+<tr>
+<td>Parts</td>
+<td>its two show switches went to Show</td>
+</tr>
+<tr>
+<td>Flip left to right</td>
+<td>moved below Probe dock, folded to start with: it is an action, not a setting</td>
+</tr>
+<tr>
+<td>Show (new)</td>
+<td>everything that only shows or hides: the next unit, the 1x40 header, the grid planes, the magnetometers, what is plugged in, buttons pressed, the shell, the pocket envelopes</td>
+</tr>
+<tr>
+<td>View</td>
+<td>the camera and how it is drawn: drawn as, explode, extender away, opacity, edges, projection, lens, scrolling, turning, the section cut, the PNG</td>
+</tr>
+<tr>
+<td>Lighting and backdrop (new)</td>
+<td>the backdrop, the bench, the lights, shadows and exposure, from View; folded to start with</td>
+</tr>
+<tr>
+<td>Look</td>
+<td>gained the board and shell surfaces and the printed part outlines from View</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The view controls are still one list (<code>viewItems</code>), each with its pin into the strip in the 3D view; a control's group (<code>g</code>:
+show, view, scene, look) says which section lists it. A strip chosen before this is given <em>Extender away</em> once.</p>
+<p>The small descriptions (<code>.secbody &gt; div.hint</code>) are folded to their first line, with a + before it; a click or Enter opens
+one, and which are open is kept with the view (<code>ui.hintOpen</code>). One that fits on a line, or that reports a problem, is left
+alone. <em>Layout, Descriptions</em> shows them all in full again. Dot size, snapping, the extender moved away and whose outline
+is being edited are now kept across a reload (they were not in the list of what is restored). <em>Saved designs, Copy setup</em>
+copies the design with the view settings, the layout and the camera as JSON, and <em>Open</em> takes one back.</p>
 <p><strong>The page (A12e).</strong> The verdicts in the top rail no longer move the page: their box takes the room left on its line and
 what does not fit is cut off (the whole text is the box's tooltip and is under Checks). The titles of the folding sections
 are in their section's colour and a size larger.</p>

@@ -202,6 +202,10 @@ body.tab-mag #viewbar { display: none; }
 .u { color: var(--dim); font-size: 11px; margin-left: 2px; }
 .hint { color: var(--dim); font-size: 11.5px; margin: 3px 0 6px; }
 .hint.bad { color: var(--problem); }
+/* a description folded to its first line (rev A12g): a click, or Enter, shows the rest */
+.hint.hfold { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.hint.hfold::before { content: "+ "; color: var(--ink); } .hint.hopen::before { content: "\2212  "; color: var(--ink); }
+.hint.hopen { cursor: pointer; } .hint.hfold:hover { color: var(--ink); } .hint.hfold:focus-visible, .hint.hopen:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
 .notice { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; margin: 0 0 10px; padding: 6px 9px 7px 11px; background: var(--panel-2); border-left: 3px solid var(--focus); font-size: 11.5px;
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .seg { display: inline-flex; gap: 2px; flex-wrap: wrap; }
@@ -12528,12 +12532,17 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     render: { mode: 'real', bg: 'console', bgColor: '#27272b', ground: 'shadow', shadows: true, exposure: 1, light: 1, sun: 215, fov: 30, proj: 'persp', rotate: false, edges: false, decals: true, wheel: 'pan',
       boardOpacity: 1, texture: 'smooth', shellTex: 'smooth', rig: 'studio', keyColor: '#ffffff', keyLevel: 1, fillColor: '#ffffff', fillLevel: 1, rimColor: '#ffffff', rimLevel: 0, skyColor: '#ffffff', ambLevel: 1 },
     // the view controls that sit in the 3D view itself: where the strip is docked (bottom, top, left, right, off) and what is in it
-    viewbar: { dock: 'bottom', items: ['explode', 'extout', 'opacity', 'shell', 'mode'], fold: false },
-    layout: { dock: { 'panel-design': 'left', 'panel-checks': 'right' }, w: { left: 348, right: 338 }, h: 300, ratio: { left: 0.55, right: 0.5, bottom: 0.5 }, solo: false, text: 'm' }, fold: { 'Look': true, 'Probe dock': true, 'Saved designs': true, 'Readings': true }, panels: {},
+    viewbar: { dock: 'bottom', items: ['explode', 'extout', 'opacity', 'shell', 'mode'], fold: false, v: 1 },
+    layout: { dock: { 'panel-design': 'left', 'panel-checks': 'right' }, w: { left: 348, right: 338 }, h: 300, ratio: { left: 0.55, right: 0.5, bottom: 0.5 }, solo: false, text: 'm' }, fold: { 'Look': true, 'Lighting and backdrop': true, 'Flip left to right': true, 'Probe dock': true, 'Saved designs': true, 'Readings': true }, panels: {},
     // the left-to-right flip (rev A12): what stays behind when the board is flipped. humps: { key: 'stay' }; corners: the two top corners' own shapes
     flip: { humps: {}, corners: 'stay', mag: 'flip', said: '' }, humpSaid: '',
+    hintOpen: {},        // which of the folded descriptions are open (rev A12g)
+    dotSize: 0.85, snapHV: true, extOut: 0, outlineOf: 'frame',        // the outline's dots and snapping, the extender moved away in the view, whose outline is edited: kept with the view since A12g (they were forgotten on a reload)
     tab: 'outline', mag: { sel: null, parts: true, ref: null } };       // tab: which of the two the page shows, 'outline' or 'mag' (the Magnetometers tab, src/magtab.js)
   if (boot.ui) Object.keys(ui).forEach(function (k) { var v = boot.ui[k]; if (v === undefined) return; if (ui[k] && typeof ui[k] === 'object') { for (var j in v) ui[k][j] = v[j]; } else ui[k] = v; });
+  // rev A12g: the extender's own row for moving it away is gone (it is a view control), so a strip chosen before then is given that
+  // control once, beside Explode; taken out again afterwards, it stays out
+  if ((ui.viewbar.v || 1) < 2) { if (ui.viewbar.items.indexOf('extout') < 0) ui.viewbar.items.splice(ui.viewbar.items.indexOf('explode') + 1, 0, 'extout'); ui.viewbar.v = 2; }
   if (boot.from === 'link') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* a file:// page may refuse */ } }
   if (location.hash === '#magnetometers') ui.tab = 'mag'; else if (ui.tab !== 'mag') ui.tab = 'outline';
   ui.mag.sel = null;
@@ -13307,6 +13316,9 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       { k: 'clipPos', label: 'Cut position', short: 'Cut at', make: range(null, 0, 1, 0.005, { get: function () { return ui.clipPos; }, set: function (v) { ui.clipPos = v; applyClip(); } }) },
       { k: 'env', label: 'Show pocket envelopes', short: 'Pockets', check: true, make: chk(null, { get: function () { return ui.envelopes; }, set: function (v) { ui.envelopes = v; buildScene(); saveView(); } }) }
     ];
+    // rev A12g: which section of the panel lists it. show = what is drawn; scene = the lights, the backdrop and the bench; look = the finish; the rest is the view itself
+    var GRP = { shell: 'show', env: 'show', bg: 'scene', bgColor: 'scene', ground: 'scene', rig: 'scene', light: 'scene', sun: 'scene', keyColor: 'scene', fillLevel: 'scene', fillColor: 'scene', rimLevel: 'scene', rimColor: 'scene', ambLevel: 'scene', skyColor: 'scene', shadows: 'scene', exposure: 'scene', texture: 'look', shellTex: 'look', decals: 'look' };
+    items.forEach(function (it) { it.g = GRP[it.k] || 'view'; });
     return items.filter(function (it) { return !(it.real && !real) && !(it.when && !it.when()); });
   }
   function inView(k) { return ui.viewbar.dock !== 'off' && ui.viewbar.items.indexOf(k) >= 0; }
@@ -13350,12 +13362,23 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     }
     function viewRow(label, control, forId) { return row(label, control, '', forId); }
     function vset(k, v, sceneToo) { ui.render[k] = v; applyRender(); if (sceneToo) buildScene(); saveView(); }
+    // the view controls of one group (rev A12g: show, view, scene, look), each with its pin into the strip in the 3D view
+    function pinRows(c, grp) {
+      viewItems().forEach(function (it) {
+        if (it.g !== grp) return;
+        var id = VIEW_ID[it.k] || 'c-' + it.k, there = inView(it.k);
+        var pin = el('button', { type: 'button', class: 'pin', 'data-k': it.k, 'aria-pressed': String(there), text: there ? 'in view' : 'pin', title: there ? 'bring it back here' : 'put it in the 3D view', 'aria-label': there ? 'bring ' + it.label + ' back to this list' : 'put ' + it.label + ' in the 3D view', onclick: function () { togglePin(it.k); } });
+        if (there) c.appendChild(el('div', { class: 'row pinned' }, [el('span', { class: 'hint', text: it.label }), pin]));
+        else c.appendChild(el('div', { class: 'row' }, [el('label', { for: id, text: it.label }), el('span', { class: 'ctl' }, [it.make(id), pin])]));
+      });
+    }
     if (notice) root.appendChild(el('div', { class: 'notice', role: 'status' }, [el('span', { text: notice }), el('button', { type: 'button', class: 'quiet', text: 'ok', onclick: function () { notice = null; renderControls(); } })]));
-    if (ui.tab === 'mag') { magTab.controls(sect); root.scrollTop = keepScroll; return; }
+    if (ui.tab === 'mag') { magTab.controls(sect); foldHints(root); root.scrollTop = keepScroll; return; }
     var g = P.grid, w = P.wig, f = P.frame;
     c = sect('Breadboard');
     c.appendChild(row('Wig', seg([['integrated', 'Integrated'], ['removable', 'Removable']], w.mode, function (v) { w.mode = v; })));
     if (w.mode === 'removable') c.appendChild(row('1.27 mm header pair', seg([['top', 'Top side'], ['bottom', 'Bottom side']], w.connector_side, function (v) { w.connector_side = v; })));
+    if (w.mode === 'integrated') c.appendChild(row('Fill notches in the one board', num(f.fill_notches || 0, 0.25, function (v) { f.fill_notches = v; }, { min: 0, max: 6, id: 'c-fn' }), 'mm', 'c-fn'));
     c.appendChild(row('Shell height', el('span', {}, [num(w.shell.t, 0.05, function (v) { w.shell.t = v; }, { min: 1, max: 20, id: 'c-shell' }), ' ', seg([[6.75, '6.75'], [7.1, '7.1']], w.shell.t, function (v) { w.shell.t = v; })]), 'mm', 'c-shell'));
     c.appendChild(el('div', { class: 'hint', text: '6.75 is the moulding target and the older print; the Wiiig v7 print measures 7.1.' }));
     var fc = w.face = w.face || { on: false, t: 0.71, sits: 'on', header_strip: true };
@@ -13399,46 +13422,13 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     c.appendChild(row('Edge coupler between units', sel([['none', 'none']].concat(Object.keys(Cat.couplers).map(function (k) { return [k, Cat.couplers[k].label]; })), g.coupler || 'none', function (v) { g.coupler = v; if (v !== 'none') P.show.coupler = true; }, 'c-cpl'), '', 'c-cpl'));
     var cq = R.checks.grid.coupler;
     if (cq) c.appendChild(el('div', { class: 'hint' + (cq.fits ? '' : ' bad'), text: 'Needs ' + cq.gap + ' mm between the two boards; the strip leaves ' + cq.have + (cq.fits ? ' (' + cq.spare + ' spare).' : '. It first fits at ' + cq.strip_needed + ' mm (' + cq.rows_needed + ' rows).') }));
-    c.appendChild(check('c-nb', 'Show the next unit', P.show.neighbour, function (v) { P.show.neighbour = v; setTimeout(function () { setView('iso'); }, 0); }));
-    c.appendChild(check('c-h40', 'Show a 1x40 header', P.show.header40, function (v) { P.show.header40 = v; }));
-    if (P.show.header40) {
-      c.appendChild(row('Header starts at column', num(P.show.header40_col, 1, function (v) { P.show.header40_col = Math.round(v); }, { min: 1, max: 30, id: 'c-h40c' }), '', 'c-h40c'));
-      c.appendChild(row('Header on hole row', num(P.show.header40_row, 1, function (v) { P.show.header40_row = Math.round(v); }, { min: 0, max: R.wig.rows.length - 1, id: 'c-h40r' }), '', 'c-h40r'));
-    }
-    var pc = el('input', { type: 'checkbox', id: 'c-planes', onchange: function (e) { ui.planes = e.target.checked; buildScene(); } }); pc.checked = ui.planes;
-    c.appendChild(el('div', { class: 'row' }, [el('label', { for: 'c-planes', text: 'Show the grid planes' }), pc]));
 
-    // Flip left to right (rev A12): the strip and the probe's dock change sides, the extender with them. What goes with the
-    // board is chosen here: each part (part.on_flip), each hump and the top corners' shapes (ui.flip), the magnetometers.
-    c = sect('Flip left to right');
-    c.appendChild(el('div', { class: 'hint', id: 'c-flip-now', text: 'The strip with the probe\'s dock is on the ' + (onR ? 'right' : 'left') + '; the extender stands against the ' + (onR ? 'left' : 'right') + ' side. Flipping mirrors the board about the breadboard\'s middle. Choose what goes with it:' }));
-    var fl = ui.flip, modes = [['flip', 'flips'], ['corner', 'stays in its corner'], ['stay', 'stays put']];
-    P.parts.forEach(function (u, i) {
-      var cat = Cat.parts[u.type], id = 'c-flip-p' + i;
-      c.appendChild(row(u.id + (cat && cat.label ? ' (' + String(cat.label).split(/[,(]/)[0].trim().slice(0, 26) + ')' : ''), sel(modes, Geo.ops.flipMode(u), function (v) { u.on_flip = v; }, id), '', id));
-    });
-    var hl = Geo.ops.humps(P);
-    hl.forEach(function (h, i) {
-      var id = 'c-flip-h' + i;
-      c.appendChild(row('Hump: ' + h.label.split(',').slice(0, 2).join(','), sel([['flip', 'flips'], ['stay', 'stays on its side']], fl.humps[h.key] === 'stay' ? 'stay' : 'flip', function (v) { if (v === 'stay') fl.humps[h.key] = 'stay'; else delete fl.humps[h.key]; }, id), '', id));
-    });
-    c.appendChild(row('The two top corners\' shapes', sel([['stay', 'stay on their sides'], ['flip', 'flip']], fl.corners === 'flip' ? 'flip' : 'stay', function (v) { fl.corners = v; }, 'c-flip-corners'), '', 'c-flip-corners'));
-    if (P.mag && P.mag.list && P.mag.list.length) c.appendChild(row('Magnetometers', sel([['flip', 'flip'], ['stay', 'stay put']], fl.mag === 'stay' ? 'stay' : 'flip', function (v) { fl.mag = v; }, 'c-flip-mag'), '', 'c-flip-mag'));
-    c.appendChild(el('div', { class: 'acts' }, [el('button', { type: 'button', id: 'c-flip', text: 'Flip left to right', title: 'mirror the board about the breadboard\'s middle; Undo takes it back, and flipping again with the same choices does too', onclick: function () {
-      var keep = {}; hl.forEach(function (h) { if (fl.humps[h.key] === 'stay') keep[h.key] = 'stay'; });
-      var rep = Geo.ops.flip(P, { humps: keep, corners: fl.corners === 'flip' ? 'flip' : 'stay', mag: fl.mag !== 'stay' });
-      // a hump's name belongs to the edge it is on: one that stayed is the same hump on the other end or side, one that went has a new name
-      var nk = {}; Geo.ops.humps(P).forEach(function (h) { if (rep.kept[h.key]) nk[h.key] = 'stay'; }); fl.humps = nk;
-      fl.said = rep.notes.join(' ');
-      ui.vsel = null; rebuild(true); setTimeout(function () { setView('iso'); }, 0);
-    } })]));
-    c.appendChild(el('div', { class: 'hint' + (fl.said ? ' bad' : ''), id: 'c-flip-said', text: fl.said || 'Flips: the part goes to the mirror image of its place, turned to face the mirrored way (a real part cannot be mirrored). Stays in its corner: it keeps its side and its place measured from that side\'s top corner of the outline. Stays put: it is not moved. A hump that stays keeps its side; the top corners\' shapes are their chamfers. Clashes and overhangs that follow are under Checks.' }));
 
     // the header socket in the side and the extender that plugs into it (rev A11; a part of its own since A11c)
     c = sect('Side port and extender');
     var ex = P.extender = P.extender || clone(Cat.extender), xq = R.checks.extender, sideSkt = sidePart();
     var xside = onR ? 'left' : 'right';         // the extender stands against the side the strip is not on
-    c.appendChild(row('Move it away', num(+ui.extOut || 0, 1, function (v) { ui.extOut = Math.max(0, Math.min(40, v)); saveView(); }, { min: 0, max: 40, id: 'c-ext-out' }), 'mm, in the view only', 'c-ext-out'));
+    c.appendChild(check('c-ext', 'Show the extender on the ' + xside, ex.on, function (v) { ex.on = v; setTimeout(function () { setView('iso'); }, 0); }));
     c.appendChild(row('It plugs in', seg([['side', 'sideways'], ['press', 'from the back']], ex.join === 'press' ? 'press' : 'side', function (v) { setJoin(v); })));
     var vertSkt = vertPart();
     if (ex.join === 'press' && vertSkt) {
@@ -13449,7 +13439,6 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     if (ex.join !== 'press') c.appendChild(check('c-side', 'A header socket in the ' + xside + ' side', !!sideSkt, function (v) { setSide(v); }));
     if (sideSkt) c.appendChild(row('Socket positions per row', num(Cat.ra127(sideSkt.dims && sideSkt.dims.n), 1, function (v) { sideSkt.dims = sideSkt.dims || {}; sideSkt.dims.n = Cat.ra127(v); }, { min: 2, max: 40, id: 'c-ext-n' }), 'x 2 pins', 'c-ext-n'));
     if (sideSkt) c.appendChild(row('Socket', sel(Object.keys(Cat.sideKinds).map(function (k) { return [k, Cat.sideKinds[k].label]; }), sideSkt.type, function (v) { setSideKind(v); }, 'c-side-kind'), '', 'c-side-kind'));
-    c.appendChild(check('c-ext', 'Show the extender on the ' + xside, ex.on, function (v) { ex.on = v; setTimeout(function () { setView('iso'); }, 0); }));
     if (ex.on) {
       c.appendChild(row('Columns', num(ex.cols, 1, function (v) { ex.cols = Math.round(v); }, { min: 1, max: 40, id: 'c-ext-cols' }), '= ' + 2 * (xq ? xq.cols : ex.cols) + ' rows', 'c-ext-cols'));
       c.appendChild(row('Its outer edge', seg([['in', 'innie'], ['out', 'outie']], ex.outer === 'out' ? 'out' : 'in', function (v) { ex.outer = v; })));
@@ -13509,8 +13498,6 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       var xl = R.planes.xl, xr = R.planes.xr; ov.forEach(function (q) { if (onR) { if (q.x > xr) q.x = xr; } else if (q.x < xl) q.x = xl; });
       for (var pass = 0; pass < 3; pass++) for (var i = ov.length - 1; i >= 0 && ov.length > 4; i--) { var a = ov[(i + ov.length - 1) % ov.length], b = ov[i], n2 = ov[(i + 1) % ov.length]; if (Math.abs((b.x - a.x) * (n2.y - b.y) - (b.y - a.y) * (n2.x - b.x)) < 1e-6) ov.splice(i, 1); }
       ui.vsel = null; rebuild(true); } })]));
-    if (w.mode === 'integrated') c.appendChild(row('Fill notches in the one board', num(f.fill_notches || 0, 0.25, function (v) { f.fill_notches = v; }, { min: 0, max: 6, id: 'c-fn' }), 'mm', 'c-fn'));
-    if (P.stack.some(function (L) { return L.kind === 'ring'; })) c.appendChild(row('Spacer ring wall', num(f.ring_wall || 2, 0.25, function (v) { f.ring_wall = v; }, { min: 0.5, max: 12, id: 'c-ring' }), 'mm', 'c-ring'));
 
     // Humps (rev A12): the stretches of the outline that stand out of an edge's own line. Each can be moved along its edge,
     // made longer, shorter, higher or lower, sent to the other end of its edge or to the other side, or taken out.
@@ -13563,6 +13550,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     });
     c.appendChild(tb);
     c.appendChild(el('div', { class: 'hint', text: 'gap = space under that board, where parts live. A board is opened only where a part passes through it.' }));
+    if (P.stack.some(function (L) { return L.kind === 'ring'; })) c.appendChild(row('Spacer ring wall', num(f.ring_wall || 2, 0.25, function (v) { f.ring_wall = v; }, { min: 0.5, max: 12, id: 'c-ring' }), 'mm', 'c-ring'));
     function level(target) { var n = P.stack.length - 1; if (n < 1) return; var tt = 0; P.stack.slice(1).forEach(function (L) { tt += L.t; }); var each = (target - tt) / n; if (each < 0) return; P.stack.slice(1).forEach(function (L) { L.gap = +each.toFixed(3); }); rebuild(true); }
     c.appendChild(el('div', { class: 'row' }, [el('span', {}, [el('button', { type: 'button', text: R.wig.face ? 'Level with the shell' : 'Level with the breadboard', title: 'share the space out so the top board is flush with the top of the shell', onclick: function () { level(R.z.shellTop); } }),
       R.wig.face && !R.wig.face.inset ? ' ' : null, R.wig.face && !R.wig.face.inset ? el('button', { type: 'button', text: 'with the face', title: 'flush with the top of the wig top board instead', onclick: function () { level(R.z.bbTop); } }) : null]), el('span', {}, [
@@ -13588,8 +13576,6 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     var dinfo = dsp && Cat.parts[dsp.type] && Cat.parts[dsp.type].info;
     if (dinfo) c.appendChild(el('div', { class: 'hint', id: 'c-dsp-info' }, [dinfo.px[0] + ' x ' + dinfo.px[1] + ', ' + dinfo.ic + ', ' + dinfo.bus + '. ' + dinfo.price + '. ' + dinfo.fps + '. '].concat(dinfo.links.map(function (l, i) { return el('span', {}, [i ? ' · ' : '', el('a', { href: l[1], target: '_blank', rel: 'noopener', text: l[0] })]); }))));
     c.appendChild(row('Expansion port', sel(Object.keys(Cat.portTypes).map(function (k) { return [k, Cat.portTypes[k].label]; }), currentPort(), function (v) { setPort(v); }, 'c-port'), '', 'c-port'));
-    c.appendChild(check('c-plug', 'Show what is plugged into the sockets', P.show.plugged !== false, function (v) { P.show.plugged = v; }));
-    c.appendChild(check('c-press', 'Show the buttons pressed (those with a travel)', !!P.show.pressed, function (v) { if (v) P.show.pressed = true; else delete P.show.pressed; }));
     (Cat.controls || []).forEach(function (ctl) {
       c.appendChild(row(ctl.label, sel(ctl.options, controlValue(ctl), function (v) { setControl(ctl, v); }, 'c-ctl-' + ctl.key), '', 'c-ctl-' + ctl.key));
     });
@@ -13703,18 +13689,59 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       c.appendChild(row('Magnet dia x length', el('span', {}, [num(P.probe.magnet.dia, 0.5, function (v) { P.probe.magnet.dia = v; }, { min: 0.5, max: 10, label: 'magnet diameter' }), ' ', num(P.probe.magnet.len, 0.5, function (v) { P.probe.magnet.len = v; }, { min: 0.5, max: 10, label: 'magnet length' })]), 'mm'));
     }
 
+    // Flip left to right (rev A12): the strip and the probe's dock change sides, the extender with them. What goes with the
+    // board is chosen here: each part (part.on_flip), each hump and the top corners' shapes (ui.flip), the magnetometers.
+    c = sect('Flip left to right');
+    c.appendChild(el('div', { class: 'hint', id: 'c-flip-now', text: 'The strip with the probe\'s dock is on the ' + (onR ? 'right' : 'left') + '; the extender stands against the ' + (onR ? 'left' : 'right') + ' side. Flipping mirrors the board about the breadboard\'s middle. Choose what goes with it:' }));
+    var fl = ui.flip, modes = [['flip', 'flips'], ['corner', 'stays in its corner'], ['stay', 'stays put']];
+    P.parts.forEach(function (u, i) {
+      var cat = Cat.parts[u.type], id = 'c-flip-p' + i;
+      c.appendChild(row(u.id + (cat && cat.label ? ' (' + String(cat.label).split(/[,(]/)[0].trim().slice(0, 26) + ')' : ''), sel(modes, Geo.ops.flipMode(u), function (v) { u.on_flip = v; }, id), '', id));
+    });
+    var hl = Geo.ops.humps(P);
+    hl.forEach(function (h, i) {
+      var id = 'c-flip-h' + i;
+      c.appendChild(row('Hump: ' + h.label.split(',').slice(0, 2).join(','), sel([['flip', 'flips'], ['stay', 'stays on its side']], fl.humps[h.key] === 'stay' ? 'stay' : 'flip', function (v) { if (v === 'stay') fl.humps[h.key] = 'stay'; else delete fl.humps[h.key]; }, id), '', id));
+    });
+    c.appendChild(row('The two top corners\' shapes', sel([['stay', 'stay on their sides'], ['flip', 'flip']], fl.corners === 'flip' ? 'flip' : 'stay', function (v) { fl.corners = v; }, 'c-flip-corners'), '', 'c-flip-corners'));
+    if (P.mag && P.mag.list && P.mag.list.length) c.appendChild(row('Magnetometers', sel([['flip', 'flip'], ['stay', 'stay put']], fl.mag === 'stay' ? 'stay' : 'flip', function (v) { fl.mag = v; }, 'c-flip-mag'), '', 'c-flip-mag'));
+    c.appendChild(el('div', { class: 'acts' }, [el('button', { type: 'button', id: 'c-flip', text: 'Flip left to right', title: 'mirror the board about the breadboard\'s middle; Undo takes it back, and flipping again with the same choices does too', onclick: function () {
+      var keep = {}; hl.forEach(function (h) { if (fl.humps[h.key] === 'stay') keep[h.key] = 'stay'; });
+      var rep = Geo.ops.flip(P, { humps: keep, corners: fl.corners === 'flip' ? 'flip' : 'stay', mag: fl.mag !== 'stay' });
+      // a hump's name belongs to the edge it is on: one that stayed is the same hump on the other end or side, one that went has a new name
+      var nk = {}; Geo.ops.humps(P).forEach(function (h) { if (rep.kept[h.key]) nk[h.key] = 'stay'; }); fl.humps = nk;
+      fl.said = rep.notes.join(' ');
+      ui.vsel = null; rebuild(true); setTimeout(function () { setView('iso'); }, 0);
+    } })]));
+    c.appendChild(el('div', { class: 'hint' + (fl.said ? ' bad' : ''), id: 'c-flip-said', text: fl.said || 'Flips: the part goes to the mirror image of its place, turned to face the mirrored way (a real part cannot be mirrored). Stays in its corner: it keeps its side and its place measured from that side\'s top corner of the outline. Stays put: it is not moved. A hump that stays keeps its side; the top corners\' shapes are their chamfers. Clashes and overhangs that follow are under Checks.' }));
+
+    // Show (rev A12g): every switch that only shows or hides something, as against changing the design, is in this one place.
+    c = sect('Show');
+    c.appendChild(check('c-nb', 'Show the next unit', P.show.neighbour, function (v) { P.show.neighbour = v; setTimeout(function () { setView('iso'); }, 0); }));
+    c.appendChild(check('c-h40', 'Show a 1x40 header', P.show.header40, function (v) { P.show.header40 = v; }));
+    if (P.show.header40) {
+      c.appendChild(row('Header starts at column', num(P.show.header40_col, 1, function (v) { P.show.header40_col = Math.round(v); }, { min: 1, max: 30, id: 'c-h40c' }), '', 'c-h40c'));
+      c.appendChild(row('Header on hole row', num(P.show.header40_row, 1, function (v) { P.show.header40_row = Math.round(v); }, { min: 0, max: R.wig.rows.length - 1, id: 'c-h40r' }), '', 'c-h40r'));
+    }
+    var pc = el('input', { type: 'checkbox', id: 'c-planes', onchange: function (e) { ui.planes = e.target.checked; buildScene(); } }); pc.checked = ui.planes;
+    c.appendChild(el('div', { class: 'row' }, [el('label', { for: 'c-planes', text: 'Show the grid planes' }), pc]));
+    c.appendChild(check('c-sens', 'Show the magnetometers', P.show.sensors, function (v) { P.show.sensors = v; }));
+    c.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint', text: R.wig.sensors.list.length + ' of them. Where they sit and how well that places the probe:' }), el('button', { type: 'button', text: 'Magnetometers tab', onclick: function () { setTab('mag'); } })]));
+    c.appendChild(check('c-plug', 'Show what is plugged into the sockets', P.show.plugged !== false, function (v) { P.show.plugged = v; }));
+    c.appendChild(check('c-press', 'Show the buttons pressed (those with a travel)', !!P.show.pressed, function (v) { if (v) P.show.pressed = true; else delete P.show.pressed; }));
+    pinRows(c, 'show');
+
     c = sect('View');
     var vdock = el('select', { id: 'c-vdock', onchange: function (e) { ui.viewbar.dock = e.target.value; saveView(); renderControls(); } }, [['bottom', 'along the bottom'], ['top', 'along the top'], ['left', 'down the left'], ['right', 'down the right'], ['off', 'nowhere: all of them here']].map(function (o) { return el('option', { value: o[0], text: o[1] }); })); vdock.value = ui.viewbar.dock;
     c.appendChild(row('Controls in the 3D view', vdock, '', 'c-vdock'));
-    viewItems().forEach(function (it) {
-      var id = VIEW_ID[it.k] || 'c-' + it.k, there = inView(it.k);
-      var pin = el('button', { type: 'button', class: 'pin', 'data-k': it.k, 'aria-pressed': String(there), text: there ? 'in view' : 'pin', title: there ? 'bring it back here' : 'put it in the 3D view', 'aria-label': there ? 'bring ' + it.label + ' back to this list' : 'put ' + it.label + ' in the 3D view', onclick: function () { togglePin(it.k); } });
-      if (there) c.appendChild(el('div', { class: 'row pinned' }, [el('span', { class: 'hint', text: it.label }), pin]));
-      else c.appendChild(el('div', { class: 'row' }, [el('label', { for: id, text: it.label }), el('span', { class: 'ctl' }, [it.make(id), pin])]));
-    });
+    pinRows(c, 'view');
     c.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint', text: 'Save the picture as a PNG:' }), el('span', {}, [el('button', { type: 'button', text: 'As shown', onclick: function () { savePng(1); } }), ' ', el('button', { type: 'button', text: '2x', onclick: function () { savePng(2); } })])]));
-    c.appendChild(check('c-sens', 'Show the magnetometers', P.show.sensors, function (v) { P.show.sensors = v; }));
-    c.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint', text: R.wig.sensors.list.length + ' of them. Where they sit and how well that places the probe:' }), el('button', { type: 'button', text: 'Magnetometers tab', onclick: function () { setTab('mag'); } })]));
+    c.appendChild(el('div', { class: 'hint', text: 'A control with a pin can sit in the strip in the 3D view instead: these, and the ones under Show, Lighting and backdrop, and Look.' }));
+
+    // the scene the unit stands in: its lights, its backdrop and the bench under it
+    c = sect('Lighting and backdrop');
+    pinRows(c, 'scene');
+    if (ui.render.mode !== 'real') c.appendChild(el('div', { class: 'hint', text: 'The lights themselves are set in the Real drawing (View, Drawn as).' }));
     c = sect('Look');
     var lk = P.look = P.look || {};
     function lsel(id, k, opts) { return sel(opts, lk[k] || opts[0][0], function (v) { lk[k] = v; }, id); }
@@ -13726,6 +13753,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     c.appendChild(row('Shell', seg([['black', 'Black'], ['white', 'White'], ['clear', 'Clear']], lk.shell || 'black', function (v) { lk.shell = v; })));
     c.appendChild(row('LEDs under the holes', lsel('c-leds', 'leds', [['off', 'off'], ['rainbow', 'rainbow'], ['rails', 'rails lit'], ['probe', 'probe cursor']]), '', 'c-leds'));
     c.appendChild(check('c-scr', 'Light the display', lk.screen !== false, function (v) { lk.screen = v; }));
+    pinRows(c, 'look');
     c.appendChild(el('div', { class: 'hint', text: 'How the Real view paints things. None of it changes the geometry or the files.' }));
 
     c = sect('Saved designs');
@@ -13743,10 +13771,43 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     function copy(text, what) { var done = function () { notice = what + ' copied.'; renderControls(); }; try { navigator.clipboard.writeText(text).then(done, function () { codeIn.value = text; codeIn.select(); }); } catch (e2) { codeIn.value = text; codeIn.select(); } }
     c.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint', text: 'Hand it to someone, or to another browser:' }), el('span', {}, [
       canLink ? el('button', { type: 'button', text: 'Copy link', onclick: function () { copy(location.href.split('#')[0] + '#p=' + State.encode(P, DEFAULTS), 'Link'); } }) : null, canLink ? ' ' : null,
-      el('button', { type: 'button', text: 'Copy code', onclick: function () { copy(State.encode(P, DEFAULTS), 'Code'); } })])]));
-    c.appendChild(el('div', { class: 'row' }, [codeIn, el('button', { type: 'button', text: 'Open', onclick: function () { try { var q = State.decode(codeIn.value, DEFAULTS); notice = null; adopt(q); } catch (e3) { notice = 'That could not be read: ' + e3.message + '.'; renderControls(); } } })]));
+      el('button', { type: 'button', text: 'Copy code', onclick: function () { copy(State.encode(P, DEFAULTS), 'Code'); } }), ' ',
+      el('button', { type: 'button', id: 'c-copy-setup', text: 'Copy setup', title: 'the design together with the view settings, the layout and the camera, as JSON', onclick: function () { copy(JSON.stringify({ v6setup: 1, rev: P.meta && P.meta.rev, params: P, ui: ui, cam: camState() }), 'Setup'); } })])]));
+    c.appendChild(el('div', { class: 'row' }, [codeIn, el('button', { type: 'button', text: 'Open', onclick: function () { try { var txt = codeIn.value, su = null; try { su = /^\s*\{/.test(txt) ? JSON.parse(txt) : null; } catch (e4) { su = null; }
+        if (su && su.v6setup && su.params) {        // a whole setup: its view settings and layout come with the design
+          txt = JSON.stringify(su.params);
+          ['render', 'viewbar', 'layout', 'fold', 'hintOpen', 'flip'].forEach(function (k) { var v = su.ui && su.ui[k]; if (v && typeof v === 'object') for (var j in v) ui[k][j] = v[j]; });
+          ['dotSize', 'snapHV', 'planes', 'hideShell', 'explode'].forEach(function (k) { if (su.ui && su.ui[k] !== undefined) ui[k] = su.ui[k]; });
+          applyLayout(); applyRender(); layoutMenu();
+        }
+        var q = State.decode(txt, DEFAULTS); notice = null; adopt(q); } catch (e3) { notice = 'That could not be read: ' + e3.message + '.'; renderControls(); } } })]));
     c.appendChild(el('div', { class: 'row' }, [el('span', {}, [el('button', { type: 'button', text: 'Undo', onclick: undo }), ' ', el('button', { type: 'button', text: 'Redo', onclick: redo })]), el('button', { type: 'button', text: 'Back to the built-in design', onclick: function () { adopt(clone(DEFAULTS)); } })]));
+    foldHints(root);
     root.scrollTop = keepScroll;
+  }
+  // rev A12g: the small descriptions in the Design panel are folded to their first line until one is clicked (Layout has the
+  // switch for all of them). A problem is never folded, nor a line that fits as it is. Which ones are open is kept with the view.
+  function foldHints(root) {
+    if (ui.layout.hints === 'full') return;
+    var open = ui.hintOpen || (ui.hintOpen = {}), list = [];
+    Array.prototype.forEach.call(root.querySelectorAll('section.sec:not(.shut)'), function (sec) {
+      var title = sec.querySelector('.sech').textContent, k = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll('.secbody > div.hint'), function (h) { var key = h.id || title + '#' + (k++); if (!h.classList.contains('bad')) list.push([h, key]); });
+    });
+    list.forEach(function (q) { q[0].classList.add('hfold'); });
+    var long = list.filter(function (q) { return q[0].scrollWidth > q[0].clientWidth + 1; });           // measured together, after they are all on one line
+    list.forEach(function (q) { if (long.indexOf(q) < 0) q[0].classList.remove('hfold'); });
+    long.forEach(function (q) {
+      var h = q[0], key = q[1];
+      function show() { var on = !!open[key]; h.classList.toggle('hfold', !on); h.classList.toggle('hopen', on); h.setAttribute('aria-expanded', String(on)); h.title = on ? 'fold this away' : 'show all of it'; }
+      function flip(e) {
+        if (e.target.closest && e.target.closest('a, button, input, select')) return;
+        if (window.getSelection && String(window.getSelection())) return;            // text being selected is not a click
+        if (open[key]) delete open[key]; else open[key] = 1; show(); saveView();
+      }
+      h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); show();
+      h.addEventListener('click', flip); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
+    });
   }
 
   // ---------- checks ----------
@@ -14028,6 +14089,9 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     pop.appendChild(el('h2', { text: 'Design sections', style: '--c: var(--r10)' }));
     function foldAll(v) { Array.prototype.forEach.call(document.querySelectorAll('#controls .sech'), function (b) { ui.fold[b.textContent] = v; }); saveView(); renderControls(); }
     pop.appendChild(el('div', { class: 'seg' }, [el('button', { type: 'button', text: 'Fold all', onclick: function () { foldAll(true); } }), el('button', { type: 'button', text: 'Unfold all', onclick: function () { foldAll(false); } })]));
+    pop.appendChild(el('h2', { text: 'Descriptions', style: '--c: var(--r11)' }));
+    pop.appendChild(el('div', { class: 'seg' }, [['fold', 'First line'], ['full', 'In full']].map(function (o) { return el('button', { type: 'button', 'aria-pressed': String((L.hints === 'full' ? 'full' : 'fold') === o[0]), text: o[1], onclick: function () { setLayout(function (q) { q.hints = o[0]; }, ui.layout.auto); renderControls(); } }); })));
+    pop.appendChild(el('div', { class: 'hint', text: 'The small print under the settings. Folded, each shows its first line; click one to read the rest.' }));
   }
   function panels() {
     PANELS.forEach(function (id) {
