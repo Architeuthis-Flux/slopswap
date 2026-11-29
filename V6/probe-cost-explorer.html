@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jumperless V6 Probe Cost Explorer</title>
 <meta name="short-title" content="Probe cost explorer">
-<meta name="description" content="The Jumperless V6 active probe priced part by part: a coil the magnetometers read, or the tracking magnet itself slid, tilted or flipped by a small coil; infrared both ways for the acknowledgement; nineteen ways to store its energy, from a supercap to slim lithium cells to AAA and AA cells with a recharge circuit in the dock; seven controllers and how low each runs. Shows what a charge lasts, how long the dock takes, how far the link reaches and block-level circuits that follow the choices.">
+<meta name="description" content="The Jumperless V6 active probe priced part by part: a coil the magnetometers read, the tracking magnet itself slid, tilted or flipped by a small coil, or a ring of piezo film sending ultrasound to a microphone on the board, with or without infrared for the acknowledgement; nineteen ways to store its energy, from a supercap to slim lithium cells to AAA and AA cells with a recharge circuit in the dock; seven controllers and how low each runs; a supply the button switches so nothing draws between clicks. Shows what a charge lasts, how long the dock takes, how far the link reaches and block-level circuits that follow the choices.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
@@ -93,7 +93,7 @@ h3 { margin-top: 12px; }
     <div class="row"><label>Sends per click, on average<span class="est">est</span><small>1 = always heard first time; no acknowledgement means send again</small></label><input type="number" id="retry" value="1.2" min="1" max="5" step="0.1"></div>
     <h2>Coil to the magnetometers</h2>
     <div class="row"><label>Coil<small id="coil_txt"></small></label>
-      <div class="seg" id="coil"><button data-v="key3d">Keyfob 3D</button><button data-v="rod230">2×30 rod</button><button aria-pressed="true" data-v="rod345">3×45 rod</button><button data-v="rod460">4×60 rod</button><button data-v="mag">The magnet</button></div></div>
+      <div class="seg" id="coil"><button data-v="key3d">Keyfob 3D</button><button data-v="rod230">2×30 rod</button><button aria-pressed="true" data-v="rod345">3×45 rod</button><button data-v="rod460">4×60 rod</button><button data-v="mag">The magnet</button><button data-v="us">Ultrasound</button></div></div>
     <div class="row"><label>Driver<small>four controller pins lose about 80 Ω<span class="est">est</span> in series; a bridge IC about 1 Ω</small></label>
       <div class="seg" id="drv"><button data-v="gpio">4 pins</button><button aria-pressed="true" data-v="bridge">Bridge IC</button></div></div>
     <div class="row"><label>Power drawn while sending<small>a rod is wound to suit this; the keyfob coil takes what its 84 Ω allows</small></label><input type="number" id="p_coil_mw" value="66" min="5" max="400" step="1"> mW</div>
@@ -117,6 +117,7 @@ h3 { margin-top: 12px; }
     <div class="row"><label><input type="checkbox" id="rechg" checked> Recharge circuit for AAAA, AAA and AA cells<small>a switched charge from the dock at a tenth of the cell's capacity, supervised by the controller, which leaves an alkaline alone. Off: the cell is swapped, or charged outside</small></label></div>
     <div class="row"><label>Dock charge current<small>capped by what the part allows</small></label><input type="number" id="i_dock" value="100" min="5" max="1000" step="5"> mA</div>
     <div class="row"><label>Standby current, whole probe<span class="est">est</span><small>controller asleep, receiver off; the store's own leakage is added</small></label><input type="number" id="i_stby" value="10" min="0.1" max="500" step="0.1"> µA</div>
+    <div class="row"><label><input type="checkbox" id="offsw"> Off between clicks: the button switches the supply<small>a P-FET the button turns on and the controller holds; nothing is left drawing but leakage. The controller starts cold at every press</small></label></div>
     <div class="row"><label>Clicks in a day of use<span class="est">est</span></label><input type="number" id="clicks_day" value="500" min="1" max="100000" step="10"></div>
     <h2>Controller</h2>
     <div class="row"><label>Part<small id="mcu_txt"></small></label>
@@ -173,6 +174,8 @@ h3 { margin-top: 12px; }
     <ul class="note">
       <li><b>Coil strength.</b> Moment = figure of merit × √(power in the coil). Figures of merit, A·m² per √W: keyfob 3D coil 0.0080 (from its 84 Ω and 72 mV per A/m), 2 × 30 rod 0.042, 3 × 45 rod 0.101, 4 × 60 rod 0.25 (a rod model that read a Coilcraft part a factor of two low). K in the tracker's mT·mm³ is 100 000 × the moment; the bench magnet is 1900.</li>
       <li><b>Coil reach.</b> Distance from the coil to the nearest MMC5603 where a 32-sample code still stands 5 times over the 0.4 µT noise, across the dipole's weak and strong directions. Combining all the sensors adds about a quarter.</li>
+      <li><b>Ultrasound.</b> A ring of piezo film on a timer pin and its complement, 76 and 80 kHz. The pen-digitizer part gives 101 dB at 30 cm for 400 V peak to peak, so about 60 dB from one 3 V pin and 66 dB from two; the power is what it takes to charge 200 pF both ways, 0.6 mW. A message is 48 symbols of 0.5 ms. With IR the answer says whether to resend; without it every message goes three times. One microphone is priced on the board, and its noise near 80 kHz is not in its datasheet: 22 dB in a 2 kHz band if it is as quiet there as in the audio band, more likely 30 to 40.</li>
+      <li><b>Off between clicks.</b> The button turns on a P-FET that feeds the controller, the controller holds it on through an N-FET until the message is out, then lets go. Standby falls to the leakage of the two FETs, taken as 0.05 µA, plus the store's own.</li>
       <li><b>The magnet as transmitter.</b> Sliding it by a stroke d changes its field at a sensor a distance r away by up to 3 × d ÷ r of what it was: a signal that falls as 1 ÷ r⁴ and is gone within a few centimetres. Turning it changes the moment itself, so the signal falls as 1 ÷ r³ like a coil's: rocking it ±θ swings 2 × J1(θ) of the moment, and flipping it end for end swings all of it. A resonant slide or tilt is a sine, counted at 1 ÷ √2 of a square code of the same height. Reach is where the signal still stands 5 times over the noise across 32 samples, as for a coil. The drive powers (30, 15 and 10 mW), the angle and the stroke are assumptions.</li>
       <li><b>Usable energy.</b> Capacitors: ½·C·(V_full² − V_low²). Cells: capacity × nominal voltage × 0.9; × 0.8 again through a boost converter, or × 3.3 ÷ the cell voltage through a regulator when the cell's full voltage is over the controller's limit. A capacitor is charged no higher than the controller allows.</li>
       <li><b>Days of use.</b> Usable energy ÷ (clicks a day × energy a click + a day of standby). <b>Asleep</b> is standby alone.</li>
@@ -196,6 +199,7 @@ h3 { margin-top: 12px; }
       <li>Slim lithium cells: Panasonic <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/ACL4000/ACL4000COL7.pdf">pin-type Li-ion</a> (3.65 × 20 mm 16 mAh, 4.7 × 20 mm 23 and 29 mAh, 4.7 × 25 mm 32 mAh; 3.8 V, 4.35 V full, stainless case), listed at <a href="https://octopart.com/cg-320b/m3-panasonic-118693096">$23.46</a> and <a href="https://www.electronicsdatasheets.com/parts/panasonic/CG-425A/E2">$21.09</a>. Soft-pack cylinders: <a href="https://www.alibaba.com/product-detail/High-Quality-Rechargeable-Pen-Battery-60400_1600951976763.html">60400</a>, 6 × 40 mm 90 mAh, $0.73 at 3000; LiPol's <a href="https://www.lipobattery.us/cylindrical-li-polymer-battery/">cylinder list</a> (5.8 × 52 mm 100 mAh, 7 × 39 mm 90 mAh, 7.5 × 37 mm 120 mAh, 7.8 × 55 mm 200 mAh). Lithium titanate: Nichicon <a href="https://www.futureelectronics.com/resources/featured-products/nichicon-slb-series-lto-battery">SLB series</a>, <a href="https://www.newark.com/nichicon/slb03070lr35/small-li-ion-rechargeable-batt/dp/49AH8979">$2.59 at 1000</a> for the 3 × 7 mm one.</li>
       <li>More controllers: WCH <a href="https://www.lcsc.com/product-detail/C22467836.html">CH32L103F8U6</a> (LCSC, from $0.289) and the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20260518/3BF89982BA316BABACD03A0820898262.pdf">CH32V205 datasheet</a>; the ADC floors are in the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251203/C221D2170A0096F61AB2138A8B98E324.pdf">CH32V006</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250604/6020776B8F495285DE4C301E93A94A44.pdf">CH32X035</a> datasheets. Puya <a href="https://www.lcsc.com/product-detail/C7434410.html">PY32F071</a> (LCSC). TI <a href="https://www.ti.com/product/MSPM0G3507">MSPM0G3507</a>. Nordic <a href="https://www.lcsc.com/product-detail/C45022042.html">nRF54L05</a> (LCSC) and <a href="https://www.newark.com/nordic-semiconductor/nrf54l15-qfaa-r/wireless-soc-arm-cortex-m33-128mhz/dp/59AM2793">nRF54L15</a> (Newark). ST <a href="https://www.newark.com/stmicroelectronics/stm32g431kbu6/mcu-32bit-170mhz-ufqfpn-32/dp/17AH9354">STM32G431</a>. GigaDevice <a href="https://www.gigadevice.com/product/mcu/entry-level-mcus/gd32c2x1-series/gd32c231">GD32C231</a> and <a href="https://www.mouser.com/pdfDocs/GD32G553xxDatasheetRev101.pdf">GD32G553</a>.</li>
       <li>Magnets moved to make a signal: a rotating magnet against a coil of the same volume and power, <a href="https://scholarsmine.mst.edu/ele_comeng_facwork/4172">Khilkevich and others, 2020</a>; magnets on torsional resonators held by a magnetic restoring torque, <a href="https://arxiv.org/abs/2012.14548">Thanalakshme and others, 2020</a>; pendulum arrays, <a href="https://doi.org/10.1038/s41598-019-49341-4">Prasad and others, 2019</a>.</li>
+      <li>Ultrasound: the microphone, <a href="https://www.digikey.com/en/products/detail/syntiant/SPH0641LU4H-1/5332438">SPH0641LU4H-1</a>, 100 Hz to 80 kHz; hearing ranges, <a href="https://www.lsu.edu/deafness/HearingRange.html">LSU</a> (dog to 45 kHz, cat 64, rat 76, mouse 91); absorption in air, <a href="https://dougjam.github.io/demos/atmospheric-absorption/">ISO 9613-1</a>; a pen placed by an infrared flash and an ultrasonic burst, <a href="https://assets.touchboards.com/assets/1/26/Documents/mimio/mimio_interactive_whitepaper.pdf">Mimio</a>; the remote with struck rods and no battery, <a href="https://zenith.com/heritage/remote-background/">Zenith</a>; the film ring, <a href="https://www.cdiweb.com/datasheets/te/PenTip_PT80KHZ_01.pdf">TE PT80kHz-01</a> (101 dB at 30 cm for 400 V peak to peak, 166 pF) and the <a href="https://www.electro-tech-online.com/custompdfs/2011/03/80kHz20Cylindrical20Ultrasound20Transducer_178.pdf">80 kHz cylinder</a> (Q 4 to 8, 200 pF).</li>
       <li>Coil and sensor figures: Premo 3DC11F-0720J, Coilcraft 4513TC-725 and the MMC5603NJ datasheet, worked through in the V6 project notes on the probe (2026-11-25).</li>
     </ul>
   </div>
@@ -212,6 +216,9 @@ h3 { margin-top: 12px; }
     rod230: { p: 0.30, est: 1, n: 'Rod coil, 2 × 30 mm, wound to order', b: 'ferrite rod + winding; no quote' },
     rod345: { p: 0.35, est: 1, n: 'Rod coil, 3 × 45 mm, wound to order', b: 'ferrite rod + winding; no quote' },
     rod460: { p: 0.50, est: 1, n: 'Rod coil, 4 × 60 mm, wound to order', b: 'ferrite rod + winding; no quote' },
+    us: { p: 0.40, est: 1, n: 'PVDF film ring round the barrel, with its two contacts', b: 'the pen-digitizer emitter: 80–90 kHz, about 200 pF, heard all round; fitted after soldering, the film does not take reflow' },
+    latch: { p: 0.04, est: 1, n: 'Supply switch: P-FET, N-FET, dual diode, two resistors', b: 'a button turns the controller on; it holds itself on until the message is out' },
+    usmic: { p: 0.77, n: 'MEMS microphone, ultrasonic, SPH0641LU4H-1', b: 'one broker at 5900 ($1.61 at DigiKey); rated 100 Hz to 80 kHz, PDM, 0.85 mA' },
     mag: { p: 0.25, est: 1, n: 'Drive coil at the tracking magnet, with its mount', b: 'wound to order; no quote' },
     bridge: { p: 0.10, est: 1, n: 'H-bridge IC, DRV8837 class, 2 × 2 mm', b: 'jellybean motor driver' },
     irled: { p: 0.03, est: 1, n: 'IR LED, 940 nm, 0603', b: '' }, npn: { p: 0.02, est: 1, n: 'NPN + resistors for the LED', b: '' },
@@ -278,7 +285,9 @@ h3 { margin-top: 12px; }
   };
   const COIL = { key3d: { fom: 0.00796, R: 84, w: 12, sat: 1000, txt: '12 mm square; fixed 84 Ω an axis; K 150–280' }, rod230: { fom: 0.042, w: 3, sat: 80, txt: '3 mm wound; saturates near 80 mW' },
     rod345: { fom: 0.101, w: 4, sat: 200, txt: '4 mm wound; about 13 × the keyfob coil at the same power' }, rod460: { fom: 0.25, w: 6, sat: 350, txt: '6 mm wound; needs a 70 mm body' },
-    mag: { move: 1, w: 5, sat: 1e6, txt: 'the tracking magnet itself, moved by a small coil beside it: slid, tilted or flipped' } };
+    mag: { move: 1, w: 5, sat: 1e6, txt: 'the tracking magnet itself, moved by a small coil beside it: slid, tilted or flipped' },
+    us: { us: 1, w: 6, sat: 1e6, txt: 'a film ring on two pins at 76 and 80 kHz, heard by one microphone on the board; no coil, and nothing for the magnetometers' } };
+  const USTXT = 'A timer pin and its complement drive a ring of piezo film round the barrel, 76 kHz for a 0 and 80 kHz for a 1, half a millisecond a symbol. The ring is the emitter whiteboard pens use: about 200 pF, heard all round, and at 3 V it gives roughly 60 to 66 dB at 30 cm, which is all this link wants. One microphone under a hole in the top board hears it; the board clocks it at 3.072 MHz, takes the bit stream in by SPI and DMA, and runs two tone filters. The next desk hears it as well, so every message carries the code of the probe that sent it, read from the probe in the dock. The magnets say where the probe is; the sound only says what was pressed. The microphone\'s noise at 80 kHz and the hole through the board are the things to measure first.';
   const MAGP = { slide: 30, tilt: 15, flip: 10 };                                         // mW assumed for each way of moving the magnet
   const J0 = x => 1 - x * x / 4 + x ** 4 / 64 - x ** 6 / 2304, J1 = x => x / 2 - x ** 3 / 16 + x ** 5 / 384 - x ** 7 / 18432;
   // what a coil keyed + and - would need to match it. A tilt or a slide at resonance is a sine, worth 1/sqrt(2) of a square code
@@ -321,26 +330,29 @@ h3 { margin-top: 12px; }
     // coil
     let Rcoil = 0, Icoil = 0, Psup = 0, Pcoil = 0, K = 0, sat = false;
     if (useCoil) {
-      Rcoil = C.R ? C.R : Math.max(1, V * V / ((C.move ? MAGP[state.magmode] : num('p_coil_mw')) / 1000) - Rd);
+      Rcoil = C.R ? C.R : Math.max(1, V * V / ((C.move ? MAGP[state.magmode] : C.us ? 0.56 : num('p_coil_mw')) / 1000) - Rd);
       Icoil = V / (Rcoil + Rd); Psup = V * Icoil; Pcoil = Icoil * Icoil * Rcoil;
       if (Pcoil > C.sat / 1000) { Pcoil = C.sat / 1000; sat = true; }
-      K = C.move ? magK() : 1e5 * C.fom * Math.sqrt(Pcoil);                              // a slid magnet: what a coil would need to match it 30 mm away
+      K = C.move ? magK() : C.us ? 0 : 1e5 * C.fom * Math.sqrt(Pcoil);                              // a slid magnet: what a coil would need to match it 30 mm away
     }
     const Bmin = 5 * 0.4 / Math.sqrt(32) * 1e-3;                                        // mT
     const slid = C.move && state.magmode === 'slide', kd = 3 * num('d_mag') * num('k_mag') / Math.SQRT2;
-    const reach = !K ? null : slid ? [Math.pow(kd / Bmin, 0.25), Math.pow(2 * kd / Bmin, 0.25)] : [Math.cbrt(K / Bmin), Math.cbrt(2 * K / Bmin)];            // mm, weak and strong direction
+    const reach = useCoil && C.us ? [1000, 3000] : !K ? null : slid ? [Math.pow(kd / Bmin, 0.25), Math.pow(2 * kd / Bmin, 0.25)] : [Math.cbrt(K / Bmin), Math.cbrt(2 * K / Bmin)];            // mm, weak and strong direction
     // one send
-    const tc = useCoil ? num('t_coil') / 1000 : 0, tir = useIR ? num('ir_bits') / +$('ir_bps').value : 0, tl = useIR ? num('t_listen') / 1000 : 0;
+    const tc = useCoil ? (C.us ? 24 : num('t_coil')) / 1000 : 0, tir = useIR ? num('ir_bits') / +$('ir_bps').value : 0, tl = useIR ? num('t_listen') / 1000 : 0;
     const rx = IRRX[state.irrx];
     const steps = [];
-    if (useCoil) steps.push(['Coil message', tc, Psup * tc, `${(Psup * 1000).toFixed(0)} mW from the store, ${(Icoil * 1000).toFixed(0)} mA through ${Rcoil.toFixed(0)} Ω + ${Rd} Ω of driver`]);
+    if (useCoil && C.us) steps.push(['Ultrasonic message', tc, Psup * tc, `48 symbols of 0.5 ms; ${(Psup * 1000).toFixed(1)} mW charging about 200 pF of film both ways`]);
+    else if (useCoil) steps.push(['Coil message', tc, Psup * tc, `${(Psup * 1000).toFixed(0)} mW from the store, ${(Icoil * 1000).toFixed(0)} mA through ${Rcoil.toFixed(0)} Ω + ${Rd} Ω of driver`]);
     if (useIR) steps.push(['IR message', tir, V * num('ir_ma') / 1000 * 0.5 * tir, `${num('ir_bits')} bits at ${$('ir_bps').value} bps, ${num('ir_ma')} mA at half duty`]);
     if (useIR) steps.push(['Wait for the answer', tl, V * rx.mA / 1000 * tl, `receiver on, ${rx.mA} mA`]);
     const tawake = tc + tir + tl + 0.02;
     steps.push(['Controller awake', tawake, V * M.run / 1000 * tawake, `${M.run} mA`]);
     const hap = state.hap === 'lra', Phap = 2.5 * 0.317 / 0.9, th = hap ? num('t_hap') / 1000 : 0, Ehap = Phap * th;   // the LRA at its rated 2.5 Vrms and 317 mA, through a bridge
-    const Esend = steps.reduce((a, s) => a + s[2], 0), Eclick = Esend * num('retry') + Ehap;
-    const Pst = (num('i_stby') + S.leak) * 1e-6 * V / (boost ? 0.8 : 1);
+    const sends = useCoil && C.us && !useIR ? 3 : num('retry');                           // nothing answers ultrasound alone, so every message goes three times
+    const Esend = steps.reduce((a, s) => a + s[2], 0), Eclick = Esend * sends + Ehap;
+    const offsw = $('offsw').checked, istby = offsw ? 0.05 : num('i_stby');              // the button switches the supply: only leakage is left
+    const Pst = (istby + S.leak) * 1e-6 * V / (boost ? 0.8 : 1);
     const clicks = Eclick ? E / Eclick : 0;
     const days = E / (num('clicks_day') * Eclick + 86400 * Pst);
     const asleep = E / Pst;                                                              // s
@@ -358,7 +370,7 @@ h3 { margin-top: 12px; }
     const cost = price(sid) + sup.reduce((a, k) => a + price(k[0]), 0);
     const dead = !boost && (vlow >= vfull || (!S.F && vmcu > S.vnom - 0.15));
     const Ipk = Math.max(useCoil ? Icoil : 0, hap ? Phap / V : 0) + M.run / 1000;       // the most the rail is asked for
-    return { sid, S, M, C, Rd, useCoil, useIR, boost, cell, rechg, needAdc, vmcu, over, vfull, reg, vlow, E, V, Rcoil, Icoil, Psup, Pcoil, K, sat, reach, steps, Esend, Eclick, hap, Phap, th, Ehap, Pst, clicks, days, asleep, tchg, Ichg, Rchg, Wchg: Ichg * Ichg * Rchg, Ipk, topup, sup, cost, dead, rx };
+    return { sid, S, M, C, Rd, useCoil, useIR, boost, cell, rechg, needAdc, vmcu, over, vfull, reg, vlow, E, V, Rcoil, Icoil, Psup, Pcoil, K, sat, reach, steps, Esend, Eclick, sends, offsw, istby, hap, Phap, th, Ehap, Pst, clicks, days, asleep, tchg, Ichg, Rchg, Wchg: Ichg * Ichg * Rchg, Ipk, topup, sup, cost, dead, rx };
   }
 
   // ---- a proposed circuit: rows of plates joined by labelled wires ----
@@ -420,11 +432,11 @@ h3 { margin-top: 12px; }
     $('c_power').innerHTML = chain(rows); $('c_power_txt').textContent = txt;
     // coil
     if (r.useCoil) {
-      const coil = B(P[state.coil].n.split(',')[0], `${r.Rcoil.toFixed(0)} Ω, ±${(r.Icoil * 1000).toFixed(0)} mA`, 1);
-      rows = state.drv === 'bridge' ? [[B(mcu, 'two pins: A, B'), L('IN1, IN2'), B('H-bridge IC', 'sleeps at nA'), L('OUT1, OUT2'), coil]]
+      const coil = B(P[state.coil].n.split(',')[0], r.C.us ? '76 / 80 kHz, about 200 pF' : `${r.Rcoil.toFixed(0)} Ω, ±${(r.Icoil * 1000).toFixed(0)} mA`, 1);
+      rows = r.C.us ? [[B(mcu, 'timer pin and its complement'), L('2 × 220 Ω'), coil], [B('MEMS microphone', 'under a hole in the top board'), L('3.072 MHz clock, data'), B('CH32H417', 'SPI + DMA, two tone filters')]] : state.drv === 'bridge' ? [[B(mcu, 'two pins: A, B'), L('IN1, IN2'), B('H-bridge IC', 'sleeps at nA'), L('OUT1, OUT2'), coil]]
         : [[B(mcu, 'pins A1 + A2 tied'), L(''), coil, L(''), B(mcu, 'pins B1 + B2 tied')]];
       $('c_coil').innerHTML = chain(rows);
-      $('c_coil_txt').textContent = r.C.move ? MAGTXT[state.magmode] : `A high / B low is one polarity, the reverse the other, both low is off. ${C_note(r)} K ≈ ${r.K.toFixed(0)} mT·mm³` + (r.sat ? ', held there by the core saturating' : '') + '. Slow the edges with a capacitor across the coil so the wiring next to it sees no fast step.';
+      $('c_coil_txt').textContent = r.C.us ? USTXT : r.C.move ? MAGTXT[state.magmode] : `A high / B low is one polarity, the reverse the other, both low is off. ${C_note(r)} K ≈ ${r.K.toFixed(0)} mT·mm³` + (r.sat ? ', held there by the core saturating' : '') + '. Slow the edges with a capacitor across the coil so the wiring next to it sees no fast step.';
     } else { $('c_coil').innerHTML = ''; $('c_coil_txt').textContent = 'No coil in this build: clicks go by IR only, and only in sight of a receiver.'; }
     // IR
     if (r.useIR) {
@@ -452,11 +464,11 @@ h3 { margin-top: 12px; }
   function partRows(r) {
     const rows = [], add = (id, qty, note) => { if (qty > 0) rows.push([id, qty, note]); };
     add(state.mcu, 1, MCU[state.mcu].txt);
-    if (r.useCoil) { add(state.coil, 1, r.C.move ? `${{ slide: 'the magnet slides ±' + num('d_mag') + ' mm', tilt: 'the magnet tilts ±' + num('a_mag') + '°', flip: 'the magnet flips end for end' }[state.magmode]}; ${(r.Psup * 1000).toFixed(0)} mW assumed` : `K ≈ ${r.K.toFixed(0)} at ${(r.Pcoil * 1000).toFixed(0)} mW in the coil`); if (state.drv === 'bridge') add('bridge', 1, ''); }
+    if (r.useCoil) { add(state.coil, 1, r.C.us ? 'a timer pin and its complement, 76 and 80 kHz, through 220 Ω each' : r.C.move ? `${{ slide: 'the magnet slides ±' + num('d_mag') + ' mm', tilt: 'the magnet tilts ±' + num('a_mag') + '°', flip: 'the magnet flips end for end' }[state.magmode]}; ${(r.Psup * 1000).toFixed(0)} mW assumed` : `K ≈ ${r.K.toFixed(0)} at ${(r.Pcoil * 1000).toFixed(0)} mW in the coil`); if (state.drv === 'bridge' && !r.C.us) add('bridge', 1, ''); }
     if (r.useIR) { add('irled', 1, ''); if (num('ir_ma') > 20) add('npn', 1, ''); add(r.rx.pid, 1, ''); }
     add(r.sid, 1, `${r.S.size} mm, ${sig(r.E, 0)} J usable`);
     r.sup.forEach(([k, n]) => add(k, 1, n));
-    add('btn', num('n_btn'), ''); if ($('sled').checked) add('sled', 1, '');
+    add('btn', num('n_btn'), ''); if (r.offsw) add('latch', 1, ''); if ($('sled').checked) add('sled', 1, '');
     if (r.hap) { add('lra', 1, '170 Hz, 2.75 G, 317 mA at 2.5 V rms'); add('bridge', 1, 'a second one, for the LRA'); }
     add('tip', 1, ''); add('pass', 1, ''); add('pcb', 1, ''); add('hous_' + state.hous, 1, ''); add('asm', 1, '');
     return rows;
@@ -464,6 +476,7 @@ h3 { margin-top: 12px; }
   function boardRows(r) {
     const rows = [];
     if (r.useIR) { rows.push(['irmod', num('n_rx_b'), 'two sides of the frame']); rows.push(['irled', num('n_led_b'), 'the answer']); rows.push(['npn', 1, '']); }
+    if (r.useCoil && r.C.us) rows.push(['usmic', 1, 'one is enough: the probe\'s code says whose click it is']);
     rows.push(['pogo', 2 + r.M.swd, r.M.swd > 1 ? '5 V, SWDIO, SWCLK, GND' : '5 V, SWIO, GND']); rows.push(['dockpwr', 1, '']);
     return rows;
   }
@@ -480,28 +493,30 @@ h3 { margin-top: 12px; }
     persist();
     $('coil_txt').textContent = COIL[state.coil].txt; $('mcu_txt').textContent = MCU[state.mcu].txt;
     const probe = table('parts', partRows(r), 'Probe, built');
-    const board = table('board', boardRows(r), 'Added to the main board', r.useCoil ? '<tr><td>Coil link: the magnetometer array</td><td class="n">0</td><td class="n"></td><td class="n">$0.00</td><td>read at 1 kHz while a click is expected; about 7.5 mA a sensor then</td></tr>' : '');
+    const board = table('board', boardRows(r), 'Added to the main board', r.useCoil && !r.C.us ? '<tr><td>Coil link: the magnetometer array</td><td class="n">0</td><td class="n"></td><td class="n">$0.00</td><td>read at 1 kHz while a click is expected; about 7.5 mA a sensor then</td></tr>' : '');
     const width = Math.max(r.S.w, r.useCoil ? r.C.w : 0, r.useIR ? r.rx.w : 0, 4, r.M.pk + 1, r.hap ? 10 : 0) + 2;
     const tile = (k, v, d, bad) => `<div class="tile${bad ? ' bad' : ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
     $('tiles').innerHTML = tile('Probe, built', money(probe), 'parts, PCB, housing, assembly')
-      + tile('Main board gains', money(board), r.useIR ? 'IR parts and dock contacts' : 'dock contacts only')
+      + tile('Main board gains', money(board), (r.useCoil && r.C.us ? 'one microphone, ' : '') + (r.useIR ? 'IR parts and dock contacts' : 'dock contacts only'))
       + tile('A charge lasts', r.dead ? 'nothing' : dur(r.days * 86400), `at ${num('clicks_day')} clicks a day; ${count(r.clicks)} clicks in all`, r.dead || r.days < 1)
       + tile('Full charge in the dock', r.tchg != null ? dur(r.tchg) : 'none', r.tchg != null ? `${(r.Ichg * 1000).toFixed(0)} mA; 100 clicks back in ${dur(r.topup)}` : r.S.chem === 'nimh' ? 'no charge circuit: the cell goes in a charger' : r.rechg ? 'an alkaline is left alone: swap it' : 'swap the cell')
-      + tile('Coil reach', r.reach ? `${(r.reach[0] / 10).toFixed(r.reach[0] < 100 ? 1 : 0)}–${(r.reach[1] / 10).toFixed(r.reach[0] < 100 ? 1 : 0)} cm` : 'none', r.reach ? (r.C.move ? (state.magmode === 'slide' ? `like a coil of K ≈ ${r.K.toFixed(0)} at 30 mm, and less further out` : `the magnet is the carrier: like a coil of K ≈ ${r.K.toFixed(0)}`) : `K ≈ ${r.K.toFixed(0)}; the bench magnet is 1900`) : 'IR only: line of sight')
+      + tile('Coil reach', r.reach ? r.C.us ? 'about 1 m' : `${(r.reach[0] / 10).toFixed(r.reach[0] < 100 ? 1 : 0)}–${(r.reach[1] / 10).toFixed(r.reach[0] < 100 ? 1 : 0)} cm` : 'none', r.reach ? (r.C.us ? 'set by the drive level: one pin or two' : r.C.move ? (state.magmode === 'slide' ? `like a coil of K ≈ ${r.K.toFixed(0)} at 30 mm, and less further out` : `the magnet is the carrier: like a coil of K ≈ ${r.K.toFixed(0)}`) : `K ≈ ${r.K.toFixed(0)}; the bench magnet is 1900`) : 'IR only: line of sight')
       + tile('Body width', width.toFixed(0) + ' mm', width > 7.62 ? 'wider than the 7.62 mm dock strip' : 'inside the 7.62 mm dock strip', false)
-      + tile('One click', mj(r.Eclick), `${(r.steps[r.steps.length - 1][1] * 1000).toFixed(0)} ms awake, × ${num('retry')} sends${r.hap ? ', + a tick' : ''}`);
+      + tile('One click', mj(r.Eclick), `${(r.steps[r.steps.length - 1][1] * 1000).toFixed(0)} ms awake, × ${r.sends} sends${r.hap ? ', + a tick' : ''}`);
     const chips = [];
     if (r.dead) chips.push(['bad', `<b>${P[state.mcu].n}</b> cannot run from this store: it needs ${r.vmcu} V and the store ${r.S.F ? 'is full at ' + r.vfull : 'sits near ' + r.S.vnom} V`]);
     if (r.over && r.S.F && !r.dead) chips.push(['', `charged to <b>${r.vfull} V</b>, this controller's limit, not ${r.S.vmax} V: ${(100 * (1 - (r.vfull * r.vfull - r.vlow * r.vlow) / (r.S.vmax * r.S.vmax - r.vlow * r.vlow))).toFixed(0)} % of the store goes unused`]);
     if (r.reg) chips.push(['', `<b>${r.S.vmax} V</b> full is over this controller's ${r.M.vmax} V: a regulator goes in front of it`]);
     if (r.needAdc && r.M.vadc > r.M.vmin && !r.boost) chips.push(['', `this part's ADC stops at <b>${r.M.vadc} V</b>: with a photodiode receiver the store is used down to there, not ${r.M.vmin} V`]);
-    if (!r.useIR) chips.push(['bad', 'no IR: <b>no acknowledgement</b>, so no resend']);
+    if (!r.useIR) chips.push(r.useCoil && r.C.us ? ['', 'no IR: nothing answers, so every message goes <b>three times</b>'] : ['bad', 'no IR: <b>no acknowledgement</b>, so no resend']);
     if (!r.useCoil) chips.push(['', 'IR only: a click needs a <b>line of sight</b> or a reflection']);
     if (r.useCoil && r.C.move) { const mm = state.magmode, a = num('a_mag') * Math.PI / 180;
       if (mm !== 'tilt' && num('t_coil') < 200) chips.push(['', mm === 'flip' ? 'a flip takes about 20 ms: <b>allow about 260 ms</b> for a 13-flip code' : 'a magnet on a spring keys at tens of symbols a second: <b>allow about 250 ms</b> for a message']);
       if (mm === 'slide') chips.push(['', 'sliding the magnet cannot reach far: its signal falls with the <b>fourth power</b> of distance']);
       if (mm === 'tilt') chips.push(['', `the tracker's steady field drops by <b>${(100 * (1 - J0(a))).toFixed(0)} %</b> while it sends, and the board has to sample well above the resonance`]);
       if (mm === 'flip') chips.push(['', 'a flip turns the tracker\'s dipole over: the fit has to take <b>either sign</b>']); }
+    if (r.useCoil && r.C.us) { chips.push(['', '<b>76 and 80 kHz</b>: above dogs (45 kHz); a cat hears it within about 20 cm, pet rodents from further']); chips.push(['', 'the next desk hears it too: each probe sends <b>its own code</b>, learned in the dock']); }
+    if (!r.offsw && r.Pst * 86400 > num('clicks_day') * r.Eclick) chips.push(['', 'asleep costs more than clicking: <b>let the button switch the supply</b>']);
     if (r.sat) chips.push(['bad', `the core <b>saturates</b> at ${r.C.sat} mW: more power buys nothing`]);
     if (state.drv === 'gpio' && r.useCoil) chips.push(['', `the pins waste <b>${(100 * (1 - r.Pcoil / r.Psup)).toFixed(0)} %</b> of the coil power`]);
     if (state.irrx === 'diode' && !r.M.opa && r.useIR) chips.push(['bad', 'a bare photodiode needs an <b>op-amp</b>, and this controller has none']);
@@ -522,9 +537,9 @@ h3 { margin-top: 12px; }
         + `<td class="n ${dcls}">${m.dead ? 'will not run' : dur(m.days * 86400)}</td><td class="n">${m.dead ? '' : dur(m.asleep)}</td><td class="n">${m.tchg != null ? dur(m.tchg) : m.S.chem === 'nimh' ? 'in a charger' : 'new cell'}</td><td class="n">${money(m.cost)}</td><td>${m.S.can}</td></tr>`; }).join('');
     // one click
     $('click').tBodies[0].innerHTML = r.steps.map(s => `<tr><td>${s[0]}</td><td class="n">${(s[1] * 1000).toFixed(0)} ms</td><td class="n">${mj(s[2])}</td><td>${s[3]}</td></tr>`).join('')
-      + `<tr class="total"><td>One send</td><td></td><td class="n">${mj(r.Esend)}</td><td>× ${num('retry')} sends a click = ${mj(r.Esend * num('retry'))}</td></tr>`
+      + `<tr class="total"><td>One send</td><td></td><td class="n">${mj(r.Esend)}</td><td>× ${r.sends} sends a click = ${mj(r.Esend * r.sends)}${r.useCoil && r.C.us && !r.useIR ? '; nothing answers, so each goes three times' : ''}</td></tr>`
       + (r.hap ? `<tr><td>Haptic tick</td><td class="n">${(r.th * 1000).toFixed(0)} ms</td><td class="n">${mj(r.Ehap)}</td><td>once a click, when the answer arrives: ${(r.Phap * 1000).toFixed(0)} mW; one click in all = ${mj(r.Eclick)}</td></tr>` : '')
-      + `<tr><td>Asleep</td><td class="n">a day</td><td class="n">${mj(r.Pst * 86400)}</td><td>${num('i_stby')} µA + ${r.S.leak} µA of the store's own leakage, at ${r.V.toFixed(1)} V</td></tr>`;
+      + `<tr><td>Asleep</td><td class="n">a day</td><td class="n">${mj(r.Pst * 86400)}</td><td>${r.offsw ? 'switched off between clicks: ' : ''}${r.istby} µA + ${r.S.leak} µA of the store's own leakage, at ${r.V.toFixed(1)} V</td></tr>`;
     circuits(r);
   }
 
