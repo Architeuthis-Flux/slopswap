@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A11e 2026-11-28. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A12 2026-11-28. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 12.6 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -409,6 +409,307 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A12: humps that move, and the board flipped left to right</h2>
+<p>Asked for (2026-11-28): options to move the "humps" around (the one near the USB port and the one at the top left), and
+an option to flip the design left to right so the probe's holder is on the right, choosing which parts go with it: the
+USB socket stays right, the click wheel stays left, the expansion port and the extender flip.</p>
+<h3>Humps</h3>
+<p>A hump is a stretch of the outline that stands out of an edge's own line. It is found in the outline, not kept beside
+it, so it is still listed after its vertices have been dragged, and a design with vertices added by hand has its humps
+found the same way. The outline is read as three outer edges: the top (top-left corner to top-right corner), and the
+left and right sides (from the top corner down to the lowest vertex on that side's grid plane). A side's line is its
+grid plane; the top edge's line is its level nearest the breadboard. The default outline has three:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Hump</th>
+<th>Where</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the raised top edge by the USB socket and the port</td>
+<td>from the step at x 44.2 to the top-right corner</td>
+<td>1.7 up</td>
+</tr>
+<tr>
+<td>the block at the top of the strip, where the click wheel is</td>
+<td>from the top-left corner down to y 1.58</td>
+<td>3.22 out</td>
+</tr>
+<tr>
+<td>the bump on the strip</td>
+<td>y 28 to 44.29</td>
+<td>0.5 out</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Humps</strong>, in the Design panel under Outline, has for each one: From and To (an end that is the edge's corner is named,
+not editable), how far it stands out, two arrows that move it 1.27 mm along its edge, <strong>To the other end</strong> (mirrored
+along its edge; the edge's own corners keep their shapes), <strong>To the left / right side</strong> (a side hump, at the same
+height on the other side) and <strong>Remove</strong>. <strong>Add a hump on</strong> the top edge, the left side or the right side puts a
+1.5 mm one in the middle of the longest clear stretch. A change that does not fit (it would run past the next corner,
+or another hump is in the way) is refused and the page says why; nothing is changed.</p>
+<ul>
+<li>A hump that takes in a corner takes the corner out with it: the block's top end is the top-left corner itself.</li>
+<li>Sent to a side that is shorter, a block's lower end is pulled up to clear that side's bottom corner, its slope kept.
+  The right side as drawn ends at the breadboard's corner (y 0), so the block lands there ending at y -2.81, not 1.58.</li>
+<li>Parts do not move with a hump.</li>
+<li>The same operations in code: <code>Geo.ops.humps(P)</code>, <code>humpSet</code>, <code>humpOtherEnd</code>, <code>humpOtherSide</code>, <code>humpRemove</code>, <code>humpAdd</code>.</li>
+</ul>
+<h3>Humps that overlap merge (added to A12 the same morning)</h3>
+<p>Asked for the same morning: "allow the humps to merge if i move them so they overlap". A hump that is moved (its arrows,
+its From or To, To the other end, To the other side) is taken off its edge, changed and laid back on, and what comes out
+is the upper outline of the two together: the higher of the two wherever they overlap. Until now a move that reached
+another hump was refused.</p>
+<ul>
+<li>Different heights: one hump with a step in it. Where a flank of one crosses the other there is a new rounded vertex,
+  its radius taken from the nearest vertex that went under (0.8 mm if none is near, 1.5 at most).</li>
+<li>The same height: one flat top; the step and the vertices between them are gone.</li>
+<li>Just touching: still two humps, sharing the one vertex on the edge's line.</li>
+<li>A hump still may not run into the shape of a corner it is not part of, or off the end of its edge: those are refused
+  as before, and the page says why.</li>
+<li>Merging is not undone by moving the hump back: the outline keeps no record of what it was made from. Undo takes it apart.</li>
+<li>A vertex of that edge that turned no corner (one added on a straight stretch) is dropped when its edge is rebuilt.</li>
+</ul>
+<p>The page says when a move has merged two humps. <code>humpSet</code> returns <code>{ ok, merged }</code>; <code>node tools/flipcheck.mjs</code> has the
+cases: the strip's bump slid up into the block, a new hump on the top edge slid into the raised stretch at 1.5 and at
+1.7 mm, lengthened into it, moved short of it, moved to touch it, and sent to the other end onto a hump standing there.</p>
+<p>Two cuts that overlap (a cut is a side hump with a negative Out) merge the same way, into one cut as deep as the deeper
+of the two. A hump and a cut cannot share a stretch of an edge: moving one onto the other is refused, and says so.</p>
+<h3>Flip left to right</h3>
+<p><strong>Flip left to right</strong> (Design panel, under 0.1 inch grid) mirrors the board about the breadboard's middle, x = 39.37.
+The breadboard stays where it is; the strip and the probe's dock go to the other side, and the extender, which stands
+against the side the strip is not on, goes to the first. <code>frame.side</code> records it (<code>left</code> as drawn, <code>right</code>), and the
+engine works with the strip on either side: grid planes, seam fill, the joint with the breadboard's chamfer, probe
+walls and dead-row lines. Everything on the extender's side (the waist cut for it, its socket, the press-in cutout, the
+extender and its checks) is worked out on the mirror image by the same code as before and mirrored back, so what is
+added there later needs no second version. What goes with the board is chosen in the list above the button:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>For</th>
+<th>Choices</th>
+<th>Starts as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>each part (<code>on_flip</code> on the part)</td>
+<td><strong>flips</strong>: to the mirror image of its place, turned to face the mirrored way. <strong>stays in its corner</strong>: keeps its side and its place measured from that side's top corner of the outline. <strong>stays put</strong>: not moved</td>
+<td>flips; a USB socket and a click wheel stay in their corners</td>
+</tr>
+<tr>
+<td>each hump</td>
+<td>flips, or <strong>stays on its side</strong>: a top hump has its steps where they were, a side hump is at the same height on the same side</td>
+<td>flips</td>
+</tr>
+<tr>
+<td>the two top corners' shapes (their chamfers)</td>
+<td>stay on their sides, or flip</td>
+<td>stay</td>
+</tr>
+<tr>
+<td>the magnetometers</td>
+<td>flip, or stay put</td>
+<td>flip</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A real part cannot be mirrored, so a part that flips is turned: about the axis its mouth lies on where the catalogue
+says where its mouth is (ports), otherwise about whichever axis its plan is more nearly symmetric on; the middle of its
+plan goes to the mirror image of where it was. The side socket comes out turned to 0 with its mouth in the left edge
+and its pin 1 at the top, and the extender's header the same, which is the pair turned half round, as it would be made.</p>
+<p>Flipping again with the same choices gives the design back (the exception: a block that had to be shortened to fit a
+shorter side stays shortened). Undo takes a flip back as it does anything else.</p>
+<p><strong>What the first flip of the default design gives</strong> (USB socket and click wheel in their corners, the rest flipped):</p>
+<ul>
+<li>Strip on the right: plane x 83.82, block out to 87.04, probe's dock at x 81.28. Unit pitch still 83.82, on the grid.</li>
+<li>Extender on the left, x -27.94 to 0, plugged into the side socket at (5.82, -15.9), mouth on the edge, pins fully in.
+  Its first column is on the unit's left grid plane (x 0), in the edge that bows into the breadboard's left waist: the
+  deeper waist of rev A11d is cut on whichever side the extender is on. The press-in joint of rev A11e mirrors too.</li>
+<li>USB socket at (81.2, -21.289), on the top-right corner's chamfer as before. Click wheel at (5.83, -22.999), 5.83 mm
+  from the top and left edges, which is its V5 place.</li>
+<li>M.2 socket at (22.74, -19.329); display at x 37.995 turned 270, its picture still centred on the breadboard.</li>
+<li><strong>Two clashes follow</strong>, both with the click wheel, because the block it lived in went right with the strip: with the
+  M.2 socket (7.96 mm² in plan over 2 mm of height) and with the side socket (2.4 mm² over 1.1 mm). The mid board is
+  in 4 pieces, one more than before. Nothing was moved to clear them.</li>
+<li>With every part flipped and the corners flipped too, each board is the mirror image of the original to within
+  hairlines (0.09 mm² in all, the widest a few µm): <code>node tools/flipcheck.mjs</code>.</li>
+</ul>
+<p>Calls made without asking:</p>
+<ul>
+<li>"Stays on the right / left" was read as staying in that side's top corner, not at the same x: the corner itself
+  moves 5.08 to 8.3 mm when the strip changes sides, and a USB socket has to be on the edge. <strong>Stays put</strong> is the other
+  reading and is in the list.</li>
+<li>The extender cannot be chosen separately: it is always on the side without the strip. The side socket is an
+  ordinary part and can be told to stay, in which case the checks say the extender's header does not meet it.</li>
+<li>Humps flip unless told to stay. The raised top edge goes with the M.2 socket, whose mouth is on it.</li>
+<li>The left strip's control is called Right strip when it is on the right; <code>grid.dead_rows_left</code> keeps its name.</li>
+</ul>
+<p>Not checked: the flipped files in KiCad (they pass <code>tools/verify.py</code>: Edge.Cuts closed on every board, both variants);
+the turn chosen for a library part that has no mouth and a plan that is its own mirror image both ways (it is turned
+about its own vertical axis, which is right for a button and may be wrong for a connector); the magnetometer tab's
+numbers on a design where the magnetometers were told to stay.</p>
+<h2>Rev A12b to A12g: the extender's own outline, its tab, its outer edge; the view cube; the panel regrouped</h2>
+<p>Added on 2026-11-28 beside rev A12 (the flip and the humps), without a change to <code>meta.rev</code>. Everything here is geometry in
+the model; nothing is built.</p>
+<p><strong>Fewer settings (A12b).</strong> Dead rows, where the rails start, the waist's depth and the "edge fills the waist" switch are no
+longer on the page: the waist is as deep as the column on the seam needs (<code>wig.waist_r</code> is a floor, not the setting), and a
+design that has those keys keeps them. The board thicknesses are a row in <em>Stack, bottom to top</em> (1.6 / 1.6, 0.8 / 0.8,
+0.8 / 1, 0.8 / 1.2). <em>Move it away</em> slides the extender out of its joint in the view only (down when it presses in from the
+back, sideways otherwise); it is also in the view bar.</p>
+<p><strong>The outline controls work on the extender (A12b).</strong> <em>Outline, Outline of: the extender</em> edits <code>extender.outline</code>, a vertex
+list in the unit's frame, seeded from the four vertices its columns and head give it (<code>R.extender.outline.src</code>). The
+breadboard part is always kept. Not while the board is flipped.</p>
+<p><strong>Dots, several at once, snapping (A12b).</strong> Dot size small / medium / large; shift-click a dot or its number to add it to the
+selection and drag the group; <em>snap</em> pulls a dragged vertex level or plumb with its neighbours inside 0.6 mm (Alt lets go).
+The arrow keys still move one vertex. The group drag and the snap were not exercised with a mouse in a browser here.</p>
+<p><strong>Humps on the extender, and humps that go in (A12c).</strong> <em>Humps of: the extender</em> runs the hump operations on a stand-in
+design whose outline is the extender's. <em>Out</em> takes a negative value on a side (not on the top edge, whose base line is its
+lowest level, and not on a corner hump): the hump is then a cut into the board.</p>
+<p><strong>The tab is outline (A12d).</strong> Whatever part of the extender's outline lies inside the unit's own outline is its tab
+(<code>R.extender.tab_in</code>), and the unit's bottom board is cut for it with 0.05 mm of clearance (<code>cutBy</code> gets <code>tab</code>). The press-in
+knob is eight ordinary vertices of the default outline in press mode, so it can be dragged; a hump drawn on the seam side
+makes its own cutout. The extender's plan, for the overlap check, is its board less the tab.</p>
+<p><strong>Corners and 45 degree humps (A12d).</strong> Two corner kinds beside the others: a 45 degree chamfer (one length) and a plain
+chamfer with two lengths. Each hump has a <em>45°</em> button that moves its feet so both flanks stand at 45 degrees; it is an
+action, not a state, so it is pressed again after <em>Out</em> changes.</p>
+<p><strong>Top board level with the breadboard's face (A12d).</strong> <code>stack_top: "face"</code> (the tick box at the top of <em>Stack, bottom to
+top</em>) puts the top board's top at the breadboard's face whatever the spaces are, so a space moves the mid board only.</p>
+<p><strong>The outer edge: innie or outie (A12e).</strong> <code>extender.outer</code>, <em>Its outer edge</em> under <em>Side port and extender</em>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>innie (<code>in</code>, the default)</th>
+<th>outie (<code>out</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the edge</td>
+<td>the unit's own side: the same corners and the same waist, 1.02 mm in</td>
+<td>the mirror image of the extender's seam edge: it bows 0.92 mm out</td>
+</tr>
+<tr>
+<td>last column</td>
+<td>one pitch inside the outer grid plane, a 0.5 mm wall beside it</td>
+<td>on the outer grid plane, its channel open on the outer side as the first one's is at the seam</td>
+</tr>
+<tr>
+<td>width for 11 columns</td>
+<td>27.94 mm (11 rows)</td>
+<td>25.40 mm (10 rows): the columns are counted the same, the body is one row narrower</td>
+</tr>
+<tr>
+<td>rails</td>
+<td>to the last column, as on the unit</td>
+<td>stop one hole short, as at the seam</td>
+</tr>
+<tr>
+<td>what stands against it</td>
+<td>a second extender, exactly as the first stands against the unit</td>
+<td>something with the unit's deep waist</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The waist is copied from the breadboard's side as it is (shell, board, and the deeper cut of the top board to the half-pitch
+line), moved to the extender's outer plane; the outie's edge is the seam's key mirrored about the middle of the extender,
+gaps included. An outline drawn out past an innie's edge keeps the board whole there (<code>checks.extender.outer.board_whole</code>);
+the shell still gets the waist. One column cannot be an outie and is drawn as an innie, with a note.
+<code>checks.extender.outer</code> has <code>kind</code>, <code>depth</code> and <code>wall</code> or <code>bow</code>, <code>land</code>, <code>face_land</code>, <code>fits</code>. <code>tools/extcheck.mjs</code> holds it to
+all of this (25 cases, both wig modes, flipped too).</p>
+<p>Not modelled: a unit whose own side is an outie (a 31st column on the unit); a socket on the extender's outer edge for a
+second extender to plug into; the shell's channels and holes under an outline that was redrawn.</p>
+<p><strong>Orthographic view and the view cube (A12f).</strong> <em>Projection</em> (View section, and the two buttons under the cube):
+perspective, or orthographic, which has no perspective, so parallel edges stay parallel and a length is drawn the same
+wherever it is. The orthographic camera stands where the perspective one would and shows a field as tall as the
+perspective view is at the point looked at (distance x tan of half the lens), so scrolling, pinching, the named views and
+the saved view work on the distance for both and changing over keeps the picture's size. A ray from the pointer starts
+4 m behind that camera, whose own plane can be inside the model when zoomed in. Kept with the view (<code>render.proj</code>).</p>
+<p>The cube in the corner of the 3D view turns with the camera: Top, Under, Front (the bottom edge), Back (the top edge),
+Left, Right. Each face is nine cells: the middle looks straight at that side, the rim from its edges (45 degrees) and its
+corners; a corner in the orthographic view is a true isometric. It turns about the point being looked at and keeps the
+distance, where the named views (Iso, Top, ...) back off to fit the whole unit; both now turn over a quarter of a second
+(at once with reduced motion). Straight down or up keeps the plan's x to the right. The cube is DOM, not WebGL: each face
+carries the whole rotation itself, because with the rotation on their box a browser could not tell which face was under
+the pointer in any view that saw the box edge on. It moves aside for a view strip docked at the top or the right.</p>
+<p><strong>The Design panel regrouped (A12g).</strong> Each setting was looked at for whether it changes the design or only what is
+drawn, and what it belongs with.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What moved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Breadboard</td>
+<td>gained <em>Fill notches in the one board</em> (it only exists for an integrated wig) from Outline</td>
+</tr>
+<tr>
+<td>0.1 inch grid</td>
+<td>the strip, the top band and the coupler; its four show switches went to Show</td>
+</tr>
+<tr>
+<td>Side port and extender</td>
+<td><em>Show the extender</em> is first; <em>Move it away</em> is gone from here (it is <em>Extender away</em> under View and in the strip)</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>lost <em>Fill notches</em> and <em>Spacer ring wall</em></td>
+</tr>
+<tr>
+<td>Stack, bottom to top</td>
+<td>gained <em>Spacer ring wall</em> (it is about the ring layers)</td>
+</tr>
+<tr>
+<td>Parts</td>
+<td>its two show switches went to Show</td>
+</tr>
+<tr>
+<td>Flip left to right</td>
+<td>moved below Probe dock, folded to start with: it is an action, not a setting</td>
+</tr>
+<tr>
+<td>Show (new)</td>
+<td>everything that only shows or hides: the next unit, the 1x40 header, the grid planes, the magnetometers, what is plugged in, buttons pressed, the shell, the pocket envelopes</td>
+</tr>
+<tr>
+<td>View</td>
+<td>the camera and how it is drawn: drawn as, explode, extender away, opacity, edges, projection, lens, scrolling, turning, the section cut, the PNG</td>
+</tr>
+<tr>
+<td>Lighting and backdrop (new)</td>
+<td>the backdrop, the bench, the lights, shadows and exposure, from View; folded to start with</td>
+</tr>
+<tr>
+<td>Look</td>
+<td>gained the board and shell surfaces and the printed part outlines from View</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The view controls are still one list (<code>viewItems</code>), each with its pin into the strip in the 3D view; a control's group (<code>g</code>:
+show, view, scene, look) says which section lists it. A strip chosen before this is given <em>Extender away</em> once.</p>
+<p>The small descriptions (<code>.secbody &gt; div.hint</code>) are folded to their first line, with a + before it; a click or Enter opens
+one, and which are open is kept with the view (<code>ui.hintOpen</code>). One that fits on a line, or that reports a problem, is left
+alone. <em>Layout, Descriptions</em> shows them all in full again. Dot size, snapping, the extender moved away and whose outline
+is being edited are now kept across a reload (they were not in the list of what is restored). <em>Saved designs, Copy setup</em>
+copies the design with the view settings, the layout and the camera as JSON, and <em>Open</em> takes one back.</p>
+<p><strong>The page (A12e).</strong> The verdicts in the top rail no longer move the page: their box takes the room left on its line and
+what does not fit is cut off (the whole text is the box's tooltip and is under Checks). The titles of the folding sections
+are in their section's colour and a size larger.</p>
 <h2>Rev A11e: pressing in from the back, upright sockets on the mid board, thin outer boards</h2>
 <p>Kevin, 2026-11-28: "there's also the option of using vertical headers with some cutout in the main V6 bottom board so
 the extension has vertical pins and presses in from the back, and the cutout's shape is tight enough that it holds",
@@ -1297,6 +1598,10 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 <tr>
 <td><code>tools/extcheck.mjs</code></td>
 <td>the socket in the right side and the extender (rev A11 to A11d): the two ports clear of each other, the column on the seam and the waist it needs, the three sockets for the side, on the grid, header against socket, no plan shared with the unit, nothing tied unless a design asks, the socket's length against the USB-C, what a saved design keeps</td>
+</tr>
+<tr>
+<td><code>tools/flipcheck.mjs</code></td>
+<td>the flip and the humps (rev A12): a flipped design resolves to the mirror image of the original, board by board, in both variants; flipped twice it is the original; parts that stay in their corners; every hump operation</td>
 </tr>
 <tr>
 <td><code>src/catalog.js</code></td>

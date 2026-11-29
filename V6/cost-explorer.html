@@ -97,7 +97,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
   <header class="bar"><span class="plate"><b>01</b> Options</span><span class="bar-note">what the unit is built from: every choice is kept in this browser</span></header>
   <div class="body">
     <h2>Build</h2>
-    <div class="row"><label>Your selections are kept in this browser<small>defaults = the 2026-10-31 baseline: TFT + touch, ROW-ISO fitted, buses unsplit (0R links), floated TP181 sense on the housekeeping mux, M.2 port with one isolated port chip, 18 × MMC5603NJ, 80 clips</small></label><button type="button" id="reset">Reset to baseline</button></div>
+    <div class="row"><label>Your selections are kept in this browser<small>defaults = the 2026-10-31 baseline with the display decided 2026-11-27: 2.2″ NV3006B bar, no touch (was TFT + touch), ROW-ISO fitted, buses unsplit (0R links), floated TP181 sense on the housekeeping mux, M.2 port with one isolated port chip, 18 × MMC5603NJ, 80 clips</small></label><button type="button" id="reset">Reset to baseline</button></div>
     <div class="row"><label>Volume<small>parts −5 % at 3k; tooling amortised over the run</small></label>
       <div class="seg" id="vol"><button aria-pressed="true" data-v="1000">1k</button><button data-v="3000">3k</button><button data-v="5000">5k</button></div></div>
     <div class="row"><label>Shell and probe housing</label>
@@ -108,11 +108,11 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
     <div class="row"><label>Tariff on landed cost<span class="est">est</span></label><input type="number" id="tariff" value="25" min="0" max="100" step="1"> %</div>
     <h2>Display</h2>
     <div class="row"><label>Panel<small>the bar panels are from the survey of 2026-11-24: table and links on the right</small></label>
-      <div class="seg" id="disp"><button data-v="amoled">1.47″ AMOLED</button><button aria-pressed="true" data-v="tft">1.47″ TFT</button><button data-v="bar22">2.2″ bar</button><button data-v="bar279">2.79″ bar</button><button data-v="bar165">1.65″ bar</button><button data-v="bar225">2.25″ bar</button><button data-v="none">None</button></div></div>
+      <div class="seg" id="disp"><button data-v="amoled">1.47″ AMOLED</button><button data-v="tft">1.47″ TFT</button><button aria-pressed="true" data-v="bar22">2.2″ bar</button><button data-v="bar279">2.79″ bar</button><button data-v="bar165">1.65″ bar</button><button data-v="bar225">2.25″ bar</button><button data-v="none">None</button></div></div>
     <div class="row"><label>AMOLED GLO147 + OK-118 socket<small>sample price in the BOM</small></label><input type="number" id="p_amoled" value="8.49" step="0.1"> $</div>
     <div class="row"><label>TFT QHS147TP module, no touch<span class="est">est</span><small>your budget was $1–3; 172×320 ST7789P3</small></label><input type="number" id="p_tft" value="2.60" step="0.1"> $</div>
     <div class="row"><label>Bar panel<span class="est">est</span><small id="bar_txt">filled in when a bar panel is chosen; none of the four has a 1k quote yet</small></label><input type="number" id="p_bar" value="2.39" step="0.05"> $</div>
-    <div class="row"><label><input type="checkbox" id="ctp" checked> Capacitive touch (CST816D)<span class="est">est</span><small>adder on the 1.47″ TFT module; nav stick can then go</small></label><input type="number" id="p_ctp" value="1.00" step="0.1"> $</div>
+    <div class="row"><label><input type="checkbox" id="ctp"> Capacitive touch (CST816D)<span class="est">est</span><small>adder on the 1.47″ TFT module; nav stick can then go</small></label><input type="number" id="p_ctp" value="1.00" step="0.1"> $</div>
     <div class="row"><label>Window and cover<small>how the display meets the top board</small></label>
       <select id="win">
         <option value="open" selected>Module up through the top board (as drawn; dead border shows)</option>
@@ -271,7 +271,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
   const CLIP_TOOL = 2686, PCBS = 9.00, BOX = 1.00, TEST = 0.50, CABLE_PINK = 2.88, CABLE_GENERIC = 0.80, FREIGHT = 1.00;
 
   const $ = id => document.getElementById(id);
-  const state = { vol: 1000, shell: 'sls', labour: 'block', disp: 'tft', iso: 'fit', adcroute: 'mux', plink: 'stick' };
+  const state = { vol: 1000, shell: 'sls', labour: 'block', disp: 'bar22', iso: 'fit', adcroute: 'mux', plink: 'stick' };
   document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
@@ -497,7 +497,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
     ['2.86″ bar (ER-TFT2.86-1)', '376 × 960', 'ST7701S; RGB + SPI', 'about 28 × 69 viewing area', '$9.96 @100', 'RGB: fixed 60', '60, 705 kB frame buffer', [['EastRising', BD + 'bar-type-2-86-inch-376x960-ips-tft-lcd-display-spi-rgb-interface']]],
     ['1.91″ AMOLED strip', '240 × 536', 'RM67162; QSPI or MIPI', '— / 22.40 × 51.42', '$17.85 one (Gesight)', '78 @QSPI 40 MHz', '48–58', [['Gesight', 'https://gesight.com/product/1-91-inch-240x536-amoled-smart-phone-display'], ['Panox', 'https://panoxdisplay.com/amoled/1-91-amoled-display-240x536.html']]],
     ['3.4″ bar with in-cell touch (TTH034BVT-02CG): too long at 91.8 mm, listed as the QSPI yardstick', '180 × 640', 'AXS15231; QSPI / SPI / MIPI', '27.72 × 91.83 × 2.73 / 23.22 × 82.56', '$11.50–18.50', '87 @QSPI 40 MHz', '53–60', [['Tailor Pixels', 'https://tailorpixels.com/?p=25179']]],
-    ['1.47″ TFT (baseline, for comparison)', '172 × 320', 'ST7789P3; 4-wire SPI', '19.75 × 36.86 / 17.65 × 32.83', '$1.69 @1k without touch (Shineworld quote)', '57 @50 MHz', '35–42', []],
+    ['1.47″ TFT (the default until 2026-11-29, for comparison)', '172 × 320', 'ST7789P3; 4-wire SPI', '19.75 × 36.86 / 17.65 × 32.83', '$1.69 @1k without touch (Shineworld quote)', '57 @50 MHz', '35–42', []],
   ];
   $('disptable').tBodies[0].innerHTML = DISPT.map(d => `<tr><td><b>${d[0]}</b></td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td><td class="n" style="white-space:normal">${d[5]}</td><td class="n" style="white-space:normal">${d[6]}</td><td>${d[7].map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ') || '—'}</td></tr>`).join('');
   const link = (u, t) => /^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : (u || '—');
