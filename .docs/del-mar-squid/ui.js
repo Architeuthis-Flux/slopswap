@@ -53,8 +53,11 @@ var PRESETS=[
  {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year.',p:{pC:100,pL:100}},
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
  {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}},
- {n:'Byrne model (Worst Case)',g:'ends',p:{good:70000,pC:100,pL:100,mildShare:0,szC:.5,szP:15,szM:40,szR:60,szL:.5,szS:30,or27:0,or28:0}},
- {n:'Best Case',g:'ends',p:{good:118000,pC:0,pL:0,mildShare:100,szC:15,szP:70,szM:100,szR:112,szL:20,szS:100,or27:6000,or28:6000}}
+ /* the two ends are the worst and the best the record shows, each number from a real year, not the ends of the sliders */
+ {n:'Byrne model (Worst Case)',g:'ends',t:'The two worst years on record, back to back: 1998’s catch in 2027 (3.2% of a good year) and 1984’s in 2028 (2.7%). A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Nothing from Oregon, as in 2017 and 2023.',
+  p:{good:99000,pC:100,pL:100,szC:3.2,szL:2.7,or27:0,or28:0}},
+ {n:'Best Case',g:'ends',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
+  p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}}
 ];
 var outs={},inputs={};
 (function build(){

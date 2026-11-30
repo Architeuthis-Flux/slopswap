@@ -102,6 +102,15 @@ ok(link('rock crab', -1, y => y <= 2004)[0] === -0.22 && link('rock crab', -1, y
 ok(X.regs.every(g => g.y >= 1981 && g.y <= 2025 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
 ok(D.nshare.find(r => r.y === 2014).v === 56 && D.nshare.find(r => r.y === 2020).v === 81 && D.nshare.at(-1).est, 'north share');
 ok(D.pdo_peak.find(p => p.y === 2024).v === -1.52 && D.pdo_peak.filter(p => !p.now && p.v < -0.5).length === 1, 'PDO: 2024 the only cool one');
+// the two end presets rest on real years: the sizes, the good-year band and Oregon's range
+const strongY = new Set(D.episodes.filter(e => e.peak >= 1.5).map(e => e.y1)), ordinary = D.annual.filter(a => a.y >= 2005 && a.y <= 2025 && !strongY.has(a.y)).map(a => a.t).sort((p, q) => p - q);
+const pctl = p => { const i = (ordinary.length - 1) * p, f = Math.floor(i); return ordinary[f] + (i - f) * ((ordinary[f + 1] ?? ordinary[f]) - ordinary[f]); };
+ok(ordinary.length === 18, 'eighteen ordinary years since 2005'); near(pctl(.8), X.cap_now, 0.001, 'good year is the 80th percentile');
+near(pctl(.75), 99000, 0.005, 'top quarter ' + pctl(.75)); near(pctl(.9), 115000, 0.005, 'top tenth ' + pctl(.9));
+ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 59.8 && ev[2024].s2 === 82.4, 'record sizes behind the end presets');
+const ore = Object.fromEntries(D.oregon.map(o => [o.y, o.t])); ok(ore[2016] === 1389 && ore[2020] === 5149 && ore[2017] === 0 && ore[2023] === 0 && Math.max(...D.oregon.map(o => o.t)) === 5149, 'Oregon range');
+const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 100, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 60 });
+near(worst.y27.p50, 3168, 0.01, 'worst 2027'); near(worst.y28.p50, 2673, 0.01, 'worst 2028'); near(best.y27.p50, 69000, 0.01, 'best 2027'); near(best.y28.p50, 97750, 0.01, 'best 2028');
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
