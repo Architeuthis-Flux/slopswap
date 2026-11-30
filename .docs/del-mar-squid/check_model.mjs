@@ -223,6 +223,9 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   near(wt * sc.w83.share.MON, 1100, 0.05, 'Monterey'); near(wt * sc.w83.share.SF, 700, 0.06, 'San Francisco'); near(wt * sc.w83.share.OR, 700, 0.06, 'Oregon');
   near(pt * sc.p16.north, 15800, 0.01, 'north in a 2016 pattern'); near(pt * sc.p16.share.MON, 7600, 0.02, 'Monterey 2016'); near(pt * sc.p16.share.SF, 6100, 0.02, 'San Francisco 2016'); near(pt * sc.p16.share.OR, 1400, 0.02, 'Oregon 2016');
   const ty = M.run(M.DEF).types; ok(ty.poor > 0.22 && ty.poor < 0.28, 'a poor year: about one chance in four ' + ty.poor.toFixed(2)); }
+// the moon: the short note in panel 10
+{ const MO = D.moon; ok(Math.round(MO.age_oct1[0] * 100) === 3 && MO.age_oct1[1] > 0.3 && Math.round(MO.nodal[0] * 100) === 8 && MO.nodal[1] > 0.03 && MO.nodal[1] < 0.07, 'moon: alignment and tilt');
+  ok(MO.newmoons.n5 === 10 && MO.newmoons.med5 === 85 && MO.newmoons.med4 === 69 && Math.round(MO.newmoons.p * 10) === 3 && MO.nino_nodal[1] > 0.5 && MO.nino_metonic[1] > 0.5 && MO.years.join() === '1955,2025', 'moon: new moons and El Ninos'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

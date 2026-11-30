@@ -59,3 +59,15 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
   (33.0–34.5° N, 118.0–120.5° W) and Monterey Bay (36.0–37.5° N, 121.75–123.25° W), every fifth day from September 1981 and every
   day from July 2026, re-based to each box's 1991–2020 monthly normal. To refresh, run `night/fetch_coast.sh <end date>`,
   then `night/coast.py`, then `build.py`.
+
+## 30 November 2026, later
+
+- **Prices are dollars a short ton** on the page (the model still holds dollars a pound; `SquidPage.set` reads a price over 10 as a ton).
+  Every dial has a pencil; panel 06 takes the reader's own price by season and boat count by season, stored in the browser only
+  (`localStorage`, key ending `-edits`).
+- **Boats over a tonnage** (panel 06) is an estimate: a lognormal spread with log-sd 0.95, set from published shares. See `boatRow` in `ui.js`.
+- **Other fisheries from 1955**: `night/other_long.py` (the CDFW long list on NOAA's ERDDAP for 1955-1980) -> `long/other_long.json`.
+- **Pacific maps**: `night/sstmaps.py` (NOAA ERSSTv5 from ERDDAP) -> `sst.js`, which must sit beside `index.html`. It is loaded on demand.
+- **Up the coast**: `night/areas.py` (PacFIN port groups to 2020, CDFW data explorer by port area for 2021-2025, read through a browser).
+- **The moon**: `night/moon.py`; no link found, one paragraph in panel 10.
+- **Ask Claude** reads the page's own `guide` part (panels and headings taken from the DOM), so new sections need no server change.

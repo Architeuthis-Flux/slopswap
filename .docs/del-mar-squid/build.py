@@ -56,6 +56,7 @@ d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next
               "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"],
               # night/coast.py: sea-surface temperature on the grounds (NOAA OISST v2.1), departures from the 1991-2020 normal
               "coast": nt["coast"], "coast_paths": nt["coast_paths"], "coast_mon": nt["coast_mon"], "coast_link": nt["coast_link"], "coast_through": nt["coast_through"]}
+d["moon"] = nt["moon"]       # night/moon.py: the catch against the lunar calendar
 # Up the coast (night/areas.py): landings by port area, and the coastline for the map
 d["areas"] = nt["areas"]; d["wcland"] = nt["westcoast_land"]
 # Pacific maps (night/sstmaps.py): box readings by month for each strong El Nino; the maps themselves are in sst.js, copied beside the page
