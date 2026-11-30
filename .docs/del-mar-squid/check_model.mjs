@@ -169,6 +169,9 @@ ok(r1(CMn.south[10]) === 4.1 && r1(CMn.south[11]) === 5.4 && r1(CMn.north[10]) =
   ok(q(s82, 15, 16) > q(s82, 5, 7) && r1(q(s82, 15, 17)) === 1.4, 'fall 1983 warmer than the winter before');
   ok(r1(q(s97, 15, 17)) === -0.9 && r1(q(CP[2015].south, 15, 17)) === 0.3 && r1(q(CP[2023].south, 15, 17)) === -0.5, 'fall of the year after');
   ok(ev[1998].s2 > 100 && Math.round(ev[2016].s2) === 65 && Math.round(ev[2024].s2) === 82, 'second years'); }
+{ const ww = NP.coast.filter(r => r.s_djf != null && r.s_djf >= 1);
+  ok(ww.map(r => r.y).join() === '1982,1997,2014,2015,2025' && ww.slice(0, 4).map(r => Math.round(r.nxt)).join() === '9,3,38,39' && r1(CO[2025].s_djf) === 1.7 && r1(CO[2023].s_djf) === 0.9 && Math.round(CO[2023].nxt) === 60, 'warm winters on the southern grounds');
+  near(100 * D.sofar.year / D.x.cap_now, 13, 0.05, '2026 so far as a share of a good year'); ok(r1(CMn.south[11]) >= 5, 'about 5 above normal in early November'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

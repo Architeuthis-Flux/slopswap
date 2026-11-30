@@ -57,5 +57,5 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
 - **The water on the grounds** (`night/coast.py`, drawn by `drawCoast`): NOAA OISST v2.1 daily sea-surface temperature from
   coastwatch.pfeg.noaa.gov ERDDAP (`ncdcOisst21Agg_LonPM180`, variable `anom`), averaged over the Channel Islands grounds
   (33.0–34.5° N, 118.0–120.5° W) and Monterey Bay (36.0–37.5° N, 121.75–123.25° W), every fifth day from September 1981 and every
-  day from July 2026, re-based to each box's 1991–2020 monthly normal. To refresh, re-run the two `curl` requests at the top of the
-  night notes with a later end date, then `night/coast.py`, then `build.py`.
+  day from July 2026, re-based to each box's 1991–2020 monthly normal. To refresh, run `night/fetch_coast.sh <end date>`,
+  then `night/coast.py`, then `build.py`.
