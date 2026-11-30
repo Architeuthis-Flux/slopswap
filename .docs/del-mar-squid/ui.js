@@ -23,17 +23,32 @@ function evName(y1){return (y1-1)+'–'+String(y1).slice(2);}
 var TLAB={t1:'by summer',t2:'fall or winter',t3:'not by winter'};
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-/* ---------- the dials: three */
-var DIALS=[
- {k:'good',label:'A good year for today’s fleet',min:70000,max:118000,step:1000,fmt:function(v){return tons(v)+' tons';},
-  hint:'Four in five ordinary years since 2005 came in under 105,700. 2025 landed 87,100; the season limit is 118,000.'},
- {k:'pC',label:'Chance 2027 is a wipe-out, like 1983 or 1998',min:0,max:100,step:1,fmt:function(v){return v+'%';},
-  hint:'The warm-water rule alone says close to 100%. The model holds back 30 points because the fleet came through 2016 and 2024 far better than the rule expected.'},
- {k:'pL',label:'Chance the water is still warm off California in 2028',min:0,max:100,step:1,fmt:function(v){return v+'%';},
-  hint:'This decides whether 2028 comes back. It stayed warm after 7 of the 20 strong El Niños since 1854: after 1 of 9 that turned to La Niña by summer, and after 6 of 11 that turned later or not at all.'}
+/* ---------- the dials, in groups; a size is a share of a good year and is shown in tons as well */
+function share(v){return pct(v)+' · '+tons(P.good*v/100)+' tons';}
+var GROUPS=[
+ {h:'The three big calls',items:[
+  {k:'good',label:'A good year for today’s fleet',min:70000,max:118000,step:1000,fmt:function(v){return tons(v)+' tons';},
+   hint:'Four in five ordinary years since 2005 came in under 105,700. 2025 landed 87,100; the season limit is 118,000.'},
+  {k:'pC',label:'Chance 2027 is a wipe-out, like 1983 or 1998',min:0,max:100,step:1,fmt:function(v){return v+'%';},
+   hint:'The warm-water rule alone says close to 100%. The model holds back 30 points because the fleet came through 2016 and 2024 far better than the rule expected.'},
+  {k:'pL',label:'Chance the water is still warm off California in 2028',min:0,max:100,step:1,fmt:function(v){return v+'%';},
+   hint:'This decides whether 2028 comes back. It stayed warm after 7 of the 20 strong El Niños since 1854: after 1 of 9 that turned to La Niña by summer, and after 6 of 11 that turned later or not at all.'}]},
+ {h:'2027: what lands',items:[
+  {k:'szC',label:'A wipe-out year lands',min:0.5,max:15,step:.1,fmt:share,hint:'1998 landed 3.2% of a good year and 1983 landed 8.8%, both with some winter catch from before the squid left.'},
+  {k:'mildShare',label:'If it is not a wipe-out: an ordinary year, not a poor one',min:0,max:100,step:1,fmt:function(v){return v+'%';},hint:'Ordinary is like 2024. Poor is like 1958, 1973 or 2016.'},
+  {k:'szP',label:'A poor year lands',min:15,max:70,step:1,fmt:share,hint:'1958 landed 43% of a good year, 1973 42%, 2016 39% and 1992 20%.'},
+  {k:'szM',label:'An ordinary year after an El Niño lands',min:40,max:100,step:1,fmt:share,hint:'2024 landed 60%.'}]},
+ {h:'2028: what comes back',items:[
+  {k:'szR',label:'After a wipe-out, if the ocean cools',min:60,max:112,step:1,fmt:share,hint:'1999 landed 103% of a good year.'},
+  {k:'szL',label:'After a wipe-out, if it stays warm',min:0.5,max:20,step:.1,fmt:share,hint:'1984 landed 2.7%.'},
+  {k:'szS',label:'After a poor year, if it stays warm',min:30,max:100,step:1,fmt:share,hint:'2017 landed 65% and 1993 landed 61%.'}]},
+ {h:'Oregon and price',items:[
+  {k:'or27',label:'Oregon 2027',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'2016 landed 1,400 tons, 2024 about 200 and 2025 about 650.'},
+  {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 tons in 2018.'},
+  {k:'price',label:'Dock price',min:0.3,max:1.2,step:.01,fmt:function(v){return '$'+v.toFixed(2)+' a pound';},hint:'The median was $0.60 a pound from 2020 to 2024 and $0.50 in 2025. It has usually been higher when squid were scarce.'}]}
 ];
 var PRESETS=[
- {n:'Model',p:{}},
+ {n:'Model',p:{pC:70,pL:40,mildShare:17}},
  {n:'1998 again',p:{pC:100,pL:0}},
  {n:'1983 again',p:{pC:100,pL:100}},
  {n:'2016 again',p:{pC:0,pL:100,mildShare:0}},
@@ -42,7 +57,7 @@ var PRESETS=[
 var outs={},inputs={};
 (function build(){
   var host=$('#dials');
-  DIALS.forEach(function(it){
+  GROUPS.forEach(function(gp){var hh=document.createElement('h3');hh.textContent=gp.h;host.appendChild(hh);gp.items.forEach(function(it){
     var w=document.createElement('div');w.className='dial',f=(M.DEF[it.k]-it.min)/(it.max-it.min);
     w.innerHTML='<div class="dl"><label for="d-'+it.k+'">'+it.label+'</label><output id="o-'+it.k+'"></output></div>'+
       '<div class="track"><input type="range" id="d-'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'">'+
@@ -51,11 +66,11 @@ var outs={},inputs={};
     var inp=w.querySelector('input'),out=w.querySelector('output');
     inputs[it.k]=inp;outs[it.k]=function(){out.textContent=it.fmt(P[it.k]);};
     inp.value=P[it.k];
-    inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);P.mildShare=M.DEF.mildShare;sync();});
-  });
+    inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);sync();});
+  });});
   var ph=$('#presets');
   PRESETS.forEach(function(pr){var b=document.createElement('button');b.textContent=pr.n;b.addEventListener('click',function(){
-    var g=P.good;P=fresh();P.good=g;for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
+    for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
   $('#reset').addEventListener('click',function(){P=fresh();sync();try{history.replaceState(null,'',location.pathname);}catch(e){}});
   $('#share').addEventListener('click',function(){
     var u=link(),done=function(){var c=$('#copied');c.hidden=false;setTimeout(function(){c.hidden=true;},2500);};
@@ -341,14 +356,17 @@ function render(){
   var mb=function(y){var b=y.under10,g=y.over50,m=Math.max(0,1-b-g);return '<span class="mbar"><i class="bad" style="flex:'+b+' 1 0"></i><i class="mid" style="flex:'+m+' 1 0"></i><i class="good" style="flex:'+g+' 1 0"></i></span>';};
   $('#mini').innerHTML='<span><em>California</em></span>'+[[2027,R.y27],[2028,R.y28]].map(function(a){
     return '<span data-tip="<b>'+a[0]+'</b><br>middle '+tons(a[1].p50)+' tons<br>8 in 10 between '+tons(a[1].p10)+' and '+tons(a[1].p90)+'<br>'+pc(a[1].under10)+' under 10,000, '+pc(a[1].over50)+' over 50,000"><em>'+a[0]+'</em><b>'+tons(a[1].p50)+'</b><small>'+tons(a[1].p10)+' to '+tons(a[1].p90)+'</small>'+mb(a[1])+'</span>';}).join('')+
-    '<span><em>Oregon</em><b>540 · 500</b></span>';
+    '<span><em>Oregon</em><b>'+tons(P.or27)+' · '+tons(P.or28)+'</b></span>';
   var o='';[[2027,R.y27],[2028,R.y28]].forEach(function(a){
     var b=a[1].under10,g=a[1].over50,m=Math.max(0,1-b-g),seg=function(c,v){return v<.005?'':'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=.08?pc(v):'')+'</i>';};
     o+='<div class="orow"><span>'+a[0]+'</span><div class="obar" data-tip="<b>'+a[0]+'</b><br>'+pc(b)+' under 10,000 tons<br>'+pc(m)+' between<br>'+pc(g)+' over 50,000">'+seg('bad',b)+seg('mid',m)+seg('good',g)+'</div></div>';});
   $('#odds').innerHTML=o;
   var two=R.y28.under10>.15&&R.y28.over50>.15;
-  $('#say').textContent='With these settings 2027 is a wipe-out '+pc(R.types.collapse)+' of the time, a poor year (around '+tons(P.good*M.SIZE.poor/100)+' tons) '+pc(R.types.poor)+', and an ordinary one '+pc(R.types.mild)+'. '+
+  $('#say').textContent='With these settings 2027 is a wipe-out '+pc(R.types.collapse)+' of the time, a poor year (around '+tons(P.good*P.szP/100)+' tons) '+pc(R.types.poor)+', and an ordinary one '+pc(R.types.mild)+'. '+
     (two?'2028 is close to one thing or the other: a second lost year ('+pc(R.y28.under10)+') or a catch back above 50,000 tons ('+pc(R.y28.over50)+'). The middle figure sits between the two and is the less useful number.':'2028 comes in above 50,000 tons '+pc(R.y28.over50)+' of the time and under 10,000 '+pc(R.y28.under10)+'.');
+  $('#ror').textContent=tons(P.or27)+' · '+tons(P.or28);
+  var usd=function(t){var d=t*2000*P.price;return d>=1e6?'$'+(d/1e6).toFixed(d>=2e7?0:1)+' million':'$'+Math.round(d/1e3)+',000';};
+  $('#val').textContent='Dock value at $'+P.price.toFixed(2)+' a pound, on the middle estimates: about '+usd(R.y27.p50)+' in 2027 and '+usd(R.y28.p50)+' in 2028 for California. Both states: about '+tons(R.y27.p50+P.or27)+' tons in 2027 and '+tons(R.y28.p50+P.or28)+' in 2028.';
   for(k in outs){outs[k]();if(parseFloat(inputs[k].value)!==P[k])inputs[k].value=P[k];}
   drawHist(R);drawDist(R);
 }

@@ -14,7 +14,8 @@ const near = (a, b, tol, m) => ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(
 // 1. weights add to one for many settings, no NaN, quantiles ordered
 let s = 12345; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 for (let i = 0; i < 4000; i++) {
-  const p = { good: 70000 + rnd() * 48000, pC: rnd() * 100, pL: rnd() * 100, mildShare: rnd() * 100 };
+  const p = { good: 70000 + rnd() * 48000, pC: rnd() * 100, pL: rnd() * 100, mildShare: rnd() * 100, szC: .5 + rnd() * 14.5, szP: 15 + rnd() * 55, szM: 40 + rnd() * 60,
+    szR: 60 + rnd() * 52, szL: .5 + rnd() * 19.5, szS: 30 + rnd() * 70, or27: 540, or28: 500, price: .6 };
   const r = M.run(p);
   const w27 = r.mix27.reduce((a, c) => a + c.w, 0), w28 = r.mix28.reduce((a, c) => a + c.w, 0);
   ok(Math.abs(w27 - 1) < 1e-9 && Math.abs(w28 - 1) < 1e-9, 'weights sum ' + w27 + ' ' + w28);
@@ -28,7 +29,8 @@ for (let i = 0; i < 4000; i++) {
 const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 const SZ = { collapse: [3.4, .45], poor: [40, .35], mild: [60, .25], rebound: [100, .25], lost: [3, .6], ordinary: [95, .25], slow: [63, .3], aftermild: [85, .25] };
 function mc(p, N = 400000) {
-  const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * SZ[k][0] * Math.exp(SZ[k][1] * gauss()));
+  const dial = { collapse: p.szC, poor: p.szP, mild: p.szM, rebound: p.szR, lost: p.szL, slow: p.szS };   // the dialled sizes; the other two are fixed
+  const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * (dial[k] ?? SZ[k][0]) * Math.exp(SZ[k][1] * gauss()));
   for (let i = 0; i < N; i++) {
     const u = rnd(), c = p.pC / 100, type = u < c ? 'c' : u < c + (1 - c) * (1 - p.mildShare / 100) ? 'p' : 'm', L = rnd() < p.pL / 100;
     a.push(draw(type === 'c' ? 'collapse' : type === 'p' ? 'poor' : 'mild'));
@@ -38,7 +40,7 @@ function mc(p, N = 400000) {
     return { p10: q(.1), p25: q(.25), p50: q(.5), p75: q(.75), p90: q(.9), under10: x.filter(v => v < 10000).length / x.length, over50: x.filter(v => v > 50000).length / x.length }; };
   return { y27: qs(a), y28: qs(b) };
 }
-for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { good: 90000, pC: 90, pL: 15, mildShare: 17 }]) {
+for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { ...M.DEF, good: 90000, pC: 90, pL: 15, szC: 8, szP: 55, szR: 80, szL: 10, szS: 45, szM: 75 }]) {
   const r = M.run(p), m = mc(p);
   for (const y of ['y27', 'y28']) {
     const mix = y === 'y27' ? r.mix27 : r.mix28;   // the share of outcomes below the Monte Carlo's quantile should be that quantile
@@ -48,6 +50,7 @@ for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { good: 90000, pC: 90, pL:
 }
 // 3. the model's fixed values against the tables they come from
 near(M.lingerModel(), 0.40, 0.01, 'linger from timing and counts'); ok(M.DEF.pL === 40 && M.DEF.pC === 70, 'dial defaults');
+ok(M.DEF.szC === M.SIZE.collapse && M.DEF.szP === M.SIZE.poor && M.DEF.szM === M.SIZE.mild && M.DEF.szR === M.SIZE.rebound && M.DEF.szL === M.SIZE.lost && M.DEF.szS === M.SIZE.slow, 'dial sizes start at the fixed table');
 ok(M.rule(4.0) > 0.99, 'rule at +4.0');
 const st = D.episodes.filter(e => e.peak >= 1.5), vs = st.filter(e => e.peak >= 2);
 ok(D.episodes.length === 41 && st.length === 20 && vs.length === 8, 'episode counts');

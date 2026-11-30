@@ -1,8 +1,8 @@
 /* The arithmetic, with no page in it, so it can be loaded and checked outside a browser.
    Every outcome is a lognormal spread around a share of a good year for today's fleet; a year is a weighted blend of outcomes.
-   Three things are dials (good, pC, pL); the rest is fixed from the tables on the page. */
+   The dials are the values in DEF; what is not a dial is fixed from the tables on the page. */
 var SquidModel=(function(){
-  var DEF={good:105000,pC:70,pL:40,mildShare:17};
+  var DEF={good:105000,pC:70,pL:40,mildShare:17,szC:3.4,szP:40,szM:60,szR:100,szL:3,szS:63,or27:540,or28:500,price:0.6};
   var CAP=118000;                              // California season limit, short tons
   /* share of a good year, in percent: what each kind of year was, measured against what the fleet of its day could take */
   var SIZE={collapse:3.4,poor:40,mild:60,rebound:100,lost:3,ordinary:95,slow:63,aftermild:85};
@@ -20,9 +20,10 @@ var SquidModel=(function(){
     return z>0?1-p:p;
   }
   function types(p){var c=clamp(p.pC,0,100)/100,m=clamp(p.mildShare,0,100)/100;return {collapse:c,poor:(1-c)*(1-m),mild:(1-c)*m};}
-  function comp(k,w,base){return {k:k,w:w,med:base*SIZE[k]/100,sig:SIG[k]};}
-  function mix27(ty,base){return [comp('collapse',ty.collapse,base),comp('poor',ty.poor,base),comp('mild',ty.mild,base)];}
-  function mix28(ty,L,base){return [comp('lost',ty.collapse*L,base),comp('rebound',ty.collapse*(1-L),base),comp('slow',ty.poor*L,base),
+  /* p, when given, carries the dialled sizes; without it the fixed table is used (the rule on past years) */
+  function comp(k,w,base,sz){return {k:k,w:w,med:base*(sz!=null?sz:SIZE[k])/100,sig:SIG[k]};}
+  function mix27(ty,base,p){p=p||{};return [comp('collapse',ty.collapse,base,p.szC),comp('poor',ty.poor,base,p.szP),comp('mild',ty.mild,base,p.szM)];}
+  function mix28(ty,L,base,p){p=p||{};return [comp('lost',ty.collapse*L,base,p.szL),comp('rebound',ty.collapse*(1-L),base,p.szR),comp('slow',ty.poor*L,base,p.szS),
                                     comp('ordinary',ty.poor*(1-L),base),comp('aftermild',ty.mild,base)];}
   function cdf(mix,x,cap){
     if(cap!=null&&x>=cap)return 1; if(x<=0)return 0;
@@ -41,7 +42,7 @@ var SquidModel=(function(){
             under10:cdf(mix,10000,cap),over50:1-cdf(mix,50000,cap)};
   }
   function run(p){
-    var ty=types(p),L=clamp(p.pL,0,100)/100,a=mix27(ty,p.good),b=mix28(ty,L,p.good);
+    var ty=types(p),L=clamp(p.pL,0,100)/100,a=mix27(ty,p.good,p),b=mix28(ty,L,p.good,p);
     return {types:ty,linger:L,mix27:a,mix28:b,y27:summary(a,CAP),y28:summary(b,CAP)};
   }
   /* the warm-water rule run on a past El Nino: e has n12 (peak-winter Nino 1+2) and pdo_w (PDO the winter after).
