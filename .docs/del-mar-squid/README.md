@@ -20,3 +20,12 @@ Downloads they read: `climexp.knmi.nl/data/iersst_nino3.4a.dat`, `iersst_nino12a
 Landings come from the earlier build (PacFIN and SWFSC through cfree14/wcfish, CDFW, ODFW).
 
 Not verified: the page was tested in headless Chrome at 1400 and 390 pixels wide (no script errors, no sideways overflow, a preset and a dial change move the readout). It was not tried by touch on a phone, and the Dark Reader audit (`.tools/darkreader-audit.js`) was not run; the page carries the lock.
+
+## Rev 5 (29 Nov 2026)
+
+- `build.py` now splices `model.js` and `ui.js` into `index.src.html` at `/*MODEL*/` and `/*UI*/`, so the scripts are edited in one place.
+- New data put in by `build.py`: the other fisheries for 2025 (CDFW Marine Fisheries Data Explorer, final monthly table), the 2026-27 squid season so far
+  (CDFW in-season count, 25 Nov 2026), the north's share by season, the PDO at each strong El Nino's peak winter, and the law and limit changes (`x.regs`).
+- Panel 07 is one zoomable line chart with filters (fisheries, El Nino years, law changes, a one-year slide) and a side-by-side view; panel 05 runs on a time axis;
+  panel 09 has a small drawing per paper; every year axis carries the El Nino marks (`ninoAxis` in `ui.js`).
+- `check_model.mjs` recomputes the fishery links itself, with and without the years the squid limit closed the season early.

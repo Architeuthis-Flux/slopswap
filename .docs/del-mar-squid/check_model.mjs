@@ -83,8 +83,26 @@ ok(['sardine', 'anchovy', 'mackerel'].every(k => ['l-1', 'l0', 'l1'].every(l => 
 ok(['sardine', 'anchovy', 'mackerel', 'lobster'].every(k => Math.abs(co[k].old0) <= 0.2 && Math.abs(co[k]['old-1']) <= 0.2), 'nothing in 1950-80');
 ok(Math.round(-X.lobster.before) === 2, 'lobster 2% under trend');
 const oy = Object.fromEntries(X.other.map(o => [o.y, o]));
-ok(X.other.length === 44 && X.other[0].y === 1981 && X.other[43].y === 2024 && ['sardine', 'anchovy', 'mackerel', 'lobster', 'rock crab', 'urchin', 'sea cucumber'].every(s => X.other.every(o => o[s] >= 0) && Math.max(...X.other.map(o => o[s])) > 0), 'other fisheries, every year');
+ok(X.other.length === 45 && X.other[0].y === 1981 && X.other[43].y === 2024 && X.other[44].y === 2025 && ['sardine', 'anchovy', 'mackerel', 'lobster', 'rock crab', 'urchin', 'sea cucumber'].every(s => X.other.every(o => o[s] >= 0) && Math.max(...X.other.map(o => o[s])) > 0), 'other fisheries, every year');
 ok(oy[1983].mackerel > 56000 && oy[1984].mackerel > 56000 && oy[1998].sardine > 47000 && oy[1998].sardine < 48000 && Math.round(oy[2024].mackerel / 100) === 16, 'fallback tons');
+// rev 5: 2025 for the other fisheries, the season so far, and the links with the law-bound years left out
+ok(oy[2025].mackerel === 1754 && oy[2025].sardine === 1161 && oy[2025].lobster === 544 && oy[2025]['rock crab'] === 658 && oy[2025].urchin === 1302 && oy[2025]['sea cucumber'] === 43 && oy[2025].anchovy === 1692, '2025 other fisheries');
+ok(D.sofar.season === 10170 && D.sofar.janmar === 3900 && D.sofar.year === 14000 && D.sofar.aprdec25 === 80643, 'season so far ' + JSON.stringify(D.sofar));
+const sq = Object.fromEntries(D.annual.map(a => [a.y, a.t]));
+const rank = a => { const s = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = Array(a.length); for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1][0] === s[i][0]) j++; for (let k = i; k <= j; k++) r[s[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+const pear = (a, b) => { const n = a.length, ma = a.reduce((p, c) => p + c, 0) / n, mb = b.reduce((p, c) => p + c, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
+const dlog = (get, y) => Math.log(Math.max(1, get(y))) - Math.log(Math.max(1, get(y - 1)));
+// lag -1: the other fishery's change a year before squid's. keep(y) says whether squid's change into year y counts.
+const link = (k, lag, keep) => { const a = [], b = []; for (let y = 1982; y <= 2024; y++) { const yo = y + lag; if (yo < 1982 || yo > 2024 || !keep(y)) continue; a.push(dlog(t => oy[t][k], yo)); b.push(dlog(t => sq[t], y)); } return [+pear(rank(a), rank(b)).toFixed(2), a.length]; };
+const allY = () => true, noCap = y => !(y >= 2010 && y <= 2014);
+ok(link('lobster', -1, allY)[0] === -0.39 && link('rock crab', -1, allY)[0] === -0.4 && link('urchin', 0, allY)[0] === 0.53, 'links recomputed here ' + [link('lobster', -1, allY), link('rock crab', -1, allY), link('urchin', 0, allY)]);
+ok(link('lobster', -1, noCap)[0] === -0.4 && link('rock crab', -1, noCap)[0] === -0.42 && link('urchin', 0, noCap)[0] === 0.56, 'links without the capped years ' + [link('lobster', -1, noCap), link('rock crab', -1, noCap), link('urchin', 0, noCap)]);
+ok(link('lobster', -1, y => y <= 2016)[0] === -0.32, 'lobster before the trap limit ' + link('lobster', -1, y => y <= 2016));
+ok(link('rock crab', -1, y => y <= 2004)[0] === -0.22 && link('rock crab', -1, y => y >= 2006)[0] === -0.65, 'rock crab before and after 2005 ' + [link('rock crab', -1, y => y <= 2004), link('rock crab', -1, y => y >= 2006)]);
+ok(X.regs.every(g => g.y >= 1981 && g.y <= 2025 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
+ok(D.nshare.find(r => r.y === 2014).v === 56 && D.nshare.find(r => r.y === 2020).v === 81 && D.nshare.at(-1).est, 'north share');
+ok(D.pdo_peak.find(p => p.y === 2024).v === -1.52 && D.pdo_peak.filter(p => !p.now && p.v < -0.5).length === 1, 'PDO: 2024 the only cool one');
+const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
 const r0 = M.run(M.DEF), f = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)]));

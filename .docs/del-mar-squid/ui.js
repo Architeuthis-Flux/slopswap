@@ -52,7 +52,9 @@ var PRESETS=[
  {n:'1998 again',p:{pC:100,pL:0}},
  {n:'1983 again',p:{pC:100,pL:100}},
  {n:'2016 again',p:{pC:0,pL:100,mildShare:0}},
- {n:'2024 again',p:{pC:0,pL:0,mildShare:100}}
+ {n:'2024 again',p:{pC:0,pL:0,mildShare:100}},
+ {n:'Byrne model (Worst Case)',p:{good:70000,pC:100,pL:100,mildShare:0,szC:.5,szP:15,szM:40,szR:60,szL:.5,szS:30,or27:0,or28:0}},
+ {n:'Best Case',p:{good:118000,pC:0,pL:0,mildShare:100,szC:15,szP:70,szM:100,szR:112,szL:20,szS:100,or27:6000,or28:6000}}
 ];
 var outs={},inputs={};
 (function build(){
@@ -70,7 +72,7 @@ var outs={},inputs={};
   });});
   var ph=$('#presets');
   PRESETS.forEach(function(pr){var b=document.createElement('button');b.textContent=pr.n;b.addEventListener('click',function(){
-    for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
+    P=fresh();for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
   $('#reset').addEventListener('click',function(){P=fresh();sync();try{history.replaceState(null,'',location.pathname);}catch(e){}});
   $('#share').addEventListener('click',function(){
     var u=link(),done=function(){var c=$('#copied');c.hidden=false;setTimeout(function(){c.hidden=true;},2500);};
@@ -97,6 +99,22 @@ function tcol(x){return vcol(x<=10000?.3*x/10000:x<=50000?.3+.4*(x-10000)/40000:
 function scol(p){return tcol(p/100*X.cap_now);}
 /* the mark for a year after a strong El Nino peaked */
 function tri(g,cx,y){return S('path',{d:'M'+(cx-4)+','+(y-10)+'L'+(cx+4)+','+(y-10)+'L'+cx+','+(y-4)+'Z',fill:css('accent'),'pointer-events':'none'},g);}
+/* El Nino seasons along a year axis: a gold bar under the axis for each one since 1854, taller and brighter the stronger it was */
+var SEAS3=['DJF','JFM','FMA','MAM','AMJ','MJJ','JJA','JAS','ASO','SON','OND','NDJ'];
+function sfrac(s,end){var a=s.split(' ');return +a[1]+(SEAS3.indexOf(a[0])+(end?1:0))/12;}
+var NINO=D.episodes.map(function(e){return {a:sfrac(e.start),b:sfrac(e.end,1),peak:e.peak,st:e.strength,lab:seas(e.start)+' to '+seas(e.end)};});
+NINO.push({a:2026+4/12,b:2026.92,peak:D.facts.oni,st:'very strong',lab:'Apr–Jun 2026 on, still running'});
+function ninoAxis(svg,xf,y,x0,x1){
+  NINO.forEach(function(n){
+    if(n.b<=x0||n.a>=x1)return;
+    var a=xf(Math.max(n.a,x0)),b=xf(Math.min(n.b,x1)),lv=n.peak>=2?3:n.peak>=1.5?2:n.peak>=1?1:0,wd=Math.max(2,b-a);
+    var g=mk(svg,T('El Niño, '+n.st,n.lab+'<br>peak '+sgn(n.peak,1)+' °C in the central Pacific'),1);
+    S('rect',{class:'barv',x:a.toFixed(1),y:y+2,width:wd.toFixed(1),height:[2,3,4.5,6][lv],rx:1,fill:css('accent'),'fill-opacity':[.4,.6,.85,1][lv]},g);
+    S('rect',{x:(a-2).toFixed(1),y:y,width:(wd+4).toFixed(1),height:12,fill:'transparent'},g);
+  });
+}
+/* one hue, deeper with the value: for a reading that is neither good nor bad */
+function seq(t,hue){t=Math.max(0,Math.min(1,t));return 'color-mix(in oklab,var(--'+(hue||'h2')+') '+Math.round(30+70*t)+'%,var(--panel))';}
 document.querySelectorAll('.panel').forEach(function(p,i){p.style.setProperty('--c','var(--h'+(i%6+1)+')');});
 /* a mark: a group that carries its own words; under the pointer it lights and the rest of its drawing dims */
 function mk(svg,tipv,o){var g=S('g',{class:'mk'},svg);g.style.setProperty('--o',o==null?1:o);g._tip=tipv;return g;}
@@ -116,7 +134,7 @@ function T(head,body){return '<b>'+head+'</b>'+(body?'<br>'+body:'');}
 
 /* ---------- 03: the record with the two estimates */
 function drawHist(R){
-  var st=stage('c-hist',300),w=st.w,svg=st.svg,L=44,Rm=8,T0=14,B=34;
+  var st=stage('c-hist',300),w=st.w,svg=st.svg,L=44,Rm=8,T0=14,B=40;
   var yrs=[];for(var y=1981;y<=2028;y++)yrs.push(y);
   var bw=(w-L-Rm)/yrs.length,x=function(y){return L+(y-1981)*bw;},Y=lin(0,150000,300-B,T0);
   [0,50000,100000,150000].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},svg,v?v/1000+'k':'0');});
@@ -130,7 +148,7 @@ function drawHist(R){
     var g=mk(svg,T(y,tons(by[y])+' tons'+(hot?'<br>year after the '+evName(y)+' El Niño peaked':'')),fade(y,1981,2025,.45));
     S('rect',{class:'barv',x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:tcol(by[y])},g);if(hot)tri(g,cx,Y(0)-h);
     S('rect',{x:x(y),y:T0,width:bw,height:300-B-T0,fill:'transparent'},g);
-    if(narrow?(hot&&y!==1988&&y!==1992):(hot||y===1981))S('text',{x:cx,y:300-B+14,'text-anchor':'middle',class:hot?'lab':''},svg,bw<30?"'"+String(y).slice(2):y);
+    if(narrow?(hot&&y!==1988&&y!==1992):(hot||y===1981))S('text',{x:cx,y:300-B+21,'text-anchor':'middle',class:hot?'lab':''},svg,bw<30?"'"+String(y).slice(2):y);
   });
   [[2027,R.y27],[2028,R.y28]].forEach(function(a){
     var cx=x(a[0])+bw/2,q=a[1],bx=Math.max(6,Math.min(24,bw-2));
@@ -143,8 +161,12 @@ function drawHist(R){
   var halo={'paint-order':'stroke',stroke:css('panel'),'stroke-width':4,'stroke-linejoin':'round'};
   halo.x=L+4;halo.y=Y(M.CAP)-4;S('text',halo,svg,'season limit 118k');
   if(narrow)S('text',{x:w-Rm,y:T0-2,'text-anchor':'end',class:'lab'},svg,"'27 '28");
-  else S('text',{x:x(2028),y:300-B+14,'text-anchor':'middle',class:'lab'},svg,bw<34?"'27 '28":'2027  2028');
-  if(!narrow)S('text',{x:x(2026)+bw/2,y:Y(0)-6,'text-anchor':'middle'},svg,'?');
+  else S('text',{x:x(2028),y:300-B+21,'text-anchor':'middle',class:'lab'},svg,bw<34?"'27 '28":'2027  2028');
+  if(D.sofar){var sf=D.sofar,c26=x(2026)+bw/2,h26=Math.max(2,Y(0)-Y(sf.year));
+    var g26=mk(svg,T('2026 so far','about '+tons(sf.year)+' tons through '+sf.through+'<br>'+sf.season.toLocaleString('en-US')+' since the season opened on 1 April ('+sf.pct+'% of the limit)<br>plus about '+tons(sf.janmar)+' in January–March<br>not final'),1);
+    S('rect',{class:'barv',x:c26-bar/2,y:Y(0)-h26,width:bar,height:h26,rx:Math.min(3,bar/3),fill:tcol(sf.year),'fill-opacity':.35,stroke:tcol(sf.year),'stroke-width':1.2,'stroke-dasharray':'3 2'},g26);
+    S('rect',{x:x(2026),y:T0,width:bw,height:300-B-T0,fill:'transparent'},g26);}
+  ninoAxis(svg,function(yf){return L+(yf-1981)*bw;},300-B,1981,2029);
   S('text',{x:L,y:300-4},svg,'short tons, California, calendar year');
 }
 
@@ -256,12 +278,13 @@ function tables(){
   var NM={sardine:'Sardine',anchovy:'Anchovy',mackerel:'Mackerel (Pacific and jack)',lobster:'Spiny lobster','rock crab':'Rock crab',urchin:'Red urchin','sea cucumber':'Sea cucumber'};
   function cc(v){return v==null?'<td></td>':'<td class="r'+(Math.abs(v)>=0.3?' sig':'')+'">'+sgn(v,2)+'</td>';}
   h='<thead><tr><th>Fishery</th><th class="r">A year before squid</th><th class="r">Same year</th><th class="r">A year after squid</th></tr></thead><tbody>';
-  X.corr.forEach(function(r){h+='<tr><td>'+NM[r.species]+'</td>'+cc(r['l-1'])+cc(r.l0)+cc(r.l1)+'</tr>';});
+  X.corr.slice().sort(function(a,b){return clink(b)-clink(a);}).forEach(function(r){var s=clink(r)>=.3;h+='<tr'+(s?' class="linked"':'')+'><td>'+NM[r.species]+(s?' <span class="pill">linked</span>':'')+'</td>'+cc(r['l-1'])+cc(r.l0)+cc(r.l1)+'</tr>';});
   $('#t-corr').innerHTML=h+'</tbody>';
   var oy={};X.other.forEach(function(o){oy[o.y]=o;});var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
   h='<thead><tr><th>Year</th><th class="r">Squid</th><th class="r">Sardine</th><th class="r">Mackerel</th><th class="r">Anchovy</th></tr></thead><tbody>';
-  [1983,1984,1998,2016,2024].forEach(function(y){var o=oy[y];h+='<tr><td>'+y+'</td><td class="r">'+tons(by[y])+'</td><td class="r">'+tons(o.sardine)+'</td><td class="r">'+tons(o.mackerel)+'</td><td class="r">'+tons(o.anchovy)+'</td></tr>';});
+  [1983,1984,1998,2016,2024,2025].forEach(function(y){var o=oy[y];h+='<tr><td>'+y+'</td><td class="r">'+tons(by[y])+'</td><td class="r">'+tons(o.sardine)+'</td><td class="r">'+tons(o.mackerel)+'</td><td class="r">'+tons(o.anchovy)+'</td></tr>';});
   $('#t-fall').innerHTML=h+'</tbody>';
+  if(D.sofar)$('#sofar').innerHTML='<b>This season so far:</b> '+D.sofar.season.toLocaleString('en-US')+' tons since 1 April, '+D.sofar.pct+'% of the limit, through '+D.sofar.through+' (CDFW count). With January–March that is about '+tons(D.sofar.year)+' tons for 2026.';
   /* boats */
   var bt={};X.boats.forEach(function(b){bt[b.y]=b;});
   h='<thead><tr><th>Season</th><th class="r">Permit boats that landed</th><th class="r">Tons they landed</th><th class="r">Tons per boat</th><th class="r">Every boat with a landing</th></tr></thead><tbody>';
@@ -272,22 +295,27 @@ function tables(){
 
 /* ---------- 05: the rule on past years */
 function drawHind(){
-  var rowH=30,H=HEV.length*rowH+44,st=stage('c-hind',H),w=st.w,svg=st.svg,L=58,gap=22,half=(w-L-8-gap)/2;
-  [0,1].forEach(function(col){
-    var x0=L+col*(half+gap),Xl=logs(1,200,x0,x0+half);
-    S('text',{x:x0,y:12,class:'lab'},svg,col?'second year':'year after the peak');
-    [1,3,10,30,100].forEach(function(v){S('line',{x1:Xl(v),x2:Xl(v),y1:20,y2:H-22,class:v===100?'ax':'grid-l'},svg);S('text',{x:Xl(v),y:H-6,'text-anchor':'middle'},svg,v+'%');});
-    HEV.forEach(function(e,i){
-      var y=20+rowH*i+rowH/2,act=col?e.s2:e.s1,h=M.hindcast(e),mod=col?h.y2:h.y1,yr=col?e.y1+1:e.y1;
-      if(!col)S('text',{x:4,y:y+4,class:'lab',opacity:fade(e.y1,1958,2024,.45)},svg,evName(e.y1));
-      var miss=Math.max(act,mod)/Math.min(act,mod);
-      var g=mk(svg,T(yr,'landed '+pct(act)+' of a good year then<br>the rule said '+pct(mod)+(col?(h.lingered?' (warm water lingered)':' (ocean cooled)'):' (collapse chance '+pc(h.types.collapse)+')')+(miss>2?'<br>off by '+miss.toFixed(1)+'×':'')),fade(e.y1,1958,2024,.45));
-      S('line',{x1:Xl(act),x2:Xl(mod),y1:y,y2:y,stroke:css('dim'),'stroke-width':miss>2?3:1.5},g);
-      S('circle',{class:'dot',cx:Xl(mod),cy:y,r:5,fill:css('panel'),stroke:css('dim'),'stroke-width':2},g);
-      S('circle',{class:'dot',cx:Xl(act),cy:y,r:5.5,fill:scol(act),stroke:css('panel'),'stroke-width':2},g);
-      S('rect',{x:x0,y:y-rowH/2,width:half,height:rowH,fill:'transparent'},g);
+  var H=330,st=stage('c-hind',H),w=st.w,svg=st.svg,L=44,Rm=10,T0=12,B=42,x0=1956,x1=2027;
+  var Xt=lin(x0,x1,L,w-Rm),Yl=logs(1,200,H-B,T0),yr1=Xt(1)-Xt(0);
+  [1,3,10,30,100].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yl(v),y2:Yl(v),class:'grid-l'},svg);S('text',{x:L-6,y:Yl(v)+4,'text-anchor':'end'},svg,v+'%');});
+  S('line',{x1:L,x2:w-Rm,y1:Yl(100),y2:Yl(100),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
+  S('line',{x1:L,x2:w-Rm,y1:H-B,y2:H-B,class:'ax'},svg);
+  for(var y=1960;y<=2020;y+=10){S('line',{x1:Xt(y),x2:Xt(y),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xt(y),y:H-B+34,'text-anchor':'middle'},svg,y);}
+  HEV.forEach(function(e){
+    var h=M.hindcast(e),o=fade(e.y1,1958,2024,.5);
+    S('path',{d:'M'+Xt(e.y1+.5).toFixed(1)+','+Yl(e.s1).toFixed(1)+'L'+Xt(e.y1+1.5).toFixed(1)+','+Yl(e.s2).toFixed(1),stroke:css('dim'),'stroke-width':1.2,fill:'none',opacity:.6*o,'pointer-events':'none'},svg);
+    [{yr:e.y1,act:e.s1,mod:h.y1,two:0},{yr:e.y1+1,act:e.s2,mod:h.y2,two:1}].forEach(function(p){
+      var cx=Xt(p.yr+.5),ya=Yl(p.act),ym=Yl(p.mod),miss=Math.max(p.act,p.mod)/Math.min(p.act,p.mod);
+      var g=mk(svg,T(p.yr+(p.two?', the second year':', the year after the peak'),'after the '+evName(e.y1)+' El Niño<br>landed '+pct(p.act)+' of a good year then<br>the rule said '+pct(p.mod)+(p.two?(h.lingered?' (warm water lingered)':' (ocean cooled)'):' (collapse chance '+pc(h.types.collapse)+')')+(miss>2?'<br>off by '+miss.toFixed(1)+'×':'')),o);
+      S('line',{x1:cx,x2:cx,y1:ya,y2:ym,stroke:css('dim'),'stroke-width':miss>2?3:1.5},g);
+      S('circle',{class:'dot',cx:cx,cy:ym,r:4.5,fill:css('panel'),stroke:css('dim'),'stroke-width':2},g);
+      if(p.two)S('rect',{class:'dot',x:(cx-4.5).toFixed(1),y:(ya-4.5).toFixed(1),width:9,height:9,rx:1.5,fill:scol(p.act),stroke:css('panel'),'stroke-width':2,transform:'rotate(45 '+cx.toFixed(1)+' '+ya.toFixed(1)+')'},g);
+      else S('circle',{class:'dot',cx:cx,cy:ya,r:5.5,fill:scol(p.act),stroke:css('panel'),'stroke-width':2},g);
+      S('rect',{x:(cx-Math.max(5,yr1/2)).toFixed(1),y:Math.min(ya,ym)-9,width:Math.max(10,yr1).toFixed(1),height:Math.abs(ya-ym)+18,fill:'transparent'},g);
     });
+    S('text',{x:Xt(e.y1+1),y:H-B+21,'text-anchor':'middle',class:'lab',opacity:o},svg,"'"+String(e.y1).slice(2));
   });
+  ninoAxis(svg,Xt,H-B,x0,x1);
 }
 function eventsTable(){
   var h='<thead><tr><th>El Niño</th><th class="r">Peak warmth off Peru</th><th>La Niña</th><th class="r">Year after, share of a good year then</th><th class="r">In today’s tons</th><th class="r">Second year</th><th class="r">In today’s tons</th><th>N. Pacific next winter</th></tr></thead><tbody>';
@@ -311,6 +339,7 @@ function drawEffort(){
     d+=(i?'L':'M')+cx.toFixed(1)+','+Y(eq).toFixed(1);
     if(r.y%10===0||r.y===1981)S('text',{x:cx,y:H-8,'text-anchor':'middle'},svg,bw<26?"'"+String(r.y).slice(2):r.y);
   });
+  ninoAxis(svg,function(yf){return L+(yf-rows[0].y)*bw;},H-B,rows[0].y,rows[rows.length-1].y+1);
   S('path',{d:d,fill:'none',stroke:css('c-now'),'stroke-width':1.2,opacity:.55,'pointer-events':'none'},svg);
   /* landings against hatchlings, by fleet era */
   var f=X.fits.filter(function(x){return x.name.indexOf('California year vs hatchling')===0;})[0];
@@ -326,26 +355,109 @@ function drawEffort(){
   });
 }
 
-/* ---------- 07: each other fishery beside squid, every series as a share of its own best year so one scale fits all */
-var OF={mode:'all',year:1998};
+/* ---------- 07: the other fisheries beside squid. Every series is a share of its own best year, so one scale fits all.
+   The linked ones (a year-to-year link past ±0.30) come first and are the ones switched on to begin with. */
+function clink(r){return Math.max(Math.abs(r['l-1']),Math.abs(r.l0),Math.abs(r.l1));}
 var ONM={squid:'Squid',lobster:'Spiny lobster','rock crab':'Rock crab',urchin:'Red urchin','sea cucumber':'Sea cucumber',sardine:'Sardine',anchovy:'Anchovy',mackerel:'Mackerel'};
-var OKEYS=['lobster','rock crab','urchin','sea cucumber','sardine','anchovy','mackerel'];
+var OCORR={};X.corr.forEach(function(r){OCORR[r.species]=r;});
+var OKEYS=X.corr.slice().sort(function(a,b){return clink(b)-clink(a);}).map(function(r){return r.species;});
+var OLINKED={};OKEYS.forEach(function(k){if(clink(OCORR[k])>=.3)OLINKED[k]=1;});
+function olink(k){var r=OCORR[k],o=[];if(!r)return '';
+  if(Math.abs(r['l-1'])>=.3)o.push(sgn(r['l-1'],2)+' a year ahead of squid');if(Math.abs(r.l0)>=.3)o.push(sgn(r.l0,2)+' the same year');if(Math.abs(r.l1)>=.3)o.push(sgn(r.l1,2)+' a year after');return o.join(', ');}
+/* line colours: a fixed order, checked for colour-blind separation on the panel ground; squid is the ink */
+var OCOLV={squid:'ink'};OKEYS.forEach(function(k,i){OCOLV[k]='s'+(i+1);});
 var OTH=(function(){
   var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
-  var rows=X.other.map(function(o){var r={y:o.y,squid:by[o.y]};OKEYS.forEach(function(k){r[k]=o[k];});return r;}),mx={};
+  var rows=X.other.map(function(o){var r={y:o.y,squid:by[o.y]};OKEYS.forEach(function(k){r[k]=o[k];});return r;}),mx={},at={};
   ['squid'].concat(OKEYS).forEach(function(k){mx[k]=Math.max.apply(null,rows.map(function(r){return r[k]||0;}));});
-  return {rows:rows,max:mx};
+  rows.forEach(function(r){at[r.y]=r;});
+  return {rows:rows,max:mx,at:at,y0:rows[0].y,y1:rows[rows.length-1].y};
 })();
 function oshare(r,k){return 100*(r[k]||0)/OTH.max[k];}
-function drawOtherAll(){
-  var host=$('#c-other-all');host.textContent='';
-  OKEYS.forEach(function(k,ix){
-    var f=document.createElement('figure');f.className='fig';f.innerHTML='<h3>'+ONM[k]+'</h3><div id="c-of-'+ix+'" data-label="'+ONM[k]+' and squid landings, each as a share of its own best year, 1981 to 2024"></div>';host.appendChild(f);
+/* law and limit changes; BOUND marks the years a rule, not the fish, set the catch */
+var REGS={},BOUND={};X.regs.forEach(function(g){(REGS[g.k]=REGS[g.k]||[]).push(g);if(g.bind)for(var y=g.y;y<=g.y2;y++)(BOUND[g.k]=BOUND[g.k]||{})[y]=1;});
+function regWhen(g){return g.y2?(g.y2>=OTH.y1?'since '+g.y:g.y+'–'+g.y2):String(g.y);}
+var RNOTE={squid:'In 2010–13, yes: the limit shut four seasons early. Otherwise the catch has run under it.',
+  sardine:'Mostly, yes: closed, then on quotas, then closed again. Its landings say little about the fish.',
+  mackerel:'Not in recent years: the 2026–27 catch is 11% of the target.',anchovy:'Not in recent years: the 2026 catch is 4% of the limit.',
+  lobster:'No catch limit. Permits and traps are capped, which holds effort steady.','rock crab':'No catch limit. Southern permits are capped.',
+  urchin:'No catch limit. Permits and fishing days are limited.','sea cucumber':'No catch limit. Permits are capped and spring is closed for one species.'};
+function regsTable(){
+  var h='<thead><tr><th>Fishery</th><th>What changed</th><th>Did the rule set the catch?</th></tr></thead><tbody>';
+  ['squid'].concat(OKEYS).forEach(function(k){
+    h+='<tr'+(OLINKED[k]?' class="linked"':'')+'><td>'+ONM[k]+'</td><td>'+(REGS[k]||[]).map(function(g){return '<b>'+regWhen(g)+'.</b> '+g.t;}).join('<br>')+'</td><td>'+RNOTE[k]+'</td></tr>';});
+  $('#t-regs').innerHTML=h+'</tbody>';
+}
+var OF={mode:'one',year:1998,span:46,lag:0,nino:true,regs:true,on:{squid:1}};OKEYS.forEach(function(k){if(OLINKED[k])OF.on[k]=1;});
+var OLO=OTH.y0-.5,OHI=OTH.y1+1.5,OALL=OHI-OLO;   /* the year after the last full one holds the squid catch so far */
+function oview(){var span=Math.max(6,Math.min(OALL,OF.span)),lo=Math.max(OLO,Math.min(OHI-span,OF.year-span/2));return {lo:lo,hi:lo+span,span:span};}
+function odot(k){return '<i style="display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em;background:var(--'+OCOLV[k]+')"></i>';}
+function otip(yr,keys){
+  var b='';keys.forEach(function(k){
+    if(k==='squid'&&yr===OTH.y1+1){if(D.sofar)b+='<br>'+odot(k)+'Squid: about '+tons(D.sofar.year)+' t so far';return;}
+    var r=OTH.at[k==='squid'?yr:yr+OF.lag];if(!r)return;
+    b+='<br>'+odot(k)+ONM[k]+(k!=='squid'&&OF.lag?' ('+r.y+')':'')+': '+tons(r[k])+' t, '+pct(oshare(r,k))+(OF.regs&&BOUND[k]&&BOUND[k][r.y]?' · set by the rule':'');});
+  var en=NINO.filter(function(n){return n.a<yr+1&&n.b>yr&&n.peak>=1;})[0];
+  return '<b>'+yr+'</b>'+(en?' · El Niño, '+en.st:'')+b;
+}
+function drawOtherLine(){
+  var host=$('#c-other-line'),v=oview(),H=(host.clientWidth||600)<520?300:360,st=stage('c-other-line',H),w=st.w,svg=st.svg,L=38,Rm=10,T0=22,B=30;
+  var Xy=lin(v.lo,v.hi,L,w-Rm),Y=lin(0,100,H-B,T0),keys=['squid'].concat(OKEYS).filter(function(k){return OF.on[k];});
+  OF._px=(w-L-Rm)/v.span;
+  [0,25,50,75,100].forEach(function(p){S('line',{x1:L,x2:w-Rm,y1:Y(p),y2:Y(p),class:p?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(p)+4,'text-anchor':'end'},svg,p+'%');});
+  var step=v.span>30?10:v.span>14?5:v.span>8?2:1;
+  for(var y=Math.ceil(v.lo);y<=v.hi;y++)if(y%step===0){S('line',{x1:Xy(y),x2:Xy(y),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xy(y),y:H-B+23,'text-anchor':'middle'},svg,step>=5?y:"'"+String(y).slice(2));}
+  var cp=S('clipPath',{id:'clip-ol'},S('defs',{},svg));S('rect',{x:L,y:0,width:w-L-Rm,height:H-B+1},cp);
+  var plot=S('g',{'clip-path':'url(#clip-ol)'},svg);
+  if(OF.nino)NINO.forEach(function(n){if(n.peak<1.5||n.b-.5<=v.lo||n.a-.5>=v.hi)return;
+    S('rect',{x:Xy(n.a-.5).toFixed(1),y:T0,width:Math.max(1,Xy(n.b-.5)-Xy(n.a-.5)).toFixed(1),height:H-B-T0,fill:css('accent'),opacity:.07,'pointer-events':'none'},plot);});
+  keys.slice().reverse().forEach(function(k){
+    var sh=k==='squid'?0:-OF.lag,col=css(OCOLV[k]),free='',bound='',prev=null;
+    OTH.rows.forEach(function(r){
+      var p=[Xy(r.y+sh),Y(oshare(r,k))];
+      if(prev){var seg='M'+prev[0].toFixed(1)+','+prev[1].toFixed(1)+'L'+p[0].toFixed(1)+','+p[1].toFixed(1);if(OF.regs&&BOUND[k]&&BOUND[k][r.y])bound+=seg;else free+=seg;}
+      prev=p;});
+    var wd=k==='squid'?2.8:OLINKED[k]?2.2:1.6,op=k==='squid'||OLINKED[k]?1:.8;
+    if(free)S('path',{d:free,fill:'none',stroke:col,'stroke-width':wd,'stroke-linecap':'round',opacity:op,'pointer-events':'none'},plot);
+    if(bound)S('path',{d:bound,fill:'none',stroke:col,'stroke-width':wd,'stroke-dasharray':'1 5','stroke-linecap':'round',opacity:op,'pointer-events':'none'},plot);
   });
-  OKEYS.forEach(function(k,ix){
-    var H=150,st=stage('c-of-'+ix,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=8,B=22,rows=OTH.rows,n=rows.length;
+  var s26=D.sofar?100*D.sofar.year/OTH.max.squid:null;
+  if(D.sofar)S('path',{d:'M'+Xy(OTH.y1).toFixed(1)+','+Y(oshare(OTH.at[OTH.y1],'squid')).toFixed(1)+'L'+Xy(OTH.y1+1).toFixed(1)+','+Y(s26).toFixed(1),fill:'none',stroke:css('ink'),'stroke-width':1.6,'stroke-dasharray':'3 3','pointer-events':'none'},plot);
+  /* the pinned year */
+  var px=Xy(OF.year);
+  S('line',{x1:px,x2:px,y1:T0-4,y2:H-B,stroke:css('ink'),'stroke-width':1,opacity:.5,'pointer-events':'none'},svg);
+  S('text',{x:Math.max(L+16,Math.min(w-Rm-16,px)),y:T0-8,'text-anchor':'middle',class:'lab','pointer-events':'none'},svg,OF.year);
+  keys.forEach(function(k){var r=OTH.at[k==='squid'?OF.year:OF.year+OF.lag];if(!r)return;
+    S('circle',{cx:px,cy:Y(oshare(r,k)),r:k==='squid'?4.6:3.8,fill:css(OCOLV[k]),stroke:css('panel'),'stroke-width':1.5,'pointer-events':'none'},svg);});
+  /* the year under the pointer: a hairline and every line's reading */
+  var cross=S('line',{x1:0,x2:0,y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1,'pointer-events':'none',visibility:'hidden'},svg);
+  var ov=S('rect',{x:L,y:T0,width:w-L-Rm,height:H-B-T0,fill:'transparent','data-tip':''},svg);
+  function yearAt(e){var bx=svg.getBoundingClientRect(),at=(e.clientX-bx.left)*(w/bx.width);return Math.max(OTH.y0,Math.min(OTH.y1+1,Math.round(v.lo+(at-L)/OF._px)));}
+  OF._yearAt=yearAt;
+  ov._tip=function(e){var yr=yearAt(e);cross.setAttribute('x1',Xy(yr));cross.setAttribute('x2',Xy(yr));cross.setAttribute('visibility','visible');return otip(yr,keys);};
+  ov.addEventListener('pointerleave',function(){cross.setAttribute('visibility','hidden');});
+  if(D.sofar&&OTH.y1+1<=v.hi){var g6=mk(svg,T('Squid, 2026 so far','about '+tons(D.sofar.year)+' tons through '+D.sofar.through+'<br>'+pct(s26)+' of its best year; not final'),1);
+    S('circle',{class:'dot',cx:Xy(OTH.y1+1),cy:Y(s26),r:4.5,fill:css('panel'),stroke:css('ink'),'stroke-width':2},g6);S('circle',{cx:Xy(OTH.y1+1),cy:Y(s26),r:10,fill:'transparent'},g6);}
+  if(OF.regs)keys.forEach(function(k){(REGS[k]||[]).forEach(function(g){
+    var r=OTH.at[g.y],sh=k==='squid'?0:-OF.lag;if(!r||g.y+sh<v.lo||g.y+sh>v.hi)return;
+    var cx=Xy(g.y+sh),cy=Y(oshare(r,k)),m=mk(svg,T(ONM[k]+', '+regWhen(g),g.t+(g.bind?'<br>In these years the rule set the catch.':'')),1);
+    S('rect',{class:'dot',x:(cx-4).toFixed(1),y:(cy-4).toFixed(1),width:8,height:8,fill:css('panel'),stroke:css(OCOLV[k]),'stroke-width':2,transform:'rotate(45 '+cx.toFixed(1)+' '+cy.toFixed(1)+')'},m);
+    S('circle',{cx:cx,cy:cy,r:10,fill:'transparent'},m);});});
+  if(OF.nino)ninoAxis(svg,function(yf){return Xy(yf-.5);},H-B,v.lo+.5,v.hi+.5);
+  document.querySelectorAll('#of-chks label').forEach(function(lab){var k=lab._k,r=OTH.at[k==='squid'?OF.year:OF.year+OF.lag];
+    lab.querySelector('small').textContent=r?r.y+': '+tons(r[k])+' t, '+pct(oshare(r,k))+' of its best':'';});
+  $('#of-yout').textContent=OF.year;$('#of-sout').textContent=v.span>=OALL?'all':Math.round(v.span);
+  if(+$('#of-year').value!==OF.year)$('#of-year').value=OF.year;if(+$('#of-span').value!==Math.round(v.span))$('#of-span').value=Math.round(v.span);
+}
+function drawOtherAll(){
+  var host=$('#c-other-all'),ks=OKEYS.filter(function(k){return OF.on[k];});host.textContent='';
+  if(!ks.length){host.innerHTML='<p class="cap">Tick a fishery above.</p>';return;}
+  ks.forEach(function(k){var f=document.createElement('figure');f.className='fig'+(OLINKED[k]?' linked':'');
+    f.innerHTML='<h3>'+ONM[k]+(OLINKED[k]?' <small>'+olink(k)+'</small>':'')+'</h3><div id="c-of-'+OKEYS.indexOf(k)+'" data-label="'+ONM[k]+' and squid landings, each as a share of its own best year, 1981 to 2025"></div>';host.appendChild(f);});
+  ks.forEach(function(k){
+    var ix=OKEYS.indexOf(k),H=156,st=stage('c-of-'+ix,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=8,B=24,rows=OTH.rows,n=rows.length;
     var bw=(w-L-Rm)/n,Xc=function(i){return L+(i+.5)*bw;},Y=lin(0,100,H-B,T0);
-    [0,50,100].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v+'%');});
+    [0,50,100].forEach(function(p){S('line',{x1:L,x2:w-Rm,y1:Y(p),y2:Y(p),class:p?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(p)+4,'text-anchor':'end'},svg,p+'%');});
     var gr=S('linearGradient',{id:'g-of-'+ix,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y(100),y2:Y(0)},S('defs',{},svg));
     [[0,'c-good'],[.5,'c-mid'],[1,'c-bad']].forEach(function(a){S('stop',{offset:a[0],style:'stop-color:var(--'+a[1]+')'},gr);});
     var ds='M'+Xc(0).toFixed(1)+','+Y(0),dl='',dk='';
@@ -358,36 +470,63 @@ function drawOtherAll(){
       S('line',{class:'vis',x1:Xc(i),x2:Xc(i),y1:T0,y2:H-B,stroke:'transparent','stroke-width':1},g);
       S('circle',{class:'dot',cx:Xc(i),cy:Y(oshare(r,k)),r:3,fill:vcol(oshare(r,k)/100),stroke:'transparent','stroke-width':2},g);
       S('rect',{x:Xc(i)-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
-      if(r.y%10===0||i===0)S('text',{x:Xc(i),y:H-6,'text-anchor':'middle'},svg,"'"+String(r.y).slice(2));
+      if(r.y%10===0||i===0)S('text',{x:Xc(i),y:H-5,'text-anchor':'middle'},svg,"'"+String(r.y).slice(2));
     });
-  });
-}
-function drawOtherYear(){
-  var keys=['squid'].concat(OKEYS),rowH=30,H=keys.length*rowH+34,st=stage('c-other-year',H),w=st.w,svg=st.svg,L=w<520?96:118,Rm=74;
-  var r=OTH.rows.filter(function(x){return x.y===OF.year;})[0],Xb=lin(0,100,L,w-Rm);
-  [0,25,50,75,100].forEach(function(v){S('line',{x1:Xb(v),x2:Xb(v),y1:6,y2:H-24,class:v?'grid-l':'ax'},svg);S('text',{x:Xb(v),y:H-8,'text-anchor':'middle'},svg,v+'%');});
-  keys.forEach(function(k,i){
-    var y=10+i*rowH,sh=oshare(r,k),g=mk(svg,T(ONM[k]+', '+r.y,tons(r[k])+' tons<br>'+pct(sh)+' of its best year since 1981 ('+tons(OTH.max[k])+' tons)'),1);
-    S('text',{x:L-8,y:y+rowH/2+2,'text-anchor':'end',class:'lab'},g,ONM[k]);
-    S('rect',{class:'barv',x:L,y:y+4,width:Math.max(1.5,Xb(sh)-L),height:rowH-10,rx:3,fill:vcol(sh/100)},g);
-    S('text',{x:Xb(sh)+6,y:y+rowH/2+2},g,tons(r[k])+' t');
-    S('rect',{x:0,y:y,width:w,height:rowH,fill:'transparent'},g);
-    if(k==='squid')S('line',{x1:0,x2:w,y1:y+rowH+1,y2:y+rowH+1,class:'ax'},svg);
+    if(OF.regs)(REGS[k]||[]).forEach(function(g){var i=g.y-OTH.y0;if(i<0||i>=n)return;
+      var cx=Xc(i),cy=Y(oshare(rows[i],k)),m=mk(svg,T(ONM[k]+', '+regWhen(g),g.t),1);
+      S('rect',{class:'dot',x:(cx-3.5).toFixed(1),y:(cy-3.5).toFixed(1),width:7,height:7,fill:css('panel'),stroke:css('ink'),'stroke-width':1.6,transform:'rotate(45 '+cx.toFixed(1)+' '+cy.toFixed(1)+')'},m);
+      S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},m);});
+    if(OF.nino)ninoAxis(svg,function(yf){return L+(yf-OTH.y0)*bw;},H-B,OTH.y0,OTH.y1+1);
   });
 }
 function drawOther(){
-  var all=OF.mode==='all';
-  $('#of-all').setAttribute('aria-pressed',all);$('#of-one').setAttribute('aria-pressed',!all);
-  $('#of-yr').hidden=all;$('#c-other-all').hidden=!all;$('#c-other-year').hidden=all;$('#of-yout').textContent=OF.year;
-  if(all)drawOtherAll();else drawOtherYear();
+  var one=OF.mode==='one';
+  $('#of-one').setAttribute('aria-pressed',one);$('#of-all').setAttribute('aria-pressed',!one);
+  $('#of-zoom').hidden=!one;$('#of-lag').hidden=!one;$('#of-linefig').hidden=!one;$('#c-other-all').hidden=one;
+  if(one)drawOtherLine();else drawOtherAll();
 }
-$('#of-all').addEventListener('click',function(){OF.mode='all';drawOther();});
-$('#of-one').addEventListener('click',function(){OF.mode='one';drawOther();});
-$('#of-year').addEventListener('input',function(e){OF.year=parseInt(e.target.value,10);OF.mode='one';drawOther();});
+(function wireOther(){
+  var chks=$('#of-chks'),host=$('#c-other-line'),ptr={},drag=null,pin=null,tm=0,acc=0;
+  ['squid'].concat(OKEYS).forEach(function(k){
+    var lab=document.createElement('label');lab.className='ofchk'+(OLINKED[k]?' linked':'');lab._k=k;
+    lab.innerHTML='<input type="checkbox"'+(OF.on[k]?' checked':'')+(k==='squid'?' disabled':'')+'><i style="background:var(--'+OCOLV[k]+')"></i><span><b>'+ONM[k]+'</b>'+(OLINKED[k]?'<em>'+olink(k)+'</em>':'')+'<small></small></span>';
+    lab.querySelector('input').addEventListener('change',function(e){OF.on[k]=e.target.checked?1:0;drawOther();});
+    chks.appendChild(lab);});
+  function pick(fn){document.querySelectorAll('#of-chks label').forEach(function(lab){if(lab._k==='squid')return;OF.on[lab._k]=fn(lab._k)?1:0;lab.querySelector('input').checked=!!OF.on[lab._k];});drawOther();}
+  $('#of-linked').addEventListener('click',function(){pick(function(k){return OLINKED[k];});});
+  $('#of-every').addEventListener('click',function(){pick(function(){return true;});});
+  $('#of-wet').addEventListener('click',function(){pick(function(k){return k==='sardine'||k==='anchovy'||k==='mackerel';});});
+  $('#of-one').addEventListener('click',function(){OF.mode='one';drawOther();});
+  $('#of-all').addEventListener('click',function(){OF.mode='all';drawOther();});
+  $('#of-year').addEventListener('input',function(e){OF.year=parseInt(e.target.value,10);drawOtherLine();});
+  $('#of-span').addEventListener('input',function(e){OF.span=parseInt(e.target.value,10);drawOtherLine();});
+  $('#of-nino').addEventListener('change',function(e){OF.nino=e.target.checked;drawOther();});
+  $('#of-regs').addEventListener('change',function(e){OF.regs=e.target.checked;drawOther();});
+  document.querySelectorAll('#of-lag button').forEach(function(b){b.addEventListener('click',function(){
+    OF.lag=parseInt(b.getAttribute('data-lag'),10);document.querySelectorAll('#of-lag button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawOther();});});
+  /* on the chart: drag to move, pinch or Ctrl and scroll to zoom, tap to pin a year, double-click for all years */
+  function again(){clearTimeout(tm);tm=setTimeout(drawOtherLine,16);}
+  function setYear(y){y=Math.max(OTH.y0,Math.min(OTH.y1,y));if(y!==OF.year){OF.year=y;again();}}
+  function setSpan(s){s=Math.max(6,Math.min(OALL,s));if(s!==OF.span){OF.span=s;again();}}
+  host.addEventListener('pointerdown',function(e){ptr[e.pointerId]=e.clientX;var ids=Object.keys(ptr);
+    if(ids.length===1)drag={x:e.clientX,year:OF.year,moved:false};
+    else if(ids.length===2){pin={d:Math.abs(ptr[ids[0]]-ptr[ids[1]])||1,span:oview().span};drag=null;}});
+  host.addEventListener('pointermove',function(e){if(!(e.pointerId in ptr))return;ptr[e.pointerId]=e.clientX;var ids=Object.keys(ptr);
+    if(pin&&ids.length===2)setSpan(pin.span*pin.d/(Math.abs(ptr[ids[0]]-ptr[ids[1]])||1));
+    else if(drag){var dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved&&oview().span<OALL)setYear(Math.round(drag.year-dx/OF._px));}});
+  function up(e){var was=drag;delete ptr[e.pointerId];if(Object.keys(ptr).length<2)pin=null;if(!Object.keys(ptr).length)drag=null;
+    if(was&&!was.moved&&e.type==='pointerup'&&OF._yearAt&&e.target.closest&&e.target.closest('svg'))setYear(OF._yearAt(e));}
+  host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);host.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')up(e);});
+  host.addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.metaKey){e.preventDefault();setSpan(Math.round(oview().span*(e.deltaY>0?1.15:.87)));}
+    else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&oview().span<OALL){e.preventDefault();acc+=e.deltaX;var n=acc>0?Math.floor(acc/30):Math.ceil(acc/30);if(n){acc-=n*30;setYear(OF.year+n);}}
+  },{passive:false});
+  host.addEventListener('dblclick',function(){setSpan(OALL);});
+})();
 
 /* ---------- 08: surveys */
 function bars(id,rows,o){
-  var H=190,st=stage(id,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=10,B=24;
+  var H=o.H||190,st=stage(id,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=10,B=24;
   var y0=rows[0].y,y1=rows[rows.length-1].y,bw=(w-L-Rm)/(y1-y0+1),lo=Math.min(0,o.min),Y=lin(lo,o.max,H-B,T0),bar=Math.min(24,Math.max(2,bw-2));
   o.ticks.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,o.tf(v));});
   rows.forEach(function(r){
@@ -397,10 +536,84 @@ function bars(id,rows,o){
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
     if(hot||r.y===y0||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
   });
+  ninoAxis(svg,function(yf){return L+(yf-y0)*bw;},H-B,y0,y1+1);
 }
 function drawSurveys(){
   bars('c-rreas',D.rreas,{min:-2,max:2.5,ticks:[-2,-1,0,1,2],tf:function(v){return sgn(v,0);},col:function(r){return vcol(.5+.5*r.v/2.2);},tip:function(r){return sgn(r.v,2)+' (relative catch rate; 0 is the long-run average)';}});
   bars('c-calcofi',D.calcofi.map(function(r){return {y:r.y,v:r.share,n:r.tows};}),{min:0,max:25,ticks:[0,5,10,15,20,25],tf:function(v){return v+'%';},col:function(r){return vcol(r.v/15);},tip:function(r){return r.v+'% of '+r.n+' tows held squid hatchlings';}});
+}
+
+/* ---------- 09: one small drawing for each paper the argument leans on */
+function miniBars(id,rows,o){
+  var H=o.H||140,st=stage(id,H),w=st.w,svg=st.svg,L=o.L||34,Rm=6,T0=16,B=22,Y=lin(o.min||0,o.max,H-B,T0),bw=(w-L-Rm)/rows.length,bar=Math.min(48,bw*.64);
+  o.ticks.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,o.tf(v));});
+  rows.forEach(function(r,i){
+    var cx=L+(i+.5)*bw,a=Y(Math.max(0,r.v)),b=Y(Math.min(0,r.v)),g=mk(svg,r.tip,1);
+    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:2,fill:r.c},g);
+    if(o.val)S('text',{x:cx,y:r.v>=0?a-4:b+12,'text-anchor':'middle',class:'lab'},g,o.tf(r.v));
+    S('text',{x:cx,y:H-6,'text-anchor':'middle'},svg,r.l);
+    S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
+  });
+}
+function miniDots(id,pts,o){
+  var H=o.H||170,st=stage(id,H),w=st.w,svg=st.svg,L=o.L||38,Rm=12,T0=10,B=34,Xd=lin(o.x0,o.x1,L,w-Rm),Yd=o.logy?logs(o.y0,o.y1,H-B,T0):lin(o.y0,o.y1,H-B,T0);
+  o.xt.forEach(function(v){S('line',{x1:Xd(v),x2:Xd(v),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xd(v),y:H-B+13,'text-anchor':'middle'},svg,o.xf(v));});
+  o.yt.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yd(v),y2:Yd(v),class:'grid-l'},svg);S('text',{x:L-5,y:Yd(v)+4,'text-anchor':'end'},svg,o.yf(v));});
+  S('text',{x:w-Rm,y:H-5,'text-anchor':'end'},svg,o.xl);
+  pts.forEach(function(p){
+    var cx=Xd(p.x),cy=Yd(p.y),g=mk(svg,p.tip,1);
+    S('circle',{class:'dot',cx:cx,cy:cy,r:4.2,fill:p.c,stroke:css('panel'),'stroke-width':1.3},g);S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},g);
+    if(p.l)S('text',{x:cx+7,y:cy+4,'pointer-events':'none'},svg,p.l);
+  });
+}
+function yy(y){return "'"+String(y).slice(2);}
+var PAPERS=[
+ {id:'koslow',kind:'redrawn here',cite:'<a href="https://calcofi.com/publications/calcofireports/v52/Vol_52_205-213.Koslow.pdf">Koslow and Allen 2011</a>',
+  find:'More El Niño, fewer hatchlings off southern California.',
+  src:'From the public CalCOFI counts, 1981–2015: share of tows with squid hatchlings against the winter El Niño index. Rank link −0.34, and −0.44 with the North Pacific pattern.',
+  draw:function(id){miniDots(id,D.koslow.map(function(r){return {x:r.oni,y:r.share,c:vcol(r.share/15),l:(r.y===1998||r.y===1984)?yy(r.y):'',tip:T(r.y,r.share+'% of tows held hatchlings<br>winter El Niño index '+sgn(r.oni,1))};}),
+    {x0:-2.2,x1:2.9,y0:0,y1:25,xt:[-2,-1,0,1,2],yt:[0,10,20],xf:function(v){return sgn(v,0);},yf:function(v){return v+'%';},xl:'winter El Niño index'});}},
+ {id:'zh',kind:'from the paper',cite:'<a href="https://link.springer.com/doi/10.1007/s00227-002-0813-x">Zeidberg and Hamner 2002</a>',
+  find:'After 1997–98 the hatch stayed away a second year, then came back about fiftyfold.',
+  src:'Hatchlings per 1,000 cubic metres of water in each spawning season, Southern California.',
+  draw:function(id){miniBars(id,[[1999,1.5],[2000,77.9],[2001,73.6]].map(function(a){return {l:String(a[0]),v:a[1],c:vcol(a[1]/78),tip:T(a[0],a[1]+' hatchlings per 1,000 m³')};}),{max:90,ticks:[0,40,80],tf:function(v){return String(v);},val:true});}},
+ {id:'vn',kind:'redrawn here',cite:'<a href="https://repository.library.noaa.gov/view/noaa/54936/noaa_54936_DS1.pdf">Van Noord and Dorval 2017</a>',
+  find:'Larvae ran high through the cool years 2011–13 and were gone in 2015–16.',
+  src:'From NOAA’s southern California larval squid index, 1999–2025 (no survey in 2020).',
+  draw:function(id){bars(id,D.larval,{H:140,min:0,max:.65,ticks:[0,.3,.6],tf:function(v){return v?v.toFixed(1):'0';},col:function(r){return vcol(r.v/.4);},tip:function(r){return r.v.toFixed(2)+' (relative larval abundance)';}});}},
+ {id:'ralston',kind:'redrawn here',cite:'<a href="https://core.ac.uk/download/188130039.pdf">Ralston and others 2018</a>',
+  find:'More young squid in the May–June trawls, a bigger northern season that same year.',
+  src:'Refit here: NOAA’s young-squid trawl index against the northern season’s catch, 1990–2023. It explains about 45% of the swings.',
+  draw:function(id){var f=X.fits.filter(function(q){return q.name.indexOf('north season')===0;})[0];
+    miniDots(id,f.pts.map(function(p){var t=Math.exp(p.ly);return {x:p.x,y:t,c:vcol(Math.log(Math.max(t,100)/100)/Math.log(400)),l:(p.y===1998||p.y===2014)?yy(p.y):'',tip:T(p.y,'northern season '+tons(t)+' tons<br>young-squid index '+sgn(p.x,2))};}),
+    {x0:-2.2,x1:2.6,y0:12,y1:80000,logy:true,xt:[-2,-1,0,1,2],yt:[100,1000,10000],xf:function(v){return sgn(v,0);},yf:function(v){return v>=1000?v/1000+'k':String(v);},xl:'young-squid index, May–June'});}},
+ {id:'north',kind:'redrawn here',cite:'<a href="https://doi.org/10.1093/icesjms/fsac186">Suca and others 2022</a>; <a href="https://repository.library.noaa.gov/view/noaa/61452">Dorval, Porzio and Grady 2024</a>',
+  find:'In warm years the squid, and the catch, move north.',
+  src:'From CDFW season landings: share landed north of Point Conception, seasons 2000–01 to 2025–26. The last two are estimates from monthly port figures.',
+  draw:function(id){bars(id,D.nshare,{H:140,min:0,max:90,ticks:[0,40,80],tf:function(v){return v+'%';},col:function(r){return seq(r.v/80,'h2');},tip:function(r){return r.v+'% of the '+r.y+'–'+String(r.y+1).slice(2)+' season landed in the north'+(r.est?' (estimate)':'');}});}},
+ {id:'powell1',kind:'from the paper',cite:'<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252554/">Powell, Levine and Ordonez-Gauger 2022</a>',
+  find:'The north’s share of the catch swings with the ocean.',
+  src:'Mean share of the catch landed north of Point Conception in strong La Niña, neutral and strong El Niño seasons.',
+  draw:function(id){miniBars(id,[['La Niña',5],['Neutral',21],['El Niño',71]].map(function(a){return {l:a[0],v:a[1],c:seq(a[1]/75,'h2'),tip:T(a[0]+' seasons',a[1]+'% of the catch landed in the north')};}),{max:85,ticks:[0,40,80],tf:function(v){return v+'%';},val:true});}},
+ {id:'powell2',kind:'from the paper',cite:'<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252554/">Powell, Levine and Ordonez-Gauger 2022</a>',
+  find:'Three in four of 54 squid fishermen change how they fish in an El Niño. What they do:',
+  src:'Survey answers from those who changed; some gave more than one.',
+  draw:function(id){miniBars(id,[['go north',59],['deeper',24],['offshore',17],['tie up',15]].map(function(a){return {l:a[0],v:a[1],c:seq(a[1]/60,'h3'),tip:T(a[0],a[1]+'% of the fishermen who changed')};}),{max:70,ticks:[0,30,60],tf:function(v){return v+'%';},val:true});}},
+ {id:'lin',kind:'this page’s record',cite:'<a href="https://doi.org/10.1029/2024JC021951">Lin and others 2025</a>',
+  find:'It is warm water against South America, more than El Niño as such, that goes with a lost year.',
+  src:'Ten El Niños from panel 05: the catch the year after against the peak-winter warmth off Peru. The paper sorts 1948–2018 by El Niño type and runs its own statistics.',
+  draw:function(id){miniDots(id,HEV.map(function(e){return {x:e.n12,y:Math.min(142,e.s1),c:scol(e.s1),l:yy(e.y1),tip:T(e.y1,'landed '+pct(e.s1)+' of a good year<br>'+sgn(e.n12,1)+' °C off Peru in the peak winter')};}),
+    {x0:-.3,x1:4,y0:0,y1:148,xt:[0,1,2,3],yt:[0,50,100],xf:function(v){return v?'+'+v:'0';},yf:function(v){return v+'%';},xl:'°C off Peru, peak winter'});}},
+ {id:'pdo',kind:'redrawn here',cite:'<a href="https://www.fisheries.noaa.gov/feature-story/california-current-ecosystem-shows-resilience-strong-el-nino">NOAA ecosystem status reports, 2024</a> and <a href="https://www.fisheries.noaa.gov/feature-story/el-nino-yields-upwelling-california-current-renewing-productivity-west-coast-ecosystem">2025</a>',
+  find:'2024 is the only strong El Niño that came with the North Pacific firmly in its cool pattern. This one is cooler still so far.',
+  src:'From NOAA’s PDO index: December to February of each strong El Niño’s peak winter since 1958. The last bar is October 2026.',
+  draw:function(id){miniBars(id,D.pdo_peak.map(function(p){return {l:p.now?'now':yy(p.y),v:p.v,c:vcol(.5-p.v/3),tip:T(p.now?'October 2026':'Winter '+(p.y-1)+'–'+String(p.y).slice(2),'North Pacific pattern '+sgn(p.v,2)+(p.v<=-.5?' (cool)':p.v>=.5?' (warm)':' (neutral)'))};}),{H:150,min:-2.5,max:1.5,ticks:[-2,-1,0,1],tf:function(v){return sgn(v,0);}});}}
+];
+function drawPapers(){
+  var host=$('#papers');
+  if(!host.firstChild)PAPERS.forEach(function(p){var f=document.createElement('figure');f.className='fig pcard';
+    f.innerHTML='<h3>'+p.cite+'</h3><p class="pf">'+p.find+'</p><div id="p-'+p.id+'" data-label="'+p.find+'"></div><figcaption><span class="pill">'+p.kind+'</span> '+p.src+'</figcaption>';host.appendChild(f);});
+  PAPERS.forEach(function(p){p.draw('p-'+p.id);});
 }
 
 /* ---------- everything that follows the dials */
@@ -431,8 +644,8 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();}
-tables();eventsTable();all();
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();}
+tables();eventsTable();regsTable();all();
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});
 })();
