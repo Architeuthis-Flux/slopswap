@@ -45,7 +45,7 @@ var GROUPS=[
  {h:'Oregon and price',items:[
   {k:'or27',label:'Oregon 2027',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'2016 landed 1,400 tons, 2024 about 200 and 2025 about 650.'},
   {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 tons in 2018.'},
-  {k:'price',label:'Dock price',min:0.3,max:1.2,step:.01,fmt:function(v){return '$'+v.toFixed(2)+' a pound';},hint:'The median was $0.60 a pound from 2020 to 2024 and $0.50 in 2025. It has usually been higher when squid were scarce.'}]}
+  {k:'price',label:'Dock price',min:0.3,max:1.2,step:.01,fmt:function(v){return '$'+v.toFixed(2)+' a pound';},hint:'The last six seasons paid $0.60, $0.60, $0.60, $0.54, $0.53 and $0.48 a pound. Scarcity lifted the price in the 1983 and 1998 wipe-outs; it has not since 2016 (panel 06).'}]}
 ];
 /* the range first, worst to best with the model in the middle; then the years to start from. The two ends are the worst and
    the best the record shows, each number from a real year, not the ends of the sliders. */
@@ -654,6 +654,36 @@ function drawPapers(){
   PAPERS.forEach(function(p){p.draw('p-'+p.id);});
 }
 
+/* ---------- tracking: how the calendar year after each strong El Nino built up month by month, and the year after that */
+var TRK={tab:'y1'},MON1=['J','F','M','A','M','J','J','A','S','O','N','D'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function drawTrack(){
+  var N=D.night,y1=TRK.tab==='y1',yrs=y1?[1998,1983,2016,2024]:[1984,2017,2025,1999],top=y1?72:112;
+  var H=310,st=stage('c-track',H),w=st.w,svg=st.svg,L=40,Rm=w<520?74:104,T0=14,B=30,Xm=lin(0,12,L,w-Rm),Y=lin(0,top,H-B,T0),o=N.cum_ord;
+  (y1?[0,20,40,60]:[0,25,50,75,100]).forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v+'%');});
+  MON1.forEach(function(m,i){S('text',{x:Xm(i+.5),y:H-B+15,'text-anchor':'middle'},svg,m);if(i)S('line',{x1:Xm(i),x2:Xm(i),y1:H-B,y2:H-B+4,class:'ax'},svg);});
+  var pt=function(a,i){return Xm(i).toFixed(1)+','+Y(Math.min(top,i?a[i-1]:0)).toFixed(1);},path=function(a){var s='';for(var i=0;i<=12;i++)s+=(i?'L':'M')+pt(a,i);return s;};
+  var band='';for(var i=0;i<=12;i++)band+=(i?'L':'M')+pt(o.q75,i);for(i=12;i>=0;i--)band+='L'+pt(o.q25,i);
+  S('path',{d:band+'Z',fill:css('dim'),'fill-opacity':.16},svg);S('path',{d:path(o.med),fill:'none',stroke:css('dim'),'stroke-width':1.4,'stroke-dasharray':'5 4'},svg);
+  var labs=[{v:o.med[11],t:w<520?'ordinary':'ordinary years',c:css('dim')}];
+  if(y1){S('line',{x1:L,x2:w-Rm,y1:Y(9),y2:Y(9),stroke:css('accent'),'stroke-width':1.3,'stroke-dasharray':'3 4'},svg);S('text',{x:L+5,y:Y(9)-5,class:'lab'},svg,'past 9%: not a wipe-out');}
+  yrs.forEach(function(y){var a=N.cum[y],c=scol(a[11]);S('path',{d:path(a),fill:'none',stroke:css('panel'),'stroke-width':5.5,'stroke-linejoin':'round'},svg);
+    S('path',{d:path(a),fill:'none',stroke:c,'stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'},svg);S('circle',{cx:Xm(12),cy:Y(Math.min(top,a[11])),r:4,fill:c,stroke:css('panel'),'stroke-width':1.5},svg);
+    labs.push({v:Math.min(top,a[11]),t:y+' · '+pct(a[11]),c:css('ink'),b:1});});
+  labs.sort(function(p,q){return q.v-p.v;});var last=-99;
+  labs.forEach(function(l){var yp=Math.max(Y(l.v)+4,last+13);last=yp;S('text',{x:Xm(12)+8,y:yp,class:l.b?'lab':'',fill:l.c},svg,l.t);});
+  for(i=0;i<12;i++){(function(i){
+    var rows=yrs.slice().sort(function(p,q){return N.cum[q][i]-N.cum[p][i];}).map(function(y){return y+': '+pct(N.cum[y][i])+' of a good year, '+tons(N.cum[y][i]/100*X.cap_now)+' tons for today’s fleet ('+N.mont[y][i].toLocaleString('en-US')+' landed that month)';});
+    var g=mk(svg,T('By the end of '+MONL[i],rows.join('<br>')+'<br>ordinary years: '+pct(o.q25[i])+' to '+pct(o.q75[i])),1);
+    S('line',{class:'hair',x1:Xm(i+1),x2:Xm(i+1),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1,opacity:0},g);
+    S('rect',{x:Xm(i+.5),y:T0,width:Xm(1)-Xm(0),height:H-B-T0,fill:'transparent'},g);})(i);}
+}
+/* ---------- dock price by season, in 2025 dollars, coloured by how big the season was */
+function drawPrice(){
+  var P_=D.night.price,rows=P_.map(function(r){return {l:r.y%5===0?yy(r.y):'',v:r.r,c:scol(r.s),
+    tip:T('Season '+r.y+'–'+String(r.y+1).slice(2),'$'+r.p.toFixed(2)+' a pound then, $'+r.r.toFixed(2)+' in 2025 dollars<br>'+r.t.toLocaleString('en-US')+' tons, '+pct(r.s)+' of a good year<br>$'+r.v+' million at the dock')};});
+  miniBars('c-price',rows,{H:210,max:.9,ticks:[0,.2,.4,.6,.8],tf:function(v){return '$'+v.toFixed(2);},L:42});
+}
+
 /* ---------- the signs so far: this season's pace, and how far the North Pacific pattern carries */
 function drawSigns(){
   var N=D.night,bu=N.pace.filter(function(r){return r.build;}),rows=bu.map(function(r){return {l:yy(r.y),v:r.pace,c:scol(r.next_share),
@@ -696,8 +726,9 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawPrice();drawAdded();}
 tables();eventsTable();regsTable();all();
+document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});
 /* ---------- a chart from a plain description: used for what Ask Claude draws in its sidebar and for what it adds to the page.

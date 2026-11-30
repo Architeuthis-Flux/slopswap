@@ -51,7 +51,11 @@ d["koslow"] = [{"y": c["y"], "share": c["share"], "oni": float(ew[c["y"]])} for 
 # ---- night pass 1: season-to-date pace by year, and the North Pacific pattern at each El Nino's peak and the winter after (night/pace.py)
 nt = json.load(open(f"{W}/long/night.json"))
 d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next_share", "build")} for r in nt["pace"]], "now": nt["now"],
-              "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"]}
+              "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"],
+              # night pass 2 (night/track.py): running totals by month, winter catch against what followed, dock price by season, Nino 1+2 in July-September
+              "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"]}
+# NOAA Climate Prediction Center, official ENSO probabilities issued November 2026: percent La Nina, neutral, El Nino
+d["cpc"] = {"issued": "November 2026", "mjj": [13, 75, 12], "jja": [33, 61, 6]}
 # drop what the page does not draw
 for k in ("north_idx", "north_south", "seasons"):
     d.pop(k, None)
@@ -75,6 +79,7 @@ x["regs"] = [
     {"k": "squid", "y": 1998, "t": "A squid vessel permit is required for the first time, and new permits are frozen."},
     {"k": "squid", "y": 2005, "t": "State management plan: a 118,000-ton season limit, a capped number of permits, weekend closures and light rules."},
     {"k": "squid", "y": 2010, "y2": 2013, "bind": True, "t": "The season limit was reached and the fishery closed early four seasons running (17 Dec 2010, 18 Nov 2011, 21 Nov 2012, and again in fall 2013)."},
+    {"k": "squid", "y": 2026, "t": "From January 2026 the weekend closure starts at 7 a.m. on Friday, not noon, and in Monterey Bay (Point Lobos to Pigeon Point) runs to midnight on Sunday, not noon. A rib line on purse seines is required from 2031."},
     {"k": "sardine", "y": 1981, "y2": 1985, "bind": True, "t": "Closed. A state moratorium on sardine fishing ran from 1974 to 1985."},
     {"k": "sardine", "y": 1986, "y2": 1999, "bind": True, "t": "Reopened under small state quotas: 1,000 tons a year from 1986 to 1990, raised from 1991 (20,500 tons in 1992)."},
     {"k": "sardine", "y": 2000, "t": "Federal coastal pelagic plan: a yearly harvest guideline from the stock estimate. It was often reached."},

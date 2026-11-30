@@ -99,7 +99,7 @@ ok(link('lobster', -1, allY)[0] === -0.39 && link('rock crab', -1, allY)[0] === 
 ok(link('lobster', -1, noCap)[0] === -0.4 && link('rock crab', -1, noCap)[0] === -0.42 && link('urchin', 0, noCap)[0] === 0.56, 'links without the capped years ' + [link('lobster', -1, noCap), link('rock crab', -1, noCap), link('urchin', 0, noCap)]);
 ok(link('lobster', -1, y => y <= 2016)[0] === -0.32, 'lobster before the trap limit ' + link('lobster', -1, y => y <= 2016));
 ok(link('rock crab', -1, y => y <= 2004)[0] === -0.22 && link('rock crab', -1, y => y >= 2006)[0] === -0.65, 'rock crab before and after 2005 ' + [link('rock crab', -1, y => y <= 2004), link('rock crab', -1, y => y >= 2006)]);
-ok(X.regs.every(g => g.y >= 1981 && g.y <= 2025 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
+ok(X.regs.every(g => g.y >= 1981 && g.y <= 2026 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
 ok(D.nshare.find(r => r.y === 2014).v === 56 && D.nshare.find(r => r.y === 2020).v === 81 && D.nshare.at(-1).est, 'north share');
 ok(D.pdo_peak.find(p => p.y === 2024).v === -1.52 && D.pdo_peak.filter(p => !p.now && p.v < -0.5).length === 1, 'PDO: 2024 the only cool one');
 // the two end presets rest on real years: the sizes, the good-year band and Oregon's range
@@ -131,6 +131,29 @@ for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != nul
   if (e.s1 >= M.quantile(a, .1, capS) && e.s1 <= M.quantile(a, .9, capS)) in1++; if (e.s2 >= M.quantile(b2, .1, capS) && e.s2 <= M.quantile(b2, .9, capS)) in2++; }
 ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
 const sg = M.run({ ...M.DEF, pC: 80, pL: 30 }); near(sg.y27.p50, 4120, 0.01, 'signs 2027'); near(sg.y28.p50, 90900, 0.01, 'signs 2028');
+// night pass 2: the watch list's counts, the tracking chart's benchmarks, dock price by season
+const RS = NP.rest, live = RS.filter(r => r.decjan >= 10), rr = Object.fromEntries(RS.map(r => [r.y, r]));
+ok(RS.length === 44 && live.length === 28 && Math.min(...live.map(r => r.nxt)) === 11 && Math.round(medOf(live.map(r => r.nxt))) === 56, 'a live winter never came before a wipe-out');
+ok(rr[1982].decjan < 3 && rr[1997].decjan < 3 && Math.round(rr[2015].decjan) === 1 && Math.round(rr[2015].nxt) === 39 && rr[1982].nxt < 10 && rr[1997].nxt < 10, 'dead winters');
+ok([1987, 1991, 2009, 2023].every(y => rr[y].decjan >= 10) && rr[2015].decjan < 10, 'four of five build-up winters were live');
+near(0.1 * D.x.cap_now, 10600, 0.01, '10% of a good year'); near(0.09 * D.x.cap_now, 9500, 0.01, '9% of a good year');
+{ const p = 0.7, lr = 1 / 0.2, post = p / (1 - p) * lr; near(post / (1 + post), 0.92, 0.01, 'dead winter moves 70% to about 90%'); }
+const J = NP.n12_jas; ok(J[2026] === 3.92 && J[1997] === 3.82 && J[1982] === 1.15 && J[2023] === 2.88, 'Nino 1+2 July-September');
+ok(ev[1998].n12 === 3.47 && ev[1983].n12 === 2.84 && ev[2016].n12 === 1.74 && ev[2024].n12 === 1.34, 'Nino 1+2 winter'); ok(M.rule(3) > 0.9 && M.rule(2) < 0.3, 'rule at +3 and +2');
+ok(lg(NP.pdo.filter(r => r.peak < 0.5)) === '5/21', 'cool or neutral peak: 5 of 21');
+const lingerAt = t1 => t1 * M.LINGER.t1 + (1 - t1) * (5 / 7 * M.LINGER.t2 + 2 / 7 * M.LINGER.t3); near(lingerAt(0.6), 0.28, 0.02, 'linger at 60% by summer'); near(lingerAt(0.15), 0.47, 0.02, 'linger at 15% by summer'); near(lingerAt(0.3), 0.40, 0.02, 'linger at the model 30%');
+ok(D.cpc.jja.join() === '33,61,6' && D.cpc.mjj.join() === '13,75,12', 'NOAA odds');
+const CU = NP.cum, MT = NP.mont;
+ok(CU[1998][6] === 0 && CU[1998][11] === 3.2 && CU[1983][11] === 8.8 && Math.max(CU[1983][11], CU[1998][11]) < 9 && CU[2016][5] > 7 && CU[2016][3] === 0, 'wipe-out years never passed 9%');
+ok(Math.round(MT[2016][5] / 100) === 69 && Math.round(MT[2016][6] / 100) === 103 && MT[1998].slice(3, 7).reduce((a, b) => a + b) === 5 && MT[2016].slice(0, 4).reduce((a, b) => a + b) === 5, 'Monterey 2016 against 1998');
+ok(Math.round(MT[1998][9] / 100) === 5 && Math.round(MT[1998][10] / 100) === 11 && Math.round(MT[1998][11] / 100) === 15 && MT[1983].slice(9).reduce((a, b) => a + b) === 1 && CU[1999][3] === 18 && CU[1984][3] === 0.4 && CU[1999][11] > 100, 'the fall of 1998 and of 1983');
+ok(NP.cum_ord.med.length === 12 && NP.cum_ord.q25.every((v, i) => v <= NP.cum_ord.med[i] && NP.cum_ord.med[i] <= NP.cum_ord.q75[i]), 'ordinary band');
+const PR = Object.fromEntries(NP.price.map(r => [r.y, r]));
+ok([2020, 2021, 2022, 2023, 2024, 2025].map(y => PR[y].p.toFixed(2)).join() === '0.60,0.60,0.60,0.54,0.53,0.48' && NP.price.length === 45, 'last six seasons');
+near(PR[1983].r / PR[1982].r, 1.6, 0.02, '1983-84 price'); near(PR[1984].r / PR[1982].r, 2.0, 0.02, '1984-85 price'); near(PR[1998].r / PR[1996].r, 1.7, 0.02, '1998-99 price');
+ok(PR[2019].t === 15213 && PR[2019].p === 0.5 && PR[2018].p === 0.489 && NP.price.filter(r => r.y > 1998 && r.t < 15213).length === 0 && PR[1998].t < 15213 && PR[2022].t === 56379 && PR[2023].t === 29768 && PR[2025].v === 80.5, 'price in small seasons');
+near(4600 * 2000 * 0.48 / 1e6, 4.4, 0.01, 'dock value at 48 cents'); near(4600 * 2000 * 0.6 / 1e6, 5.5, 0.01, 'dock value at 60 cents'); near(1 - PR[2025].p / 0.6, 0.2, 0.05, 'a fifth less');
+ok(D.x.regs.some(g => g.k === 'squid' && g.y === 2026), '2026 weekend closure'); ok(5 * 24 - 5 === 115 && 5 * 24 - 5 - 12 === 103, 'open hours');
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

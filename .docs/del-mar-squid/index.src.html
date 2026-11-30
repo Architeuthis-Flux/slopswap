@@ -141,6 +141,14 @@
   .ofrow label.rng{flex:1 1 14rem;min-width:0}.ofrow label.rng input{flex:1;min-width:0}
   .ofrow output{font:600 .95rem/1 var(--mono);color:var(--head);min-width:2.6rem}
   .seg{display:inline-flex;flex-wrap:wrap;gap:.3rem}
+  .watch{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.75rem;max-width:62rem}
+  .watch>li{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:.65rem .85rem .7rem}
+  .watch .when{display:block;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .watch h3{margin:.3rem 0 .25rem}
+  .watch p{margin:.3rem 0}
+  .watch ul{margin:.35rem 0 0;padding-left:1.1rem}
+  .watch ul li{margin:.3rem 0}
+  .watch .move{font-family:var(--mono);font-size:.86em;white-space:nowrap;border-bottom:1px dashed var(--accent)}
   #c-other-line{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
   .ofgrid .fig.linked h3{color:var(--accent)}.ofgrid h3 small{font:500 .74rem/1.3 var(--mono);color:var(--dim);text-transform:none;letter-spacing:0;margin-left:.4rem}
   .key i.dia{width:.6rem;height:.6rem;border-radius:0;background:none;border:2px solid var(--dim);transform:rotate(45deg);margin:0 .15rem}
@@ -225,6 +233,65 @@
 </aside>
 
 <div class="rest">
+
+<section class="panel" id="watch"><div class="bar"><span class="plate" style="padding-left:.85rem">Watch list</span><span class="bar-note">what to check, when, and which dial it moves</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">This estimate goes stale as the winter comes in. These are the readings that would change it, in the order they arrive. Each one says which dial to move and how far, and each rests on the counts shown, which are small.</p>
+  <ol class="watch">
+    <li><span class="when">Now to the end of January</span>
+      <h3>Does the southern winter fishery show up?</h3>
+      <p>The state’s <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Catch#commercial-catch">in-season count</a> stood at 10,170 tons on 25 November. December and January are the test.</p>
+      <ul>
+        <li><b>A live winter has never come before a wipe-out.</b> In 28 of the 44 winters since 1981, December and January together brought at least 10% of a good year (about 10,600 tons today). The worst that followed any of them was 11% of a good year over the next April to December; the middle was 56%.</li>
+        <li><b>A dead winter leaves it open.</b> 1982–83 and 1997–98 were dead and so were the years after. 2015–16 was just as dead (1% of a good year) and 2016 still landed 39% of a good year, through Monterey in summer.</li>
+        <li><b>If the count passes about 20,000 tons by 31 January:</b> <span class="move">wipe-out dial to 15% or less</span>.</li>
+        <li><b>If it is still under about 12,000:</b> <span class="move">wipe-out dial to about 90%</span>. Four of the five winters before a strong-El-Niño year that was not a wipe-out were live.</li>
+      </ul></li>
+    <li><span class="when">10 December, then monthly</span>
+      <h3>Is the water against South America still hot?</h3>
+      <p><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">NOAA’s monthly El Niño update</a> gives the reading for the Niño 1+2 box, off Ecuador and Peru. The model’s rule turns on its December–February average: +3.5 °C in 1998 and +2.8 in 1983, the two wipe-outs, against +1.7 in 2016 and +1.3 in 2024.</p>
+      <ul>
+        <li><b>So far it is running ahead of 1997.</b> July to September averaged +3.9 °C, against +3.8 in 1997 and +1.2 in 1982.</li>
+        <li><b>2023 is the caution.</b> It stood at +2.9 in July to September and had fallen to +1.3 by winter.</li>
+        <li><b>If the winter average holds above +3:</b> no change. That is what the 70% already assumes.</li>
+        <li><b>If it falls below +2 by January and February:</b> the rule drops under 3 in 10, so <span class="move">wipe-out dial to 25% or less</span>.</li>
+      </ul></li>
+    <li><span class="when">Mid-December, then monthly</span>
+      <h3>Does the North Pacific stay cool?</h3>
+      <p>The North Pacific pattern (<a href="https://www.ncei.noaa.gov/access/monitoring/pdo/">PDO, from NOAA</a>) was −2.2 in October, strongly cool. It decides 2028 more than 2027: warm water lingering off California is what makes a second lost year.</p>
+      <ul>
+        <li><b>If December to February stays below −0.5:</b> warm water lingered after 5 of 21 such El Niños, so <span class="move">warm-water dial to 25%</span>.</li>
+        <li><b>If it climbs above +0.5:</b> it lingered after 6 of 13, so <span class="move">warm-water dial to 45%</span>.</li>
+      </ul></li>
+    <li><span class="when">Monthly through spring</span>
+      <h3>How fast does La Niña come?</h3>
+      <p><a href="https://cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/">NOAA’s official odds</a>, issued in November, put La Niña at 13% for May to July 2027 and 33% for June to August, with El Niño down to 6% by then. The model uses 30% for La Niña by summer.</p>
+      <ul>
+        <li><b>Why it matters:</b> warm water lingered off California after 1 of the 9 strong El Niños that turned to La Niña by summer, 3 of the 6 that turned in fall or winter, and 3 of the 5 that did not turn.</li>
+        <li><b>If NOAA’s June–August La Niña odds pass 60%:</b> <span class="move">warm-water dial to about 28%</span>.</li>
+        <li><b>If they fall under 15%:</b> <span class="move">warm-water dial to about 47%</span>.</li>
+      </ul></li>
+    <li><span class="when">April to July 2027</span>
+      <h3>Does Monterey fish?</h3>
+      <p>The chart below shows how each year after a strong El Niño built up. Monterey is what separated 2016 from 1998.</p>
+      <ul>
+        <li><b>2016:</b> 5 tons through April, then 6,900 in June and 10,300 in July. <b>1998:</b> 5 tons from April through July.</li>
+        <li><b>Past 9% of a good year at any point in 2027 (about 9,500 tons):</b> more than either wipe-out year landed in all twelve months. <span class="move">Wipe-out dial to 0</span>, and choose between a poor and an ordinary year with the dial under it.</li>
+      </ul></li>
+    <li><span class="when">October to December 2027</span>
+      <h3>Do they come back in the fall?</h3>
+      <p>This is the first reading on 2028.</p>
+      <ul>
+        <li><b>1998:</b> the squid returned in October: 500 tons, then 1,100 in November and 1,500 in December. 1999 was a full good year, and had 18% of it in by the end of April.</li>
+        <li><b>1983:</b> one ton from October to December. 1984 was lost too, and had 0.4% in by the end of April.</li>
+        <li><b>A few thousand tons in the fall after a dead summer:</b> <span class="move">warm-water dial to 15% or less</span>. <b>Nothing:</b> <span class="move">warm-water dial to 80% or more</span>.</li>
+      </ul></li>
+  </ol>
+  <h2>Tracking the year as it comes in</h2>
+  <div class="ofrow"><span class="seg" id="trk-tab" role="group" aria-label="Which year to track"><button data-t="y1" aria-pressed="true">2027: the year after</button><button data-t="y2" aria-pressed="false">2028: the second year</button></span></div>
+  <figure class="fig"><div id="c-track" data-label="Running total of California landings through the calendar year, as a share of a good year, for the years after the last four strong El Niños"></div>
+  <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 10,600 tons today. Touch a month for the figures.</figcaption></figure>
+</div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>03</b>On the record</span><span class="bar-note">the estimate beside 45 years of catch</span></div>
 <div class="body">
@@ -316,6 +383,16 @@
   </ul>
   <div class="table-wrap"><table id="t-boats"></table></div>
   <p class="cap">April–March seasons, CDFW fishery management plan, Table 2-4. Permit boats are those that hold, or later held, a squid vessel permit. No permit existed before 1998, so the early rows count only boats that went on to get one and understate the catching fleet of the day. The last column is every boat with a landing receipt. The table has no rows for 2003–04 through 2019–20.</p>
+  <h2>Dock price by season</h2>
+  <figure class="fig"><div id="c-price" data-label="Dock price of California market squid by season, 1981 to 2025, in 2025 dollars a pound"></div>
+  <figcaption>Dollars a pound at the dock in each April–March season, in 2025 dollars, coloured by how big the season was. Seasons from 2000–01 are from <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Market-Squid-Landing">CDFW’s season table</a>; earlier ones from PacFIN’s monthly landings and values. Consumer prices are used to bring old dollars forward.</figcaption></figure>
+  <ul class="prose">
+    <li><b>The last six seasons paid $0.60, $0.60, $0.60, $0.54, $0.53 and $0.48 a pound.</b> The price dial starts at $0.60; the season that closed in March 2026 paid a fifth less.</li>
+    <li><b>Scarcity used to lift it.</b> In today’s dollars the lost seasons of 1983–84 and 1984–85 paid 1.6 and 2.0 times what 1982–83 had, and 1998–99 paid 1.7 times what 1996–97 had.</li>
+    <li><b>Since 2016 it has not.</b> 2019–20, the smallest season since 1998–99 at 15,200 tons, paid $0.50, a cent more than the season before. 2023–24 fell from 56,400 tons to 29,800 and the price fell with it, from $0.60 to $0.54.</li>
+    <li><b>What it means for 2027.</b> The middle estimate of 4,600 tons is $4.4 million at the dock at $0.48 a pound and $5.5 million at $0.60, against $80 million for the 2025–26 season. A doubling like 1984’s would not close that gap.</li>
+    <li><b>Fishing time got a little shorter in 2026.</b> The weekend closure now starts at 7 a.m. on Friday, not noon, and in Monterey Bay it runs to midnight on Sunday (<a href="https://marinespecies.wildlife.ca.gov/market-squid/management/">CDFW status report</a>). That is 115 open hours a week where there were 120, and 103 in Monterey. The “good year” on this page was measured under the old hours.</li>
+  </ul>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>07</b>Other fisheries</span><span class="bar-note">lobster, crab, urchin, sardine, anchovy and mackerel against squid</span></div>
