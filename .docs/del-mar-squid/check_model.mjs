@@ -1,5 +1,5 @@
-// Independent checks of the page's arithmetic: loads <script id="model"> out of the built page and
-// compares it with a Monte Carlo written separately here. node check_model.mjs out/index.html
+// Independent checks of the page's arithmetic and of the numbers its words state.
+// Loads <script id="model"> and the data out of the built page. node check_model.mjs out/index.html
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html = fs.readFileSync(process.argv[2], 'utf8');
@@ -7,76 +7,84 @@ const code = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
 const ctx = { module: { exports: {} } }; vm.createContext(ctx); vm.runInContext(code, ctx);
 const M = ctx.module.exports;
 const D = JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const X = D.x;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
 const near = (a, b, tol, m) => ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${m}: ${a} vs ${b}`);
 
 // 1. weights add to one for many settings, no NaN, quantiles ordered
 let s = 12345; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-const R = { base: [40000, 120000], warm: [1, 5.5], resil: [0, 100], mildShare: [0, 100], pSummer: [0, 100], pNone: [0, 100], sticky: [0, 200],
-  szCollapse: [1, 15], szPoor: [15, 70], szMild: [70, 130], szRebound: [80, 160], szOrdinary: [80, 150], szSlow: [20, 100], szLost: [1, 20] };
 for (let i = 0; i < 4000; i++) {
-  const p = { ...M.DEF }; for (const k in R) p[k] = R[k][0] + rnd() * (R[k][1] - R[k][0]);
-  if (p.pSummer + p.pNone > 100) p.pNone = 100 - p.pSummer;
+  const p = { good: 70000 + rnd() * 48000, pC: rnd() * 100, pL: rnd() * 100, mildShare: rnd() * 100 };
   const r = M.run(p);
   const w27 = r.mix27.reduce((a, c) => a + c.w, 0), w28 = r.mix28.reduce((a, c) => a + c.w, 0);
   ok(Math.abs(w27 - 1) < 1e-9 && Math.abs(w28 - 1) < 1e-9, 'weights sum ' + w27 + ' ' + w28);
-  ok(Math.abs(r.timing.t1 + r.timing.t2 + r.timing.t3 - 1) < 1e-9, 'timing sum');
   for (const y of [r.y27, r.y28]) {
     const q = [y.p10, y.p25, y.p50, y.p75, y.p90];
     ok(q.every(Number.isFinite) && q.every((v, j) => j === 0 || v >= q[j - 1] - 1e-6) && y.p90 <= M.CAP + 1e-6 && y.p10 > 0, 'quantiles ' + q);
     ok(y.under10 >= 0 && y.over50 >= 0 && y.under10 + y.over50 <= 1 + 1e-9, 'odds');
   }
 }
-// 2. the defaults against a Monte Carlo written here (Box-Muller, own sampling)
+// 2. against a Monte Carlo written here with its own sampling
 const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+const SZ = { collapse: [3.4, .45], poor: [40, .35], mild: [60, .25], rebound: [100, .25], lost: [3, .6], ordinary: [95, .25], slow: [63, .3], aftermild: [85, .25] };
 function mc(p, N = 400000) {
-  const lg = x => 1 / (1 + Math.exp(-x));
-  const pc = lg((p.warm - 2.3) / 0.3) * (1 - p.resil / 100), felt = lg((p.warm - 0.6) / 0.25);
-  const pPoor = (1 - pc) * felt * (1 - p.mildShare / 100);
-  const t1 = p.pSummer / 100, t3 = p.pNone / 100, k = p.sticky / 100;
-  const a = [], b = [];
+  const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * SZ[k][0] * Math.exp(SZ[k][1] * gauss()));
   for (let i = 0; i < N; i++) {
-    const u = rnd(), type = u < pc ? 'c' : u < pc + pPoor ? 'p' : 'm';
-    const v = rnd(), t = v < t1 ? 't1' : v < 1 - t3 ? 't2' : 't3';
-    const L = rnd() < Math.min(.97, { t1: 1 / 9, t2: .5, t3: .6 }[t] * k);
-    const z = (sd) => Math.exp(sd * gauss());
-    a.push(Math.min(118000, p.base / 100 * (type === 'c' ? p.szCollapse * z(.45) : type === 'p' ? p.szPoor * z(.35) : p.szMild * z(.25))));
-    b.push(Math.min(118000, p.base / 100 * (type === 'c' ? (L ? p.szLost * z(.6) : p.szRebound * z(.28)) : type === 'p' ? (L ? p.szSlow * z(.35) : p.szOrdinary * z(.28)) : p.szRebound * z(.25))));
+    const u = rnd(), c = p.pC / 100, type = u < c ? 'c' : u < c + (1 - c) * (1 - p.mildShare / 100) ? 'p' : 'm', L = rnd() < p.pL / 100;
+    a.push(draw(type === 'c' ? 'collapse' : type === 'p' ? 'poor' : 'mild'));
+    b.push(draw(type === 'c' ? (L ? 'lost' : 'rebound') : type === 'p' ? (L ? 'slow' : 'ordinary') : 'aftermild'));
   }
   const qs = (x) => { x.sort((m, n) => m - n); const q = f => x[Math.floor(f * (x.length - 1))];
     return { p10: q(.1), p25: q(.25), p50: q(.5), p75: q(.75), p90: q(.9), under10: x.filter(v => v < 10000).length / x.length, over50: x.filter(v => v > 50000).length / x.length }; };
   return { y27: qs(a), y28: qs(b) };
 }
-for (const p of [M.DEF, { ...M.DEF, resil: 80, pSummer: 60, pNone: 5 }, { ...M.DEF, warm: 2.2, sticky: 180, base: 100000 }]) {
+for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { good: 90000, pC: 90, pL: 15, mildShare: 17 }]) {
   const r = M.run(p), m = mc(p);
   for (const y of ['y27', 'y28']) {
-    for (const q of ['p10', 'p25', 'p50', 'p75', 'p90']) near(r[y][q], m[y][q], 0.04, y + ' ' + q);   // 4%: sampling noise, and steep where two outcomes meet
+    const mix = y === 'y27' ? r.mix27 : r.mix28;   // the share of outcomes below the Monte Carlo's quantile should be that quantile
+    for (const [q, f] of [['p10', .1], ['p25', .25], ['p50', .5], ['p75', .75], ['p90', .9]]) ok(m[y][q] >= 117999 || Math.abs(M.cdf(mix, m[y][q], M.CAP) - f) < 0.006, y + ' ' + q + ' ' + m[y][q]);
     near(r[y].under10, m[y].under10, 0.006, y + ' under10'); near(r[y].over50, m[y].over50, 0.006, y + ' over50');
   }
 }
-// 3. the numbers the page's words state
+// 3. the model's fixed values against the tables they come from
+near(M.lingerModel(), 0.40, 0.01, 'linger from timing and counts'); ok(M.DEF.pL === 40 && M.DEF.pC === 70, 'dial defaults');
+ok(M.rule(4.0) > 0.99, 'rule at +4.0');
 const st = D.episodes.filter(e => e.peak >= 1.5), vs = st.filter(e => e.peak >= 2);
-ok(D.episodes.length === 41 && st.length === 20 && vs.length === 8, 'episode counts ' + [D.episodes.length, st.length, vs.length]);
+ok(D.episodes.length === 41 && st.length === 20 && vs.length === 8, 'episode counts');
 const cnt = (a, t) => a.filter(e => e.timing === t).length;
-ok(cnt(st, 't1') === 9 && cnt(st, 't2') === 6 && cnt(st, 't3') === 5 && cnt(vs, 't3') === 0, 'timing counts ' + [cnt(st, 't1'), cnt(st, 't2'), cnt(st, 't3')]);
-ok(st.filter(e => e.y1 >= 1950).length === 10, 'ten strong since 1950');
-for (const t of ['t1', 't2', 't3']) { const g = st.filter(e => e.timing === t), w = g.filter(e => e.pdo_w >= 0.25).length;
-  near(w / g.length, M.LINGER[t], 1e-9, 'linger ' + t + ' ' + w + '/' + g.length); }
-const ev = Object.fromEntries(D.events.map(e => [e.y1, e]));
-const want = { 1983: [9.4, 2.9, 2.84], 1998: [3.8, 121.9, 3.47], 2016: [35.6, 59.9, 1.74], 2024: [105.0, 144.7, 1.34], 1973: [43.0, 103.0, 1.57], 1992: [37.8, 123.4, 0.67], 1988: [236.5, 259.7, 0.24], 2010: [298.8, 277.5, 0.35] };
-for (const y in want) ok(ev[y].r1 === want[y][0] && ev[y].r2 === want[y][1] && ev[y].n12 === want[y][2], 'event ' + y + ' ' + JSON.stringify(ev[y]));
-ok(ev[1958].pdo_w >= 0.25 && ev[1992].pdo_w >= 0.25 && ev[1958].r2 > 100 && ev[1992].r2 > 100, '1958 and 1992 recovered with a warm PDO');
-const rre = Object.fromEntries(D.rreas.map(r => [r.y, r.v])), lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y);
-ok(lowest[0] === 2006 && lowest[1] === 1998 && lowest.indexOf(1999) < 5 && rre[2016] < 0 && rre[2016] > -0.5 && rre[2024] < -0.3 && Math.abs(rre[2025]) < 0.1, 'RREAS order ' + lowest.slice(0, 5));
-const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y);
-ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two ' + cal);
-const base = D.annual.filter(a => a.y === 2024 || a.y === 2025).reduce((a, c) => a + c.t, 0) / 2;
-ok(Math.round(base / 100) * 100 === 75200, 'baseline ' + base);
-const r0 = M.run(M.DEF);
-console.log('defaults: collapse', r0.types.collapse.toFixed(3), 'poor', r0.types.poor.toFixed(3), 'mild', r0.types.mild.toFixed(3), 'linger', r0.linger.all.toFixed(3));
-console.log('2027', Object.fromEntries(Object.entries(r0.y27).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)])));
-console.log('2028', Object.fromEntries(Object.entries(r0.y28).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)])));
-console.log('RREAS 2023-25', rre[2023], rre[2024], rre[2025], 'min', Math.min(...D.rreas.map(r => r.v)));
-for (const e of D.events.filter(e => e.y1 >= 1958 && e.peak >= 1.5)) { const h = M.hindcast(M.DEF, e); console.log(e.y1, 'y1 model', h.y1.toFixed(1), 'actual', e.r1, '| y2 model', h.y2.toFixed(1), 'actual', e.r2); }
+ok(cnt(st, 't1') === 9 && cnt(st, 't2') === 6 && cnt(st, 't3') === 5 && cnt(vs, 't3') === 0, 'timing counts');
+let warm = 0; for (const t of ['t1', 't2', 't3']) { const g = st.filter(e => e.timing === t), w = g.filter(e => e.pdo_w >= 0.25).length; warm += w;
+  near(w / g.length, M.LINGER[t], 1e-9, 'linger ' + t); }
+ok(warm === 7 && st.filter(e => e.timing !== 't1' && e.pdo_w >= 0.25).length === 6 && st.filter(e => e.timing !== 't1').length === 11, 'warm after 7 of 20, 6 of 11');
+const ev = Object.fromEntries(D.events.filter(e => e.s1 != null).map(e => [e.y1, e]));
+ok(Object.keys(ev).length === 10, 'ten events with a share');
+const want = { 1983: [8.8, 2.7], 1998: [3.2, 102.5], 2016: [38.7, 65.1], 2024: [59.8, 82.4], 1973: [42.1, 94.9], 1992: [19.5, 60.9], 1958: [42.9, 113.0] };
+for (const y in want) ok(ev[y].s1 === want[y][0] && ev[y].s2 === want[y][1], 'share ' + y + ' ' + ev[y].s1 + ' ' + ev[y].s2);
+ok(X.cap_now === 105692, 'good year now ' + X.cap_now);
+near(38.7 / 100 * X.cap_now, 41000, 0.01, '2016-type in today tons'); near(0.36 * 75168, 27000, 0.01, 'first version 2016-type');
+const adj = Object.fromEntries(X.adj.map(a => [a.y, a]));
+near(adj[1983].eq / adj[1983].t, 4.6, 0.03, '1980s rise'); near(adj[2016].eq, adj[2016].t, 0.001, 'modern years unchanged');
+const med = a => { a = [...a].sort((p, q) => p - q); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+const capOf = (a, b) => med(X.adj.filter(r => r.y >= a && r.y <= b).map(r => r.cap));
+ok(Math.round(capOf(1981, 1985) / 100) === 229 && Math.round(capOf(1990, 1994) / 100) === 742 && Math.round(capOf(1997, 2001) / 100) === 989, 'good-year levels ' + [capOf(1981, 1985), capOf(1990, 1994), capOf(1997, 2001)]);
+const fit = n => X.fits.find(f => f.name.startsWith(n));
+ok(fit('California year vs hatchling').mult['1981-1989'] === 0.29 && fit('California year vs hatchling').mult['1990-2004'] === 1.06, 'hatchling era multipliers');
+ok(fit('north season').r2 === 0.45 && fit('north season').r2_no_era === 0.44 && fit('California year vs young').r2 === 0.06, 'trawl fits');
+const bt = Object.fromEntries(X.boats.map(b => [b.y, b]));
+ok(bt[1983].boats === 81 && bt[1984].boats === 95 && bt[1997].boats === 86 && bt[1998].boats === 117 && bt[1983].per === 13 && bt[1984].per === 14, 'boats in collapse seasons');
+ok(bt[1997].per >= 100 && bt[1997].per <= 130 && bt[1998].per >= 100 && bt[1998].per <= 130 && bt[1996].per === 869 && med(X.boats.filter(b => b.y >= 1990 && b.y <= 1998).map(b => b.per)) === 455, 'tons per boat late 1990s');
+near(med(X.boats.filter(b => b.y >= 1980 && b.y <= 1989).map(b => b.per)), 140, 0.03, 'tons per boat 1980s');
+const co = Object.fromEntries(X.corr.map(c => [c.species, c]));
+ok(co.lobster['l-1'] === -0.39 && co['rock crab']['l-1'] === -0.4 && co.lobster.l1 === 0.47 && co.urchin.l0 === 0.53, 'lobster, crab, urchin correlations');
+ok(['sardine', 'anchovy', 'mackerel'].every(k => ['l-1', 'l0', 'l1'].every(l => Math.abs(co[k][l]) <= 0.2)), 'sardine anchovy mackerel inside 0.2');
+ok(['sardine', 'anchovy', 'mackerel', 'lobster'].every(k => Math.abs(co[k].old0) <= 0.2 && Math.abs(co[k]['old-1']) <= 0.2), 'nothing in 1950-80');
+ok(Math.round(-X.lobster.before) === 2, 'lobster 2% under trend');
+const oy = Object.fromEntries(X.other.map(o => [o.y, o]));
+ok(oy[1983].mackerel > 56000 && oy[1984].mackerel > 56000 && oy[1998].sardine > 47000 && oy[1998].sardine < 48000 && Math.round(oy[2024].mackerel / 100) === 16, 'fallback tons');
+const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
+const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
+const r0 = M.run(M.DEF), f = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)]));
+console.log('2027', JSON.stringify(f(r0.y27))); console.log('2028', JSON.stringify(f(r0.y28)));
+for (const e of Object.values(ev)) { const h = M.hindcast(e); console.log(e.y1, 'y1 rule', h.y1.toFixed(1), 'landed', e.s1, '| y2 rule', h.y2.toFixed(1), 'landed', e.s2); }
 console.log(bad ? bad + ' CHECKS FAILED' : 'all checks pass');
 process.exit(bad ? 1 : 0);

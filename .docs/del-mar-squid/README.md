@@ -9,7 +9,9 @@ Built 2026-11-29 from public data. The published page is one file; these are wha
 | `check_model.mjs` | `node check_model.mjs <built page>`: compares the page's blend-of-outcomes arithmetic with a Monte Carlo written separately, and checks every count the page's words state against the data. |
 | `enso_long.py` | Builds the 1854–2026 El Niño episode table from ERSSTv5 and HadISST (30-year sliding base, as NOAA does for the ONI) and reads the Gergis and Fowler event list. |
 | `two_year.py` | Assembles `page_data.json`: episodes, squid catch after each El Niño, survey indices. |
-| `page_data.json` | The data as published. |
+| `effort_other.py` | The fleet-and-effort study (boats by season, landings against the survey counts, a good year for each era) and the other-fisheries study; writes `extra.json`. |
+| `model.js`, `ui.js` | The page's two scripts as separate files; they are already spliced into `index.src.html`. |
+| `page_data.json`, `extra.json` | The data as published. |
 
 The scripts hold the paths of the session they were written in (`/home/claude/work/...`); change `W` and the arguments to run them elsewhere.
 Downloads they read: `climexp.knmi.nl/data/iersst_nino3.4a.dat`, `iersst_nino12a.dat`; `psl.noaa.gov/data/timeseries/month/data/nino34.long.anom.data`, `nino12.long.anom.data`;

@@ -47,7 +47,8 @@ After a change to the look, run `console_copy.py` on the three copies if the too
 
 - **Shapes sit between the two looks**: a panel and a button have one cut corner and a small radius on the rest (`--cut`, `--r`); the heading mark is the short gold rule of the Del Mar documents; the stripe is a sea line with that gold rule at its head.
 - **Every rule starts with `:where(.dmc)`**, as the console's do, so a tool's own sheet wins by coming after. A tool keeps only its layout in its page.
-- **Drawing colours** are `--c-record`, `--c-bad`, `--c-mid`, `--c-good` (and `--c-est`, `--c-now`), checked for colour-blind separation on `--panel`; name the colour beside the mark every time.
+- **Each panel has its own hue**: a page sets `--c` on its panels from `--h1` to `--h6` in turn (the squid page does it in one line of script); the plate's number, the line under the bar and the heading marks inside take it. The stripe runs through all six.
+- **Drawing colours** are `--c-record`, `--c-bad`, `--c-mid`, `--c-good` (and `--c-est`, `--c-now`), checked for colour-blind separation. In a drawing, colour follows the value (bad to mid to good, mixed with `color-mix`), older readings are dimmer, and the mark under the pointer lights while the rest dim; say what the colour means beside the drawing every time.
 - **First tool:** `del-mar-squid/index.html`, the squid landings outlook for 2027 and 2028. Its source, the script that puts the data in, the model checks and the two data scripts are in `.docs/del-mar-squid/`.
 
 ## The V6 notebook

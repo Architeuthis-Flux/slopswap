@@ -19,9 +19,11 @@
   /* the brand, as delmar.css has it */
   --navy:#174380; --gold:#f0af38; --paper:#f1ede7; --sea:#3c7ed8;
   /* the grounds: the navy taken down to a hull at night, then two decks up */
-  --bg:#101b2e; --panel:#172a47; --panel-2:#20375a; --line:#34507b;
+  --bg:#14181f; --panel:#1d232d; --panel-2:#2a3342; --line:#3c4759;
+  /* a hue for each panel in turn (a page sets --c on its panels), so the eye can tell them apart */
+  --h1:#d2a654; --h2:#6a9bdc; --h3:#45b39a; --h4:#dc7f8a; --h5:#a493dc; --h6:#aebb62;
   /* the gold on a dark ground is taken down a step (--accent); the brand's own gold is kept for print and logos */
-  --ink:#e3dfd7; --dim:#9babc4; --accent:#d2a654; --stripe:#3d6299; --focus:#8fb2e6;
+  --ink:#e8e4dc; --dim:#a2abba; --accent:#d2a654; --head:#f6f3ed; --focus:#8fb2e6;
   /* marks in a drawing: the record, the estimate, and three kinds of year (always named beside the colour) */
   /* checked with the dataviz palette validator on --panel, in the order record, bad, mid, good: all pass */
   --c-record:#6490dc; --c-bad:#d95f72; --c-mid:#bd932f; --c-good:#3bae93; --c-est:var(--c-mid); --c-now:var(--ink);
@@ -38,13 +40,13 @@
   -webkit-text-size-adjust:100%;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 /* the stripe: a sea line with the short gold rule of the documents at its head */
 :where(.dmc) body::before{content:"";position:fixed;inset:0 0 auto;height:3px;z-index:10;
-  background:linear-gradient(90deg,var(--accent) 0 4.5rem,var(--stripe) 4.5rem 100%)}
+  background:linear-gradient(90deg,var(--h1),var(--h4),var(--h5),var(--h2),var(--h3),var(--h6))}
 
 :where(.dmc) h1{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,4.6vw,2.3rem);line-height:1.08;
   letter-spacing:.03em;text-transform:uppercase;margin:0;text-wrap:balance}
 :where(.dmc) h2{display:flex;align-items:center;gap:.6rem;font-family:var(--label);font-weight:400;font-size:1.15rem;line-height:1.2;
-  letter-spacing:.08em;text-transform:uppercase;margin:1.6rem 0 .6rem;padding:0;border:0;color:var(--ink);text-wrap:balance}
-:where(.dmc) h2::before{content:"";flex:none;width:1.4rem;height:3px;background:var(--accent);border-radius:2px}
+  letter-spacing:.08em;text-transform:uppercase;margin:1.6rem 0 .6rem;padding:0;border:0;color:var(--head);text-wrap:balance}
+:where(.dmc) h2::before{content:"";flex:none;width:1.4rem;height:4px;background:var(--c,var(--accent));border-radius:2px}
 :where(.dmc) h2::after{content:"";flex:1;min-width:1rem;height:1px;background:var(--line)}
 :where(.dmc) h3{font-family:var(--body);font-weight:700;font-size:1rem;line-height:1.3;margin:1.2rem 0 .35rem;color:var(--ink)}
 :where(.dmc) :is(p,ul,ol,dl,table,pre,blockquote,figure){margin:0 0 .85rem}
@@ -93,19 +95,19 @@
   clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)}
 :where(.dmc) .panel>.body{min-width:0;padding:1rem}
 :where(.dmc) .panel.shut>.body{display:none}
-:where(.dmc) .bar{flex:none;display:flex;align-items:center;gap:.6rem;min-height:2.2rem;padding-right:1.1rem;background:var(--bg);
-  border-bottom:1px solid var(--line)}
+:where(.dmc) .bar{flex:none;display:flex;align-items:center;gap:.6rem;min-height:2.2rem;padding-right:1.1rem;background:#0e1116;
+  border-bottom:1px solid var(--line);box-shadow:inset 0 -3px 0 -1px var(--c,var(--line))}
 :where(.dmc) .plate{flex:none;display:inline-flex;align-items:center;gap:.6rem;align-self:stretch;padding:0 1.5rem 0 0;
-  font-family:var(--label);font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--panel-2);
+  font-family:var(--label);font-size:1.08rem;letter-spacing:.12em;text-transform:uppercase;color:var(--head);background:#334055;
   border-radius:var(--r) 0 0 0;clip-path:polygon(0 0,100% 0,calc(100% - .9rem) 100%,0 100%);user-select:none;-webkit-user-select:none}
 :where(.dmc) .plate b{align-self:stretch;display:inline-flex;align-items:center;padding:0 .55rem 0 .65rem;font-weight:400;
-  color:#14233f;background:var(--accent);border-radius:var(--r) 0 0 0}
+  color:#12161c;background:var(--c,var(--accent));border-radius:var(--r) 0 0 0}
 :where(.dmc) .bar-note{flex:1;min-width:0;color:var(--dim);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :where(.dmc) .fold{flex:none;clip-path:none;background:none;color:var(--dim);font-family:var(--mono);font-size:1.2rem;line-height:1;padding:.2rem .5rem;min-height:0}
 :where(.dmc) .fold::before{content:"\2212"}
 :where(.dmc) .panel.shut .fold::before{content:"+"}
 :where(.dmc) .fold:hover{background:none;color:var(--ink)}
 /* a note set apart: the Del Mar callout, gold rule down its side */
-:where(.dmc) .callout{background:var(--panel-2);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:.75rem 1rem;margin:.85rem 0}
+:where(.dmc) .callout{background:var(--panel-2);border-left:3px solid var(--c,var(--accent));border-radius:0 var(--r) var(--r) 0;padding:.75rem 1rem;margin:.85rem 0}
 :where(.dmc) .callout>:last-child{margin-bottom:0}
 @media print{:where(.dmc) body::before{position:static}}
