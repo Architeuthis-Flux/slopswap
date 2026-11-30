@@ -209,6 +209,20 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   ok(oct('n34')[0][1] === 2027 && oct('n12')[0][1] === 2027 && r1(SE[2027].box[4].n34) === 3.1 && r1(SE[2027].box[4].n12) === 4.7 && r1(SE[1998].box[4].n34) === 2.5 && r1(SE[1998].box[4].n12) === 3.6, 'October 2026 is the highest of the eleven');
   ok(oct('cal')[0][1] === 2016 && oct('cal')[1][1] === 2027 && r1(SE[2027].box[4].cal) === 1.9 && r1(SE[2016].box[4].cal) === 2.4, 'off California in October');
   ok(SE[2027].box[4].npac > 2 && SE[1998].box[4].npac < -1, 'the North Pacific: warm now, cool in 1997'); }
+// rev 13: up the coast
+{ const AR = D.areas, ay = Object.fromEntries(AR.rows.map(r => [r.y, r])), sum = (r, ks) => ks.reduce((a, k) => a + r[k], 0), sc = AR.scen, rp = v => Math.round(100 * v);
+  ok(AR.rows.length === 45 && AR.rows[0].y === 1981 && AR.rows[44].y === 2025 && AR.keys.length === 10 && D.wcland.length > 5, 'port areas, 1981 to 2025');
+  ok(rp(sc.w83.share.MON) === 30 && rp(sc.w83.share.SF) === 19 && rp(sc.w83.share.OR) === 19 && rp(sc.w83.north) === 68, 'where 1983 and 1984 were landed');
+  ok(ay[1984].OR > Math.max(...AR.keys.filter(k => k !== 'OR').map(k => ay[1984][k])), 'Oregon ahead of every California area in 1984');
+  ok(rp(sc.w98.share.SB) === 92 && sum(ay[1998], AR.north) === 10, '1998: nothing north');
+  ok(rp(sc.p16.north) === 38 && Math.round(ay[2016].MON / 100) === 77 && Math.round(ay[2016].SF / 100) === 61 && Math.round(ay[2016].OR / 100) === 14, '2016 in the north');
+  ok(Math.round(sum(ay[2014], AR.north) / 100) === 618 && Math.round(ay[2014].EU / 100) === 24 && Math.max(...AR.rows.map(r => sum(r, AR.north))) === sum(ay[2014], AR.north), 'the north\'s ceiling');
+  ok(Math.max(...AR.rows.map(r => r.OR)) === ay[2020].OR && Math.round(ay[2020].OR / 100) === 51 && AR.rows.filter(r => r.OR >= 2000).map(r => r.y).join() === '2018,2019,2020,2021,2022', 'Oregon\'s best years');
+  ok(AR.rows.filter(r => r.y < 2016 && r.OR >= 500).map(r => r.y).join() === '1985', 'Oregon before 2016');
+  const wt = M.DEF.good * M.DEF.szC / 100, pt = M.DEF.good * M.DEF.szP / 100; near(wt, 3600, 0.02, 'a wipe-out year in all'); near(wt * sc.w83.north, 2400, 0.03, 'north in a 1983-84 pattern');
+  near(wt * sc.w83.share.MON, 1100, 0.05, 'Monterey'); near(wt * sc.w83.share.SF, 700, 0.06, 'San Francisco'); near(wt * sc.w83.share.OR, 700, 0.06, 'Oregon');
+  near(pt * sc.p16.north, 15800, 0.01, 'north in a 2016 pattern'); near(pt * sc.p16.share.MON, 7600, 0.02, 'Monterey 2016'); near(pt * sc.p16.share.SF, 6100, 0.02, 'San Francisco 2016'); near(pt * sc.p16.share.OR, 1400, 0.02, 'Oregon 2016');
+  const ty = M.run(M.DEF).types; ok(ty.poor > 0.22 && ty.poor < 0.28, 'a poor year: about one chance in four ' + ty.poor.toFixed(2)); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

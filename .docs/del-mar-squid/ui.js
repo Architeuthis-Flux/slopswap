@@ -779,6 +779,39 @@ function drawLinks(){
   });
 }
 
+/* ---------- Up the coast: landings by port area on a map, by year, and where a 2027 catch would sit by kind of year */
+var UPC={view:'scen',year:2016,scen:'w83'},CSC=[['w98','Wipe-out, like 1998'],['w83','Wipe-out, like 1983–84'],['p16','Poor year, like 2016'],['o24','Ordinary, like 2024']];
+function cmRows(){var A=D.areas,R=M.run(P),o={};
+  if(UPC.view==='year'){var r=A.rows.filter(function(q){return q.y===UPC.year;})[0],t=0;A.keys.forEach(function(k){t+=r[k];});
+    A.keys.forEach(function(k){o[k]=r[k];});return {v:o,total:t,head:UPC.year+': '+tons(t)+' tons landed in California and Oregon',est:(A.estimated[UPC.year]||[])};}
+  var s=A.scen[UPC.scen],kind=UPC.scen.charAt(0),size=kind==='w'?P.szC:kind==='p'?P.szP:P.szM,tot=P.good*size/100,ch=kind==='w'?R.types.collapse:kind==='p'?R.types.poor:R.types.mild;
+  A.keys.forEach(function(k){o[k]=tot*s.share[k];});
+  return {v:o,total:tot,head:s.label+': about '+tons(tot)+' tons for today’s fleet, spread the way '+(s.years.length>1?s.years.join(' and ')+' were':s.years[0]+' was'),chance:ch,est:[]};}
+function drawCoastMap(){
+  var A=D.areas,q=cmRows(),host=$('#c-up'),w=Math.min(380,Math.max(240,host.clientWidth||320)),lon0=-130.6,lon1=-116.4,lat0=32.1,lat1=47.3,kx=Math.cos(40*Math.PI/180),H=Math.round(w*(lat1-lat0)/((lon1-lon0)*kx));
+  var st=stage('c-up',H),svg=st.svg,sw=st.w,ox=(sw-w)/2;svg.style.overflow='hidden';var Xp=function(lo){return ox+(lo-lon0)/(lon1-lon0)*w;},Yp=function(la){return (lat1-la)/(lat1-lat0)*H;};
+  D.wcland.forEach(function(r){var d='';for(var i=0;i<r.length;i+=2)d+=(i?'L':'M')+Xp(r[i]).toFixed(1)+','+Yp(r[i+1]).toFixed(1);S('path',{d:d+'Z',fill:'color-mix(in oklab,var(--ink) 9%,var(--panel))',stroke:css('line'),'stroke-width':1},svg);});
+  [[42,'Oregon','California'],[46.25,'Washington','']].forEach(function(l){S('line',{x1:Xp(-124.3),x2:Xp(lon1),y1:Yp(l[0]),y2:Yp(l[0]),stroke:css('dim'),'stroke-width':1,'stroke-dasharray':'3 4',opacity:.7},svg);
+    S('text',{x:Xp(-117.2),y:Yp(l[0])-5,'text-anchor':'end'},svg,l[1]);if(l[2])S('text',{x:Xp(-117.2),y:Yp(l[0])+14,'text-anchor':'end'},svg,l[2]);});
+  var top=Math.max(60000,q.total*.75),rad=function(t){return t>0?Math.max(2.5,Math.sqrt(t/top)*w*.11):0;};
+  A.keys.forEach(function(k){var p=A.pos[k],t=q.v[k],x=Xp(p[1]),y=Yp(p[0]),r=rad(t),g=mk(svg,T(A.names[k]+(k==='OR'?'':' area'),(t>=.5?Math.round(t).toLocaleString('en-US')+' tons, '+pct(100*t/Math.max(1,q.total))+' of the total':'nothing landed')+(q.est.indexOf(k)>=0?'<br>the area’s total is withheld; this is what the statewide figure leaves':'')),1);
+    if(t>=.5)S('circle',{class:'dot',cx:x,cy:y,r:r,fill:tcol(t),'fill-opacity':.85,stroke:css('panel'),'stroke-width':1.5},g);else S('circle',{cx:x,cy:y,r:2.5,fill:'none',stroke:css('dim'),'stroke-width':1.2},g);
+    S('text',{x:x-r-6,y:y+4,'text-anchor':'end',class:t>=.5?'lab':''},g,A.names[k]+(t>=.5?' · '+(t>=1000?tons(t):Math.round(t)):''));
+    S('circle',{cx:x,cy:y,r:Math.max(12,r),fill:'transparent'},g);});
+  var north=0;A.north.forEach(function(k){north+=q.v[k];});
+  $('#up-head').innerHTML='<b>'+q.head+'.</b> '+(q.chance!=null?'The dials give this kind of year a '+pct(100*q.chance)+' chance. ':'')+'North of Point Conception, Oregon included: '+(north>=1000?tons(north):Math.round(north))+' tons ('+pct(100*north/Math.max(1,q.total))+').';
+  var h='<thead><tr><th>Area</th><th class="r">Tons</th><th class="r">Share</th></tr></thead><tbody>';
+  A.keys.forEach(function(k){var t=q.v[k];h+='<tr'+(A.north.indexOf(k)>=0?' class="linked"':'')+'><td>'+A.names[k]+(q.est.indexOf(k)>=0?' <span class="pill">left over</span>':'')+'</td><td class="r">'+(t>=.5?Math.round(t).toLocaleString('en-US'):'–')+'</td><td class="r dimc">'+(t>=.5?pct(100*t/Math.max(1,q.total)):'')+'</td></tr>';});
+  $('#t-up').innerHTML=h+'</tbody>';
+  $('#up-yo').textContent=UPC.year;$('#up-yrow').hidden=UPC.view!=='year';$('#up-scen').hidden=UPC.view!=='scen';
+}
+(function wireUp(){
+  var sc=$('#up-scen');CSC.forEach(function(c){var bt=document.createElement('button');bt.textContent=c[1];bt.setAttribute('data-s',c[0]);bt.setAttribute('aria-pressed',c[0]===UPC.scen);
+    bt.addEventListener('click',function(){UPC.scen=c[0];[].forEach.call(sc.children,function(o){o.setAttribute('aria-pressed',o===bt);});drawCoastMap();});sc.appendChild(bt);});
+  document.querySelectorAll('#up-view button').forEach(function(bt){bt.addEventListener('click',function(){UPC.view=bt.getAttribute('data-v');document.querySelectorAll('#up-view button').forEach(function(o){o.setAttribute('aria-pressed',o===bt);});drawCoastMap();});});
+  $('#up-y').addEventListener('input',function(e){UPC.year=parseInt(e.target.value,10);drawCoastMap();});
+})();
+
 /* ---------- Pacific maps: sea-surface temperature by month for each strong El Nino and for 2026 (sst.js, fetched when the panel comes near) */
 var SM={a:'2027',b:'1998',m:4,all:false,data:null,loading:false},SMM=['June','July','August','September','October','November','December','January','February','March','April','May'];
 function smName(k){return k==='east'?'The eastern kind: 1982–83 and 1997–98, averaged':k==='other'?'The other eight strong El Niños, averaged':k==='2027'?'2026, this one':SM.data?SM.data.ev[k].label:k;}
@@ -908,6 +941,7 @@ function drawSigns(){
 /* ---------- everything that follows the dials */
 var BASE=M.run(M.DEF);
 function render(){
+  if(UPC&&UPC.view==='scen'&&document.getElementById('c-up')&&document.getElementById('c-up').firstChild)drawCoastMap();   /* CM is not set yet on the first pass */
   var R=M.run(P),changed=false,k;
   for(k in M.DEF)if(P[k]!==M.DEF[k])changed=true;
   $('#r27').firstChild.nodeValue=tons(R.y27.p50);$('#r28').firstChild.nodeValue=tons(R.y28.p50);
@@ -933,7 +967,7 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawMaps();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawMaps();drawCoastMap();drawAdded();}
 tables();eventsTable();regsTable();all();
 document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
 document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
@@ -1018,7 +1052,7 @@ function guide(){
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet',prices:'dock price by season, dollars a ton',
-      water:'sea temperature on the grounds, 1981 to now',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
+      water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
     built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call(document.querySelectorAll('#watch .body > ul.prose:first-of-type li'),function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
@@ -1035,6 +1069,7 @@ window.SquidPage={
     else if(p==='water')o.water={note:'Sea-surface temperature on the squid grounds, NOAA OISST, degrees C above the 1991-2020 normal for the month. south is the Channel Islands grounds (33.0-34.5 N, 118.0-120.5 W), north is Monterey Bay (36.0-37.5 N, 121.75-123.25 W). by_year: s_on and n_on are October-November, s_djf and n_djf the following December-February, nxt the next calendar year\'s catch as a percent of a good year.',data_through:D.night.coast_through,months_of_2026:D.night.coast_mon,by_year:D.night.coast,rank_link_with_next_years_catch:D.night.coast_link,months_through_each_strong_el_nino_july_to_december_of_the_year_after:D.night.coast_paths};
     else if(p==='watch')o.watch={note:'What the watch list is built on. pace: catch from April through November as a percent of a good year, and the next calendar year\'s share; rest: December plus January catch (decjan) against the following April-December (nxt), both percent of a good year; running_totals: cumulative percent of a good year by month for the years after the last four strong El Niños and the years after those.',season_so_far:D.sofar,pace_by_year:D.night.pace,this_season:D.night.now,winter_catch:D.night.rest,running_totals_by_month:D.night.cum,ordinary_years:D.night.cum_ord,noaa_odds_issued_november_2026_percent_la_nina_neutral_el_nino:D.cpc,north_pacific_pattern_at_peak_and_the_winter_after:D.night.pdo,signs_so_far_button:{pC:85,pL:30}};
     else if(p==='sea_maps')o.sea_maps={note:'NOAA ERSSTv5, degrees C above the 30 years around each event (1991-2020 for recent ones). Months run June of the build-up year to May of the year after. n34: mid-Pacific (5S-5N, 170-120W); n12: off Peru and Ecuador (10S-0, 90-80W); cal: off California (30-40N, 126-116W, a coarse 2-degree grid that misses the narrow strip at the coast); npac: central North Pacific. east marks the El Niños hot against South America. share is the next year\'s squid catch as a percent of a good year.',months:D.sst.months,data_through:D.sst.through,events:D.sst.events};
+    else if(p==='coast')o.coast={units:'short tons, calendar years',note:'Landings by port area. OR is all of Oregon; the rest are California port areas from north (EU, Eureka) to south (SD, San Diego). north lists the areas north of Point Conception. estimated: areas whose total the state withholds for that year, filled with what the statewide total leaves. scenarios give the share of the catch each area took in the guide years; multiply by the size of that kind of year from the estimate part.',names:D.areas.names,north:D.areas.north,by_year:D.areas.rows,estimated:D.areas.estimated,scenarios:D.areas.scen};
     else if(p==='guide')o.guide=guide();
     else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
   });return o;},

@@ -174,6 +174,9 @@
   .smt.east{border-color:var(--nino-e)}.smt.on{outline:2px solid var(--accent);outline-offset:1px}
   .smt figcaption{display:flex;flex-direction:column;gap:.1rem;font-size:.74rem;margin-top:.25rem}
   #seamaps select{font:inherit;font-size:.9rem;background:var(--bg,#14181f);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.25rem .4rem;max-width:100%}
+  .upgrid{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:1rem 1.4rem;align-items:start;margin:.6rem 0}
+  @media (max-width:820px){.upgrid{grid-template-columns:minmax(0,1fr)}}
+  #up-scen{display:flex;flex-wrap:wrap;gap:.3rem}
   .watch{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.75rem;max-width:62rem}
   .watch>li{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:.65rem .85rem .7rem}
   .watch .when{display:block;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
@@ -432,6 +435,33 @@
     <li><b>The difference map shows where 2026 departs from 1997.</b> Warmer off Peru and along the equator, and much warmer across the North Pacific, where 1997 was cool.</li>
   </ul>
   <p class="cap">NOAA’s ERSSTv5 monthly record on a 2° grid, from the <a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/nceiErsstv5.html">CoastWatch server</a>. Each month is measured against the same month in the 30 years around the event (1991–2020 for the recent ones), so the long warming of the ocean does not colour the comparison. Coastlines from Natural Earth.</p>
+</div></section>
+
+<section class="panel" id="upcoast"><div class="bar"><span class="plate" style="padding-left:.85rem">Up the coast</span><span class="bar-note">where the squid were landed, and where a 2027 catch would be</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">One answer to an empty south is to follow the squid north. The map shows what each port area landed in any year since 1981, or where a 2027 catch would sit if the squid spread the way they did in a past year like it. Circles are sized by tons.</p>
+  <div class="ofrow" style="margin-top:.6rem"><span class="seg" id="up-view" role="group" aria-label="What the map shows"><button data-v="scen" aria-pressed="true">2027, by kind of year</button><button data-v="year" aria-pressed="false">What was landed, by year</button></span></div>
+  <div class="ofrow"><span id="up-scen" role="group" aria-label="Kind of year"></span><label class="rng" id="up-yrow" hidden>Year <input type="range" id="up-y" min="1981" max="2025" step="1" value="2016"><output id="up-yo">2016</output></label></div>
+  <p class="prose" id="up-head" style="margin:.5rem 0 0"></p>
+  <div class="upgrid">
+    <figure class="fig" style="margin:0"><div id="c-up" data-label="Map of the west coast from San Diego to the Columbia River with squid landings by port area"></div></figure>
+    <div><div class="table-wrap"><table id="t-up"></table></div>
+    <ul class="prose">
+      <li><b>When the south emptied in 1983 and 1984, what was landed came from the north.</b> Monterey took 30% of the two years together, San Francisco 19% and Oregon 19%. In 1984 Oregon landed more squid than any California port area.</li>
+      <li><b>1998 was different: nothing came from the north at all.</b> 92% of the year’s small catch crossed the dock in the Santa Barbara area, late in the year. The whole north, Oregon included, landed 10 tons.</li>
+      <li><b>In 2016 the north carried 38%:</b> Monterey 7,700 tons, San Francisco 6,100, Oregon 1,400.</li>
+      <li><b>The north’s ceiling is 2014,</b> in the warm “blob”: 61,800 tons, with 2,400 landed as far up as Eureka. Oregon’s best is 5,100 tons in 2020, and it has passed 2,000 in five years, all from 2018 to 2022.</li>
+    </ul></div>
+  </div>
+  <h2>What that says about going north in 2027</h2>
+  <ul class="prose">
+    <li><b>If there are squid, they are likely north.</b> Both times the south emptied and there was still a catch (1983–84 and 2016), a third to two-thirds of it came from Monterey, San Francisco and Oregon. NOAA’s ecosystem team expects the same shift this time (watch list).</li>
+    <li><b>The tonnage is small.</b> On the model’s sizes a wipe-out year lands about 3,600 tons in all. Spread like 1983–84, about 2,400 of that is north of Point Conception: 1,100 at Monterey, 700 at San Francisco and 700 in Oregon. Spread like 1998, the north gets nothing.</li>
+    <li><b>A 2016-type year is the case that pays:</b> about 15,800 tons north of Point Conception, 7,600 of it at Monterey, 6,100 at San Francisco and 1,400 in Oregon. The dials give that kind of year about one chance in four.</li>
+    <li><b>Oregon is thin evidence either way.</b> It had little squid fishing before 2016 (its landings passed 500 tons once, in 1985), so the small numbers after 1983 and 1998 say little about what was in the water. The run since was the squid fleet following the squid north: 40 seiners landed there in its biggest year (<a href="https://www.pcouncil.org/documents/2026/03/2025-cps-stock-assessment-and-fishery-evaluation-safe-document-november-2025.pdf/">federal 2025 report</a>), and Oregon then wrote its first squid rules (<a href="https://www.fisheries.noaa.gov/feature-story/7-ways-el-nino-and-large-marine-heatwave-could-affect-west-coast-marine-species">NOAA, June 2026</a>).</li>
+    <li><b>The water is the open question.</b> In 1983–84 and 2016 the north was the cooler water to move to. In November 2026 it is at record warmth all the way to Sonoma County, so the cooler water may be farther north again than Monterey.</li>
+  </ul>
+  <p class="cap">Short tons by calendar year. 1981–2020 from PacFIN’s port groups; 2021–2025 from <a href="https://mfde.wildlife.ca.gov/summarize/CaliforniaCommercialLandings/WEB/CustomQueries">CDFW’s data explorer</a>, monthly landings by port area, read on 30 November 2026. Where CDFW withholds an area’s total to protect a single buyer, the area is given what the statewide total leaves and marked “left over”. Oregon is the state’s own landed volume. The Santa Barbara area includes Ventura and Port Hueneme; Los Angeles includes San Pedro and Terminal Island; Monterey includes Moss Landing. A 2027 view takes the size of that kind of year from the dials and spreads it the way the guide year was spread.</p>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>05</b>Where the model missed</span><span class="bar-note">its rule on each past El Niño, against what was landed</span></div>
