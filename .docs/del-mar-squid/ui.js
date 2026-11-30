@@ -264,9 +264,9 @@ function tables(){
   $('#t-fall').innerHTML=h+'</tbody>';
   /* boats */
   var bt={};X.boats.forEach(function(b){bt[b.y]=b;});
-  h='<thead><tr><th>Season</th><th class="r">Boats landing squid</th><th class="r">Tons landed</th><th class="r">Tons per boat</th></tr></thead><tbody>';
-  [[1981,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2021,''],[2022,'']].forEach(function(a){var b=bt[a[0]];
-    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r">'+b.boats+'</td><td class="r">'+tons(b.tons)+'</td><td class="r">'+b.per.toLocaleString('en-US')+'</td></tr>';});
+  h='<thead><tr><th>Season</th><th class="r">Permit boats that landed</th><th class="r">Tons they landed</th><th class="r">Tons per boat</th><th class="r">Every boat with a landing</th></tr></thead><tbody>';
+  [[1981,''],[1982,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2021,''],[2022,'']].forEach(function(a){var b=bt[a[0]];
+    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r">'+b.pb+'</td><td class="r">'+tons(b.pt)+'</td><td class="r">'+b.per.toLocaleString('en-US')+'</td><td class="r dimc">'+b.boats+'</td></tr>';});
   $('#t-boats').innerHTML=h+'</tbody>';
 }
 
@@ -326,6 +326,65 @@ function drawEffort(){
   });
 }
 
+/* ---------- 07: each other fishery beside squid, every series as a share of its own best year so one scale fits all */
+var OF={mode:'all',year:1998};
+var ONM={squid:'Squid',lobster:'Spiny lobster','rock crab':'Rock crab',urchin:'Red urchin','sea cucumber':'Sea cucumber',sardine:'Sardine',anchovy:'Anchovy',mackerel:'Mackerel'};
+var OKEYS=['lobster','rock crab','urchin','sea cucumber','sardine','anchovy','mackerel'];
+var OTH=(function(){
+  var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
+  var rows=X.other.map(function(o){var r={y:o.y,squid:by[o.y]};OKEYS.forEach(function(k){r[k]=o[k];});return r;}),mx={};
+  ['squid'].concat(OKEYS).forEach(function(k){mx[k]=Math.max.apply(null,rows.map(function(r){return r[k]||0;}));});
+  return {rows:rows,max:mx};
+})();
+function oshare(r,k){return 100*(r[k]||0)/OTH.max[k];}
+function drawOtherAll(){
+  var host=$('#c-other-all');host.textContent='';
+  OKEYS.forEach(function(k,ix){
+    var f=document.createElement('figure');f.className='fig';f.innerHTML='<h3>'+ONM[k]+'</h3><div id="c-of-'+ix+'" data-label="'+ONM[k]+' and squid landings, each as a share of its own best year, 1981 to 2024"></div>';host.appendChild(f);
+  });
+  OKEYS.forEach(function(k,ix){
+    var H=150,st=stage('c-of-'+ix,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=8,B=22,rows=OTH.rows,n=rows.length;
+    var bw=(w-L-Rm)/n,Xc=function(i){return L+(i+.5)*bw;},Y=lin(0,100,H-B,T0);
+    [0,50,100].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v+'%');});
+    var gr=S('linearGradient',{id:'g-of-'+ix,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y(100),y2:Y(0)},S('defs',{},svg));
+    [[0,'c-good'],[.5,'c-mid'],[1,'c-bad']].forEach(function(a){S('stop',{offset:a[0],style:'stop-color:var(--'+a[1]+')'},gr);});
+    var ds='M'+Xc(0).toFixed(1)+','+Y(0),dl='',dk='';
+    rows.forEach(function(r,i){var ys=Y(oshare(r,'squid')).toFixed(1),yk=Y(oshare(r,k)).toFixed(1);ds+='L'+Xc(i).toFixed(1)+','+ys;dl+=(i?'L':'M')+Xc(i).toFixed(1)+','+ys;dk+=(i?'L':'M')+Xc(i).toFixed(1)+','+yk;});
+    S('path',{d:ds+'L'+Xc(n-1).toFixed(1)+','+Y(0)+'Z',fill:css('dim'),opacity:.16},svg);
+    S('path',{d:dl,fill:'none',stroke:css('dim'),'stroke-width':1.2,opacity:.7},svg);
+    S('path',{d:dk,fill:'none',stroke:'url(#g-of-'+ix+')','stroke-width':2.2,'stroke-linejoin':'round'},svg);
+    rows.forEach(function(r,i){
+      var g=mk(svg,T(r.y,ONM[k]+': '+tons(r[k])+' tons, '+pct(oshare(r,k))+' of its best year<br>Squid: '+tons(r.squid)+' tons, '+pct(oshare(r,'squid'))),1);
+      S('line',{class:'vis',x1:Xc(i),x2:Xc(i),y1:T0,y2:H-B,stroke:'transparent','stroke-width':1},g);
+      S('circle',{class:'dot',cx:Xc(i),cy:Y(oshare(r,k)),r:3,fill:vcol(oshare(r,k)/100),stroke:'transparent','stroke-width':2},g);
+      S('rect',{x:Xc(i)-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
+      if(r.y%10===0||i===0)S('text',{x:Xc(i),y:H-6,'text-anchor':'middle'},svg,"'"+String(r.y).slice(2));
+    });
+  });
+}
+function drawOtherYear(){
+  var keys=['squid'].concat(OKEYS),rowH=30,H=keys.length*rowH+34,st=stage('c-other-year',H),w=st.w,svg=st.svg,L=w<520?96:118,Rm=74;
+  var r=OTH.rows.filter(function(x){return x.y===OF.year;})[0],Xb=lin(0,100,L,w-Rm);
+  [0,25,50,75,100].forEach(function(v){S('line',{x1:Xb(v),x2:Xb(v),y1:6,y2:H-24,class:v?'grid-l':'ax'},svg);S('text',{x:Xb(v),y:H-8,'text-anchor':'middle'},svg,v+'%');});
+  keys.forEach(function(k,i){
+    var y=10+i*rowH,sh=oshare(r,k),g=mk(svg,T(ONM[k]+', '+r.y,tons(r[k])+' tons<br>'+pct(sh)+' of its best year since 1981 ('+tons(OTH.max[k])+' tons)'),1);
+    S('text',{x:L-8,y:y+rowH/2+2,'text-anchor':'end',class:'lab'},g,ONM[k]);
+    S('rect',{class:'barv',x:L,y:y+4,width:Math.max(1.5,Xb(sh)-L),height:rowH-10,rx:3,fill:vcol(sh/100)},g);
+    S('text',{x:Xb(sh)+6,y:y+rowH/2+2},g,tons(r[k])+' t');
+    S('rect',{x:0,y:y,width:w,height:rowH,fill:'transparent'},g);
+    if(k==='squid')S('line',{x1:0,x2:w,y1:y+rowH+1,y2:y+rowH+1,class:'ax'},svg);
+  });
+}
+function drawOther(){
+  var all=OF.mode==='all';
+  $('#of-all').setAttribute('aria-pressed',all);$('#of-one').setAttribute('aria-pressed',!all);
+  $('#of-yr').hidden=all;$('#c-other-all').hidden=!all;$('#c-other-year').hidden=all;$('#of-yout').textContent=OF.year;
+  if(all)drawOtherAll();else drawOtherYear();
+}
+$('#of-all').addEventListener('click',function(){OF.mode='all';drawOther();});
+$('#of-one').addEventListener('click',function(){OF.mode='one';drawOther();});
+$('#of-year').addEventListener('input',function(e){OF.year=parseInt(e.target.value,10);OF.mode='one';drawOther();});
+
 /* ---------- 08: surveys */
 function bars(id,rows,o){
   var H=190,st=stage(id,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=10,B=24;
@@ -372,7 +431,7 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawSurveys();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();}
 tables();eventsTable();all();
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});

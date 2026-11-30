@@ -24,7 +24,6 @@ for f in x["fits"]:
 ev2 = {int(k): v for k, v in x.pop("ev2").items()}
 for e in d["events"]:
     if e["y1"] in ev2: e["s1"], e["s2"] = ev2[e["y1"]]["s1"], ev2[e["y1"]]["s2"]
-x["other"] = [o for o in x["other"] if o["y"] in (1983, 1984, 1998, 2016, 2024)]
 d["x"] = x
 js = json.dumps(d, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 src = open(f"{W}/squid2/index.src.html").read()

@@ -108,7 +108,14 @@
   #tip b{font-weight:600;color:var(--accent)}
   td.r{color:var(--dim)}td.r.sig{color:var(--ink);font-weight:700}
   #t-events td:first-child,#t-boats td:first-child{white-space:nowrap}
+  #t-boats td.dimc{color:var(--dim)}
   #t-events td.r,#t-rates td.r,#t-eps td.r,#t-boats td.r,#t-fall td.r{color:inherit}
+  .ofctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.2rem 0 .8rem}
+  .ofctl #of-yr{display:inline-flex;gap:.7rem;align-items:center;flex:1 1 12rem;min-width:0}
+  .ofctl output{font:600 1rem/1 var(--mono);color:var(--head)}
+  .ofgrid{display:grid;gap:.4rem 1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+  .ofgrid .fig{margin:0 0 .4rem}.ofgrid h3{margin:.3rem 0 .2rem}
+  svg .mk.on line.vis{stroke:var(--dim);stroke-width:1}
   .foot{margin:1.5rem 0 0;font-size:.82rem;color:var(--dim);max-width:62rem}
 </style>
 </head>
@@ -213,12 +220,13 @@
   <ul class="prose">
     <li><b>The 1980s fleet landed about 0.3 of what today’s would.</b> For the same share of tows holding hatchlings, landings in 1981–89 ran 0.29 times those of 2005–15. The years 1990–2004 ran 1.06 times: no different.</li>
     <li><b>The catch itself says the same.</b> What the fleet took in a good year was about 22,900 tons in 1981–85, 74,200 in 1990–94, 98,900 in 1997–2001 and 105,700 across 2005–25. The last 20 years are treated as one fleet: a break at 2005 does not improve the fit of northern landings to the trawl survey (0.45 with it, 0.44 without).</li>
-    <li><b>The wipe-outs were not for lack of trying.</b> The table below is the state’s count of boats that landed squid. In the worst seasons most of the fleet still fished and took a small fraction of its usual tonnage per boat: 13 and 14 tons in 1983–85 against about 140 then, and 100 to 130 in 1997–99 against 450 to 870.</li>
+    <li><b>In the wipe-outs fewer boats fished, and those that did found little.</b> Counting only boats that hold or later held a squid permit, 17 and 21 landed squid in 1983–84 and 1984–85 against about 30 in the two seasons before, and 46 and 67 in 1997–98 and 1998–99 against 77. They took 23 to 44 tons a boat in 1983–85 against 250 to 370 before, and 140 to 220 in 1997–99 against more than 1,100 on either side.</li>
+    <li><b>The state’s larger boat count is not the catching fleet.</b> It counts every boat with a landing receipt, which takes in light boats, brail boats and incidental landings under two tons. In the last four seasons 23 to 31 boats made three-quarters of the catch, and 14 of the 48 brail permits landed any squid in 2023.</li>
     <li><b>What the correction changes.</b> The wipe-out years barely move; they were tiny by any measure. The poor years and the recoveries get bigger in today’s tons. A 2016-type year is about 41,000 tons, not the 27,000 the first version of this page gave, because that version measured 2016 against the two record years before it.</li>
     <li><b>What it cannot do.</b> The young-squid trawl index explains about half the swing in northern landings and almost none of the statewide total (0.06). No survey turns into a statewide tonnage.</li>
   </ul>
   <div class="table-wrap"><table id="t-boats"></table></div>
-  <p class="cap">Boats with squid landings by April–March season, CDFW fishery management plan, Table 2-4. The table has no rows for 2003–04 through 2019–20.</p>
+  <p class="cap">April–March seasons, CDFW fishery management plan, Table 2-4. Permit boats are those that hold, or later held, a squid vessel permit. No permit existed before 1998, so the early rows count only boats that went on to get one and understate the catching fleet of the day. The last column is every boat with a landing receipt. The table has no rows for 2003–04 through 2019–20.</p>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>07</b>Other fisheries</span><span class="bar-note">lobster, crab, urchin, sardine, anchovy and mackerel against squid</span></div>
@@ -233,6 +241,13 @@
       <li><b>Sardine, anchovy and mackerel show nothing usable</b> at any lead, all inside ±0.20, and nothing in the 1950–80 record either.</li>
     </ul>
   </div>
+  <h2>Each fishery beside squid</h2>
+  <div class="ofctl"><button id="of-all" aria-pressed="true">All years</button><button id="of-one" aria-pressed="false">One year</button>
+    <span id="of-yr" hidden><input type="range" id="of-year" min="1981" max="2024" step="1" value="1998" aria-label="Year"><output id="of-yout">1998</output></span></div>
+  <div id="c-other-all" class="ofgrid"></div>
+  <figure class="fig" style="margin:0"><div id="c-other-year" data-label="Squid and seven other fisheries in one year, each as a share of its own best year" hidden></div></figure>
+  <div class="key"><span><i style="background:var(--dim);opacity:.5"></i>squid</span><span><i class="rampk"></i>the other fishery, coloured by how good a year it was for it</span></div>
+  <p class="cap">Every fishery is drawn as a share of its own best year since 1981, so all of them fit one scale. “One year” lines the eight up for the year you pick. Point at a year to read the tons.</p>
   <h2>What the same boats landed instead</h2>
   <div class="table-wrap"><table id="t-fall"></table></div>
   <p class="prose"><b>The fallback is gone.</b> In 1983 and 1984 the wetfish boats landed over 56,000 tons of mackerel a year, and in 1998 nearly 48,000 tons of sardine. Sardine has been closed to directed fishing since 2015 and mackerel was 1,600 tons in 2024. A wipe-out in 2027 has nothing of that size behind it.</p>
@@ -642,9 +657,9 @@ function tables(){
   $('#t-fall').innerHTML=h+'</tbody>';
   /* boats */
   var bt={};X.boats.forEach(function(b){bt[b.y]=b;});
-  h='<thead><tr><th>Season</th><th class="r">Boats landing squid</th><th class="r">Tons landed</th><th class="r">Tons per boat</th></tr></thead><tbody>';
-  [[1981,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2021,''],[2022,'']].forEach(function(a){var b=bt[a[0]];
-    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r">'+b.boats+'</td><td class="r">'+tons(b.tons)+'</td><td class="r">'+b.per.toLocaleString('en-US')+'</td></tr>';});
+  h='<thead><tr><th>Season</th><th class="r">Permit boats that landed</th><th class="r">Tons they landed</th><th class="r">Tons per boat</th><th class="r">Every boat with a landing</th></tr></thead><tbody>';
+  [[1981,''],[1982,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2021,''],[2022,'']].forEach(function(a){var b=bt[a[0]];
+    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r">'+b.pb+'</td><td class="r">'+tons(b.pt)+'</td><td class="r">'+b.per.toLocaleString('en-US')+'</td><td class="r dimc">'+b.boats+'</td></tr>';});
   $('#t-boats').innerHTML=h+'</tbody>';
 }
 
@@ -704,6 +719,65 @@ function drawEffort(){
   });
 }
 
+/* ---------- 07: each other fishery beside squid, every series as a share of its own best year so one scale fits all */
+var OF={mode:'all',year:1998};
+var ONM={squid:'Squid',lobster:'Spiny lobster','rock crab':'Rock crab',urchin:'Red urchin','sea cucumber':'Sea cucumber',sardine:'Sardine',anchovy:'Anchovy',mackerel:'Mackerel'};
+var OKEYS=['lobster','rock crab','urchin','sea cucumber','sardine','anchovy','mackerel'];
+var OTH=(function(){
+  var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
+  var rows=X.other.map(function(o){var r={y:o.y,squid:by[o.y]};OKEYS.forEach(function(k){r[k]=o[k];});return r;}),mx={};
+  ['squid'].concat(OKEYS).forEach(function(k){mx[k]=Math.max.apply(null,rows.map(function(r){return r[k]||0;}));});
+  return {rows:rows,max:mx};
+})();
+function oshare(r,k){return 100*(r[k]||0)/OTH.max[k];}
+function drawOtherAll(){
+  var host=$('#c-other-all');host.textContent='';
+  OKEYS.forEach(function(k,ix){
+    var f=document.createElement('figure');f.className='fig';f.innerHTML='<h3>'+ONM[k]+'</h3><div id="c-of-'+ix+'" data-label="'+ONM[k]+' and squid landings, each as a share of its own best year, 1981 to 2024"></div>';host.appendChild(f);
+  });
+  OKEYS.forEach(function(k,ix){
+    var H=150,st=stage('c-of-'+ix,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=8,B=22,rows=OTH.rows,n=rows.length;
+    var bw=(w-L-Rm)/n,Xc=function(i){return L+(i+.5)*bw;},Y=lin(0,100,H-B,T0);
+    [0,50,100].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v+'%');});
+    var gr=S('linearGradient',{id:'g-of-'+ix,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y(100),y2:Y(0)},S('defs',{},svg));
+    [[0,'c-good'],[.5,'c-mid'],[1,'c-bad']].forEach(function(a){S('stop',{offset:a[0],style:'stop-color:var(--'+a[1]+')'},gr);});
+    var ds='M'+Xc(0).toFixed(1)+','+Y(0),dl='',dk='';
+    rows.forEach(function(r,i){var ys=Y(oshare(r,'squid')).toFixed(1),yk=Y(oshare(r,k)).toFixed(1);ds+='L'+Xc(i).toFixed(1)+','+ys;dl+=(i?'L':'M')+Xc(i).toFixed(1)+','+ys;dk+=(i?'L':'M')+Xc(i).toFixed(1)+','+yk;});
+    S('path',{d:ds+'L'+Xc(n-1).toFixed(1)+','+Y(0)+'Z',fill:css('dim'),opacity:.16},svg);
+    S('path',{d:dl,fill:'none',stroke:css('dim'),'stroke-width':1.2,opacity:.7},svg);
+    S('path',{d:dk,fill:'none',stroke:'url(#g-of-'+ix+')','stroke-width':2.2,'stroke-linejoin':'round'},svg);
+    rows.forEach(function(r,i){
+      var g=mk(svg,T(r.y,ONM[k]+': '+tons(r[k])+' tons, '+pct(oshare(r,k))+' of its best year<br>Squid: '+tons(r.squid)+' tons, '+pct(oshare(r,'squid'))),1);
+      S('line',{class:'vis',x1:Xc(i),x2:Xc(i),y1:T0,y2:H-B,stroke:'transparent','stroke-width':1},g);
+      S('circle',{class:'dot',cx:Xc(i),cy:Y(oshare(r,k)),r:3,fill:vcol(oshare(r,k)/100),stroke:'transparent','stroke-width':2},g);
+      S('rect',{x:Xc(i)-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
+      if(r.y%10===0||i===0)S('text',{x:Xc(i),y:H-6,'text-anchor':'middle'},svg,"'"+String(r.y).slice(2));
+    });
+  });
+}
+function drawOtherYear(){
+  var keys=['squid'].concat(OKEYS),rowH=30,H=keys.length*rowH+34,st=stage('c-other-year',H),w=st.w,svg=st.svg,L=w<520?96:118,Rm=74;
+  var r=OTH.rows.filter(function(x){return x.y===OF.year;})[0],Xb=lin(0,100,L,w-Rm);
+  [0,25,50,75,100].forEach(function(v){S('line',{x1:Xb(v),x2:Xb(v),y1:6,y2:H-24,class:v?'grid-l':'ax'},svg);S('text',{x:Xb(v),y:H-8,'text-anchor':'middle'},svg,v+'%');});
+  keys.forEach(function(k,i){
+    var y=10+i*rowH,sh=oshare(r,k),g=mk(svg,T(ONM[k]+', '+r.y,tons(r[k])+' tons<br>'+pct(sh)+' of its best year since 1981 ('+tons(OTH.max[k])+' tons)'),1);
+    S('text',{x:L-8,y:y+rowH/2+2,'text-anchor':'end',class:'lab'},g,ONM[k]);
+    S('rect',{class:'barv',x:L,y:y+4,width:Math.max(1.5,Xb(sh)-L),height:rowH-10,rx:3,fill:vcol(sh/100)},g);
+    S('text',{x:Xb(sh)+6,y:y+rowH/2+2},g,tons(r[k])+' t');
+    S('rect',{x:0,y:y,width:w,height:rowH,fill:'transparent'},g);
+    if(k==='squid')S('line',{x1:0,x2:w,y1:y+rowH+1,y2:y+rowH+1,class:'ax'},svg);
+  });
+}
+function drawOther(){
+  var all=OF.mode==='all';
+  $('#of-all').setAttribute('aria-pressed',all);$('#of-one').setAttribute('aria-pressed',!all);
+  $('#of-yr').hidden=all;$('#c-other-all').hidden=!all;$('#c-other-year').hidden=all;$('#of-yout').textContent=OF.year;
+  if(all)drawOtherAll();else drawOtherYear();
+}
+$('#of-all').addEventListener('click',function(){OF.mode='all';drawOther();});
+$('#of-one').addEventListener('click',function(){OF.mode='one';drawOther();});
+$('#of-year').addEventListener('input',function(e){OF.year=parseInt(e.target.value,10);OF.mode='one';drawOther();});
+
 /* ---------- 08: surveys */
 function bars(id,rows,o){
   var H=190,st=stage(id,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=10,B=24;
@@ -750,7 +824,7 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawSurveys();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();}
 tables();eventsTable();all();
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});
