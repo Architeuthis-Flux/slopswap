@@ -10,6 +10,7 @@ Static hosting for documents Claude makes for Kevin, reachable where claude.ai i
 2. Link a theme near the top, with a relative path:
    - default, the Jumperless look: `<link rel="stylesheet" href="../styles/jumperless.css">`
    - Del Mar plate freezer: `<link rel="stylesheet" href="../styles/delmar.css">`
+   - Del Mar internal tools: `<link rel="stylesheet" href="../styles/delmar-console.css">` (see "The Del Mar console")
 3. `git add -A && git commit -m "..." && git push`. The `pages` workflow runs `build.py` and deploys in about a minute.
 
 Start a new page from `styles/template.html`. Give it a `<title>` and, if the title is long, a `<meta name="short-title">` for the splash.
@@ -39,6 +40,15 @@ Tools (the routing lab, the board outline, the cost explorer, the V6 notebook) w
 | V6 notebook | `V6/notebook.html`, written here | nothing: it links the sheet |
 
 After a change to the look, run `console_copy.py` on the three copies if the tools should also follow from disk, then `python3 build.py` and look at one page of each tool.
+
+## The Del Mar console
+
+`styles/delmar-console.css` is the look for Del Mar Seafoods internal tools: the console's layout and parts (panels with numbered name plates, narrow capital labels, a stripe across the top) in the Del Mar theme's colours and type (navy, gold, paper, sea; Unica One, Overpass). A page asks for it with `<html class="dmc">` and carries `<meta name="darkreader-lock">` itself, because it is dark and the sheet is not in the page for `build.py` to see.
+
+- **Shapes sit between the two looks**: a panel and a button have one cut corner and a small radius on the rest (`--cut`, `--r`); the heading mark is the short gold rule of the Del Mar documents; the stripe is a sea line with that gold rule at its head.
+- **Every rule starts with `:where(.dmc)`**, as the console's do, so a tool's own sheet wins by coming after. A tool keeps only its layout in its page.
+- **Drawing colours** are `--c-record`, `--c-bad`, `--c-mid`, `--c-good` (and `--c-est`, `--c-now`), checked for colour-blind separation on `--panel`; name the colour beside the mark every time.
+- **First tool:** `del-mar-squid/index.html`, the squid landings outlook for 2027 and 2028. Its source, the script that puts the data in, the model checks and the two data scripts are in `.docs/del-mar-squid/`.
 
 ## The V6 notebook
 

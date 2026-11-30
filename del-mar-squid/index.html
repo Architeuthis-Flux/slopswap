@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en" class="dmc">
+<head>
+<meta charset="utf-8">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squid landings outlook, 2027 and 2028 · Del Mar Seafoods</title>
+<meta name="short-title" content="Squid outlook 2027–28">
+<meta name="description" content="Working model of California and Oregon market squid landings for 2027 and 2028 after the 2026–27 El Niño, with every assumption on a slider. Public data only.">
+<meta property="og:site_name" content="Del Mar Seafoods">
+<meta property="og:title" content="Squid landings outlook, 2027 and 2028">
+<link rel="stylesheet" href="../styles/delmar-console.css">
+<style>
+  /* this tool's own layout; the look is ../styles/delmar-console.css */
+  [hidden]{display:none !important}
+  body{padding:1.25rem max(.75rem,env(safe-area-inset-right,0px)) 3rem max(.75rem,env(safe-area-inset-left,0px))}
+  .wrap{max-width:88rem;margin:0 auto}
+  .top{margin:0 0 1rem}
+  .mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 2rem;margin:.6rem 0 .5rem}
+  .mast .label{color:var(--gold);margin:0 0 .25rem}
+  .stamp{margin:0;font-family:var(--mono);font-size:.78rem;color:var(--dim);text-align:right}
+  .lede{max-width:62rem;margin:.6rem 0 0;color:var(--ink)}
+  .grid{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr);grid-template-areas:"readout" "dock" "rest"}
+  .readout{grid-area:readout}.dock{grid-area:dock}.rest{grid-area:rest;display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:66rem){
+    .grid{grid-template-columns:24rem minmax(0,1fr);grid-template-areas:"dock readout" "dock rest";align-items:start}
+    .dock{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto;scrollbar-width:thin}
+  }
+  /* the strip that stays in view on a phone while the dials are turned */
+  .mini{position:sticky;top:4px;z-index:6;display:flex;gap:.25rem 1.25rem;flex-wrap:wrap;align-items:baseline;margin:0 0 .9rem;padding:.45rem .8rem;
+    background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-family:var(--mono);font-size:.85rem}
+  .mini b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.03em;color:var(--gold)}
+  .mini span{white-space:nowrap}
+  @media (min-width:66rem){.mini{display:none}}
+  /* readout */
+  .cards{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+  .card{background:var(--bg);border-radius:var(--r);padding:.8rem .9rem .7rem;border-top:3px solid var(--line);min-width:0}
+  .card.main{border-top-color:var(--gold)}
+  .card .label{display:block;margin-bottom:.15rem}
+  .big{font-family:var(--display);font-size:clamp(2.4rem,7vw,3.4rem);line-height:1;letter-spacing:.02em;color:var(--ink)}
+  .card.main .big{color:var(--gold)}
+  .big small{font-family:var(--label);font-size:1rem;letter-spacing:.1em;color:var(--dim);margin-left:.35rem}
+  .sub{font-family:var(--mono);font-size:.84rem;color:var(--dim);margin:.3rem 0 0}
+  .sub b{color:var(--ink);font-weight:600}
+  .was{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin:.25rem 0 0}
+  .say{margin:.9rem 0 0;max-width:60rem}
+  /* odds bars */
+  .odds{display:grid;gap:.55rem;margin:.9rem 0 0}
+  .orow{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.6rem;align-items:center}
+  .orow>span{font-family:var(--label);letter-spacing:.08em;color:var(--dim)}
+  .obar{display:flex;height:2.1rem;gap:2px;border-radius:3px;overflow:hidden;background:var(--bg)}
+  .obar i{display:flex;align-items:center;justify-content:center;min-width:0;font:600 .82rem/1 var(--mono);font-style:normal;color:#0a1730;overflow:hidden;white-space:nowrap}
+  .obar .bad{background:var(--c-bad)}.obar .mid{background:var(--c-mid)}.obar .good{background:var(--c-good)}
+  .key{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.55rem 0 0;font-size:.84rem;color:var(--dim)}
+  .key span{display:inline-flex;align-items:center;gap:.4rem}
+  .key i{width:.85rem;height:.85rem;border-radius:2px;display:inline-block;flex:none}
+  .key i.ln{height:3px;border-radius:2px;width:1.2rem}
+  /* dials */
+  .dock h3{font-family:var(--label);font-weight:400;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:1.2rem 0 .4rem}
+  .dock h3:first-child{margin-top:0}
+  .dial{margin:0 0 .75rem}
+  .dl{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+  .dl label{font-size:.95rem;line-height:1.3}
+  .dl output{font:600 .98rem/1 var(--mono);color:var(--gold);white-space:nowrap}
+  .track{position:relative;padding-bottom:.55rem}
+  .tick{position:absolute;bottom:0;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid var(--dim)}
+  .hint{font-size:.82rem;line-height:1.4;margin:.1rem 0 0}
+  .derived{font:.86rem/1.4 var(--mono);color:var(--ink);background:var(--bg);border-left:3px solid var(--gold);padding:.4rem .6rem;margin:.2rem 0 .9rem;border-radius:0 3px 3px 0}
+  .derived b{color:var(--gold)}
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .3rem}
+  .presets button{font-size:.85rem;padding:.35rem .95rem .35rem .65rem;min-height:2.1rem}
+  details.more{margin:.4rem 0 0;border-top:1px solid var(--line);padding-top:.5rem}
+  details.more>summary{cursor:pointer;font-family:var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem}
+  .acts{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
+  #copied{font:.8rem var(--mono);color:var(--c-good);align-self:center}
+  /* drawings */
+  .fig{margin:0 0 1.1rem;min-width:0}
+  .fig svg{display:block;width:100%;height:auto;overflow:visible}
+  .fig figcaption,.cap{font-size:.84rem;color:var(--dim);margin-top:.4rem;max-width:62rem}
+  svg text{font-family:var(--mono);font-size:11px;fill:var(--dim)}
+  svg text.lab{fill:var(--ink)}
+  svg .ax{stroke:var(--line);stroke-width:1}
+  svg .grid-l{stroke:var(--line);stroke-width:1;opacity:.45}
+  #tip{position:fixed;z-index:20;pointer-events:none;max-width:17rem;background:var(--bg);color:var(--ink);border:1px solid var(--gold);border-radius:3px;
+    padding:.35rem .55rem;font:.8rem/1.35 var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .two{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+  .prose{max-width:62rem}
+  .prose li{margin:.45rem 0}
+  .refs li{margin:.5rem 0;font-size:.93rem}
+  td.t1{color:var(--c-good)}td.t2{color:var(--c-mid)}td.t3{color:var(--c-bad)}
+  .pill{display:inline-block;font:600 .72rem/1 var(--mono);padding:.22rem .5rem;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .foot{margin:1.5rem 0 0;font-size:.82rem;color:var(--dim);max-width:62rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow" id="crumb"><a href="../">slopswap</a> / <a href="./">del-mar-squid</a></p>
+  <div class="mast">
+    <div><p class="label">Del Mar Seafoods · internal working model</p>
+    <h1>Squid landings outlook, 2027 and 2028</h1></div>
+    <p class="stamp">Built 29 Nov 2026 · public data only<br>California and Oregon market squid · short tons</p>
+  </div>
+  <p class="lede">A very strong El Niño is peaking this winter. The catch record says the year after one like it is the bad year, and the year after that turns on how fast the ocean cools. Every judgment call below is on a dial: set them to what you think and the two years move with you. The grey marker under each dial is where the model sits.</p>
+</header>
+
+<div class="mini" id="mini" aria-live="polite"></div>
+
+<div class="grid">
+
+<section class="panel readout" aria-label="Readout">
+  <div class="bar"><span class="plate"><b>01</b>Readout</span><span class="bar-note">middle estimate and the range 8 in 10 outcomes fall in</span></div>
+  <div class="body">
+    <div class="cards">
+      <div class="card main"><span class="label">California 2027</span><div class="big" id="r27">—<small>tons</small></div><p class="sub" id="r27s"></p><p class="was" id="r27w"></p></div>
+      <div class="card main"><span class="label">California 2028</span><div class="big" id="r28">—<small>tons</small></div><p class="sub" id="r28s"></p><p class="was" id="r28w"></p></div>
+      <div class="card"><span class="label">Oregon</span><div class="big" id="ror" style="font-size:2rem">—</div><p class="sub">2027, then 2028. Set under “Oregon” in the dials.</p></div>
+    </div>
+    <div class="odds" role="img" aria-label="Chances of a bad, middling or good year in 2027 and 2028" id="odds"></div>
+    <div class="key"><span><i style="background:var(--c-bad)"></i>under 10,000 tons</span><span><i style="background:var(--c-mid)"></i>10,000 to 50,000</span><span><i style="background:var(--c-good)"></i>over 50,000</span></div>
+    <p class="say" id="say"></p>
+  </div>
+</section>
+
+<aside class="panel dock" aria-label="Dials">
+  <div class="bar"><span class="plate"><b>02</b>Dials</span><span class="bar-note">your call</span></div>
+  <div class="body">
+    <p class="label" style="margin:0 0 .3rem">Start from a year you remember</p>
+    <div class="presets" id="presets"></div>
+    <div id="dials"></div>
+    <div class="acts"><button id="reset">Reset to model</button><button id="share">Copy link to these settings</button><span id="copied" hidden>Link copied</span></div>
+    <p class="hint" style="margin-top:.6rem">Settings stay in this browser. The copied link opens the page with your settings, so it can be sent back.</p>
+  </div>
+</aside>
+
+<div class="rest">
+
+<section class="panel"><div class="bar"><span class="plate"><b>03</b>On the record</span><span class="bar-note">the estimate beside 45 years of catch</span></div>
+<div class="body">
+  <figure class="fig"><div id="c-hist" data-label="California squid landings 1981 to 2025 with the 2027 and 2028 estimates"></div>
+  <div class="key"><span><i style="background:var(--c-record)"></i>California landings</span><span><i style="background:var(--c-est)"></i>year after a strong El Niño peaked, and the estimate</span><span><i class="ln" style="background:var(--dim)"></i>your normal year</span></div>
+  <figcaption>Calendar years, California. For 2027 and 2028 the thick bar holds half of the outcomes, the thin line 8 in 10, and the tick is the middle. 2026 is not published yet. Touch a bar for its number.</figcaption></figure>
+  <h2>Where past years would land</h2>
+  <figure class="fig"><div id="c-dist" data-label="Spread of outcomes for 2027 and 2028 with past El Niño years marked"></div>
+  <figcaption>The hump is where your settings put the weight; two humps mean it is one outcome or the other, with little in between. Each dot is what a past El Niño did, scaled to your normal year: the year after the peak on the 2027 line, the second year on the 2028 line.</figcaption></figure>
+</div></section>
+
+<section class="panel"><div class="bar"><span class="plate"><b>04</b>The swing to La Niña</span><span class="bar-note">every El Niño since 1854</span></div>
+<div class="body">
+  <p class="prose">The timing dials rest on this. The tropical Pacific record was rebuilt back to 1854 from ship logs (NOAA’s ERSSTv5) and to 1870 by the UK Met Office (HadISST). It holds <b id="n-all">—</b> El Niño episodes and <b id="n-strong">—</b> strong ones, against 10 strong ones since 1950.</p>
+  <figure class="fig"><div id="c-swing" data-label="Central Pacific temperature around each strong El Niño since 1854"></div>
+  <div class="key"><span><i class="ln" style="background:var(--c-record)"></i>strong El Niños since 1950</span><span><i class="ln" style="background:var(--dim)"></i>strong El Niños 1854–1949</span><span><i class="ln" style="background:var(--c-now);height:4px"></i>2026 so far</span></div>
+  <figcaption>Three-month sea temperature in the central tropical Pacific (Niño 3.4), °C from normal, lined up on the January after each El Niño built. Below −0.5 is La Niña water. Touch a line for its year.</figcaption></figure>
+  <div class="two">
+    <div><h3>How long the swing took</h3><figure class="fig"><div id="c-months" data-label="Months from each strong El Niño to La Niña"></div><figcaption>Months from the last El Niño season to the first La Niña one, strong El Niños only. Filled dots are since 1950.</figcaption></figure></div>
+    <div><h3>How the strong ones ended</h3><div class="table-wrap"><table id="t-rates"></table></div>
+    <p class="cap">The two reconstructions disagree most before 1950, where ships were few; HadISST smooths those years and so finds fewer early La Niñas.</p></div>
+  </div>
+  <div class="callout"><p><b>What the longer record changed.</b> None of the <span id="n-vs">—</span> very strong El Niños in the ERSST record failed to reach La Niña water by the next winter, so the model’s chance of no La Niña came down from 25% to 20%. The chance of one by summer stays at 30%: history says 45% for strong events, NOAA’s November outlook says 33%, Columbia’s says 10%.</p>
+  <p><b>The rougher, longer count.</b> Gergis and Fowler rebuilt El Niño and La Niña years back to 1525 from tree rings, corals, ice and ships’ papers. <span id="gergis"></span> That record cannot time a swing within a year, so it is a cross-check only.</p></div>
+  <details class="more"><summary>All episodes, 1854 to 2024</summary><div class="table-wrap"><table id="t-eps"></table></div></details>
+</div></section>
+
+<section class="panel"><div class="bar"><span class="plate"><b>05</b>Where the model missed</span><span class="bar-note">its call for each past El Niño, against what was landed</span></div>
+<div class="body">
+  <p class="prose">This is the place to argue with it. The model’s rule is simple: the warmer the water off Peru and Ecuador in the peak winter, the likelier a collapse; then the second year depends on whether warm water hung on off California. Below, that rule is run on each strong El Niño since 1957 using <em>your</em> dial settings, next to the real catch. Both are a share of the normal catch before that El Niño.</p>
+  <figure class="fig"><div id="c-hind" data-label="The model's call against the catch for each strong El Niño since 1957"></div>
+  <div class="key"><span><i style="background:var(--c-now);border-radius:50%"></i>what was landed</span><span><i style="background:var(--c-est);border-radius:50%"></i>the model’s call with your settings</span></div>
+  <figcaption>Left: the year after the peak. Right: the second year. A long line between the dots is a miss. The scale is in multiples, so each step is a doubling or halving.</figcaption></figure>
+  <ul class="prose">
+    <li><b>2024 is the clear miss.</b> The rule called a poor year and the fleet landed a normal one. Raising “cope better” fixes 2024 and breaks 1983 and 1998. That trade is the whole question for 2027.</li>
+    <li><b>1988 and 2010 ran far above normal.</b> In both, the water off Peru was barely warm in the peak winter (+0.2 and +0.4 °C) and La Niña followed by summer.</li>
+    <li><b>The slow-recovery call rests on 2017 alone.</b> After 1958 and 1992 the North Pacific also stayed warm, and the catch came back anyway.</li>
+    <li><b>Two collapses is a thin base.</b> 1983–84 and 1998–99 are the only deep ones on record, and they ended in opposite ways.</li>
+  </ul>
+  <h2>The years themselves</h2>
+  <div class="table-wrap"><table id="t-events"></table></div>
+  <p class="cap">Share of normal = that year’s California catch against the average of the two years before the El Niño built. North and south are the April–March season that began in the year after the peak, split at Point Conception (CDFW). Years before the 1950s are left out of the model: the state’s own 1949 bulletin says the swings then followed markets, not squid.</p>
+</div></section>
+
+<section class="panel"><div class="bar"><span class="plate"><b>06</b>What the surveys saw</span><span class="bar-note">young squid counted at sea, independent of the fleet</span></div>
+<div class="body">
+  <div class="two">
+    <figure class="fig"><h3>Young squid off central California, May–June</h3><div id="c-rreas" data-label="Young squid survey index 1990 to 2025"></div><figcaption>NOAA’s juvenile rockfish trawl survey, 1990–2025, relative catch rate. 1998 is the second lowest on file (2006 is the lowest) and 1999 stayed low. In 2016 it only dipped to just under average. 2024 ran below average and 2025 average. The 2027 survey reports in mid-2027 and is the first hard read on that year’s southern season.</figcaption></figure>
+    <figure class="fig"><h3>Newly hatched squid off southern California, Jan–May</h3><div id="c-calcofi" data-label="Share of tows with squid hatchlings 1981 to 2015"></div><figcaption>CalCOFI surface tows, 1981–2015: share of tows that held squid hatchlings. 1998 is the lowest on file, 1984 the second lowest.</figcaption></figure>
+  </div>
+  <div class="key"><span><i style="background:var(--c-record)"></i>other years</span><span><i style="background:var(--c-est)"></i>year after a strong El Niño peaked</span></div>
+</div></section>
+
+<section class="panel"><div class="bar"><span class="plate"><b>07</b>The science</span><span class="bar-note">why El Niño empties the grounds, and why lately it has not</span></div>
+<div class="body prose">
+  <h2>Why a strong El Niño hits squid</h2>
+  <ul>
+    <li><b>Each season rides on one spawning.</b> Market squid live six to ten months and die after they spawn, so the whole stock turns over inside a year. A failed hatch shows in the catch half a year later with nothing older to fall back on (<a href="https://marinespecies.wildlife.ca.gov/market-squid/the-species/">CDFW status report</a>).</li>
+    <li><b>The hatch fails in warm, poor water.</b> Hatchlings in the southern California surveys track El Niño first and the North Pacific pattern second (<a href="https://calcofi.com/publications/calcofireports/v52/Vol_52_205-213.Koslow.pdf">Koslow and Allen 2011</a>). Counts ran high through the La Niña years 2011–13 and fell to almost nothing in 2015–16 (<a href="https://repository.library.noaa.gov/view/noaa/54936/noaa_54936_DS1.pdf">Van Noord and Dorval 2017</a>). After 1997–98 they stayed low through 1999 and jumped about fiftyfold in 2000 (<a href="https://link.springer.com/doi/10.1007/s00227-002-0813-x">Zeidberg and Hamner 2002</a>).</li>
+    <li><b>Hatchlings predict the catch.</b> A February hatchling index lined up with catch rates the next November (<a href="https://swfsc-publications.fisheries.noaa.gov/publications/CR/2006/06Zei.pdf">Zeidberg and others 2006</a>), and young squid in the May–June trawl survey predict that year’s landings (<a href="https://core.ac.uk/download/188130039.pdf">Ralston and others 2018</a>).</li>
+    <li><b>Size matters too.</b> On the southern grounds squid matured smaller in the major El Niños, so the same school weighs less (<a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=223947&inline=">CDFW advisory committee review</a>). CDFW put the 2025 price dip down to smaller squid.</li>
+    <li><b>The rest move.</b> In El Niños and marine heatwaves the squid shift north (<a href="https://doi.org/10.1093/icesjms/fsac186">Suca and others 2022</a>; <a href="https://repository.library.noaa.gov/view/noaa/61452">Dorval, Porzio and Grady 2024</a>).</li>
+  </ul>
+  <h2>Why recent El Niños hurt less</h2>
+  <ul>
+    <li><b>They were a different kind.</b> The newest paper on this splits El Niños by where the warm water sits. The eastern kind, warm against South America, is the one that cuts California landings. The central kind, more common this century, does not, and one variant goes with higher landings (<a href="https://doi.org/10.1029/2024JC021951">Lin and others 2025</a>). The peak-winter warmth off Peru and Ecuador shows it: +2.8 °C in 1983 and +3.5 in 1998, against +0.4 in 2010, +1.7 in 2016 and +1.3 in 2024.</li>
+    <li><b>Upwelling held in 2024.</b> NOAA’s ecosystem reports found strong coastal upwelling kept the warm water offshore and the North Pacific stayed in its cool pattern through that El Niño, the first time on record the two indices split that far (<a href="https://www.fisheries.noaa.gov/feature-story/california-current-ecosystem-shows-resilience-strong-el-nino">2023–24 report</a>; <a href="https://www.fisheries.noaa.gov/feature-story/el-nino-yields-upwelling-california-current-renewing-productivity-west-coast-ecosystem">2024–25 report</a>; <a href="https://www.fisheries.noaa.gov/west-coast/science-data/2024-summary-ocean-ecosystem-indicators">Northwest indicators</a>).</li>
+    <li><b>The squid and the fleet moved north.</b> North of Point Conception went from about 20% of the catch (1990–2013) to about 49% (2014–2018), and to about 71% in El Niño seasons. In a survey of 54 squid fishermen, three in four had changed how they fish in an El Niño: of those, 59% went north, 24% deeper, 17% further offshore and 15% tied up or switched fishery (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252554/">Powell, Levine and Ordonez-Gauger 2022</a>). Oregon has had a fishery since 2016 and squid have spawned as far as Alaska (<a href="https://doi.org/10.7755/MFR.83.1-2.1">Marine Fisheries Review 2021</a>).</li>
+    <li><b>Price.</b> The dock price roughly doubled from 2015 to 2023, so thinner schools are worth chasing (<a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=223947&inline=">CDFW advisory committee review</a>).</li>
+  </ul>
+  <h2>Why this one may not follow the recent pattern</h2>
+  <ul>
+    <li><b>It is the eastern kind, and the warmest on NOAA’s weekly record.</b> The water off Peru and Ecuador ran +5.7 °C in the week of 18 November 2026; the old high, in a record that starts in 1981, was +4.5 in June 1983. The central Pacific three-month index reached +2.5 for August–October with the peak still ahead (<a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">NOAA Climate Prediction Center</a>).</li>
+    <li><b>It has reached Monterey.</b> MBARI’s M1 mooring logged its warmest water at 60 metres in about 35 years on 10 November, some 8 °C above normal and above November 1997 (<a href="https://www.mbari.org/news/mbari-researchers-observe-the-arrival-of-el-nino-in-monterey-bay/">MBARI</a>; <a href="https://enso.caloos.org/">California ocean observing systems</a>).</li>
+    <li><b>The south has already stopped.</b> Ventura Harbor logged 191 tons from April through October 2026 against 30,696 in the same months of 2025 (<a href="https://venturaharbor.com/wp-content/uploads/2025/12/11.18.26.-OS-Packet.pdf">Ventura Port District</a>).</li>
+    <li><b>One thing still points the other way.</b> The North Pacific pattern (the PDO) was still strongly cool in October 2026, as it was in 2024. If it stays cool, the “warm water hangs on” dial belongs lower.</li>
+  </ul>
+  <h2>Research to watch</h2>
+  <ul class="refs">
+    <li><a href="https://doi.org/10.1029/2024JC021951">Lin and others, 2025</a>. El Niño type and California squid landings, 1948–2018. Journal of Geophysical Research: Oceans.</li>
+    <li><a href="https://doi.org/10.1016/j.ecss.2026.109761">Van Noord, 2026</a>. What market squid ate off California during the high-abundance years. Estuarine, Coastal and Shelf Science.</li>
+    <li><a href="https://repository.library.noaa.gov/view/noaa/61452">Dorval, Porzio and Grady, 2024</a>. Egg escapement and spawning stock by region, updated. NOAA Technical Memorandum.</li>
+    <li><a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=223947&inline=">CDFW Squid Fishery Advisory Committee review</a>. Includes a forecasting model for catch rates north and south, judged useful about one year ahead and weak at the extremes.</li>
+    <li><a href="https://doi.org/10.1093/icesjms/fsac186">Suca and others, 2022</a>. Temperature and upwelling as the drivers of where young squid are. ICES Journal of Marine Science.</li>
+    <li><a href="https://www.integratedecosystemassessment.noaa.gov/node/505">NOAA California Current ecosystem status report</a>. The next one is due in March 2027 and will carry the first survey numbers from this El Niño.</li>
+    <li><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">NOAA El Niño outlook</a>, monthly. The next is 10 December 2026.</li>
+  </ul>
+</div></section>
+
+<section class="panel"><div class="bar"><span class="plate"><b>08</b>Data and method</span><span class="bar-note">what is measured, what is judgment</span></div>
+<div class="body prose">
+  <ul>
+    <li><b>The estimate is a blend of outcomes.</b> 2027 is one of three kinds of year (collapse, poor, barely dented). 2028 follows from the kind of year and from whether warm water lingers off California. Each outcome is a spread around a share of your normal year, set from the past years in panel 05. Calendar-year catch is capped at the 118,000-ton season limit.</li>
+    <li><b>Measured:</b> the catch record, the El Niño record, the counts of how past El Niños ended, the surveys. <b>Judgment:</b> every dial. The model positions are mine, set from the tables on this page.</li>
+    <li><b>Lingering warm water</b> is counted from the North Pacific pattern (PDO) in the winter after each strong El Niño: warm after 1 of 9 that turned to La Niña by summer, 3 of 6 that turned in fall or winter, and 3 of 5 that did not turn.</li>
+    <li><b>Older landings.</b> State records start in 1916: about 140 tons that year, about 2,100 a year from 1923 to 1932 when most was dried for China, a 5,500-ton peak in 1930, and 19,000 in 1946. The page’s yearly series starts in 1928. Catch before the 1950s followed the export market, so it is shown in the table above but not used.</li>
+    <li><b>Not in hand:</b> California’s 2026 total, the north–south split after the 2023–24 season, and any survey from this El Niño.</li>
+    <li><b>Changed from the first version of this estimate:</b> the 2027 middle is about the same. 2028 is higher, because the longer record lowered the odds that warm water lingers after a late La Niña.</li>
+  </ul>
+  <h2>Sources</h2>
+  <ul class="refs">
+    <li>Landings: <a href="https://marinespecies.wildlife.ca.gov/market-squid/the-fishery/">CDFW market squid status report</a> (2026) and <a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=229573">fishery management plan</a>; PacFIN and SWFSC series through <a href="https://github.com/cfree14/wcfish">wcfish</a>; <a href="https://dfw.state.or.us/fish/commercial/statistics.asp">ODFW landing statistics</a>; early years from <a href="https://escholarship.org/uc/item/5wp5p99w">Fish Bulletin 74</a> and <a href="https://escholarship.org/uc/item/4q30b714">Fish Bulletin 131</a>.</li>
+    <li>El Niño record: <a href="https://climexp.knmi.nl/data/iersst_nino3.4a.dat">ERSSTv5 Niño 3.4</a> and <a href="https://climexp.knmi.nl/data/iersst_nino12a.dat">Niño 1+2</a> (KNMI Climate Explorer); <a href="https://psl.noaa.gov/data/timeseries/month/data/nino34.long.anom.data">HadISST Niño 3.4</a> (NOAA PSL); <a href="https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt">NOAA ONI</a>; <a href="https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat">PDO</a> (NOAA NCEI); <a href="https://paleo.ltrr.arizona.edu/contributions_by_author/gergis2009/gergis2009enso.txt">Gergis and Fowler 2009</a>.</li>
+    <li>Outlooks: NOAA Climate Prediction Center, November 2026 (33% La Niña for June–August 2027; 0.5 to 1.0 °C below normal by fall and winter); Columbia IRI, November 2026 (10%); <a href="https://www.severe-weather.eu/long-range-2/super-el-nino-collapse-la-nina-forecast-2027-seasonal-weather-winter-united-states-canada-europe-fa/">Severe Weather Europe</a> (about 90% by winter 2027–28).</li>
+    <li>Surveys: <a href="https://oceanview.pfeg.noaa.gov/erddap/tabledap/cciea_EI_FBC.html">NOAA forage indices, central California</a>; <a href="https://oceanview.pfeg.noaa.gov/erddap/tabledap/erdCalCOFIinvcnt.html">CalCOFI invertebrate counts</a>.</li>
+  </ul>
+</div></section>
+
+</div><!-- rest -->
+</div><!-- grid -->
+<p class="foot">A working model built with Claude from public sources for discussion inside the company. It is not a Del Mar Seafoods forecast or statement, and not advice. Tons are short tons (2,000 lb).</p>
+</div>
+<div id="tip" hidden></div>
+
+<script id="data" type="application/json">{"annual":[{"y":1981,"t":25915},{"y":1982,"t":17976},{"y":1983,"t":2010},{"y":1984,"t":622},{"y":1985,"t":11326},{"y":1986,"t":23454},{"y":1987,"t":22029},{"y":1988,"t":41133},{"y":1989,"t":45165},{"y":1990,"t":31357},{"y":1991,"t":41213},{"y":1992,"t":14454},{"y":1993,"t":47211},{"y":1994,"t":61049},{"y":1995,"t":77438},{"y":1996,"t":88803},{"y":1997,"t":77523},{"y":1998,"t":3191},{"y":1999,"t":101316},{"y":2000,"t":130958},{"y":2001,"t":95221},{"y":2002,"t":80333},{"y":2003,"t":49671},{"y":2004,"t":45223},{"y":2005,"t":61442},{"y":2006,"t":54188},{"y":2007,"t":54536},{"y":2008,"t":41998},{"y":2009,"t":102632},{"y":2010,"t":144232},{"y":2011,"t":133945},{"y":2012,"t":107732},{"y":2013,"t":115096},{"y":2014,"t":114721},{"y":2015,"t":40572},{"y":2016,"t":40887},{"y":2017,"t":68797},{"y":2018,"t":36600},{"y":2019,"t":13599},{"y":2020,"t":22540},{"y":2021,"t":49758},{"y":2022,"t":70624},{"y":2023,"t":26136},{"y":2024,"t":63220},{"y":2025,"t":87116}],"episodes":[{"y1":1856,"start":"JAS 1855","end":"FMA 1856","peak":1.79,"peak_season":"OND 1855","strength":"strong","n12":-0.82,"jja":-0.42,"djf":-1.81,"djf2":0.53,"months":5,"timing":"t2","pdo_w":-0.59,"pdo_s":-0.58,"had_peak":null,"had_timing":null},{"y1":1878,"start":"SON 1876","end":"MJJ 1878","peak":3.11,"peak_season":"DJF 1878","strength":"very strong","n12":3.55,"jja":0.11,"djf":-0.38,"djf2":-0.9,"months":4,"timing":"t2","pdo_w":0.27,"pdo_s":0.05,"had_peak":2.71,"had_timing":"t3"},{"y1":1881,"start":"ASO 1880","end":"JJA 1881","peak":0.85,"peak_season":"MAM 1881","strength":"weak","n12":0.55,"jja":0.52,"djf":0.35,"djf2":-0.0,"months":15,"timing":"t3","pdo_w":-1.22,"pdo_s":-0.54,"had_peak":null,"had_timing":null},{"y1":1885,"start":"ASO 1884","end":"JFM 1885","peak":0.94,"peak_season":"OND 1884","strength":"weak","n12":0.27,"jja":0.38,"djf":0.65,"djf2":-2.04,"months":15,"timing":"t3","pdo_w":-0.21,"pdo_s":-0.12,"had_peak":1.06,"had_timing":"t1"},{"y1":1886,"start":"JAS 1885","end":"DJF 1886","peak":1.29,"peak_season":"OND 1885","strength":"moderate","n12":-0.1,"jja":-1.01,"djf":-2.04,"djf2":0.6,"months":4,"timing":"t1","pdo_w":-1.76,"pdo_s":-0.5,"had_peak":1.06,"had_timing":"t1"},{"y1":1889,"start":"DJF 1888","end":"AMJ 1889","peak":2.59,"peak_season":"DJF 1889","strength":"very strong","n12":1.7,"jja":-0.67,"djf":-1.88,"djf2":0.09,"months":2,"timing":"t1","pdo_w":-0.41,"pdo_s":0.02,"had_peak":2.15,"had_timing":"t2"},{"y1":1897,"start":"AMJ 1896","end":"FMA 1897","peak":1.94,"peak_season":"NDJ 1896","strength":"strong","n12":1.64,"jja":0.08,"djf":-0.24,"djf2":-0.73,"months":12,"timing":"t3","pdo_w":-0.03,"pdo_s":0.27,"had_peak":1.64,"had_timing":"t3"},{"y1":1900,"start":"ASO 1899","end":"ASO 1900","peak":1.53,"peak_season":"DJF 1900","strength":"strong","n12":1.02,"jja":0.81,"djf":0.51,"djf2":-0.01,"months":null,"timing":"t3","pdo_w":0.61,"pdo_s":0.91,"had_peak":1.5,"had_timing":"t3"},{"y1":1903,"start":"MAM 1902","end":"FMA 1903","peak":2.27,"peak_season":"SON 1902","strength":"very strong","n12":0.18,"jja":-0.56,"djf":-1.39,"djf2":1.0,"months":4,"timing":"t1","pdo_w":0.7,"pdo_s":0.61,"had_peak":1.6,"had_timing":"t2"},{"y1":1906,"start":"OND 1904","end":"JFM 1906","peak":1.64,"peak_season":"JAS 1905","strength":"strong","n12":0.62,"jja":-0.58,"djf":-0.86,"djf2":-0.01,"months":5,"timing":"t1","pdo_w":-0.49,"pdo_s":0.96,"had_peak":1.26,"had_timing":"t2"},{"y1":1912,"start":"JAS 1911","end":"AMJ 1912","peak":1.33,"peak_season":"DJF 1912","strength":"moderate","n12":1.49,"jja":0.03,"djf":-0.48,"djf2":1.08,"months":5,"timing":"t2","pdo_w":-0.05,"pdo_s":0.45,"had_peak":1.05,"had_timing":"t3"},{"y1":1915,"start":"OND 1913","end":"MJJ 1915","peak":1.48,"peak_season":"SON 1914","strength":"moderate","n12":0.82,"jja":0.26,"djf":-0.71,"djf2":-2.08,"months":4,"timing":"t2","pdo_w":-1.34,"pdo_s":0.95,"had_peak":0.82,"had_timing":"t3"},{"y1":1919,"start":"JAS 1918","end":"FMA 1919","peak":1.89,"peak_season":"NDJ 1918","strength":"strong","n12":1.62,"jja":-0.5,"djf":0.99,"djf2":-0.55,"months":4,"timing":"t1","pdo_w":-0.78,"pdo_s":-1.14,"had_peak":1.31,"had_timing":"t3"},{"y1":1920,"start":"OND 1919","end":"FMA 1920","peak":0.99,"peak_season":"DJF 1920","strength":"weak","n12":0.24,"jja":0.58,"djf":-0.55,"djf2":0.32,"months":10,"timing":"t2","pdo_w":-1.0,"pdo_s":-1.71,"had_peak":1.31,"had_timing":"t3"},{"y1":1924,"start":"JAS 1923","end":"FMA 1924","peak":1.04,"peak_season":"OND 1923","strength":"moderate","n12":-0.34,"jja":-0.77,"djf":-1.37,"djf2":1.47,"months":4,"timing":"t1","pdo_w":-0.77,"pdo_s":-1.01,"had_peak":0.97,"had_timing":"t1"},{"y1":1926,"start":"ASO 1925","end":"AMJ 1926","peak":1.49,"peak_season":"NDJ 1925","strength":"moderate","n12":1.08,"jja":0.25,"djf":-0.46,"djf2":0.23,"months":5,"timing":"t2","pdo_w":1.56,"pdo_s":1.88,"had_peak":1.36,"had_timing":"t3"},{"y1":1931,"start":"AMJ 1930","end":"MJJ 1931","peak":1.61,"peak_season":"OND 1930","strength":"strong","n12":1.35,"jja":0.39,"djf":-0.49,"djf2":-0.44,"months":4,"timing":"t2","pdo_w":-0.91,"pdo_s":1.49,"had_peak":1.58,"had_timing":"t3"},{"y1":1942,"start":"DJF 1940","end":"FMA 1942","peak":2.39,"peak_season":"DJF 1941","strength":"very strong","n12":0.89,"jja":-0.7,"djf":-1.68,"djf2":-0.06,"months":4,"timing":"t1","pdo_w":-0.61,"pdo_s":0.57,"had_peak":1.41,"had_timing":"t2"},{"y1":1952,"start":"MJJ 1951","end":"DJF 1952","peak":1.16,"peak_season":"SON 1951","strength":"moderate","n12":0.4,"jja":-0.08,"djf":0.41,"djf2":0.76,"months":28,"timing":"t3","pdo_w":-0.65,"pdo_s":-1.84,"had_peak":0.99,"had_timing":"t3"},{"y1":1954,"start":"JFM 1953","end":"DJF 1954","peak":0.85,"peak_season":"SON 1953","strength":"weak","n12":-0.74,"jja":-0.64,"djf":-0.78,"djf2":-1.11,"months":4,"timing":"t1","pdo_w":-0.23,"pdo_s":-0.34,"had_peak":null,"had_timing":null},{"y1":1958,"start":"MAM 1957","end":"JJA 1958","peak":1.82,"peak_season":"DJF 1958","strength":"strong","n12":0.82,"jja":0.57,"djf":0.62,"djf2":-0.05,"months":null,"timing":"t3","pdo_w":0.53,"pdo_s":1.14,"had_peak":1.43,"had_timing":"t3"},{"y1":1959,"start":"OND 1958","end":"FMA 1959","peak":0.63,"peak_season":"JFM 1959","strength":"weak","n12":-0.14,"jja":-0.18,"djf":-0.05,"djf2":0.05,"months":null,"timing":"t3","pdo_w":0.7,"pdo_s":-0.23,"had_peak":1.43,"had_timing":"t3"},{"y1":1964,"start":"MJJ 1963","end":"JFM 1964","peak":1.38,"peak_season":"OND 1963","strength":"moderate","n12":-0.14,"jja":-0.59,"djf":-0.66,"djf2":1.31,"months":3,"timing":"t1","pdo_w":-0.61,"pdo_s":-1.46,"had_peak":1.13,"had_timing":"t1"},{"y1":1966,"start":"MJJ 1965","end":"MAM 1966","peak":1.75,"peak_season":"SON 1965","strength":"strong","n12":0.6,"jja":0.24,"djf":-0.41,"djf2":-0.64,"months":11,"timing":"t3","pdo_w":-0.44,"pdo_s":-0.26,"had_peak":1.61,"had_timing":"t3"},{"y1":1969,"start":"SON 1968","end":"AMJ 1969","peak":1.13,"peak_season":"DJF 1969","strength":"moderate","n12":0.3,"jja":0.35,"djf":0.47,"djf2":-1.38,"months":14,"timing":"t3","pdo_w":1.0,"pdo_s":-0.52,"had_peak":0.95,"had_timing":"t3"},{"y1":1970,"start":"JAS 1969","end":"NDJ 1969","peak":0.85,"peak_season":"SON 1969","strength":"weak","n12":0.71,"jja":-0.68,"djf":-1.38,"djf2":-0.71,"months":7,"timing":"t1","pdo_w":-1.23,"pdo_s":-1.08,"had_peak":0.78,"had_timing":"t1"},{"y1":1973,"start":"AMJ 1972","end":"FMA 1973","peak":2.13,"peak_season":"NDJ 1972","strength":"very strong","n12":1.57,"jja":-1.11,"djf":-1.85,"djf2":-0.53,"months":2,"timing":"t1","pdo_w":-1.15,"pdo_s":-1.41,"had_peak":1.98,"had_timing":"t1"},{"y1":1977,"start":"ASO 1976","end":"JFM 1977","peak":0.87,"peak_season":"OND 1976","strength":"weak","n12":0.43,"jja":0.35,"djf":0.69,"djf2":0.03,"months":null,"timing":"t3","pdo_w":0.4,"pdo_s":-0.25,"had_peak":0.83,"had_timing":"t3"},{"y1":1978,"start":"ASO 1977","end":"DJF 1978","peak":0.82,"peak_season":"OND 1977","strength":"weak","n12":-0.1,"jja":-0.36,"djf":0.03,"djf2":0.48,"months":null,"timing":"t3","pdo_w":-0.57,"pdo_s":-0.44,"had_peak":1.04,"had_timing":"t3"},{"y1":1983,"start":"AMJ 1982","end":"MJJ 1983","peak":2.24,"peak_season":"NDJ 1982","strength":"very strong","n12":2.84,"jja":0.3,"djf":-0.6,"djf2":-0.99,"months":4,"timing":"t2","pdo_w":1.42,"pdo_s":1.41,"had_peak":2.27,"had_timing":"t2"},{"y1":1988,"start":"ASO 1986","end":"JFM 1988","peak":1.7,"peak_season":"JAS 1987","strength":"strong","n12":0.24,"jja":-1.3,"djf":-1.7,"djf2":0.05,"months":3,"timing":"t1","pdo_w":-0.83,"pdo_s":-0.29,"had_peak":1.53,"had_timing":"t1"},{"y1":1992,"start":"MJJ 1991","end":"MJJ 1992","peak":1.72,"peak_season":"DJF 1992","strength":"strong","n12":0.67,"jja":0.37,"djf":0.09,"djf2":0.06,"months":null,"timing":"t3","pdo_w":0.32,"pdo_s":1.06,"had_peak":1.52,"had_timing":"t3"},{"y1":1995,"start":"ASO 1994","end":"FMA 1995","peak":1.11,"peak_season":"NDJ 1994","strength":"moderate","n12":0.56,"jja":-0.24,"djf":-0.88,"djf2":-0.5,"months":5,"timing":"t2","pdo_w":0.67,"pdo_s":0.81,"had_peak":1.07,"had_timing":"t2"},{"y1":1998,"start":"AMJ 1997","end":"MAM 1998","peak":2.41,"peak_season":"OND 1997","strength":"very strong","n12":3.47,"jja":-0.8,"djf":-1.55,"djf2":-1.6,"months":3,"timing":"t1","pdo_w":-1.02,"pdo_s":-1.07,"had_peak":2.38,"had_timing":"t1"},{"y1":2003,"start":"MJJ 2002","end":"JFM 2003","peak":1.32,"peak_season":"OND 2002","strength":"moderate","n12":0.4,"jja":0.08,"djf":0.36,"djf2":0.57,"months":null,"timing":"t3","pdo_w":-0.35,"pdo_s":0.12,"had_peak":1.23,"had_timing":"t3"},{"y1":2005,"start":"JAS 2004","end":"DJF 2005","peak":0.71,"peak_season":"ASO 2004","strength":"weak","n12":-0.2,"jja":-0.08,"djf":-0.84,"djf2":0.65,"months":10,"timing":"t2","pdo_w":-0.36,"pdo_s":0.18,"had_peak":0.62,"had_timing":"t2"},{"y1":2007,"start":"ASO 2006","end":"DJF 2007","peak":0.94,"peak_season":"NDJ 2006","strength":"weak","n12":0.49,"jja":-0.55,"djf":-1.65,"djf2":-0.85,"months":6,"timing":"t1","pdo_w":-1.31,"pdo_s":-0.16,"had_peak":0.88,"had_timing":"t2"},{"y1":2010,"start":"JAS 2009","end":"FMA 2010","peak":1.57,"peak_season":"NDJ 2009","strength":"strong","n12":0.35,"jja":-1.05,"djf":-1.42,"djf2":-0.87,"months":3,"timing":"t1","pdo_w":-1.63,"pdo_s":-1.52,"had_peak":1.53,"had_timing":"t1"},{"y1":2016,"start":"FMA 2015","end":"MAM 2016","peak":2.65,"peak_season":"NDJ 2015","strength":"very strong","n12":1.74,"jja":-0.35,"djf":-0.34,"djf2":-0.92,"months":4,"timing":"t2","pdo_w":0.32,"pdo_s":0.32,"had_peak":2.51,"had_timing":"t2"},{"y1":2019,"start":"ASO 2018","end":"AMJ 2019","peak":0.91,"peak_season":"OND 2018","strength":"weak","n12":0.77,"jja":0.29,"djf":0.5,"djf2":-1.05,"months":15,"timing":"t3","pdo_w":-1.03,"pdo_s":0.17,"had_peak":0.87,"had_timing":"t3"},{"y1":2024,"start":"MJJ 2023","end":"MAM 2024","peak":1.96,"peak_season":"NDJ 2023","strength":"strong","n12":1.34,"jja":0.03,"djf":-0.57,"djf2":-0.54,"months":8,"timing":"t2","pdo_w":-1.79,"pdo_s":-3.12,"had_peak":1.79,"had_timing":"t2"}],"paths":[{"y1":1856,"peak":1.79,"v":[0.61,0.49,0.35,0.28,0.68,1.13,1.65,1.79,1.72,1.43,1.2,0.83,0.45,0.02,-0.15,-0.42,-0.98,-1.52,-1.95,-2.1,-2.06,-1.81,-1.46,-1.12,-0.57,0.1,0.48,0.4,0.3,0.32,0.47,0.41,0.47,0.53,0.51,0.41]},{"y1":1878,"peak":3.11,"v":[1.2,1.07,1.24,1.81,2.35,2.74,2.91,3.02,3.07,3.11,2.61,2.22,1.76,1.44,0.75,0.11,-0.23,-0.37,-0.66,-0.78,-0.78,-0.38,-0.14,0.03,-0.13,-0.21,-0.4,-0.54,-0.62,-0.67,-0.78,-0.83,-0.96,-0.9,-0.67,-0.45]},{"y1":1889,"peak":2.59,"v":[0.76,0.78,0.85,0.98,1.2,1.61,2.05,2.38,2.53,2.59,2.28,1.79,1.22,0.74,-0.03,-0.67,-1.18,-1.4,-1.54,-1.62,-1.64,-1.88,-1.77,-1.56,-1.05,-0.84,-0.65,-0.61,-0.68,-0.74,-0.87,-0.64,-0.28,0.09,0.18,0.28]},{"y1":1897,"peak":1.94,"v":[0.48,0.57,0.85,1.21,1.4,1.45,1.66,1.86,1.94,1.69,1.28,0.75,0.32,0.08,0.08,0.08,0.11,-0.01,-0.31,-0.46,-0.42,-0.24,-0.4,-0.5,-0.45,-0.23,-0.31,-0.54,-0.7,-0.68,-0.65,-0.74,-0.73,-0.73,-0.54,-0.3]},{"y1":1900,"peak":1.53,"v":[-0.05,0.06,0.1,0.26,0.49,0.66,0.94,1.25,1.47,1.53,1.49,1.38,1.26,1.09,1.03,0.81,0.64,0.5,0.45,0.44,0.43,0.51,0.46,0.35,0.06,-0.14,-0.33,-0.34,-0.29,-0.28,-0.23,-0.19,-0.07,-0.01,0.17,0.46]},{"y1":1903,"peak":2.27,"v":[0.67,0.92,1.18,1.59,1.93,2.15,2.27,2.16,1.9,1.63,1.37,0.95,0.44,0.06,-0.19,-0.56,-0.87,-1.09,-1.1,-1.12,-1.28,-1.39,-1.47,-1.15,-0.74,-0.3,-0.08,0.09,0.16,0.27,0.47,0.74,0.91,1.0,1.07,1.18]},{"y1":1906,"peak":1.64,"v":[1.22,1.24,1.29,1.45,1.64,1.63,1.47,1.25,1.11,0.92,0.71,0.43,0.16,-0.16,-0.39,-0.58,-0.62,-0.51,-0.4,-0.49,-0.72,-0.86,-0.8,-0.64,-0.42,-0.23,-0.13,0.07,0.15,0.27,0.11,-0.01,-0.07,-0.01,0.04,-0.21]},{"y1":1919,"peak":1.89,"v":[-0.3,0.13,0.36,0.46,0.5,0.92,1.46,1.86,1.89,1.58,1.35,0.67,0.2,-0.34,-0.29,-0.5,-0.31,0.01,0.39,0.66,0.73,0.99,0.9,0.74,0.36,0.28,0.37,0.58,0.49,0.23,0.06,-0.08,-0.13,-0.55,-1.14,-1.49]},{"y1":1931,"peak":1.61,"v":[0.45,0.61,0.73,0.93,1.06,1.33,1.54,1.61,1.57,1.53,1.32,1.12,0.85,0.72,0.56,0.39,0.07,-0.29,-0.58,-0.65,-0.63,-0.49,-0.26,0.08,0.29,0.39,0.35,0.25,0.09,-0.01,-0.06,-0.17,-0.31,-0.44,-0.48,-0.46]},{"y1":1942,"peak":2.39,"v":[1.43,1.2,1.12,1.06,1.04,1.17,1.37,1.56,1.39,1.03,0.7,0.59,0.45,0.21,-0.27,-0.7,-1.14,-1.31,-1.41,-1.43,-1.58,-1.68,-1.55,-1.18,-0.71,-0.3,0.01,0.24,0.19,0.06,-0.07,-0.11,-0.13,-0.06,0.19,0.5]},{"y1":1958,"peak":1.82,"v":[0.73,0.93,1.13,1.26,1.33,1.34,1.39,1.54,1.75,1.82,1.67,1.27,0.93,0.74,0.64,0.57,0.43,0.39,0.44,0.5,0.61,0.62,0.63,0.52,0.33,0.2,-0.06,-0.18,-0.28,-0.09,-0.03,0.05,-0.02,-0.05,-0.03,0.01]},{"y1":1966,"peak":1.75,"v":[0.13,0.4,0.73,1.08,1.39,1.67,1.75,1.74,1.57,1.31,1.17,0.99,0.66,0.36,0.25,0.24,0.12,-0.06,-0.1,-0.18,-0.3,-0.41,-0.48,-0.54,-0.45,-0.24,-0.0,0.05,-0.15,-0.29,-0.37,-0.34,-0.44,-0.64,-0.74,-0.62]},{"y1":1973,"peak":2.13,"v":[0.41,0.67,0.92,1.13,1.37,1.59,1.84,2.1,2.13,1.85,1.26,0.55,-0.1,-0.54,-0.87,-1.11,-1.29,-1.46,-1.72,-1.96,-2.04,-1.85,-1.56,-1.23,-1.04,-0.92,-0.78,-0.54,-0.37,-0.41,-0.61,-0.75,-0.63,-0.53,-0.55,-0.64]},{"y1":1983,"peak":2.24,"v":[0.47,0.66,0.72,0.79,1.07,1.58,1.97,2.19,2.24,2.19,1.93,1.55,1.29,1.06,0.71,0.3,-0.09,-0.47,-0.82,-1.01,-0.91,-0.6,-0.42,-0.34,-0.43,-0.51,-0.44,-0.3,-0.15,-0.24,-0.56,-0.92,-1.11,-0.99,-0.78,-0.73]},{"y1":1988,"peak":1.7,"v":[0.95,0.97,1.22,1.52,1.7,1.65,1.49,1.25,1.11,0.81,0.54,0.15,-0.31,-0.88,-1.3,-1.3,-1.11,-1.2,-1.48,-1.8,-1.86,-1.7,-1.43,-1.08,-0.83,-0.58,-0.4,-0.3,-0.27,-0.24,-0.22,-0.16,-0.1,0.05,0.07,0.15]},{"y1":1992,"peak":1.72,"v":[0.25,0.45,0.64,0.73,0.64,0.62,0.79,1.21,1.54,1.72,1.65,1.49,1.3,1.07,0.73,0.37,0.09,-0.13,-0.25,-0.28,-0.13,0.09,0.3,0.5,0.67,0.7,0.57,0.32,0.25,0.15,0.1,0.04,0.05,0.06,0.07,0.18]},{"y1":1998,"peak":2.41,"v":[0.28,0.75,1.22,1.61,1.9,2.15,2.34,2.41,2.4,2.25,1.93,1.44,0.99,0.44,-0.15,-0.8,-1.14,-1.32,-1.36,-1.49,-1.58,-1.55,-1.3,-1.07,-0.98,-1.03,-1.04,-1.1,-1.12,-1.16,-1.27,-1.47,-1.63,-1.6,-1.34,-1.04]},{"y1":2010,"peak":1.57,"v":[-0.33,0.01,0.28,0.45,0.57,0.71,1.01,1.36,1.57,1.51,1.23,0.85,0.36,-0.17,-0.66,-1.05,-1.35,-1.56,-1.64,-1.64,-1.59,-1.42,-1.19,-0.93,-0.73,-0.55,-0.44,-0.48,-0.62,-0.83,-1.01,-1.1,-1.04,-0.87,-0.72,-0.6]},{"y1":2016,"peak":2.65,"v":[0.7,0.93,1.18,1.52,1.86,2.16,2.43,2.58,2.65,2.5,2.16,1.6,0.95,0.4,-0.06,-0.35,-0.53,-0.62,-0.68,-0.66,-0.56,-0.34,-0.16,0.05,0.2,0.3,0.32,0.15,-0.11,-0.38,-0.65,-0.84,-0.98,-0.92,-0.85,-0.7]},{"y1":2024,"peak":1.96,"v":[0.16,0.48,0.77,1.07,1.32,1.55,1.78,1.92,1.96,1.79,1.49,1.14,0.71,0.39,0.15,0.03,-0.11,-0.22,-0.27,-0.37,-0.52,-0.57,-0.38,-0.18,-0.09,-0.11,-0.11,-0.18,-0.31,-0.44,-0.56,-0.63,-0.65,-0.54,-0.34,-0.06]}],"now":[0.46,0.95,1.39,1.8,2.16,2.46,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rates":[{"source":"ERSSTv5","group":"Strong or very strong (peak ≥ 1.5)","era":"whole record","n":20,"t1":9,"t2":6,"t3":5},{"source":"ERSSTv5","group":"Strong or very strong (peak ≥ 1.5)","era":"before 1950","n":10,"t1":5,"t2":3,"t3":2},{"source":"ERSSTv5","group":"Strong or very strong (peak ≥ 1.5)","era":"1950 onward","n":10,"t1":4,"t2":3,"t3":3},{"source":"ERSSTv5","group":"Very strong (peak ≥ 2.0)","era":"whole record","n":8,"t1":5,"t2":3,"t3":0},{"source":"ERSSTv5","group":"Very strong (peak ≥ 2.0)","era":"before 1950","n":4,"t1":3,"t2":1,"t3":0},{"source":"ERSSTv5","group":"Very strong (peak ≥ 2.0)","era":"1950 onward","n":4,"t1":2,"t2":2,"t3":0},{"source":"HadISST1","group":"Strong or very strong (peak ≥ 1.5)","era":"whole record","n":15,"t1":4,"t2":5,"t3":6},{"source":"HadISST1","group":"Strong or very strong (peak ≥ 1.5)","era":"before 1950","n":6,"t1":0,"t2":2,"t3":4},{"source":"HadISST1","group":"Strong or very strong (peak ≥ 1.5)","era":"1950 onward","n":9,"t1":4,"t2":3,"t3":2},{"source":"HadISST1","group":"Very strong (peak ≥ 2.0)","era":"whole record","n":5,"t1":1,"t2":3,"t3":1},{"source":"HadISST1","group":"Very strong (peak ≥ 2.0)","era":"before 1950","n":2,"t1":0,"t2":1,"t3":1},{"source":"HadISST1","group":"Very strong (peak ≥ 2.0)","era":"1950 onward","n":3,"t1":1,"t2":2,"t3":0}],"gergis":[{"group":"All El Niño runs","era":"1525–2002","n":93,"next_year":51,"within2":67},{"group":"All El Niño runs","era":"1525–1849","n":59,"next_year":28,"within2":42},{"group":"All El Niño runs","era":"1850–2002","n":34,"next_year":23,"within2":25},{"group":"Strong or stronger (S, VS, E)","era":"1525–2002","n":51,"next_year":30,"within2":40},{"group":"Strong or stronger (S, VS, E)","era":"1525–1849","n":31,"next_year":15,"within2":24},{"group":"Strong or stronger (S, VS, E)","era":"1850–2002","n":20,"next_year":15,"within2":16},{"group":"Very strong or extreme (VS, E)","era":"1525–2002","n":32,"next_year":19,"within2":26},{"group":"Very strong or extreme (VS, E)","era":"1525–1849","n":18,"next_year":9,"within2":15},{"group":"Very strong or extreme (VS, E)","era":"1850–2002","n":14,"next_year":10,"within2":11}],"linger":{"t1":{"n":9,"warm":1},"t2":{"n":6,"warm":3},"t3":{"n":5,"warm":3}},"events":[{"y1":1931,"peak":1.61,"strength":"strong","n12":1.35,"timing":"t2","months":4,"pdo_w":-0.91,"base":1504,"y0":364.8,"r1":57.8,"r2":140.7,"r3":27.4,"t1":869,"t2":2115,"north":792,"south":71},{"y1":1942,"peak":2.39,"strength":"very strong","n12":0.89,"timing":"t1","months":4,"pdo_w":-0.61,"base":740,"y0":96.7,"r1":63.5,"r2":618.8,"r3":738.4,"t1":470,"t2":4582,"north":406,"south":34},{"y1":1952,"peak":1.16,"strength":"moderate","n12":0.4,"timing":"t3","months":28,"pdo_w":-0.65,"base":3214,"y0":192.6,"r1":57.1,"r2":138.7,"r3":126.9,"t1":1835,"t2":4459,"north":1746,"south":2649},{"y1":1958,"peak":1.82,"strength":"strong","n12":0.82,"timing":"t3","months":null,"pdo_w":0.53,"base":8439,"y0":73.8,"r1":44.2,"r2":116.4,"r3":15.2,"t1":3729,"t2":9827,"north":1902,"south":2848},{"y1":1964,"peak":1.38,"strength":"moderate","n12":-0.14,"timing":"t1","months":3,"pdo_w":-0.61,"base":4914,"y0":117.6,"r1":167.2,"r2":189.5,"r3":193.6,"t1":8217,"t2":9310,"north":4551,"south":5223},{"y1":1966,"peak":1.75,"strength":"strong","n12":0.6,"timing":"t3","months":11,"pdo_w":-0.44,"base":6998,"y0":133.0,"r1":135.9,"r2":140.0,"r3":178.1,"t1":9513,"t2":9801,"north":5597,"south":4211},{"y1":1969,"peak":1.13,"strength":"moderate","n12":0.3,"timing":"t3","months":14,"pdo_w":1.0,"base":9657,"y0":129.1,"r1":107.6,"r2":127.3,"r3":163.2,"t1":10390,"t2":12295,"north":5780,"south":6186},{"y1":1973,"peak":2.13,"strength":"very strong","n12":1.57,"timing":"t1","months":2,"pdo_w":-1.15,"base":14027,"y0":71.9,"r1":43.0,"r2":103.0,"r3":84.2,"t1":6031,"t2":14452,"north":621,"south":7696},{"y1":1983,"peak":2.24,"strength":"very strong","n12":2.84,"timing":"t2","months":4,"pdo_w":1.42,"base":21436,"y0":83.9,"r1":9.4,"r2":2.9,"r3":52.8,"t1":2010,"t2":622,"north":1061,"south":27},{"y1":1988,"peak":1.7,"strength":"strong","n12":0.24,"timing":"t1","months":3,"pdo_w":-0.83,"base":17390,"y0":126.7,"r1":236.5,"r2":259.7,"r3":180.3,"t1":41133,"t2":45165,"north":5765,"south":42430},{"y1":1992,"peak":1.72,"strength":"strong","n12":0.67,"timing":"t3","months":null,"pdo_w":0.32,"base":38261,"y0":107.7,"r1":37.8,"r2":123.4,"r3":159.6,"t1":14454,"t2":47211,"north":9450,"south":9343},{"y1":1995,"peak":1.11,"strength":"moderate","n12":0.56,"timing":"t2","months":5,"pdo_w":0.67,"base":30832,"y0":198.0,"r1":251.2,"r2":288.0,"r3":251.4,"t1":77438,"t2":88803,"north":3676,"south":90157},{"y1":1998,"peak":2.41,"strength":"very strong","n12":3.47,"timing":"t1","months":3,"pdo_w":-1.02,"base":83120,"y0":93.3,"r1":3.8,"r2":121.9,"r3":157.6,"t1":3191,"t2":101316,"north":26,"south":11673},{"y1":2003,"peak":1.32,"strength":"moderate","n12":0.4,"timing":"t3","months":null,"pdo_w":-0.35,"base":113090,"y0":71.0,"r1":43.9,"r2":40.0,"r3":54.3,"t1":49671,"t2":45223,"north":19673,"south":40803},{"y1":2010,"peak":1.57,"strength":"strong","n12":0.35,"timing":"t1","months":3,"pdo_w":-1.63,"base":48267,"y0":212.6,"r1":298.8,"r2":277.5,"r3":223.2,"t1":144232,"t2":133945,"north":23568,"south":110074},{"y1":2016,"peak":2.65,"strength":"very strong","n12":1.74,"timing":"t2","months":4,"pdo_w":0.32,"base":114908,"y0":35.3,"r1":35.6,"r2":59.9,"r3":31.9,"t1":40887,"t2":68797,"north":15037,"south":27360},{"y1":2024,"peak":1.96,"strength":"strong","n12":1.34,"timing":"t2","months":8,"pdo_w":-1.79,"base":60191,"y0":43.4,"r1":105.0,"r2":144.7,"r3":null,"t1":63220,"t2":87116,"north":null,"south":null}],"rreas":[{"y":1990,"v":0.111},{"y":1991,"v":-0.562},{"y":1992,"v":1.173},{"y":1993,"v":-0.13},{"y":1994,"v":-0.048},{"y":1995,"v":0.359},{"y":1996,"v":-0.682},{"y":1997,"v":0.589},{"y":1998,"v":-1.514},{"y":1999,"v":-1.318},{"y":2000,"v":-0.296},{"y":2001,"v":0.76},{"y":2002,"v":0.534},{"y":2003,"v":-0.905},{"y":2004,"v":-0.534},{"y":2005,"v":-1.218},{"y":2006,"v":-1.598},{"y":2007,"v":-1.408},{"y":2008,"v":-1.341},{"y":2009,"v":-0.662},{"y":2010,"v":-0.596},{"y":2011,"v":-0.289},{"y":2012,"v":1.098},{"y":2013,"v":1.283},{"y":2014,"v":2.134},{"y":2015,"v":1.749},{"y":2016,"v":-0.273},{"y":2017,"v":1.426},{"y":2018,"v":1.143},{"y":2019,"v":0.979},{"y":2020,"v":-0.908},{"y":2021,"v":1.18},{"y":2022,"v":0.42},{"y":2023,"v":-0.083},{"y":2024,"v":-0.567},{"y":2025,"v":-0.004}],"calcofi":[{"y":1981,"tows":165,"share":7.9,"mean":3.14},{"y":1984,"tows":193,"share":2.1,"mean":3.79},{"y":1985,"tows":86,"share":4.7,"mean":0.24},{"y":1986,"tows":108,"share":10.2,"mean":6.17},{"y":1987,"tows":138,"share":8.7,"mean":5.23},{"y":1988,"tows":128,"share":14.8,"mean":4.87},{"y":1989,"tows":130,"share":16.2,"mean":9.85},{"y":1990,"tows":103,"share":5.8,"mean":0.83},{"y":1991,"tows":127,"share":7.9,"mean":0.39},{"y":1992,"tows":125,"share":6.4,"mean":14.04},{"y":1993,"tows":130,"share":6.9,"mean":0.52},{"y":1994,"tows":130,"share":6.9,"mean":1.27},{"y":1995,"tows":116,"share":11.2,"mean":1.67},{"y":1996,"tows":128,"share":8.6,"mean":8.91},{"y":1997,"tows":127,"share":7.9,"mean":2.1},{"y":1998,"tows":152,"share":0.7,"mean":0.02},{"y":1999,"tows":126,"share":11.9,"mean":1.39},{"y":2000,"tows":132,"share":9.8,"mean":2.43},{"y":2001,"tows":129,"share":10.9,"mean":7.06},{"y":2002,"tows":131,"share":9.2,"mean":1.49},{"y":2003,"tows":130,"share":6.9,"mean":1.08},{"y":2004,"tows":125,"share":8.8,"mean":2.86},{"y":2005,"tows":127,"share":7.1,"mean":0.59},{"y":2006,"tows":128,"share":12.5,"mean":6.68},{"y":2007,"tows":125,"share":12.8,"mean":2.17},{"y":2008,"tows":118,"share":13.6,"mean":3.7},{"y":2009,"tows":125,"share":7.2,"mean":0.39},{"y":2010,"tows":118,"share":8.5,"mean":1.51},{"y":2011,"tows":126,"share":11.1,"mean":20.44},{"y":2012,"tows":119,"share":23.5,"mean":12.67},{"y":2013,"tows":115,"share":17.4,"mean":36.88},{"y":2014,"tows":88,"share":6.8,"mean":2.66},{"y":2015,"tows":66,"share":9.1,"mean":1.13}],"facts":{"week":"18NOV2026","n12_week":null,"oni_last":"ASO 2026","oni":2.46,"roni":1.97,"pdo_month":10,"pdo":-2.2,"base":75168}}</script>
+
+<script id="model">
+/* The arithmetic, with no page in it, so it can be loaded and checked outside a browser.
+   Every outcome is a lognormal spread around a share of the normal year; a year is a weighted blend of outcomes. */
+var SquidModel=(function(){
+  var DEF={base:75000,warm:4.0,resil:30,mildShare:17,pSummer:30,pNone:20,sticky:100,
+           szCollapse:4.4,szPoor:36,szMild:100,szRebound:125,szOrdinary:112,szSlow:60,szLost:3,or27:540,or28:500};
+  var CAP=118000;                              // California season limit, short tons
+  var LINGER={t1:1/9,t2:3/6,t3:3/5};           // strong El Ninos whose next winter stayed PDO-warm, by when La Nina came
+  var SIG={collapse:.45,poor:.35,mild:.25,rebound:.28,ordinary:.28,slow:.35,lost:.6};
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function logistic(x){return 1/(1+Math.exp(-x));}
+  function rule(n12){return logistic((n12-2.3)/0.3);}      // chance of a collapse from peak-winter Nino 1+2 alone
+  function felt(n12){return logistic((n12-0.6)/0.25);}     // chance the coast felt the El Nino at all
+  function phi(z){                                         // standard normal CDF
+    var t=1/(1+0.2316419*Math.abs(z)),d=0.3989422804*Math.exp(-z*z/2);
+    var p=d*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+    return z>0?1-p:p;
+  }
+  function types(n12,resil,mildShare){
+    var c=rule(n12)*(1-clamp(resil,0,100)/100),non=1-c,hit=non*felt(n12),m=clamp(mildShare,0,100)/100;
+    return {collapse:c,poor:hit*(1-m),mild:hit*m+non*(1-felt(n12))};
+  }
+  function timing(p){var a=clamp(p.pSummer,0,100),c=clamp(p.pNone,0,100-a);return {t1:a/100,t2:(100-a-c)/100,t3:c/100};}
+  function linger(p){
+    var t=timing(p),k=clamp(p.sticky,0,400)/100,by={},all=0;
+    for(var x in LINGER){by[x]=Math.min(.97,LINGER[x]*k);all+=t[x]*by[x];}
+    return {by:by,all:all};
+  }
+  function mix27(p,ty,base){
+    ty=ty||types(p.warm,p.resil,p.mildShare);base=base||p.base;
+    return [{k:'collapse',w:ty.collapse,med:base*p.szCollapse/100,sig:SIG.collapse},
+            {k:'poor',w:ty.poor,med:base*p.szPoor/100,sig:SIG.poor},
+            {k:'mild',w:ty.mild,med:base*p.szMild/100,sig:SIG.mild}];
+  }
+  function mix28(p,ty,L,base){
+    ty=ty||types(p.warm,p.resil,p.mildShare);if(L==null)L=linger(p).all;base=base||p.base;
+    return [{k:'lost',w:ty.collapse*L,med:base*p.szLost/100,sig:SIG.lost},
+            {k:'rebound',w:ty.collapse*(1-L),med:base*p.szRebound/100,sig:SIG.rebound},
+            {k:'slow',w:ty.poor*L,med:base*p.szSlow/100,sig:SIG.slow},
+            {k:'ordinary',w:ty.poor*(1-L),med:base*p.szOrdinary/100,sig:SIG.ordinary},
+            {k:'aftermild',w:ty.mild,med:base*p.szRebound/100,sig:SIG.mild}];
+  }
+  function cdf(mix,x,cap){
+    if(cap!=null&&x>=cap)return 1; if(x<=0)return 0;
+    var s=0,lx=Math.log(x);for(var i=0;i<mix.length;i++)if(mix[i].w>0)s+=mix[i].w*phi((lx-Math.log(mix[i].med))/mix[i].sig);
+    return s;
+  }
+  function quantile(mix,q,cap){
+    var hi=Math.log(cap!=null?cap:1e9),lo=Math.log(1e-3);
+    if(cap!=null&&cdf(mix,cap*0.999999,null)<q)return cap;
+    for(var i=0;i<60;i++){var m=(lo+hi)/2;if(cdf(mix,Math.exp(m),null)<q)lo=m;else hi=m;}
+    return Math.exp((lo+hi)/2);
+  }
+  function dens(mix,lx){var s=0;for(var i=0;i<mix.length;i++){var c=mix[i];if(c.w>0){var z=(lx-Math.log(c.med))/c.sig;s+=c.w*Math.exp(-z*z/2)/c.sig;}}return s*0.3989422804;}
+  function summary(mix,cap){
+    return {p10:quantile(mix,.1,cap),p25:quantile(mix,.25,cap),p50:quantile(mix,.5,cap),p75:quantile(mix,.75,cap),p90:quantile(mix,.9,cap),
+            under10:cdf(mix,10000,cap),over50:1-cdf(mix,50000,cap)};
+  }
+  function run(p){
+    var ty=types(p.warm,p.resil,p.mildShare),t=timing(p),L=linger(p),a=mix27(p,ty),b=mix28(p,ty,L.all);
+    return {types:ty,timing:t,linger:L,mix27:a,mix28:b,y27:summary(a,CAP),y28:summary(b,CAP)};
+  }
+  /* the same rule run on a past El Nino: e has n12 (peak-winter Nino 1+2) and pdo_w (PDO the winter after).
+     Answers are shares of that event's normal year, in percent. */
+  function hindcast(p,e){
+    var ty=types(e.n12,p.resil,p.mildShare),cap=CAP/p.base*100;
+    var L=(e.pdo_w!=null&&e.pdo_w>=0.25)?1:0;
+    return {y1:quantile(mix27(p,ty,100),.5,cap),y2:quantile(mix28(p,ty,L,100),.5,cap),types:ty,lingered:L===1};
+  }
+  return {DEF:DEF,CAP:CAP,LINGER:LINGER,SIG:SIG,rule:rule,felt:felt,types:types,timing:timing,linger:linger,mix27:mix27,mix28:mix28,
+          cdf:cdf,quantile:quantile,dens:dens,summary:summary,run:run,hindcast:hindcast,clamp:clamp};
+})();
+if(typeof module!=='undefined')module.exports=SquidModel;
+</script>
+
+<script>
+(function(){
+var M=SquidModel,D=JSON.parse(document.getElementById('data').textContent);
+var $=function(s){return document.querySelector(s);};
+var KEY='dmsquid.v1',P={},k;
+function fresh(){var o={};for(var k in M.DEF)o[k]=M.DEF[k];return o;}
+P=fresh();
+/* ---------- state: this browser, or the link */
+(function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in M.DEF)if(typeof s[k]==='number'&&isFinite(s[k]))P[k]=s[k];}catch(e){}
+  try{var h=new URLSearchParams(location.hash.slice(1));h.forEach(function(v,k){var n=parseFloat(v);if(k in M.DEF&&isFinite(n))P[k]=n;});}catch(e){}
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
+function link(){var q=[];for(var k in M.DEF)if(P[k]!==M.DEF[k])q.push(k+'='+P[k]);return location.origin+location.pathname+(q.length?'#'+q.join('&'):'');}
+
+/* ---------- words and numbers */
+function tons(x){var r=x>=10000?100:x>=1000?100:10;return (Math.round(x/r)*r).toLocaleString('en-US');}
+function pc(x){return Math.round(x*100)+'%';}
+function pct(x){return (x<10?Math.round(x*10)/10:Math.round(x))+'%';}
+function sgn(x,d){d=d==null?1:d;var k=Math.pow(10,d),v=Math.round(Math.abs(x)*k+1e-9)/k;return (v===0?'':x>0?'+':'−')+v.toFixed(d);}
+var SEASON={DJF:'Dec–Feb',JFM:'Jan–Mar',FMA:'Feb–Apr',MAM:'Mar–May',AMJ:'Apr–Jun',MJJ:'May–Jul',JJA:'Jun–Aug',JAS:'Jul–Sep',ASO:'Aug–Oct',SON:'Sep–Nov',OND:'Oct–Dec',NDJ:'Nov–Jan'};
+function seas(s){var a=s.split(' ');return (SEASON[a[0]]||a[0])+' '+a[1];}
+function evName(y1){return (y1-1)+'–'+String(y1).slice(2);}
+var TLAB={t1:'by summer',t2:'fall or winter',t3:'not by winter'};
+
+/* ---------- the dials */
+var GROUPS=[
+ {h:'A normal year',items:[
+   {k:'base',label:'Normal-year catch, California',min:40000,max:120000,step:1000,fmt:function(v){return tons(v)+' tons';},hint:'2024 and 2025 averaged 75,200 tons. The season limit is 118,000.'}]},
+ {h:'2027: how hard it hits',items:[
+   {k:'warm',label:'Warmth off Peru and Ecuador this winter',min:1,max:5.5,step:.1,fmt:function(v){return sgn(v)+' °C';},hint:'December–February, from normal. 1998 was +3.5, 1983 +2.8, 2016 +1.7, 2024 +1.3. The week of 18 November ran +5.7.'},
+   {k:'resil',label:'Fleet and squid cope better than in 1983 and 1998',min:0,max:100,step:5,fmt:function(v){return v+'%';},hint:'0% is the warm-water rule on its own. Raise it if you expect going north, fishing deeper and Oregon to keep boats on squid.'},
+   {d:'collapse'},
+   {k:'mildShare',label:'If not a collapse: barely dented, like 2024',min:0,max:100,step:1,fmt:function(v){return v+'%';},hint:'The rest of the time it is a poor year, like 1958, 1973, 1992 or 2016.'}]},
+ {h:'When La Niña arrives',items:[
+   {k:'pSummer',label:'By summer 2027 (June–August)',min:0,max:100,step:1,fmt:function(v){return v+'%';},hint:'NOAA says 33%, Columbia 10%. Of 20 strong El Niños since 1854, 9 turned this fast.'},
+   {k:'pNone',label:'Not by winter 2027–28',min:0,max:100,step:1,fmt:function(v){return v+'%';},hint:'5 of 20 strong ones, none of the 8 very strong ones.'},
+   {d:'fall'}]},
+ {h:'2028: recovery',items:[
+   {k:'sticky',label:'Warm water hangs on off California',min:0,max:200,step:5,fmt:function(v){return v+'% of history';},hint:'100% is what followed past strong El Niños. Lower it if the North Pacific stays in its cool pattern, as it did in 2024.'},
+   {d:'linger'}]}
+];
+var SIZES=[
+ {k:'szCollapse',label:'Collapse year (1998: 4%, 1983: 9%)',min:1,max:15,step:.2},
+ {k:'szPoor',label:'Poor year (2016: 36%, 1973: 43%)',min:15,max:70,step:1},
+ {k:'szMild',label:'Barely dented year (2024: 105%)',min:70,max:130,step:1},
+ {k:'szRebound',label:'Rebound after a collapse (1999: 122%)',min:80,max:160,step:1},
+ {k:'szLost',label:'Second lost year (1984: 3%)',min:1,max:20,step:.5},
+ {k:'szOrdinary',label:'Recovery after a poor year (1974: 103%, 1993: 123%)',min:80,max:150,step:1},
+ {k:'szSlow',label:'Slow recovery, warm water lingers (2017: 60%)',min:20,max:100,step:1}
+];
+var OREGON=[
+ {k:'or27',label:'Oregon 2027',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'2016 landed 1,400 tons, 2024 about 200, 2025 about 650.'},
+ {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 in 2018.'}
+];
+var PRESETS=[
+ {n:'Model',p:{}},
+ {n:'1998 again',p:{warm:3.5,resil:0,pSummer:100,pNone:0,sticky:0}},
+ {n:'1983 again',p:{warm:4,resil:0,pSummer:0,pNone:0,sticky:200}},
+ {n:'2016 again',p:{resil:100,mildShare:0,pSummer:0,pNone:0,sticky:200}},
+ {n:'2024 again',p:{resil:100,mildShare:100,pSummer:0,pNone:0,sticky:0}}
+];
+var outs={},inputs={},deriv={};
+function dial(it,host){
+  if(it.d){var d=document.createElement('p');d.className='derived';host.appendChild(d);deriv[it.d]=d;return;}
+  var fmt=it.fmt||function(v){return pct(v)+' of normal';};
+  var w=document.createElement('div');w.className='dial';
+  w.innerHTML='<div class="dl"><label for="d-'+it.k+'">'+it.label+'</label><output id="o-'+it.k+'"></output></div>'+
+    '<div class="track"><input type="range" id="d-'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'">'+
+    '<i class="tick" title="model" style="left:calc('+((M.DEF[it.k]-it.min)/(it.max-it.min)*100)+'% + '+(0.55-1.1*(M.DEF[it.k]-it.min)/(it.max-it.min))+'rem)"></i></div>'+
+    (it.hint?'<p class="hint">'+it.hint+'</p>':'');
+  host.appendChild(w);
+  var inp=w.querySelector('input'),out=w.querySelector('output');
+  inputs[it.k]=inp;outs[it.k]=function(){out.textContent=fmt(P[it.k]);};
+  inp.value=P[it.k];
+  inp.addEventListener('input',function(){
+    P[it.k]=parseFloat(inp.value);
+    if(it.k==='pSummer'&&P.pSummer+P.pNone>100)P.pNone=100-P.pSummer;
+    if(it.k==='pNone'&&P.pSummer+P.pNone>100)P.pSummer=100-P.pNone;
+    sync();
+  });
+}
+(function build(){
+  var host=$('#dials');
+  GROUPS.forEach(function(g){var h=document.createElement('h3');h.textContent=g.h;host.appendChild(h);g.items.forEach(function(it){dial(it,host);});});
+  var d1=document.createElement('details');d1.className='more';d1.innerHTML='<summary>Size of each kind of year</summary><p class="hint" style="margin-bottom:.6rem">Each as a share of your normal year. The past years they come from are in brackets.</p>';
+  SIZES.forEach(function(it){dial(it,d1);});host.appendChild(d1);
+  var d2=document.createElement('details');d2.className='more';d2.innerHTML='<summary>Oregon</summary>';
+  OREGON.forEach(function(it){dial(it,d2);});host.appendChild(d2);
+  var ph=$('#presets');
+  PRESETS.forEach(function(pr){var b=document.createElement('button');b.textContent=pr.n;b.addEventListener('click',function(){
+    var keep={base:P.base,or27:P.or27,or28:P.or28};P=fresh();P.base=keep.base;P.or27=keep.or27;P.or28=keep.or28;for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
+  $('#reset').addEventListener('click',function(){P=fresh();sync();try{history.replaceState(null,'',location.pathname);}catch(e){}});
+  $('#share').addEventListener('click',function(){
+    var u=link(),done=function(){var c=$('#copied');c.hidden=false;setTimeout(function(){c.hidden=true;},2500);};
+    try{history.replaceState(null,'',u);}catch(e){}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('Copy this link',u);});else prompt('Copy this link',u);
+  });
+})();
+
+/* ---------- drawing helpers */
+var NS='http://www.w3.org/2000/svg';
+function S(tag,at,par,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+function stage(id,h){var host=document.getElementById(id);host.textContent='';var w=Math.max(280,host.clientWidth||600);
+  var svg=S('svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'img','aria-label':host.getAttribute('data-label')||''},host);return {svg:svg,w:w,h:h,host:host};}
+function css(v){return 'var(--'+v+')';}
+function lin(d0,d1,r0,r1){return function(x){return r0+(x-d0)/(d1-d0)*(r1-r0);};}
+function logs(d0,d1,r0,r1){var a=Math.log(d0),b=Math.log(d1);return function(x){return r0+(Math.log(Math.max(x,d0))-a)/(b-a)*(r1-r0);};}
+var STRONG={};D.episodes.forEach(function(e){if(e.peak>=1.5)STRONG[e.y1]=e;});
+var tip=$('#tip');
+function showTip(t,x,y){tip.textContent=t;tip.hidden=false;var r=tip.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+  tip.style.left=Math.max(6,Math.min(vw-r.width-6,x+12))+'px';tip.style.top=Math.max(6,y-r.height-12)+'px';}
+document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY);else tip.hidden=true;});
+document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY);else tip.hidden=true;});
+
+/* ---------- 03: the record with the two estimates */
+function drawHist(R){
+  var st=stage('c-hist',300),w=st.w,svg=st.svg,L=44,Rm=8,T=14,B=34;
+  var yrs=[];for(var y=1981;y<=2028;y++)yrs.push(y);
+  var bw=(w-L-Rm)/yrs.length,x=function(y){return L+(y-1981)*bw;},Y=lin(0,150000,300-B,T);
+  [0,50000,100000,150000].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},svg,v?v/1000+'k':'0');});
+  S('line',{x1:L,x2:w-Rm,y1:Y(P.base),y2:Y(P.base),stroke:css('dim'),'stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+  S('line',{x1:L,x2:w-Rm,y1:Y(M.CAP),y2:Y(M.CAP),stroke:css('line'),'stroke-width':1},svg);
+  var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
+  var gap=Math.min(2,bw*.2),bar=Math.min(24,bw-gap),narrow=bw<11;
+  yrs.forEach(function(y){
+    var cx=x(y)+bw/2;
+    if(by[y]!=null){
+      var hot=!!STRONG[y],h=Math.max(1.5,Y(0)-Y(by[y]));
+      S('rect',{x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'data-tip':y+': '+tons(by[y])+' tons'+(hot?' (year after the '+evName(y)+' El Niño peaked)':'')},svg);
+      if(narrow?(hot&&y!==1988&&y!==1992):(hot||y===1981))S('text',{x:cx,y:300-B+14,'text-anchor':'middle',class:hot?'lab':''},svg,bw<30?"'"+String(y).slice(2):y);
+    }
+  });
+  [[2027,R.y27],[2028,R.y28]].forEach(function(a){
+    var cx=x(a[0])+bw/2,q=a[1],bx=Math.max(6,Math.min(24,bw-2));
+    S('line',{x1:cx,x2:cx,y1:Y(q.p10),y2:Y(q.p90),stroke:css('c-est'),'stroke-width':2},svg);
+    S('rect',{x:cx-bx/2,y:Y(q.p75),width:bx,height:Math.max(3,Y(q.p25)-Y(q.p75)),rx:2,fill:css('c-est'),'data-tip':a[0]+': middle '+tons(q.p50)+' tons; 8 in 10 between '+tons(q.p10)+' and '+tons(q.p90)},svg);
+    S('line',{x1:cx-bx/2-3,x2:cx+bx/2+3,y1:Y(q.p50),y2:Y(q.p50),stroke:css('c-now'),'stroke-width':3},svg);
+  });
+  var halo={'paint-order':'stroke',stroke:css('panel'),'stroke-width':4,'stroke-linejoin':'round'};
+  halo.x=L+4;halo.y=Y(M.CAP)-4;S('text',halo,svg,'season limit 118k');
+  if(narrow)S('text',{x:w-Rm,y:T-2,'text-anchor':'end',class:'lab'},svg,"'27 '28");
+  else S('text',{x:x(2028),y:300-B+14,'text-anchor':'middle',class:'lab'},svg,bw<34?"'27 '28":'2027  2028');
+  if(!narrow)S('text',{x:x(2026)+bw/2,y:Y(0)-6,'text-anchor':'middle'},svg,'?');
+  S('text',{x:L,y:300-4},svg,'short tons, California, calendar year');
+}
+
+/* ---------- 03: where the weight sits, and where past years would land */
+function drawDist(R){
+  var rowH=146,st=stage('c-dist',rowH*2+30),w=st.w,svg=st.svg,L=46,Rm=14;
+  var X=logs(500,150000,L,w-Rm),tk=[1000,3000,10000,30000,100000];
+  var rows=[{y:2027,mix:R.mix27,q:R.y27,pts:D.events.filter(function(e){return e.y1>=1958&&e.peak>=1.5&&e.r1!=null;}).map(function(e){return {l:String(e.y1),v:e.r1};})},
+            {y:2028,mix:R.mix28,q:R.y28,pts:D.events.filter(function(e){return e.y1>=1958&&e.peak>=1.5&&e.r2!=null;}).map(function(e){return {l:String(e.y1+1),v:e.r2};})}];
+  rows.forEach(function(r,i){
+    var top=i*rowH+8,base=top+52;
+    tk.forEach(function(v){S('line',{x1:X(v),x2:X(v),y1:top,y2:base,class:'grid-l'},svg);});
+    var n=160,pts=[],mx=0,a=Math.log(500),b=Math.log(150000),j;
+    for(j=0;j<=n;j++){var lx=a+(b-a)*j/n,d=M.dens(r.mix,lx);pts.push([lx,d]);if(d>mx)mx=d;}
+    var path='M'+L+','+base;pts.forEach(function(p){path+='L'+(L+(p[0]-a)/(b-a)*(w-Rm-L)).toFixed(1)+','+(base-p[1]/mx*44).toFixed(1);});path+='L'+(w-Rm)+','+base+'Z';
+    S('path',{d:path,fill:css('c-est'),opacity:.55},svg);
+    S('line',{x1:L,x2:w-Rm,y1:base,y2:base,class:'ax'},svg);
+    S('line',{x1:X(r.q.p10),x2:X(r.q.p90),y1:base+7,y2:base+7,stroke:css('c-est'),'stroke-width':2},svg);
+    S('rect',{x:X(r.q.p25),y:base+4,width:Math.max(3,X(r.q.p75)-X(r.q.p25)),height:6,rx:2,fill:css('c-est')},svg);
+    S('line',{x1:X(r.q.p50),x2:X(r.q.p50),y1:base+1,y2:base+13,stroke:css('c-now'),'stroke-width':3},svg);
+    S('text',{x:4,y:top+16,class:'lab','font-size':14},svg,r.y);
+    var cl=[];
+    r.pts.map(function(p){return {l:p.l,v:p.v,x:X(Math.min(150000,p.v/100*P.base))};}).sort(function(p,q){return p.x-q.x;}).forEach(function(p){
+      var c=cl[cl.length-1];if(c&&p.x-c.x1<30){c.it.push(p);c.x1=p.x;}else cl.push({it:[p],x0:p.x,x1:p.x});
+      S('circle',{cx:p.x,cy:base+22,r:4,fill:css('c-now'),stroke:css('panel'),'stroke-width':2,'data-tip':p.l+': '+pct(p.v)+' of normal then; '+tons(p.v/100*P.base)+' tons on your normal year'},svg);
+    });
+    var edge=[];
+    cl.forEach(function(c){
+      for(var i=0;i<c.it.length;i+=3){
+        var t=c.it.slice(i,i+3).map(function(p){return "'"+p.l.slice(2);}).join(' '),half=t.length*3.4,ln=i/3;
+        var cx=Math.max(L+half,Math.min(w-Rm-half,(c.x0+c.x1)/2));
+        while(edge[ln]!=null&&cx-half<edge[ln]+6)ln++;
+        edge[ln]=cx+half;
+        S('text',{x:cx,y:base+38+ln*12,'text-anchor':'middle'},svg,t);
+      }
+    });
+  });
+  var ay=rowH*2+22;tk.forEach(function(v){S('text',{x:X(v),y:ay,'text-anchor':'middle'},svg,v>=1000?v/1000+'k':v);});
+  if(w>520)S('text',{x:w-Rm,y:ay,'text-anchor':'end'},svg,'tons');
+}
+
+/* ---------- 04: the swing */
+function drawSwing(){
+  var H=320,st=stage('c-swing',H),w=st.w,svg=st.svg,L=40,Rm=10,T=12,B=40;
+  var X=lin(-9,26,L,w-Rm),Y=lin(-2.8,3.4,H-B,T);
+  S('rect',{x:L,y:Y(-0.5),width:w-Rm-L,height:Y(-2.8)-Y(-0.5),fill:css('c-record'),opacity:.13},svg);
+  [-2,-1,0,1,2,3].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},svg,sgn(v,0));});
+  S('text',{x:w-Rm-4,y:Y(-2.8)-6,'text-anchor':'end'},svg,'La Niña water');
+  var mo=['Apr','Jul','Oct','Jan','Apr','Jul','Oct','Jan','Apr','Jul','Oct','Jan'];
+  for(var k=-9,i=0;k<=26;k+=3,i++){S('line',{x1:X(k),x2:X(k),y1:H-B,y2:H-B+4,class:'ax'},svg);if(w>520||i%2===1)S('text',{x:X(k),y:H-B+16,'text-anchor':'middle'},svg,mo[i]);}
+  [[-4.5,w>520?'year it built':'built'],[5.5,'year after'],[17.5,'second year']].forEach(function(a){S('text',{x:X(a[0]),y:H-6,'text-anchor':'middle',class:'lab'},svg,a[1]);});
+  [0,12,24].forEach(function(k){S('line',{x1:X(k),x2:X(k),y1:T,y2:H-B,class:'grid-l','stroke-dasharray':'2 3'},svg);});
+  function line(v,at){var d='',pen=false;v.forEach(function(z,i){if(z==null){pen=false;return;}d+=(pen?'L':'M')+X(i-9).toFixed(1)+','+Y(Math.max(-2.8,Math.min(3.4,z))).toFixed(1);pen=true;});at.d=d;at.fill='none';return S('path',at,svg);}
+  D.paths.slice().sort(function(a,b){return a.y1-b.y1;}).forEach(function(p){
+    var e=STRONG[p.y1],old=p.y1<1950,tipT=evName(p.y1)+': peak '+sgn(p.peak)+' °C; La Niña '+(e.months!=null?(e.timing==='t3'?'only after '+e.months+' months':'after '+e.months+' months'):'did not follow');
+    line(p.v,{stroke:css(old?'dim':'c-record'),'stroke-width':old?1.2:2,opacity:old?.55:.95,'stroke-linejoin':'round'});
+    line(p.v,{stroke:'transparent','stroke-width':12,'data-tip':tipT});
+  });
+  line(D.now,{stroke:css('panel'),'stroke-width':7});
+  line(D.now,{stroke:css('c-now'),'stroke-width':3.5,'stroke-linecap':'round','data-tip':'2026 so far: '+sgn(D.facts.oni)+' °C for '+seas(D.facts.oni_last)+' (NOAA)'});
+  var last=-1;D.now.forEach(function(z,i){if(z!=null)last=i;});
+  S('circle',{cx:X(last-9),cy:Y(D.now[last]),r:5,fill:css('c-now'),stroke:css('panel'),'stroke-width':2},svg);
+  S('text',{x:X(last-9)+9,y:Y(D.now[last])-8,class:'lab','paint-order':'stroke',stroke:css('panel'),'stroke-width':4,'stroke-linejoin':'round'},svg,'2026: '+sgn(D.now[last]));
+}
+function drawMonths(){
+  var st=stage('c-months',170),w=st.w,svg=st.svg,L=10,Rm=58,B=34,X=lin(0,24,L+8,w-Rm);
+  S('line',{x1:L,x2:w-6,y1:170-B,y2:170-B,class:'ax'},svg);
+  [0,3,6,9,12,15,18,21,24].forEach(function(m){S('line',{x1:X(m),x2:X(m),y1:170-B,y2:170-B+4,class:'ax'},svg);S('text',{x:X(m),y:170-B+16,'text-anchor':'middle'},svg,m);});
+  S('text',{x:w-6,y:170-B+16,'text-anchor':'end'},svg,'never');S('text',{x:L,y:166},svg,'months');
+  var stack={};
+  D.episodes.filter(function(e){return e.peak>=1.5;}).sort(function(a,b){return a.y1-b.y1;}).forEach(function(e){
+    var m=e.months==null?'n':Math.min(24,e.months),n=stack[m]=(stack[m]||0)+1,cx=m==='n'?w-22:X(m),cy=170-B-10-(n-1)*13,now=e.y1>=1950;
+    S('circle',{cx:cx,cy:cy,r:5,fill:now?css('c-record'):'none',stroke:css(now?'c-record':'dim'),'stroke-width':2,'data-tip':evName(e.y1)+' ('+e.strength+', peak '+sgn(e.peak)+'): '+(e.months==null?'no La Niña before the next El Niño':e.months+' months')},svg);
+  });
+}
+function tables(){
+  var st=D.episodes.filter(function(e){return e.peak>=1.5;}),vs=st.filter(function(e){return e.peak>=2;});
+  $('#n-all').textContent=D.episodes.length;$('#n-strong').textContent=st.length;$('#n-vs').textContent=vs.length;
+  function row(src,grp,era){var r=D.rates.filter(function(x){return x.source===src&&x.group.indexOf(grp)===0&&x.era===era;})[0];return r?'<td class="r">'+r.n+'</td><td class="r t1">'+r.t1+'</td><td class="r t2">'+r.t2+'</td><td class="r t3">'+r.t3+'</td>':'<td colspan="4"></td>';}
+  var h='<thead><tr><th>Strong El Niños</th><th class="r">Count</th><th class="r">La Niña by summer</th><th class="r">In fall or winter</th><th class="r">Not by winter</th></tr></thead><tbody>';
+  [['ERSSTv5','Strong','whole record','1854–2024, ERSST'],['ERSSTv5','Strong','before 1950','before 1950'],['ERSSTv5','Strong','1950 onward','since 1950'],['ERSSTv5','Very strong','whole record','very strong only'],['HadISST1','Strong','whole record','1870–2024, HadISST']].forEach(function(a){h+='<tr><td>'+a[3]+'</td>'+row(a[0],a[1],a[2])+'</tr>';});
+  $('#t-rates').innerHTML=h+'</tbody>';
+  var g=D.gergis.filter(function(x){return x.group.indexOf('Strong')===0;}),ga=g.filter(function(x){return x.era==='1525–2002';})[0],gb=g.filter(function(x){return x.era==='1525–1849';})[0];
+  $('#gergis').textContent='Of '+ga.n+' strong-or-stronger El Niño runs in it, '+ga.next_year+' were followed by a La Niña the next year ('+pc(ga.next_year/ga.n)+') and '+ga.within2+' within two ('+pc(ga.within2/ga.n)+'). Before 1850 it is '+gb.next_year+' of '+gb.n+'.';
+  h='<thead><tr><th>El Niño</th><th class="r">Peak °C</th><th>Strength</th><th>La Niña water first reached</th><th>Turned</th><th>HadISST says</th></tr></thead><tbody>';
+  D.episodes.forEach(function(e){h+='<tr><td>'+seas(e.start)+' to '+seas(e.end)+'</td><td class="r">'+sgn(e.peak)+'</td><td>'+e.strength+'</td><td>'+(e.months!=null?e.months+' months after it ended':'not before the next El Niño')+'</td><td class="'+e.timing+'">'+TLAB[e.timing]+'</td><td>'+(e.had_timing?TLAB[e.had_timing]+' (peak '+sgn(e.had_peak)+')':'no record')+'</td></tr>';});
+  $('#t-eps').innerHTML=h+'</tbody>';
+}
+
+/* ---------- 05: the rule on past years */
+var HEV=D.events.filter(function(e){return e.y1>=1958&&e.peak>=1.5;});
+function drawHind(){
+  var rowH=30,H=HEV.length*rowH+44,st=stage('c-hind',H),w=st.w,svg=st.svg,L=58,gap=22,half=(w-L-8-gap)/2;
+  var cap=M.CAP/P.base*100;
+  [0,1].forEach(function(col){
+    var x0=L+col*(half+gap),X=logs(1,400,x0,x0+half);
+    S('text',{x:x0,y:12,class:'lab'},svg,col?'second year':'year after the peak');
+    [1,3,10,30,100,300].forEach(function(v){S('line',{x1:X(v),x2:X(v),y1:20,y2:H-22,class:v===100?'ax':'grid-l'},svg);S('text',{x:X(v),y:H-6,'text-anchor':'middle'},svg,v+'%');});
+    HEV.forEach(function(e,i){
+      var y=20+rowH*i+rowH/2,act=col?e.r2:e.r1,h=M.hindcast(P,e),mod=col?h.y2:h.y1;
+      if(!col)S('text',{x:4,y:y+4,class:'lab'},svg,evName(e.y1));
+      if(act==null)return;
+      var miss=Math.max(act,mod)/Math.min(act,mod);
+      S('line',{x1:X(act),x2:X(mod),y1:y,y2:y,stroke:css('dim'),'stroke-width':miss>2?3:1.5,opacity:miss>2?1:.6},svg);
+      S('circle',{cx:X(mod),cy:y,r:5.5,fill:css('c-est'),stroke:css('panel'),'stroke-width':2,'data-tip':(col?e.y1+1:e.y1)+', model: '+pct(mod)+' of normal'+(col?(h.lingered?' (warm water lingered)':' (ocean cooled)'):' (collapse chance '+pc(h.types.collapse)+')')},svg);
+      S('circle',{cx:X(act),cy:y,r:5.5,fill:css('c-now'),stroke:css('panel'),'stroke-width':2,'data-tip':(col?e.y1+1:e.y1)+', landed: '+pct(act)+' of normal ('+tons(col?e.t2:e.t1)+' tons)'+(miss>2?'; the model was off by '+miss.toFixed(1)+'×':'')},svg);
+    });
+  });
+}
+function eventsTable(){
+  var h='<thead><tr><th>El Niño</th><th class="r">Peak warmth off Peru</th><th>La Niña</th><th class="r">Year after, share of normal</th><th class="r">Tons</th><th class="r">Second year</th><th class="r">North season</th><th class="r">South season</th><th>N. Pacific next winter</th></tr></thead><tbody>';
+  D.events.filter(function(e){return e.peak>=1.5;}).forEach(function(e){
+    var old=e.y1<1950;
+    h+='<tr'+(old?' style="opacity:.6"':'')+'><td>'+evName(e.y1)+(old?' (market years)':'')+'</td><td class="r">'+(e.n12!=null?sgn(e.n12)+' °C':'')+'</td><td class="'+e.timing+'">'+TLAB[e.timing]+'</td><td class="r">'+pct(e.r1)+'</td><td class="r">'+tons(e.t1)+'</td><td class="r">'+(e.r2!=null?pct(e.r2):'')+'</td><td class="r">'+(e.north!=null?tons(e.north):'not out')+'</td><td class="r">'+(e.south!=null?tons(e.south):'not out')+'</td><td>'+(e.pdo_w!=null?(e.pdo_w>=0.25?'warm':'cool')+' ('+sgn(e.pdo_w)+')':'')+'</td></tr>';});
+  $('#t-events').innerHTML=h+'</tbody>';
+}
+
+/* ---------- 06: surveys */
+function bars(id,rows,o){
+  var H=190,st=stage(id,H),w=st.w,svg=st.svg,L=34,Rm=6,T=10,B=24;
+  var y0=rows[0].y,y1=rows[rows.length-1].y,bw=(w-L-Rm)/(y1-y0+1),lo=Math.min(0,o.min),Y=lin(lo,o.max,H-B,T),bar=Math.min(24,Math.max(2,bw-2));
+  o.ticks.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,o.tf(v));});
+  rows.forEach(function(r){
+    var hot=!!STRONG[r.y],cx=L+(r.y-y0+.5)*bw,a=Y(Math.max(0,r.v)),b=Y(Math.min(0,r.v));
+    S('rect',{x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'data-tip':r.y+': '+o.tip(r)},svg);
+    if(hot||r.y===y0||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
+  });
+}
+function drawSurveys(){
+  bars('c-rreas',D.rreas,{min:-2,max:2.5,ticks:[-2,-1,0,1,2],tf:function(v){return sgn(v,0);},tip:function(r){return sgn(r.v,2)+' (relative catch rate; 0 is the long-run average)';}});
+  bars('c-calcofi',D.calcofi.map(function(r){return {y:r.y,v:r.share,n:r.tows};}),{min:0,max:25,ticks:[0,5,10,15,20,25],tf:function(v){return v+'%';},tip:function(r){return r.v+'% of '+r.n+' tows held squid hatchlings';}});
+}
+
+/* ---------- everything that follows the dials */
+var BASE=M.run(M.DEF);
+function render(){
+  var R=M.run(P),changed=false,k;
+  for(k in M.DEF)if(P[k]!==M.DEF[k])changed=true;
+  $('#r27').firstChild.nodeValue=tons(R.y27.p50);$('#r28').firstChild.nodeValue=tons(R.y28.p50);
+  $('#r27s').innerHTML='8 in 10: <b>'+tons(R.y27.p10)+' to '+tons(R.y27.p90)+'</b><br>'+pct(R.y27.p50/P.base*100)+' of a normal year';
+  $('#r28s').innerHTML='8 in 10: <b>'+tons(R.y28.p10)+' to '+tons(R.y28.p90)+'</b><br>'+pct(R.y28.p50/P.base*100)+' of a normal year';
+  $('#r27w').textContent=changed?'Model: '+tons(BASE.y27.p50):'';$('#r28w').textContent=changed?'Model: '+tons(BASE.y28.p50):'';
+  $('#ror').textContent=tons(P.or27)+' · '+tons(P.or28);
+  $('#mini').innerHTML='<span>2027 <b>'+tons(R.y27.p50)+'</b></span><span>2028 <b>'+tons(R.y28.p50)+'</b></span><span>tons, California</span>';
+  var o='';[[2027,R.y27],[2028,R.y28]].forEach(function(a){
+    var b=a[1].under10,g=a[1].over50,m=Math.max(0,1-b-g),seg=function(c,v){return v<.005?'':'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=.08?pc(v):'')+'</i>';};
+    o+='<div class="orow"><span>'+a[0]+'</span><div class="obar" data-tip="'+a[0]+': '+pc(b)+' under 10,000 tons, '+pc(m)+' between, '+pc(g)+' over 50,000">'+seg('bad',b)+seg('mid',m)+seg('good',g)+'</div></div>';});
+  $('#odds').innerHTML=o;
+  var two=R.y28.under10>.15&&R.y28.over50>.15;
+  $('#say').textContent='With these settings 2027 is a collapse year '+pc(R.types.collapse)+' of the time, a poor year '+pc(R.types.poor)+' and barely dented '+pc(R.types.mild)+'. '+
+    (two?'2028 is close to one thing or the other: a second lost year ('+pc(R.y28.under10)+') or a catch back above 50,000 tons ('+pc(R.y28.over50)+'). The middle figure sits between two outcomes and is the less useful number of the two.':'2028 comes in above 50,000 tons '+pc(R.y28.over50)+' of the time and under 10,000 '+pc(R.y28.under10)+'.')+
+    ' Both states together: about '+tons(R.y27.p50+P.or27)+' tons in 2027 and '+tons(R.y28.p50+P.or28)+' in 2028.';
+  deriv.collapse.innerHTML='Chance 2027 is a collapse year: <b>'+pc(R.types.collapse)+'</b><br>The warm-water rule alone says '+pc(M.rule(P.warm))+'.';
+  deriv.fall.innerHTML='That leaves fall or winter 2027–28: <b>'+pc(R.timing.t2)+'</b>';
+  deriv.linger.innerHTML='Chance it lingers into 2028: <b>'+pc(R.linger.all)+'</b><br>'+pc(R.linger.by.t1)+' after a summer La Niña, '+pc(R.linger.by.t2)+' after a fall one, '+pc(R.linger.by.t3)+' with none.';
+  for(k in outs){outs[k]();if(parseFloat(inputs[k].value)!==P[k])inputs[k].value=P[k];}
+  drawHist(R);drawDist(R);drawHind();
+}
+/* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
+var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
+function all(){render();drawSwing();drawMonths();drawSurveys();}
+tables();eventsTable();all();
+var rz=0,lastW=document.documentElement.clientWidth;
+window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});
+document.querySelectorAll('details.more').forEach(function(d){d.addEventListener('toggle',function(){});});
+})();
+</script>
+</body>
+</html>
