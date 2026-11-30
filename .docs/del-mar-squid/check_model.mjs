@@ -155,6 +155,20 @@ near(PR[1983].r / PR[1982].r, 1.6, 0.02, '1983-84 price'); near(PR[1984].r / PR[
 ok(PR[2019].t === 15213 && PR[2019].p === 0.5 && PR[2018].p === 0.489 && NP.price.filter(r => r.y > 1998 && r.t < 15213).length === 0 && PR[1998].t < 15213 && PR[2022].t === 56379 && PR[2023].t === 29768 && PR[2025].v === 80.5, 'price in small seasons');
 near(4600 * 2000 * 0.48 / 1e6, 4.4, 0.01, 'dock value at 48 cents'); near(4600 * 2000 * 0.6 / 1e6, 5.5, 0.01, 'dock value at 60 cents'); near(1 - PR[2025].p / 0.6, 0.2, 0.05, 'a fifth less');
 ok(D.x.regs.some(g => g.k === 'squid' && g.y === 2026), '2026 weekend closure'); ok(5 * 24 - 5 === 115 && 5 * 24 - 5 - 12 === 103, 'open hours');
+// night pass 3: sea-surface temperature on the grounds
+const CO = Object.fromEntries(NP.coast.map(r => [r.y, r])), CMn = NP.coast_mon, CP = NP.coast_paths, r1 = v => Math.round(v * 10) / 10;
+ok(r1(CMn.south[10]) === 4.1 && r1(CMn.south[11]) === 5.4 && r1(CMn.north[10]) === 3.5 && r1(CMn.north[11]) === 5 && r1(4.1 * 1.8) === 7.4 && r1(5.4 * 1.8) === 9.7 && NP.coast_through === '2026-11-14', 'water in October and November 2026');
+{ const prev = NP.coast.filter(r => r.y < 2026), ms = prev.reduce((a, r) => r.s_on > a.s_on ? r : a), mn = prev.reduce((a, r) => r.n_on > a.n_on ? r : a);
+  ok(ms.y === 2015 && r1(ms.s_on) === 2.6 && mn.y === 1983 && r1(mn.n_on) === 2.4 && NP.coast.length === 46 && CO[2026].s_on > 4.5 && CO[2026].n_on > 4, 'warmest falls before this one');
+  const warm = prev.filter(r => r.s_on >= 1 && r.nxt != null), rest = prev.filter(r => r.s_on < 1 && r.nxt != null);
+  ok(warm.map(r => r.y).join() === '1983,1997,2014,2015,2018' && warm.map(r => Math.round(r.nxt)).join() === '3,3,38,39,13' && rest.length === 39 && Math.round(medOf(rest.map(r => r.nxt))) === 71, 'after a warm fall');
+  ok(CO[2014].s_on > CO[1997].s_on && CO[2015].s_on > CO[1997].s_on, '2014 and 2015 were warmer in the south than 1997');
+  const dj = prev.filter(r => r.s_djf != null && r.nxt != null); near(pear(rank(dj.map(r => r.s_djf)), rank(dj.map(r => r.nxt))), -0.55, 0.02, 'winter temperature link'); ok(dj.length === 44 && NP.coast_link.s_djf === -0.55, 'winter link n'); }
+{ const s97 = CP[1997].south, s82 = CP[1982].south, q = (a, i0, i1) => a.slice(i0, i1 + 1).reduce((x, y) => x + y) / (i1 - i0 + 1);
+  ok(Math.abs(s97[10]) < 0.25 && s97[15] < 0 && s97[16] < 0 && s97[17] < 0, 'the south was back to normal by May 1998');
+  ok(q(s82, 15, 16) > q(s82, 5, 7) && r1(q(s82, 15, 17)) === 1.4, 'fall 1983 warmer than the winter before');
+  ok(r1(q(s97, 15, 17)) === -0.9 && r1(q(CP[2015].south, 15, 17)) === 0.3 && r1(q(CP[2023].south, 15, 17)) === -0.5, 'fall of the year after');
+  ok(ev[1998].s2 > 100 && Math.round(ev[2016].s2) === 65 && Math.round(ev[2024].s2) === 82, 'second years'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

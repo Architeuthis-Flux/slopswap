@@ -677,6 +677,30 @@ function drawTrack(){
     S('line',{class:'hair',x1:Xm(i+1),x2:Xm(i+1),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1,opacity:0},g);
     S('rect',{x:Xm(i+.5),y:T0,width:Xm(1)-Xm(0),height:H-B-T0,fill:'transparent'},g);})(i);}
 }
+/* ---------- the water on the grounds: each strong El Nino's months, July of the build-up year to December of the year after, with 2026 */
+var CST={tab:'south'},CM=['J','A','S','O','N','D','J','F','M','A','M','J','J','A','S','O','N','D'],CML=['July','August','September','October','November','December','January','February','March','April','May','June','July','August','September','October','November','December'];
+function drawCoast(){
+  var N=D.night,k=CST.tab,H=300,st=stage('c-coast',H),w=st.w,svg=st.svg,L=40,Rm=w<520?70:96,T0=18,B=30,Xm=lin(0,17,L,w-Rm),Y=lin(-2,6,H-B,T0),sh={};
+  X.share.forEach(function(r){sh[r.y]=r.s;});
+  [-2,0,2,4,6].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,sgn(v,0)+'°');});
+  CM.forEach(function(m,i){S('text',{x:Xm(i),y:H-B+15,'text-anchor':'middle'},svg,m);});
+  S('line',{x1:Xm(5.5),x2:Xm(5.5),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xm(5.5)-6,y:T0-5,'text-anchor':'end'},svg,'build-up year');S('text',{x:Xm(5.5)+6,y:T0-5},svg,'the year after');
+  var path=function(a){var s='',pen=0;a.forEach(function(v,i){if(v==null){pen=0;return;}s+=(pen?'L':'M')+Xm(i).toFixed(1)+','+Y(v).toFixed(1);pen=1;});return s;},labs=[];
+  [1982,1997,2015,2023].forEach(function(y){var a=N.coast_paths[y][k],c=scol(sh[y+1]);
+    S('path',{d:path(a),fill:'none',stroke:css('panel'),'stroke-width':5,'stroke-linejoin':'round'},svg);S('path',{d:path(a),fill:'none',stroke:c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    S('circle',{cx:Xm(17),cy:Y(a[17]),r:3.5,fill:c,stroke:css('panel'),'stroke-width':1.5},svg);labs.push({v:a[17],t:y+'–'+String(y+1).slice(2)});});
+  labs.sort(function(p,q){return q.v-p.v;});var last=-99;labs.forEach(function(l){var yp=Math.max(Y(l.v)+4,last+13);last=yp;S('text',{x:Xm(17)+8,y:yp,class:'lab'},svg,l.t);});
+  var now=N.coast_paths[2026][k],n=0;now.forEach(function(v,i){if(v!=null)n=i;});
+  S('path',{d:path(now),fill:'none',stroke:css('panel'),'stroke-width':7,'stroke-linejoin':'round'},svg);S('path',{d:path(now),fill:'none',stroke:css('ink'),'stroke-width':3.2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  S('circle',{cx:Xm(n),cy:Y(now[n]),r:5,fill:css('ink'),stroke:css('panel'),'stroke-width':2},svg);S('text',{x:Xm(n)+9,y:Y(now[n])+4,class:'lab'},svg,'2026');
+  var deg=function(v){return sgn(v,1)+' °C ('+sgn(v*1.8,1)+' °F)';};
+  for(var i=0;i<18;i++){(function(i){
+    var rows=[];if(now[i]!=null)rows.push('<b>2026: '+deg(now[i])+(i===n?', to the 14th':'')+'</b>');
+    [1997,1982,2015,2023].forEach(function(y){var v=N.coast_paths[y][k][i];rows.push((i<6?y:y+1)+': '+deg(v)+'; '+(y+1)+' landed '+pct(sh[y+1])+' of a good year');});
+    var g=mk(svg,T(CML[i]+(i<6?' of the build-up year':' of the year after'),rows.join('<br>')),1);
+    S('line',{class:'hair',x1:Xm(i),x2:Xm(i),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1,opacity:0},g);
+    S('rect',{x:Xm(i-.5),y:T0,width:Xm(1)-Xm(0),height:H-B-T0,fill:'transparent'},g);})(i);}
+}
 /* ---------- dock price by season, in 2025 dollars, coloured by how big the season was */
 function drawPrice(){
   var P_=D.night.price,rows=P_.map(function(r){return {l:r.y%5===0?yy(r.y):'',v:r.r,c:scol(r.s),
@@ -726,8 +750,9 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawPrice();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawAdded();}
 tables();eventsTable();regsTable();all();
+document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
 document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});

@@ -53,7 +53,9 @@ nt = json.load(open(f"{W}/long/night.json"))
 d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next_share", "build")} for r in nt["pace"]], "now": nt["now"],
               "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"],
               # night pass 2 (night/track.py): running totals by month, winter catch against what followed, dock price by season, Nino 1+2 in July-September
-              "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"]}
+              "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"],
+              # night/coast.py: sea-surface temperature on the grounds (NOAA OISST v2.1), departures from the 1991-2020 normal
+              "coast": nt["coast"], "coast_paths": nt["coast_paths"], "coast_mon": nt["coast_mon"], "coast_link": nt["coast_link"], "coast_through": nt["coast_through"]}
 # NOAA Climate Prediction Center, official ENSO probabilities issued November 2026: percent La Nina, neutral, El Nino
 d["cpc"] = {"issued": "November 2026", "mjj": [13, 75, 12], "jja": [33, 61, 6]}
 # drop what the page does not draw
