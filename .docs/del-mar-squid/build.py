@@ -48,6 +48,10 @@ assert [p["v"] for p in d["pdo_peak"] if p["y"] in (1998, 2024)] == [1.19, -1.52
 ew = {int(r["year"]): r["oni_djf"] for r in csv.DictReader(open(f"{W}/data/enso_winter.csv"))}
 d["koslow"] = [{"y": c["y"], "share": c["share"], "oni": float(ew[c["y"]])} for c in d["calcofi"] if ew.get(c["y"]) not in (None, "")]
 
+# ---- night pass 1: season-to-date pace by year, and the North Pacific pattern at each El Nino's peak and the winter after (night/pace.py)
+nt = json.load(open(f"{W}/long/night.json"))
+d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next_share", "build")} for r in nt["pace"]], "now": nt["now"],
+              "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"]}
 # drop what the page does not draw
 for k in ("north_idx", "north_south", "seasons"):
     d.pop(k, None)

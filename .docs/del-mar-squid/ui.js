@@ -55,6 +55,7 @@ var PRESETS=[
  {n:'Model',g:'range',t:'Where the model sits: a wipe-out 7 times in 10 in 2027, warm water lingering 4 times in 10 in 2028.',p:{pC:70,pL:40,mildShare:17}},
  {n:'Best Case',g:'range',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
   p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}},
+ {n:'With the signs so far',g:'signs',t:'Two things seen since the model was set. This season is the weakest of any that led into a strong El Niño year, which leans toward a wipe-out: 80%, up from 70. The North Pacific is in its cool pattern, and after a cool or neutral peak warm water lingered 5 times in 21: 30%, down from 40.',p:{pC:80,pL:30}},
  {n:'1998 again',g:'same',t:'Hot against South America (+3.5 °C off Peru in the peak winter), then La Niña by summer.',p:{pC:100,pL:0}},
  {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year.',p:{pC:100,pL:100}},
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
@@ -75,7 +76,7 @@ var outs={},inputs={};
     inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);sync();});
   });});
   var ph=$('#presets');
-  var PG={range:'The range: worst case, the model, best case',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
+  var PG={range:'The range: worst case, the model, best case',signs:'What 2026 has shown since the model was set',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
   PRESETS.forEach(function(pr){
     if(pr.g!==lastG){lastG=pr.g;var gl=document.createElement('span');gl.className='pgl';gl.textContent=PG[pr.g];ph.appendChild(gl);
       if(pr.g==='range'){cases=document.createElement('div');cases.className='cases';ph.appendChild(cases);}}
@@ -595,9 +596,11 @@ function miniDots(id,pts,o){
   o.xt.forEach(function(v){S('line',{x1:Xd(v),x2:Xd(v),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xd(v),y:H-B+13,'text-anchor':'middle'},svg,o.xf(v));});
   o.yt.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yd(v),y2:Yd(v),class:'grid-l'},svg);S('text',{x:L-5,y:Yd(v)+4,'text-anchor':'end'},svg,o.yf(v));});
   S('text',{x:w-Rm,y:H-5,'text-anchor':'end'},svg,o.xl);
+  if(o.hy!=null){S('line',{x1:L,x2:w-Rm,y1:Yd(o.hy),y2:Yd(o.hy),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);if(o.hl)S('text',{x:L+4,y:Yd(o.hy)-4},svg,o.hl);}
+  if(o.vx!=null){S('line',{x1:Xd(o.vx),x2:Xd(o.vx),y1:T0,y2:H-B,stroke:css('accent'),'stroke-width':2,'stroke-dasharray':'4 3'},svg);if(o.vl)S('text',{x:Xd(o.vx)+5,y:T0+10,class:'lab'},svg,o.vl);}
   pts.forEach(function(p){
     var cx=Xd(p.x),cy=Yd(p.y),g=mk(svg,p.tip,1);
-    S('circle',{class:'dot',cx:cx,cy:cy,r:4.2,fill:p.c,stroke:css('panel'),'stroke-width':1.3},g);S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},g);
+    S('circle',{class:'dot',cx:cx,cy:cy,r:p.big?5.4:4.2,fill:p.c,stroke:css(p.big?'ink':'panel'),'stroke-width':p.big?2:1.3,opacity:p.dim?.55:1},g);S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},g);
     if(p.l)S('text',{x:cx+7,y:cy+4,'pointer-events':'none'},svg,p.l);
   });
 }
@@ -651,6 +654,20 @@ function drawPapers(){
   PAPERS.forEach(function(p){p.draw('p-'+p.id);});
 }
 
+/* ---------- the signs so far: this season's pace, and how far the North Pacific pattern carries */
+function drawSigns(){
+  var N=D.night,bu=N.pace.filter(function(r){return r.build;}),rows=bu.map(function(r){return {l:yy(r.y),v:r.pace,c:scol(r.next_share),
+    tip:T('April to November '+r.y,tons(r.todate)+' tons, '+pct(r.pace)+' of a good year then<br>The year after, '+(r.y+1)+', landed '+pct(r.next_share)+' of a good year.')};});
+  rows.push({l:yy(N.now.y),v:N.now.pace,c:css('ink'),tip:T('April to 25 November '+N.now.y,N.now.todate.toLocaleString('en-US')+' tons, '+pct(N.now.pace)+' of a good year<br>The lowest of any season that led into a strong El Niño year.')});
+  miniBars('c-pace',rows,{H:190,max:65,ticks:[0,20,40,60],tf:function(v){return v+'%';},val:true});
+  miniDots('c-pace2',N.pace.filter(function(r){return r.next_share!=null;}).map(function(r){return {x:Math.min(118,r.pace),y:Math.min(145,r.next_share),c:scol(r.next_share),big:r.build,dim:!r.build,l:r.build?yy(r.y):'',
+      tip:T(r.y,'through November: '+pct(r.pace)+' of a good year<br>'+(r.y+1)+' landed '+pct(r.next_share)+(r.build?'<br>led into a strong El Niño year':''))};}),
+    {H:230,x0:0,x1:120,y0:0,y1:150,xt:[0,25,50,75,100],yt:[0,50,100],xf:function(v){return v+'%';},yf:function(v){return v+'%';},xl:'catch through November, share of a good year',vx:N.now.pace,vl:'2026'});
+  miniDots('c-pdo2',N.pdo.map(function(r){return {x:r.peak,y:r.after,c:vcol(.5-r.after/3),big:r.strong,dim:!r.strong,l:(r.y===2024||r.y===1998||r.y===1983||r.y===2016)?yy(r.y):'',
+      tip:T(evName(r.y)+' El Niño'+(r.strong?' (strong)':''),'North Pacific pattern at the peak: '+sgn(r.peak,2)+'<br>the winter after: '+sgn(r.after,2)+(r.after>=.25?' (warm water lingered)':' (cooled)'))};}),
+    {H:230,x0:-2.6,x1:2.6,y0:-2.6,y1:2.6,xt:[-2,-1,0,1,2],yt:[-2,-1,0,1,2],xf:function(v){return sgn(v,0);},yf:function(v){return sgn(v,0);},xl:'North Pacific pattern in the peak winter',hy:.25,hl:'above: lingered',vx:N.pdo_now,vl:'now'});
+}
+
 /* ---------- everything that follows the dials */
 var BASE=M.run(M.DEF);
 function render(){
@@ -679,7 +696,7 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawAdded();}
 tables();eventsTable();regsTable();all();
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});

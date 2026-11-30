@@ -116,6 +116,21 @@ const shr = Object.fromEntries(X.share.map(r => [r.y, r.s]));
 ok(X.share.length === 71 && X.share[0].y === 1955 && Object.values(ev).every(e => shr[e.y1] === e.s1 && shr[e.y1 + 1] === e.s2) && Math.max(...X.share.map(r => r.s)) <= 150, 'share by year');
 const missOf = (y, two) => { const h = M.hindcast(ev[y]); return Math.round(two ? ev[y].s2 - h.y2 : ev[y].s1 - h.y1); };
 ok(missOf(2010, 0) === 80 && missOf(1992, 0) === -32 && missOf(1988, 0) === 47 && missOf(2024, 0) === 17 && Math.abs(missOf(1998, 0)) < 2 && Math.abs(missOf(1998, 1)) < 4 && Math.abs(missOf(1983, 0)) < 6, 'misses in points ' + [missOf(2010, 0), missOf(1992, 0), missOf(1988, 0), missOf(2024, 0)]);
+// night pass 1: the season's pace, the North Pacific pattern's carry-over, and how well the ranges covered the past
+const NP = D.night, pc = Object.fromEntries(NP.pace.map(r => [r.y, r])), bu = NP.pace.filter(r => r.build);
+ok(NP.now.pace === 9.6 && bu.length === 7 && Math.min(...bu.map(r => r.pace)) === 11 && Math.max(...bu.map(r => Math.round(r.pace))) === 56 && bu.every(r => r.pace > NP.now.pace), 'this season is the weakest build-up');
+ok(pc[1997].pace === 11 && pc[1997].next_share === 3.2 && pc[2023].pace === 14.9 && pc[2023].next_share === 59.8 && Math.round(pc[1997].octnov / 10) === 44 && Math.round(pc[2023].octnov / 100) === 134, 'the two nearest seasons');
+const pp = NP.pace.filter(r => r.next_share != null); near(pear(rank(pp.map(r => r.pace)), rank(pp.map(r => r.next_share))), 0.45, 0.02, 'pace link');
+const medOf = a => { a = [...a].sort((p, q) => p - q); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+near(medOf(pp.filter(r => r.pace <= 25).map(r => r.next_share)), 49, 0.02, 'after a slow season'); near(medOf(pp.filter(r => r.pace > 25).map(r => r.next_share)), 79, 0.02, 'after a better one');
+const lg = g => [g.filter(r => r.after >= 0.25).length, g.length].join('/');
+ok(NP.pdo.length === 34 && lg(NP.pdo.filter(r => r.peak <= -0.5)) === '2/8' && lg(NP.pdo.filter(r => r.peak > -0.5 && r.peak < 0.5)) === '3/13' && lg(NP.pdo.filter(r => r.peak >= 0.5)) === '6/13', 'lingering by the pattern at the peak');
+near(pear(rank(NP.pdo.map(r => r.peak)), rank(NP.pdo.map(r => r.after))), 0.21, 0.03, 'pattern carry-over'); ok(NP.pdo_now === -2.2, 'PDO now');
+let in1 = 0, in2 = 0; const capS = M.CAP / M.DEF.good * 100;
+for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != null && e.pdo_w >= 0.25 ? 1 : 0, a = M.mix27(h.types, 100), b2 = M.mix28(h.types, L, 100);
+  if (e.s1 >= M.quantile(a, .1, capS) && e.s1 <= M.quantile(a, .9, capS)) in1++; if (e.s2 >= M.quantile(b2, .1, capS) && e.s2 <= M.quantile(b2, .9, capS)) in2++; }
+ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
+const sg = M.run({ ...M.DEF, pC: 80, pL: 30 }); near(sg.y27.p50, 4120, 0.01, 'signs 2027'); near(sg.y28.p50, 90900, 0.01, 'signs 2028');
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
