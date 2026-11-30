@@ -79,6 +79,12 @@
   .presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .3rem}
   .presets button{font-size:.85rem;padding:.35rem .95rem .35rem .65rem;min-height:2.1rem}
   .presets .pgl{flex:1 0 100%;font-size:.78rem;color:var(--dim);margin:.3rem 0 -.1rem}
+  .presets .cases{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+  .presets .case{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+  .presets .case button{width:100%;white-space:normal;line-height:1.15;padding:.4rem .5rem;font-size:.78rem;min-height:3.1rem;text-align:center}
+  .presets .case small{font:500 .78rem/1.35 var(--mono);color:var(--ink);text-align:center}
+  .presets .case small i{font-style:normal;color:var(--dim)}
+  .presets .case.mid button{box-shadow:inset 0 0 0 1.5px var(--accent)}
   .presets button.otherkind{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--dim)}
   details.more{margin:.4rem 0 0;border-top:1px solid var(--line);padding-top:.5rem}
   details.more>summary{cursor:pointer;font-family:var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem}
@@ -209,9 +215,9 @@
 <aside class="panel dock" aria-label="Dials">
   <div class="bar"><span class="plate"><b>02</b>Dials</span><span class="bar-note">your call</span></div>
   <div class="body">
-    <p class="label" style="margin:0 0 .3rem">Start from a year you remember</p>
+    <p class="label" style="margin:0 0 .3rem">Start from a case, or a year you remember</p>
     <div class="presets" id="presets"></div>
-    <p class="hint" style="margin:.35rem 0 .2rem">Each button starts from the model. <b>This El Niño is the eastern kind, like 1983 and 1998</b> (panel 09). The 2016 and 2024 buttons show what a different kind of El Niño did, so read them as the hopeful case, not as the likely shape of this one. <b>The Byrne model</b> is a 1998-sized wipe-out in 2027, then a second lost year like 1984 six times in ten (the rate when La Niña is late) and a rebound the rest. <b>Best Case</b> is the best the fleet has done after a strong El Niño: 2024, then a recovery like 2025, in a top-tenth year, with Oregon at its 2016 and 2020 catches. Neither goes past what has happened.</p>
+    <p class="hint" style="margin:.35rem 0 .2rem">The top row is the range, with the model in the middle and each button’s own middle estimates under it. <b>The Byrne model</b> is a 1998-sized wipe-out in 2027, then a second lost year like 1984 six times in ten. <b>Best Case</b> is the best the fleet has done after a strong El Niño: 2024, then a recovery like 2025. Neither goes past what has happened. <b>This El Niño is the eastern kind, like 1983 and 1998</b> (panel 09); the 2016 and 2024 buttons show what a different kind did, so read them as the hopeful case.</p>
     <div id="dials"></div>
     <div class="acts"><button id="reset">Reset to model</button><button id="share">Copy link to these settings</button><span id="copied" hidden>Link copied</span></div>
     <p class="hint" style="margin-top:.6rem">Settings stay in this browser. The copied link opens the page with your settings, so it can be sent back.</p>

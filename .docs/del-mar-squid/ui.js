@@ -47,17 +47,18 @@ var GROUPS=[
   {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 tons in 2018.'},
   {k:'price',label:'Dock price',min:0.3,max:1.2,step:.01,fmt:function(v){return '$'+v.toFixed(2)+' a pound';},hint:'The median was $0.60 a pound from 2020 to 2024 and $0.50 in 2025. It has usually been higher when squid were scarce.'}]}
 ];
+/* the range first, worst to best with the model in the middle; then the years to start from. The two ends are the worst and
+   the best the record shows, each number from a real year, not the ends of the sliders. */
 var PRESETS=[
- {n:'Model',p:{pC:70,pL:40,mildShare:17}},
+ {n:'Byrne model (Worst Case)',g:'range',t:'2027 is a wipe-out the size of 1998 (3.2% of a good year): the warm-water rule taken at its word. 2028 is a second lost year like 1984 six times in ten, the rate when La Niña does not arrive by winter (3 of 5), and a rebound otherwise. A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Oregon as in 2024 (200 tons), then nothing, as in 2017.',
+  p:{good:99000,pC:100,pL:60,szC:3.2,szL:2.7,or27:200,or28:0}},
+ {n:'Model',g:'range',t:'Where the model sits: a wipe-out 7 times in 10 in 2027, warm water lingering 4 times in 10 in 2028.',p:{pC:70,pL:40,mildShare:17}},
+ {n:'Best Case',g:'range',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
+  p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}},
  {n:'1998 again',g:'same',t:'Hot against South America (+3.5 °C off Peru in the peak winter), then La Niña by summer.',p:{pC:100,pL:0}},
  {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year.',p:{pC:100,pL:100}},
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
- {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}},
- /* the two ends are the worst and the best the record shows, each number from a real year, not the ends of the sliders */
- {n:'Byrne model (Worst Case)',g:'ends',t:'2027 is a wipe-out the size of 1998 (3.2% of a good year): the warm-water rule taken at its word. 2028 is a second lost year like 1984 six times in ten, the rate when La Niña does not arrive by winter (3 of 5), and a rebound otherwise. A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Oregon as in 2024 (200 tons), then nothing, as in 2017.',
-  p:{good:99000,pC:100,pL:60,szC:3.2,szL:2.7,or27:200,or28:0}},
- {n:'Best Case',g:'ends',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
-  p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}}
+ {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}}
 ];
 var outs={},inputs={};
 (function build(){
@@ -74,10 +75,18 @@ var outs={},inputs={};
     inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);sync();});
   });});
   var ph=$('#presets');
-  var PG={same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific',ends:'The two ends'},lastG='';
-  PRESETS.forEach(function(pr){if(pr.g&&pr.g!==lastG){lastG=pr.g;var gl=document.createElement('span');gl.className='pgl';gl.textContent=PG[pr.g];ph.appendChild(gl);}
-    var b=document.createElement('button');b.textContent=pr.n;if(pr.t)b.title=pr.t;if(pr.g==='other')b.className='otherkind';b.addEventListener('click',function(){
-    P=fresh();for(var k in pr.p)P[k]=pr.p[k];sync();});ph.appendChild(b);});
+  var PG={range:'The range: worst case, the model, best case',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
+  PRESETS.forEach(function(pr){
+    if(pr.g!==lastG){lastG=pr.g;var gl=document.createElement('span');gl.className='pgl';gl.textContent=PG[pr.g];ph.appendChild(gl);
+      if(pr.g==='range'){cases=document.createElement('div');cases.className='cases';ph.appendChild(cases);}}
+    var b=document.createElement('button');b.textContent=pr.n;if(pr.t)b.title=pr.t;if(pr.g==='other')b.className='otherkind';
+    b.addEventListener('click',function(){P=fresh();for(var k in pr.p)P[k]=pr.p[k];sync();});
+    if(pr.g!=='range'){ph.appendChild(b);return;}
+    /* a range button carries its own two middles, so the three can be read side by side */
+    var o=fresh(),k,R,box=document.createElement('div'),nums=document.createElement('small');for(k in pr.p)o[k]=pr.p[k];R=M.run(o);
+    box.className='case'+(pr.n==='Model'?' mid':'');nums.innerHTML='<i>2027</i> '+tons(R.y27.p50)+'<br><i>2028</i> '+tons(R.y28.p50);
+    box.appendChild(b);box.appendChild(nums);cases.appendChild(box);
+  });
   $('#reset').addEventListener('click',function(){P=fresh();sync();try{history.replaceState(null,'',location.pathname);}catch(e){}});
   $('#share').addEventListener('click',function(){
     var u=link(),done=function(){var c=$('#copied');c.hidden=false;setTimeout(function(){c.hidden=true;},2500);};
