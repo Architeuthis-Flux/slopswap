@@ -38,3 +38,19 @@ Not verified: the page was tested in headless Chrome at 1400 and 390 pixels wide
 as text and numbers only. `window.SquidPage` at the end of `ui.js` is everything the sidebar may use of the page: the estimate, the dials,
 the data by part, and the chart drawn from a plain description. The Ask Claude button stays hidden until the server says the site is on.
 What Claude is told, its tools and the rules for what may be published are in the kit: `servers/chat/src/sites/del-mar-squid.js`.
+
+## Night pass, 29–30 November 2026
+
+Three additions, none of which changes the model's own settings (`DEF` in `model.js`).
+
+- **Signs so far** (`night/pace.py` → `long/night.json`, drawn by `drawSigns` in `ui.js`): the season's catch through November for every
+  year since 1981 against the next calendar year, and the North Pacific pattern (PDO) in each El Niño's peak winter against the winter after.
+  The button "With the signs so far" applies wipe-out 85% and warm water 30%.
+- **Watch list** (un-numbered panel `#watch`, before panel 03, so the numbered panels keep their numbers): where things stand, six readings
+  that would move a dial, and a tracking chart (`drawTrack`) of running totals by month for the years after the last four strong El Niños.
+  `night/track.py` builds the month-by-month figures, the winter-catch counts and the price table.
+- **Dock price by season** (panel 06, `drawPrice`): CDFW's season table (tons and ex-vessel value, 2000–01 to 2025–26, read from the Power BI
+  table on wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Market-Squid-Landing) and PacFIN months before that, in 2025 dollars.
+
+Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask Claude server's built-in description of the page
+(`servers/chat/src/sites/del-mar-squid.js` in the friend-sites kit) does not yet mention the watch list or the price section.

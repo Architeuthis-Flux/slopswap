@@ -55,7 +55,7 @@ var PRESETS=[
  {n:'Model',g:'range',t:'Where the model sits: a wipe-out 7 times in 10 in 2027, warm water lingering 4 times in 10 in 2028.',p:{pC:70,pL:40,mildShare:17}},
  {n:'Best Case',g:'range',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
   p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}},
- {n:'With the signs so far',g:'signs',t:'Two things seen since the model was set. This season is the weakest of any that led into a strong El Niño year, which leans toward a wipe-out: 80%, up from 70. The North Pacific is in its cool pattern, and after a cool or neutral peak warm water lingered 5 times in 21: 30%, down from 40.',p:{pC:80,pL:30}},
+ {n:'With the signs so far',g:'signs',t:'Three things the model’s settings leave out (see the watch list). This season is the weakest of any that led into a strong El Niño year, and the water is at record warmth from Baja to Sonoma, Monterey included, so the north may not be the way out it was in 2016: wipe-out 85%, up from 70. The North Pacific is in its cool pattern, and after a cool or neutral peak warm water lingered 5 times in 21: 30%, down from 40.',p:{pC:85,pL:30}},
  {n:'1998 again',g:'same',t:'Hot against South America (+3.5 °C off Peru in the peak winter), then La Niña by summer.',p:{pC:100,pL:0}},
  {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year.',p:{pC:100,pL:100}},
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
@@ -76,7 +76,7 @@ var outs={},inputs={};
     inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);sync();});
   });});
   var ph=$('#presets');
-  var PG={range:'The range: worst case, the model, best case',signs:'What 2026 has shown since the model was set',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
+  var PG={range:'The range: worst case, the model, best case',signs:'What 2026 has shown that the model’s settings leave out',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
   PRESETS.forEach(function(pr){
     if(pr.g!==lastG){lastG=pr.g;var gl=document.createElement('span');gl.className='pgl';gl.textContent=PG[pr.g];ph.appendChild(gl);
       if(pr.g==='range'){cases=document.createElement('div');cases.className='cases';ph.appendChild(cases);}}

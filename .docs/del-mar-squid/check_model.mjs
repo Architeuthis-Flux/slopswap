@@ -130,7 +130,8 @@ let in1 = 0, in2 = 0; const capS = M.CAP / M.DEF.good * 100;
 for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != null && e.pdo_w >= 0.25 ? 1 : 0, a = M.mix27(h.types, 100), b2 = M.mix28(h.types, L, 100);
   if (e.s1 >= M.quantile(a, .1, capS) && e.s1 <= M.quantile(a, .9, capS)) in1++; if (e.s2 >= M.quantile(b2, .1, capS) && e.s2 <= M.quantile(b2, .9, capS)) in2++; }
 ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
-const sg = M.run({ ...M.DEF, pC: 80, pL: 30 }); near(sg.y27.p50, 4120, 0.01, 'signs 2027'); near(sg.y28.p50, 90900, 0.01, 'signs 2028');
+const sg = M.run({ ...M.DEF, pC: 85, pL: 30 }); near(sg.y27.p50, 3900, 0.02, 'signs 2027'); near(sg.y27.p10, 2100, 0.01, 'signs 2027 low'); near(sg.y27.p90, 38300, 0.01, 'signs 2027 high'); near(sg.y28.p50, 91000, 0.01, 'signs 2028');
+{ const pr = /n:'With the signs so far'[^\n]*p:\{pC:85,pL:30\}/.test(html); ok(pr, 'the signs button carries 85 and 30'); }
 // night pass 2: the watch list's counts, the tracking chart's benchmarks, dock price by season
 const RS = NP.rest, live = RS.filter(r => r.decjan >= 10), rr = Object.fromEntries(RS.map(r => [r.y, r]));
 ok(RS.length === 44 && live.length === 28 && Math.min(...live.map(r => r.nxt)) === 11 && Math.round(medOf(live.map(r => r.nxt))) === 56, 'a live winter never came before a wipe-out');
