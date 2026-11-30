@@ -54,8 +54,8 @@ var PRESETS=[
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
  {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}},
  /* the two ends are the worst and the best the record shows, each number from a real year, not the ends of the sliders */
- {n:'Byrne model (Worst Case)',g:'ends',t:'The two worst years on record, back to back: 1998’s catch in 2027 (3.2% of a good year) and 1984’s in 2028 (2.7%). A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Nothing from Oregon, as in 2017 and 2023.',
-  p:{good:99000,pC:100,pL:100,szC:3.2,szL:2.7,or27:0,or28:0}},
+ {n:'Byrne model (Worst Case)',g:'ends',t:'2027 is a wipe-out the size of 1998 (3.2% of a good year): the warm-water rule taken at its word. 2028 is a second lost year like 1984 six times in ten, the rate when La Niña does not arrive by winter (3 of 5), and a rebound otherwise. A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Oregon as in 2024 (200 tons), then nothing, as in 2017.',
+  p:{good:99000,pC:100,pL:60,szC:3.2,szL:2.7,or27:200,or28:0}},
  {n:'Best Case',g:'ends',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
   p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}}
 ];
@@ -316,6 +316,12 @@ function drawHind(){
   rows.forEach(function(r,i){var p=Xc(r.y).toFixed(1)+','+Y(Math.min(150,r.s)).toFixed(1);dl+=(i?'L':'M')+p;da+='L'+p;});
   S('path',{d:da+'L'+Xc(y1).toFixed(1)+','+Y(0)+'Z',fill:css('dim'),opacity:.1,'pointer-events':'none'},svg);
   S('path',{d:dl,fill:'none',stroke:'url(#g-hind)','stroke-width':2,'stroke-linejoin':'round','pointer-events':'none'},svg);
+  /* the rule's call: a white dashed branch that leaves the catch line at each strong El Nino and runs through the two years it speaks for.
+     The space between the branch and the catch is the miss. */
+  var sh={};rows.forEach(function(r){sh[r.y]=Math.min(150,r.s);});
+  HEV.forEach(function(e){var h=M.hindcast(e),xp=Xc(e.y1-1).toFixed(1),xa=Xc(e.y1).toFixed(1),xb=Xc(e.y1+1).toFixed(1),a0=Y(sh[e.y1-1]).toFixed(1),a1=Y(sh[e.y1]).toFixed(1),a2=Y(sh[e.y1+1]).toFixed(1),m1=Y(Math.min(150,h.y1)).toFixed(1),m2=Y(Math.min(150,h.y2)).toFixed(1);
+    S('path',{d:'M'+xp+','+a0+'L'+xa+','+a1+'L'+xb+','+a2+'L'+xb+','+m2+'L'+xa+','+m1+'Z',fill:css('ink'),opacity:.2,'pointer-events':'none'},svg);
+    S('path',{d:'M'+xp+','+a0+'L'+xa+','+m1+'L'+xb+','+m2,fill:'none',stroke:css('ink'),'stroke-width':2.6,'stroke-dasharray':'5 3','stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none'},svg);});
   rows.forEach(function(r){
     var cx=Xc(r.y),ya=Y(Math.min(150,r.s)),v=ev[r.y],words='landed '+pct(r.s)+' of a good year then<br>'+tons(r.t)+' tons';
     if(v){var d=v.act-v.mod,ad=Math.abs(d);
@@ -324,8 +330,7 @@ function drawHind(){
     var g=mk(svg,T(r.y,words),1);
     S('line',{class:'vis',x1:cx,x2:cx,y1:T0,y2:H-B,stroke:'transparent','stroke-width':1},g);
     if(v){var ym=Y(Math.min(150,v.mod)),big=Math.abs(v.act-v.mod)>=25;
-      S('line',{x1:cx,x2:cx,y1:ya,y2:ym,stroke:css('ink'),'stroke-width':big?3:1.6,opacity:.85},g);
-      S('circle',{class:'dot',cx:cx,cy:ym,r:tight?3.6:4.6,fill:css('panel'),stroke:css('ink'),'stroke-width':2},g);
+      S('circle',{class:'dot',cx:cx,cy:ym,r:tight?3.8:5.2,fill:css('ink'),stroke:css('panel'),'stroke-width':1.5},g);
       S('circle',{class:'dot',cx:cx,cy:ya,r:tight?3.4:4.6,fill:scol(v.act),stroke:css('panel'),'stroke-width':1.5},g);
       if(big&&!(tight&&Math.abs(v.act-v.mod)<35))S('text',{x:cx+(v.two?6:-6),y:(ya+ym)/2+4,'text-anchor':v.two?'start':'end',class:'lab','paint-order':'stroke',stroke:css('panel'),'stroke-width':3,'stroke-linejoin':'round'},g,sgn(v.act-v.mod,0));
     }
@@ -338,6 +343,11 @@ function eventsTable(){
   HEV.slice().reverse().forEach(function(e){
     h+='<tr><td>'+evName(e.y1)+'</td><td class="r">'+sgn(e.n12)+' °C</td><td class="'+e.timing+'">'+TLAB[e.timing]+'</td><td class="r">'+pct(e.s1)+'</td><td class="r">'+tons(e.s1/100*X.cap_now)+'</td><td class="r">'+pct(e.s2)+'</td><td class="r">'+tons(e.s2/100*X.cap_now)+'</td><td>'+(e.pdo_w>=0.25?'warm':'cool')+' ('+sgn(e.pdo_w)+')</td></tr>';});
   $('#t-events').innerHTML=h+'</tbody>';
+  var off=function(a,m){var d=Math.round(a-m),ad=Math.abs(d);return '<td class="r'+(ad>=25?' sig':'')+'">'+(ad<10?'close':sgn(d,0)+' points')+'</td>';};
+  h='<thead><tr><th>El Niño</th><th class="r">Year after: the rule called</th><th class="r">Landed</th><th class="r">Off by</th><th class="r">Second year: the rule called</th><th class="r">Landed</th><th class="r">Off by</th></tr></thead><tbody>';
+  HEV.forEach(function(e){var k=M.hindcast(e);
+    h+='<tr><td>'+evName(e.y1)+'</td><td class="r">'+pct(k.y1)+'</td><td class="r">'+pct(e.s1)+'</td>'+off(e.s1,k.y1)+'<td class="r">'+pct(k.y2)+'</td><td class="r">'+pct(e.s2)+'</td>'+off(e.s2,k.y2)+'</tr>';});
+  $('#t-hind').innerHTML=h+'</tbody>';
 }
 
 /* ---------- 06: fleet and effort */

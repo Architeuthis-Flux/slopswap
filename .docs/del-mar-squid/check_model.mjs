@@ -109,8 +109,8 @@ ok(ordinary.length === 18, 'eighteen ordinary years since 2005'); near(pctl(.8),
 near(pctl(.75), 99000, 0.005, 'top quarter ' + pctl(.75)); near(pctl(.9), 115000, 0.005, 'top tenth ' + pctl(.9));
 ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 59.8 && ev[2024].s2 === 82.4, 'record sizes behind the end presets');
 const ore = Object.fromEntries(D.oregon.map(o => [o.y, o.t])); ok(ore[2016] === 1389 && ore[2020] === 5149 && ore[2017] === 0 && ore[2023] === 0 && Math.max(...D.oregon.map(o => o.t)) === 5149, 'Oregon range');
-const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 100, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 60 });
-near(worst.y27.p50, 3168, 0.01, 'worst 2027'); near(worst.y28.p50, 2673, 0.01, 'worst 2028'); near(best.y27.p50, 69000, 0.01, 'best 2027'); near(best.y28.p50, 97750, 0.01, 'best 2028');
+const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 60, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 60 });
+near(worst.y27.p50, 3168, 0.01, 'worst 2027'); ok(M.LINGER.t3 === 0.6 && ore[2024] === 204, 'Byrne model: 3 of 5, Oregon 2024'); console.log('Byrne 2028', Math.round(worst.y28.p50), worst.y28.under10.toFixed(2), worst.y28.over50.toFixed(2)); ok(worst.y28.p50 > 3500 && worst.y28.p50 < 6500 && Math.abs(worst.y28.over50 - 0.4) < 0.01, 'worst 2028'); near(best.y27.p50, 69000, 0.01, 'best 2027'); near(best.y28.p50, 97750, 0.01, 'best 2028');
 // panel 05's line: every year as a share of a good year then; it must agree with the event shares and with the labels drawn
 const shr = Object.fromEntries(X.share.map(r => [r.y, r.s]));
 ok(X.share.length === 71 && X.share[0].y === 1955 && Object.values(ev).every(e => shr[e.y1] === e.s1 && shr[e.y1 + 1] === e.s2) && Math.max(...X.share.map(r => r.s)) <= 150, 'share by year');

@@ -109,7 +109,8 @@
   svg .mk.on .barv{stroke:var(--ink);stroke-width:1.5}
   #tip b{font-weight:600;color:var(--accent)}
   td.r{color:var(--dim)}td.r.sig{color:var(--ink);font-weight:700}
-  #t-events td:first-child,#t-boats td:first-child{white-space:nowrap}
+  #t-events td:first-child,#t-boats td:first-child,#t-hind td:first-child{white-space:nowrap}
+  #t-hind td.r{color:inherit;white-space:nowrap}#t-hind td.sig{color:var(--accent)}
   #t-boats td.dimc{color:var(--dim)}
   #t-events td.r,#t-rates td.r,#t-eps td.r,#t-boats td.r,#t-fall td.r{color:inherit}
   .ofctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.2rem 0 .8rem}
@@ -210,7 +211,7 @@
   <div class="body">
     <p class="label" style="margin:0 0 .3rem">Start from a year you remember</p>
     <div class="presets" id="presets"></div>
-    <p class="hint" style="margin:.35rem 0 .2rem">Each button starts from the model. <b>This El Niño is the eastern kind, like 1983 and 1998</b> (panel 09). The 2016 and 2024 buttons show what a different kind of El Niño did, so read them as the hopeful case, not as the likely shape of this one. <b>The Byrne model</b> is the two worst years on record back to back: 1998’s catch in 2027 and 1984’s in 2028, with nothing from Oregon. <b>Best Case</b> is the best the fleet has done after a strong El Niño: 2024, then a recovery like 2025, in a top-tenth year, with Oregon at its 2016 and 2020 catches. Neither goes past what has happened.</p>
+    <p class="hint" style="margin:.35rem 0 .2rem">Each button starts from the model. <b>This El Niño is the eastern kind, like 1983 and 1998</b> (panel 09). The 2016 and 2024 buttons show what a different kind of El Niño did, so read them as the hopeful case, not as the likely shape of this one. <b>The Byrne model</b> is a 1998-sized wipe-out in 2027, then a second lost year like 1984 six times in ten (the rate when La Niña is late) and a rebound the rest. <b>Best Case</b> is the best the fleet has done after a strong El Niño: 2024, then a recovery like 2025, in a top-tenth year, with Oregon at its 2016 and 2020 catches. Neither goes past what has happened.</p>
     <div id="dials"></div>
     <div class="acts"><button id="reset">Reset to model</button><button id="share">Copy link to these settings</button><span id="copied" hidden>Link copied</span></div>
     <p class="hint" style="margin-top:.6rem">Settings stay in this browser. The copied link opens the page with your settings, so it can be sent back.</p>
@@ -249,8 +250,9 @@
 <div class="body">
   <p class="prose">This is the place to argue with it. The rule is simple: the warmer the water off Peru and Ecuador in the peak winter, the likelier a wipe-out; then the second year depends on whether warm water hung on off California. Below, that rule is run on each strong El Niño since 1957, next to the real catch. Both are a share of a good year for the fleet of that day (panel 06).</p>
   <figure class="fig"><div id="c-hind" data-label="California squid catch each year since 1955 as a share of a good year, with what the model's rule would have called for the two years after each strong El Niño"></div>
-  <div class="key"><span><i class="rampk"></i>the catch, every year</span><span><i class="ring" style="border-color:var(--ink)"></i>what the rule would have called</span><span><i class="ln" style="background:var(--ink);width:3px;height:.9rem"></i>the miss, with its size in points</span><span><i class="nino"></i>El Niño; taller is stronger</span></div>
-  <figcaption>Read it like the catch record, left to right. The line is every year’s catch, where 100% is a good year for the fleet of that day. After each strong El Niño the pale band covers the two years the rule speaks for, and the white rings are where it would have put them. A ring sitting on the line means the rule was right. A bar is a miss: +80 means the fleet landed 80 points more than the rule called, −32 that it landed less.</figcaption></figure>
+  <div class="key"><span><i class="rampk"></i>the catch, every year</span><span><i class="dots" style="border-top-color:var(--ink);border-top-style:dashed"></i>what the rule would have called (white, with white dots)</span><span><i style="background:var(--ink);opacity:.25"></i>the gap between the two</span><span><i class="nino"></i>El Niño; taller is stronger</span></div>
+  <figcaption>Two lines. The coloured one is every year’s catch, where 100% is a good year for the fleet of that day. At each strong El Niño a white dashed line branches off: where the rule would have put the next two years. Where the white line runs along the catch, the rule was right. Where they part, the shaded gap is the miss, and the number is its size in points: +80 means the fleet landed 80 points more than the rule called.</figcaption></figure>
+  <div class="table-wrap"><table id="t-hind"></table></div>
   <ul class="prose">
     <li><b>The wipe-outs and the 2016-type years fit.</b> 1998 and 1999, 1984, 1973 and 1974, 2016 and 2017 all land close to the rule.</li>
     <li><b>2024 beat it.</b> The rule called about 43% of a good year and the fleet landed 60%. That gap is why the model holds its wipe-out chance for 2027 at 70% and not the rule’s near-100%.</li>
