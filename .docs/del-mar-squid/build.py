@@ -52,13 +52,23 @@ d["koslow"] = [{"y": c["y"], "share": c["share"], "oni": float(ew[c["y"]])} for 
 nt = json.load(open(f"{W}/long/night.json"))
 d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next_share", "build")} for r in nt["pace"]], "now": nt["now"],
               "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"],
-              # night pass 2 (night/track.py): running totals by month, winter catch against what followed, dock price by season, Nino 1+2 in July-September
-              "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"],
+              # night pass 2 (night/track.py): running totals by month, winter catch against what followed, Nino 1+2 in July-September
+              "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "n12_jas": nt["n12_jas"],
               # night/coast.py: sea-surface temperature on the grounds (NOAA OISST v2.1), departures from the 1991-2020 normal
               "coast": nt["coast"], "coast_paths": nt["coast_paths"], "coast_mon": nt["coast_mon"], "coast_link": nt["coast_link"], "coast_through": nt["coast_through"]}
 d["moon"] = nt["moon"]       # night/moon.py: the catch against the lunar calendar
 # Up the coast (night/areas.py): landings by port area, and the coastline for the map
 d["areas"] = nt["areas"]; d["wcland"] = nt["westcoast_land"]
+# the three very strong El Ninos month by month (the first version's file: PacFIN months, split north and south where the file splits them)
+m3 = json.load(open(f"{W}/out_v1/monthly.json"))["rows"]
+d["mon3"] = []
+for ev, y1 in (("1982–83", 1983), ("1997–98", 1998), ("2015–16", 2016)):
+    rr = sorted([r for r in m3 if r["event"] == ev], key=lambda r: r["k"]); assert len(rr) == 36 and rr[0]["year"] == y1 - 1
+    d["mon3"].append({"ev": ev, "y1": y1, "split": rr[0]["north"] is not None, "m": [[r["north"], r["south"]] if r["north"] is not None else [r["tons"]] for r in rr]})
+# every year since 1952: winter warmth off Peru against that year's catch, the first version's cross-check
+rs = json.load(open(f"{W}/out_v1/response.json")); fit = json.loads([m for m in rs["meta"] if m["label"] == "Fit"][0]["value"])
+d["resp"] = {"rows": [{"y": r["year"], "x": r["n12_djf"], "p": r["pct"]} for r in rs["rows"]], "fit": fit,
+             "at": [{"x": r["n12"], "p10": r["p10"], "p50": r["p50"], "p90": r["p90"]} for r in json.load(open(f"{W}/out_v1/regression.json"))["rows"]]}
 # Pacific maps (night/sstmaps.py): box readings by month for each strong El Nino; the maps themselves are in sst.js, copied beside the page
 d["sst"] = {"months": nt["sst"]["months"], "through": nt["sst"]["through"], "events": [{k: e[k] for k in ("y1", "label", "east", "share", "months", "base", "box")} for e in nt["sst"]["events"]]}
 import shutil; shutil.copy(f"{W}/squid2/sst.js", f"{W}/squid2/out/sst.js")

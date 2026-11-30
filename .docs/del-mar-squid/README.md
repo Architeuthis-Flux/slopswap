@@ -71,3 +71,22 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
 - **Up the coast**: `night/areas.py` (PacFIN port groups to 2020, CDFW data explorer by port area for 2021-2025, read through a browser).
 - **The moon**: `night/moon.py`; no link found, one paragraph in panel 10.
 - **Ask Claude** reads the page's own `guide` part (panels and headings taken from the DOM), so new sections need no server change.
+
+## 30 November 2026, rev 15: dock prices out, Oregon and the regions worked out
+
+- **Dock prices are off the page.** The price dial, the dock-value line, the "Dock price by season" section and the `prices` part of the
+  Ask Claude interface are gone. `night/track.py` still writes a price table into `night.json`; `build.py` no longer copies it.
+- **Oregon is no longer two dials.** `model.js` has `regions(p, G)`: each kind of year takes California's tons from the dials and the
+  north's share of California's catch from a guide year (`D.areas.sub`, built by `night/areas.py`). Oregon is a rule fitted to its ten
+  years as a directed fishery (2016-2025): tons = 398 + 6,435 x (share of California's catch landed north of Point Conception),
+  residual sd 1,088, r2 0.69; scaled by California tons / 13,457 when California lands less than that (the smallest year the rule
+  was read from). Leave-one-out miss 919 tons, against 1,429 for a fixed fraction of the north's tons and 1,748 for the plain average.
+  The one new dial is `nR`: if 2027 is a wipe-out, the chance that what is left is in the north (1983-84) and not nowhere (1998).
+- **Ported from the first version of the page:** north and south of Point Conception by season (`drawNS`; the last two seasons are
+  estimates from calendar-year port figures), the three very strong El Ninos month by month (`drawMon3`, `v1/monthly.json`), the
+  north/south events table (`nsTable`), an Oregon panel (`drawOregon`, `drawOrFit`, `orHow`), the settings side by side (`sideTable`),
+  and the cross-check on every winter since 1952 (`drawResp`, `v1/response.json`, `v1/regression.json`).
+- `build.py` reads the three `v1/` files from `out_v1/` in the working tree; point it at `v1/` here to rebuild.
+- `check_model.mjs` refits Oregon's rule, re-does the leave-one-out comparison, and checks `regions` against a Monte Carlo of its own.
+- The Ask Claude server's prompt (friend-sites kit, `servers/chat/src/sites/del-mar-squid.js`) still lists the price and Oregon dials.
+  The page tells it otherwise through the `guide` and `estimate` parts, and ignores those dials if set. A redeploy would tidy it.

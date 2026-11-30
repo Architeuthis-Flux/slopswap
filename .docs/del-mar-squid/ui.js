@@ -42,30 +42,28 @@ var GROUPS=[
   {k:'szR',label:'After a wipe-out, if the ocean cools',min:60,max:112,step:1,fmt:share,hint:'1999 landed 103% of a good year.'},
   {k:'szL',label:'After a wipe-out, if it stays warm',min:0.5,max:20,step:.1,fmt:share,hint:'1984 landed 2.7%.'},
   {k:'szS',label:'After a poor year, if it stays warm',min:30,max:100,step:1,fmt:share,hint:'2017 landed 65% and 1993 landed 61%.'}]},
- {h:'Oregon and price',items:[
-  {k:'or27',label:'Oregon 2027',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'2016 landed 1,400 tons, 2024 about 200 and 2025 about 650.'},
-  {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 tons in 2018.'},
-  {k:'price',label:'Dock price, a short ton',min:0.3,max:1.2,step:.025,estep:25,show:function(v){return Math.round(v*2000);},unshow:function(x){return x/2000;},fmt:function(v){return usdTon(v*2000)+' a ton';},hint:'The state’s averages for the last six seasons work out to about $1,210, $1,200, $1,200, $1,080, $1,070 and $950 a ton. Tap the pencil to type the real figure; panel 06 has every season and takes your own prices.'}]}
+ {h:'Up the coast',items:[
+  {k:'nR',label:'If it is a wipe-out: what is left is in the north',min:0,max:100,step:1,fmt:function(v){return v+'%';},
+   hint:'Two wipe-outs on record. In 1983 and 1984, 61% of what California landed crossed the dock north of Point Conception. In 1998 nothing did. This moves the north, the south and Oregon; California’s total stays where it is.'}]}
 ];
 /* the range first, worst to best with the model in the middle; then the years to start from. The two ends are the worst and
    the best the record shows, each number from a real year, not the ends of the sliders. */
 var PRESETS=[
- {n:'Byrne model (Worst Case)',g:'range',t:'2027 is a wipe-out the size of 1998 (3.2% of a good year): the warm-water rule taken at its word. 2028 is a second lost year like 1984 six times in ten, the rate when La Niña does not arrive by winter (3 of 5), and a rebound otherwise. A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Oregon as in 2024 (200 tons), then nothing, as in 2017.',
-  p:{good:99000,pC:100,pL:60,szC:3.2,szL:2.7,or27:200,or28:0}},
+ {n:'Byrne model (Worst Case)',g:'range',t:'2027 is a wipe-out the size of 1998 (3.2% of a good year): the warm-water rule taken at its word. 2028 is a second lost year like 1984 six times in ten, the rate when La Niña does not arrive by winter (3 of 5), and a rebound otherwise. A good year taken as the top quarter of ordinary years since 2005 (99,000 tons). Nothing lands north of Point Conception, as in 1998.',
+  p:{good:99000,pC:100,pL:60,szC:3.2,szL:2.7,nR:0}},
  {n:'Model',g:'range',t:'Where the model sits: a wipe-out 7 times in 10 in 2027, warm water lingering 4 times in 10 in 2028.',p:{pC:70,pL:40,mildShare:17}},
- {n:'Best Case',g:'range',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons). Oregon at its 2016 and 2020 catches.',
-  p:{good:115000,pC:0,pL:0,mildShare:100,szM:60,or27:1400,or28:5140}},
+ {n:'Best Case',g:'range',t:'The best year after a strong El Niño for today’s fleet, 2024 (60% of a good year), then a recovery like 2025. A good year taken as the top tenth of ordinary years since 2005 (115,000 tons).',
+  p:{good:115000,pC:0,pL:0,mildShare:100,szM:60}},
  {n:'With the signs so far',g:'signs',t:'Three things the model’s settings leave out (see the watch list). This season is the weakest of any that led into a strong El Niño year, and the water is at record warmth from Baja to Sonoma, Monterey included, so the north may not be the way out it was in 2016: wipe-out 85%, up from 70. The North Pacific is in its cool pattern, and after a cool or neutral peak warm water lingered 5 times in 21: 30%, down from 40.',p:{pC:85,pL:30}},
- {n:'1998 again',g:'same',t:'Hot against South America (+3.5 °C off Peru in the peak winter), then La Niña by summer.',p:{pC:100,pL:0}},
- {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year.',p:{pC:100,pL:100}},
+ {n:'1998 again',g:'same',t:'Hot against South America (+3.5 °C off Peru in the peak winter), then La Niña by summer. Nothing was landed in the north.',p:{pC:100,pL:0,nR:0}},
+ {n:'1983 again',g:'same',t:'Hot against South America (+2.8 °C off Peru), and the warm water stayed a second year. What was landed came mostly from the north.',p:{pC:100,pL:100,nR:100}},
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
  {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}}
 ];
 /* figures the reader knows better than the public record: kept in this browser only */
-var EKEY=KEY+'-edits',ED={price:{},boats:{},minTons:80};
-try{var es=JSON.parse(localStorage.getItem(EKEY)||'{}');if(es&&typeof es==='object'){if(es.price&&typeof es.price==='object')ED.price=es.price;if(es.boats&&typeof es.boats==='object')ED.boats=es.boats;if(typeof es.minTons==='number'&&isFinite(es.minTons))ED.minTons=es.minTons;}}catch(e){}
+var EKEY=KEY+'-edits',ED={boats:{},minTons:80};
+try{var es=JSON.parse(localStorage.getItem(EKEY)||'{}');if(es&&typeof es==='object'){if(es.boats&&typeof es.boats==='object')ED.boats=es.boats;if(typeof es.minTons==='number'&&isFinite(es.minTons))ED.minTons=es.minTons;}}catch(e){}
 function saveEd(){try{localStorage.setItem(EKEY,JSON.stringify(ED));}catch(e){}}
-function usdTon(v){return '$'+Math.round(v).toLocaleString('en-US');}
 /* swap an element's words for a number box; done(number) on Enter or on leaving it, done(null) on Escape or nothing typed */
 function typeIn(host,val,done,step){
   if(host.querySelector('input'))return;
@@ -603,7 +601,7 @@ function bars(id,rows,o){
     var g=mk(svg,T(r.y,o.tip(r)),fade(r.y,y0,y1,.45));
     S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:o.col(r)},g);if(hot)tri(g,cx,a,r.y);
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
-    if(hot||r.y===y0||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
+    if(hot||(r.y===y0&&(bw>9||!(STRONG[y0+1]||STRONG[y0+2]||STRONG[y0+3])))||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
   });
   ninoAxis(svg,function(yf){return L+(yf-y0)*bw;},H-B,y0,y1+1);
 }
@@ -637,10 +635,11 @@ function miniDots(id,pts,o){
     S('line',{x1:Xd(xa),x2:Xd(xb),y1:at(xa),y2:at(xb),stroke:css('ink'),'stroke-width':1.6,opacity:.55,'stroke-linecap':'round'},svg);}
   if(o.zx!=null)S('line',{x1:Xd(o.zx),x2:Xd(o.zx),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
   if(o.vx!=null){S('line',{x1:Xd(o.vx),x2:Xd(o.vx),y1:T0,y2:H-B,stroke:css('accent'),'stroke-width':2,'stroke-dasharray':'4 3'},svg);if(o.vl)S('text',{x:Xd(o.vx)+5,y:T0+10,class:'lab'},svg,o.vl);}
+  if(o.under)o.under(svg,Xd,Yd,{L:L,R:w-Rm,T:T0,B:H-B});
   pts.forEach(function(p){
     var cx=Xd(p.x),cy=Yd(p.y),g=mk(svg,p.tip,1);
-    S('circle',{class:'dot',cx:cx,cy:cy,r:p.big?5.4:4.2,fill:p.c,stroke:css(p.big?'ink':'panel'),'stroke-width':p.big?2:1.3,opacity:p.dim?.55:1},g);S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},g);
-    if(p.l)S('text',{x:cx+7,y:cy+4,'pointer-events':'none'},svg,p.l);
+    S('circle',{class:'dot',cx:cx,cy:cy,r:p.big?5.4:4.2,fill:p.c,stroke:p.ring||css(p.big?'ink':'panel'),'stroke-width':p.ring||p.big?2:1.3,opacity:p.dim?.55:1},g);S('circle',{cx:cx,cy:cy,r:9,fill:'transparent'},g);
+    if(p.l)S('text',{x:cx+(p.lx!=null?p.lx:7),y:cy+(p.ly!=null?p.ly:4),'text-anchor':p.la||'start','pointer-events':'none'},svg,p.l);
   });
 }
 function yy(y){return "'"+String(y).slice(2);}
@@ -784,9 +783,10 @@ var UPC={view:'scen',year:2016,scen:'w83'},CSC=[['w98','Wipe-out, like 1998'],['
 function cmRows(){var A=D.areas,R=M.run(P),o={};
   if(UPC.view==='year'){var r=A.rows.filter(function(q){return q.y===UPC.year;})[0],t=0;A.keys.forEach(function(k){t+=r[k];});
     A.keys.forEach(function(k){o[k]=r[k];});return {v:o,total:t,head:UPC.year+': '+tons(t)+' tons landed in California and Oregon',est:(A.estimated[UPC.year]||[])};}
-  var s=A.scen[UPC.scen],kind=UPC.scen.charAt(0),size=kind==='w'?P.szC:kind==='p'?P.szP:P.szM,tot=P.good*size/100,ch=kind==='w'?R.types.collapse:kind==='p'?R.types.poor:R.types.mild;
-  A.keys.forEach(function(k){o[k]=tot*s.share[k];});
-  return {v:o,total:tot,head:s.label+': about '+tons(tot)+' tons for today’s fleet, spread the way '+(s.years.length>1?s.years.join(' and ')+' were':s.years[0]+' was'),chance:ch,est:[]};}
+  var s=A.scen[UPC.scen],G=A.sub,kind=UPC.scen.charAt(0),size=kind==='w'?P.szC:kind==='p'?P.szP:P.szM,tot=P.good*size/100,nR=M.clamp(P.nR,0,100)/100;
+  var ch=UPC.scen==='w83'?R.types.collapse*nR:UPC.scen==='w98'?R.types.collapse*(1-nR):kind==='p'?R.types.poor:R.types.mild,orr=M.orLine(G,G[UPC.scen].north)*Math.min(1,tot/G.orfit.floor);
+  A.keys.forEach(function(k){o[k]=k==='OR'?orr:tot*s.share[k]/(1-s.share.OR);});
+  return {v:o,total:tot+orr,head:s.label+': about '+tons(tot)+' tons in California for today’s fleet, spread the way '+(s.years.length>1?s.years.join(' and ')+' were':s.years[0]+' was')+', and '+tons(orr)+' in Oregon by its rule',chance:ch,est:[]};}
 function drawCoastMap(){
   var A=D.areas,q=cmRows(),host=$('#c-up'),w=Math.min(380,Math.max(240,host.clientWidth||320)),lon0=-130.6,lon1=-116.4,lat0=32.1,lat1=47.3,kx=Math.cos(40*Math.PI/180),H=Math.round(w*(lat1-lat0)/((lon1-lon0)*kx));
   var st=stage('c-up',H),svg=st.svg,sw=st.w,ox=(sw-w)/2;svg.style.overflow='hidden';var Xp=function(lo){return ox+(lo-lon0)/(lon1-lon0)*w;},Yp=function(la){return (lat1-la)/(lat1-lat0)*H;};
@@ -888,41 +888,114 @@ function drawMaps(){
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){if(en.some(function(x){return x.isIntersecting;})){io.disconnect();smLoad();}},{rootMargin:'900px'});io.observe(pn);}else setTimeout(smLoad,1500);
 })();
 
-/* ---------- dock price by season, dollars a short ton, coloured by how big the season was; the reader can type what was really paid */
-var PRT={tab:'paid'};
-function pricePub(r){return Math.round(r.p*2000);}
-function pricePaid(r){var e=ED.price[r.y];return e!=null?e:pricePub(r);}
-function drawPrice(){
-  var rows=D.night.price.map(function(r){var paid=pricePaid(r),real=paid*r.r/r.p,mine=ED.price[r.y]!=null;
-    return {l:r.y%5===0?yy(r.y):'',v:PRT.tab==='paid'?paid:real,c:scol(r.s),ring:mine,
-      tip:T('Season '+r.y+'–'+String(r.y+1).slice(2),usdTon(paid)+' a ton'+(mine?' (your figure; the public average is '+usdTon(pricePub(r))+')':' (the public average)')+'<br>'+usdTon(real)+' in 2025 dollars<br>'+r.t.toLocaleString('en-US')+' tons, '+pct(r.s)+' of a good year<br>about $'+(paid*r.t/1e6).toFixed(1)+' million at the dock')};});
-  var top=Math.max(PRT.tab==='paid'?1400:1800,Math.ceil(Math.max.apply(null,rows.map(function(r){return r.v;}))/200)*200),tk=[];
-  for(var v=0;v<=top;v+=top>1600?600:400)tk.push(v);
-  miniBars('c-price',rows,{H:220,max:top,ticks:tk,tf:function(v){return '$'+v.toLocaleString('en-US');},L:50});
-}
-function priceState(){var last=D.night.price[D.night.price.length-1];$('#pr-reset').hidden=!Object.keys(ED.price).length;
-  $('#pr-use').textContent='Use '+usdTon(pricePaid(last))+' a ton ('+last.y+'–'+String(last.y+1).slice(2)+') for the estimate';}
-function priceEditor(){
-  var host=$('#pr-rows');host.textContent='';
-  D.night.price.slice().reverse().forEach(function(r){
-    var pub=pricePub(r),row=document.createElement('label');row.className='prow'+(ED.price[r.y]!=null?' mine':'');
-    row.innerHTML='<span>'+r.y+'–'+String(r.y+1).slice(2)+'</span><input type="number" class="edin" min="0" max="6000" step="25" inputmode="numeric" value="'+pricePaid(r)+'"><small>public average '+usdTon(pub)+'</small>';
-    var inp=row.querySelector('input');
-    inp.addEventListener('change',function(){var v=parseFloat(inp.value);if(!isFinite(v)||v<=0||Math.round(v)===pub){delete ED.price[r.y];inp.value=pub;}else{ED.price[r.y]=Math.round(v);inp.value=Math.round(v);}
-      row.className='prow'+(ED.price[r.y]!=null?' mine':'');saveEd();drawPrice();priceState();});
-    host.appendChild(row);});
-  priceState();
-}
-(function wirePrice(){
-  document.querySelectorAll('#pr-tab button').forEach(function(b){b.addEventListener('click',function(){PRT.tab=b.getAttribute('data-t');document.querySelectorAll('#pr-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawPrice();});});
-  $('#pr-edit').addEventListener('click',function(){var ed=$('#pr-editor');ed.hidden=!ed.hidden;$('#pr-edit').setAttribute('aria-expanded',!ed.hidden);if(!ed.hidden)priceEditor();});
-  $('#pr-reset').addEventListener('click',function(){ED.price={};saveEd();drawPrice();if(!$('#pr-editor').hidden)priceEditor();else priceState();});
-  $('#pr-use').addEventListener('click',function(){var last=D.night.price[D.night.price.length-1];P.price=Math.max(.3,Math.min(1.2,pricePaid(last)/2000));sync();});
+/* ---------- the boat filter and the reader's own boat counts */
+(function wireBoats(){
   var bm=$('#bt-min');bm.value=ED.minTons;
   bm.addEventListener('input',function(){var v=parseFloat(bm.value);if(isFinite(v)&&v>=0&&v<=5000){ED.minTons=Math.round(v);saveEd();boatsTable();}});
   $('#bt-reset').addEventListener('click',function(){ED.boats={};saveEd();boatsTable();});
-  priceState();
 })();
+
+/* ---------- where it lands: north and south of Point Conception and Oregon follow the dials (model.js, regions) */
+var GLAB={w83:'Wipe-out, what is left is north (1983–84)',w98:'Wipe-out, nothing north (1998)',p16:'Poor year (2016)',o24:'Ordinary year (2024)',l84:'Second lost year (1984)',s17:'Slow recovery (2017)',a25:'After an ordinary year (2025)'};
+function glab(c){return c.g==='ord'?(c.k==='rebound'?'Rebound after a wipe-out':'After a poor year, cooler')+' (2021–25)':GLAB[c.g];}
+function rng(o){return tons(o.p10)+' to '+tons(o.p90);}
+function btw(o){return tons(o.p10)+' and '+tons(o.p90);}
+function regTable(RG,R){
+  var cell=function(o){return '<td class="r"><b>'+tons(o.p50)+'</b><br><small>'+rng(o)+'</small></td>';};
+  var rows=[['California','',R.y27,R.y28],['south of Pt. Conception','in',RG.y27.south,RG.y28.south],['north of it','in',RG.y27.north,RG.y28.north],['Oregon','',RG.y27.oregon,RG.y28.oregon],['Both states','sum',RG.y27.both,RG.y28.both]];
+  $('#t-reg').innerHTML='<thead><tr><th></th><th class="r">2027</th><th class="r">2028</th></tr></thead><tbody>'+rows.map(function(r){return '<tr class="'+r[1]+'"><td>'+r[0]+'</td>'+cell(r[2])+cell(r[3])+'</tr>';}).join('')+'</tbody>';
+}
+function orHow(RG){
+  var h='<thead><tr><th>Kind of year, and the year its split is from</th><th class="r">Chance</th><th class="r">California lands</th><th class="r">Oregon, by the rule</th></tr></thead><tbody>';
+  [[2027,RG.y27],[2028,RG.y28]].forEach(function(a){
+    h+='<tr class="yr"><td colspan="4">'+a[0]+'</td></tr>';
+    a[1].parts.forEach(function(c){if(c.w<.0005)return;h+='<tr><td>'+glab(c)+'</td><td class="r">'+pc(c.w)+'</td><td class="r">'+tons(c.ca)+'<br><small>'+pct(100*c.sh)+' north</small></td><td class="r"><b>'+tons(c.rule)+'</b></td></tr>';});
+    h+='<tr class="tot"><td>'+a[0]+' estimate</td><td></td><td></td><td class="r">'+tons(a[1].oregon.p50)+'<br><small>'+rng(a[1].oregon)+'</small></td></tr>';});
+  $('#t-orhow').innerHTML=h+'</tbody>';
+}
+function drawOregon(RG){
+  var H=230,st=stage('c-or',H),w=st.w,svg=st.svg,L=34,Rm=8,T0=18,B=24,rows=D.oregon,y0=rows[0].y,y1=2028,bw=(w-L-Rm)/(y1-y0+1),top=6000,Y=lin(0,top,H-B,T0),bar=Math.min(22,Math.max(2,bw-2)),Xc=function(y){return L+(y-y0+.5)*bw;};
+  [0,2000,4000,6000].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v?v/1000+'k':'0');});
+  rows.forEach(function(r){var hot=!!STRONG[r.y],cx=Xc(r.y),a=Y(r.t),g=mk(svg,T(r.y,Math.round(r.t).toLocaleString('en-US')+' tons landed in Oregon'),fade(r.y,y0,2025,.5));
+    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,Y(0)-a),rx:Math.min(3,bar/3),fill:vcol(r.t/5200)},g);if(hot)tri(g,cx,a,r.y);
+    S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
+    if(hot||r.y===2020||(r.y===y0&&bw>9))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,yy(r.y));});
+  var hi=0;
+  [[2027,RG.y27.oregon],[2028,RG.y28.oregon]].forEach(function(a){var cx=Xc(a[0]),o=a[1],g=mk(svg,T(a[0]+', the estimate','middle '+tons(o.p50)+' tons<br>8 in 10 between '+btw(o)+'<br>half between '+tons(o.p25)+' and '+tons(o.p75)),1);
+    hi=Math.max(hi,Math.min(top,o.p90));
+    S('line',{x1:cx,x2:cx,y1:Y(Math.min(top,o.p90)),y2:Y(o.p10),stroke:css('c-now'),'stroke-width':1.6,'stroke-linecap':'round'},g);
+    S('line',{x1:cx,x2:cx,y1:Y(Math.min(top,o.p75)),y2:Y(o.p25),stroke:css('c-now'),'stroke-width':Math.max(3.5,bar*.7),opacity:.5},g);
+    S('circle',{class:'dot',cx:cx,cy:Y(Math.min(top,o.p50)),r:Math.max(3,Math.min(4.5,bw*.45)),fill:css('c-now'),stroke:css('panel'),'stroke-width':1.3},g);
+    S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);});
+  S('text',{x:w-Rm,y:11,'text-anchor':'end',class:'lab'},svg,'estimates for 2027 and 2028 →');
+  ninoAxis(svg,function(yf){return L+(yf-y0)*bw;},H-B,y0,y1+1);
+}
+function drawOrFit(){
+  var f=D.areas.sub.orfit,top=7000,lab={2023:[7,12],2024:[8,1],2025:[8,-4],2017:[7,12]};
+  var pts=f.pts.map(function(p){var q=lab[p.y]||[7,4];return {x:100*p.sh,y:p.orr,c:vcol(p.orr/5200),l:yy(p.y),lx:q[0],ly:q[1],
+    tip:T(p.y,Math.round(p.orr).toLocaleString('en-US')+' tons in Oregon<br>'+pct(100*p.sh)+' of California’s '+tons(p.ca)+' tons landed in the north<br>the rule says '+tons(Math.max(0,f.a+f.b*p.sh)))};});
+  f.early.forEach(function(p){pts.push({x:100*p.sh,y:p.orr,c:'none',ring:css('dim'),l:yy(p.y),lx:p.y===1998?-7:7,ly:4,la:p.y===1998?'end':'start',
+    tip:T(p.y+', before Oregon had a squid fishery',Math.round(p.orr).toLocaleString('en-US')+' tons in Oregon<br>'+pct(100*p.sh)+' of California’s '+tons(p.ca)+' tons landed in the north')});});
+  miniDots('c-orfit',pts,{H:240,x0:-9,x1:100,y0:-700,y1:top,xt:[0,25,50,75,100],yt:[0,2000,4000,6000],xf:function(v){return v+'%';},yf:function(v){return v?v/1000+'k':'0';},xl:'of California’s catch landed in the north',L:34,
+    under:function(svg,Xd,Yd){var xu=100*(top-f.a-f.sd)/f.b,xl=100*(f.sd-f.a)/f.b,pt=function(x,y){return Xd(x).toFixed(1)+','+Yd(y).toFixed(1);};
+      S('path',{d:'M'+pt(0,f.a+f.sd)+'L'+pt(xu,top)+'L'+pt(100,top)+'L'+pt(100,f.a+f.b-f.sd)+'L'+pt(xl,0)+'L'+pt(0,0)+'Z',fill:css('ink'),opacity:.07},svg);
+      S('line',{x1:Xd(0),x2:Xd(100),y1:Yd(f.a),y2:Yd(f.a+f.b),stroke:css('ink'),'stroke-width':1.6,opacity:.55,'stroke-linecap':'round'},svg);}});
+}
+/* north and south by fishing season; the last two seasons are this page's estimates and are drawn hollow */
+function drawNS(){
+  var rows=D.areas.seasons,tot={};rows.forEach(function(r){tot[r.y]=r.n+r.s;});
+  [['c-ns-n','n',70000,[0,20000,40000,60000],45000,'north'],['c-ns-s','s',130000,[0,40000,80000,120000],100000,'south']].forEach(function(c){
+    bars(c[0],rows.map(function(r){return {y:r.y,v:r[c[1]],est:r.est};}),{H:200,min:0,max:c[2],ticks:c[3],tf:function(v){return v?v/1000+'k':'0';},col:function(r){return vcol(r.v/c[4]);},
+      tip:function(r){return 'the season that opened in April '+r.y+'<br>'+Math.round(r.v).toLocaleString('en-US')+' tons '+c[5]+' of Point Conception'+(r.est?' (this page’s estimate)':'')+'<br>'+pct(100*r.v/Math.max(1,tot[r.y]))+' of the season’s catch';}});
+    var rc=document.getElementById(c[0]).querySelectorAll('rect.barv');rows.forEach(function(r,i){if(r.est&&rc[i]){rc[i].setAttribute('fill-opacity','.3');rc[i].setAttribute('stroke',css('dim'));rc[i].setAttribute('stroke-dasharray','3 2');rc[i].setAttribute('stroke-width','1.2');}});
+  });
+}
+/* the three very strong El Ninos, 36 months each */
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function drawMon3(){
+  D.mon3.forEach(function(e,i){
+    var H=150,st=stage('c-m3-'+i,H),w=st.w,svg=st.svg,L=34,Rm=6,T0=10,B=24,bw=(w-L-Rm)/36,bar=Math.max(2,bw-1.5),tot=e.m.map(function(q){return q.length>1?q[0]+q[1]:q[0];}),mx=Math.max.apply(null,tot);
+    var step=mx>20000?10000:mx>8000?5000:mx>2000?1000:mx>800?250:100,top=Math.ceil(mx/step)*step,Y=lin(0,top,H-B,T0);
+    S('rect',{x:L+12*bw,y:T0,width:12*bw,height:H-B-T0,fill:css('ink'),opacity:.07},svg);
+    [0,top/2,top].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v>=1000?(v/1000)+'k':String(v));});
+    e.m.forEach(function(q,k){var yr=e.y1-1+Math.floor(k/12),mo=k%12,cx=L+(k+.5)*bw,t=tot[k],op=(.4+.6*Math.sqrt(t/mx)).toFixed(2),
+      g=mk(svg,T(MON[mo]+' '+yr,Math.round(t).toLocaleString('en-US')+' tons'+(q.length>1?'<br>north '+Math.round(q[0]).toLocaleString('en-US')+', south '+Math.round(q[1]).toLocaleString('en-US'):'')),1);
+      if(q.length>1){var ys=Y(q[1]),yn=Y(q[0]+q[1]);
+        if(q[1]>0)S('rect',{class:'barv',x:cx-bar/2,y:ys,width:bar,height:Math.max(1,Y(0)-ys),fill:css('h1'),'fill-opacity':op},g);
+        if(q[0]>0)S('rect',{class:'barv',x:cx-bar/2,y:yn,width:bar,height:Math.max(1,ys-yn),fill:css('h2'),'fill-opacity':op},g);}
+      else if(t>0)S('rect',{class:'barv',x:cx-bar/2,y:Y(t),width:bar,height:Math.max(1,Y(0)-Y(t)),fill:css('dim'),'fill-opacity':op},g);
+      S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);});
+    [0,1,2].forEach(function(j){S('text',{x:L+(j*12+6)*bw,y:H-6,'text-anchor':'middle',class:j===1?'lab':''},svg,e.y1-1+j);if(j)S('line',{x1:L+j*12*bw,x2:L+j*12*bw,y1:H-B,y2:H-B+5,class:'ax'},svg);});
+  });
+}
+function nsTable(){
+  var S2={};D.areas.seasons.forEach(function(r){S2[r.y]=r;});
+  var cell=function(r,k){return r?'<td class="r">'+(r.est?'≈':'')+(r[k]>=1000?tons(r[k]):Math.round(r[k]))+'</td>':'<td class="r dimc">–</td>';};
+  var h='<thead><tr><th>El Niño</th><th>Kind</th><th class="r">Year after, share of a good year</th><th class="r">North, season after</th><th class="r">South, season after</th><th class="r">North, next season</th><th class="r">South, next season</th></tr></thead><tbody>';
+  HEV.slice().reverse().forEach(function(e){var a=S2[e.y1],b=S2[e.y1+1];if(!a)return;
+    h+='<tr><td>'+evName(e.y1)+'</td><td>'+(e.n12>=2.3?'<span style="color:var(--nino-e)">like this one</span>':'other')+'</td><td class="r">'+pct(e.s1)+'</td>'+cell(a,'n')+cell(a,'s')+cell(b,'n')+cell(b,'s')+'</tr>';});
+  $('#t-nsev').innerHTML=h+'</tbody>';
+}
+/* every year since 1952: winter warmth off Peru against the year's catch, with the first version's fitted trend */
+function drawResp(){
+  var F=D.resp.fit,pts=D.resp.rows.map(function(r){var hot=STRONG[r.y];return {x:r.x,y:Math.max(2.5,r.p),c:scol(Math.min(100,r.p)),l:hot?yy(r.y):'',ring:hot?ncol(hot.east):null,dim:!hot,
+    tip:T(r.y,'landed '+pct(r.p)+' of the middle of the five years before<br>water off Peru '+sgn(r.x)+' °C that winter'+(hot?'<br>the year after the '+evName(r.y)+' El Niño peaked':''))};});
+  miniDots('c-resp',pts,{H:260,x0:-2,x1:4.7,y0:2.5,y1:500,logy:true,xt:[-2,-1,0,1,2,3,4],yt:[3,10,30,100,300],xf:function(v){return v>0?'+'+v:String(v);},yf:function(v){return v+'%';},xl:'water off Peru, December to February, °C above normal',L:42,hy:100,
+    under:function(svg,Xd,Yd,b){S('rect',{x:Xd(3.5),y:b.T,width:Xd(4.5)-Xd(3.5),height:b.B-b.T,fill:css('accent'),opacity:.1},svg);S('text',{x:Xd(4),y:b.T+11,'text-anchor':'middle',class:'lab'},svg,'2027?');
+      var d='';for(var x=-2;x<=4.7001;x+=.1)d+=(d?'L':'M')+Xd(x).toFixed(1)+','+Yd(Math.max(2.5,100*Math.exp(F.intercept+F.slope*Math.max(0,x)))).toFixed(1);
+      S('path',{d:d,fill:'none',stroke:css('ink'),'stroke-width':1.6,opacity:.55,'stroke-linecap':'round'},svg);}});
+}
+/* every button on the dials on one table, and the dials as they stand */
+var SIDE=null;
+function sideTable(R,RG){
+  if(!SIDE)SIDE=PRESETS.map(function(pr){var p=fresh(),k;for(k in pr.p)p[k]=pr.p[k];return {pr:pr,R:M.run(p),G:M.regions(p,D.areas.sub)};});
+  var row=function(n,R,G,cls,i){return '<tr class="'+cls+'"'+(i!=null?' data-i="'+i+'" tabindex="0" role="button"':'')+'><td>'+n+'</td><td class="r">'+pc(R.types.collapse)+'</td><td class="r">'+tons(R.y27.p10)+'</td><td class="r"><b>'+tons(R.y27.p50)+'</b></td><td class="r">'+tons(R.y27.p90)+'</td><td class="r">'+tons(G.y27.north.p50)+'</td><td class="r">'+tons(G.y27.oregon.p50)+'</td><td class="r"><b>'+tons(R.y28.p50)+'</b></td><td class="r">'+tons(G.y28.oregon.p50)+'</td></tr>';};
+  var h='<thead><tr><th>Setting</th><th class="r">Chance of a wipe-out</th><th class="r">2027 low</th><th class="r">California 2027</th><th class="r">2027 high</th><th class="r">North of Pt. Conception 2027</th><th class="r">Oregon 2027</th><th class="r">California 2028</th><th class="r">Oregon 2028</th></tr></thead><tbody>';
+  SIDE.forEach(function(q,i){h+=row(q.pr.n,q.R,q.G,'pick'+(q.pr.n==='Model'?' mid':''),i);});
+  $('#t-side').innerHTML=h+row('The dials now',R,RG,'now',null)+'</tbody>';
+}
+(function wireSide(){var t=$('#t-side'),go=function(e){var tr=e.target.closest&&e.target.closest('tr.pick');if(!tr)return;var pr=PRESETS[+tr.getAttribute('data-i')],k;P=fresh();for(k in pr.p)P[k]=pr.p[k];sync();};
+  t.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e);}});})();
 
 /* ---------- the signs so far: this season's pace, and how far the North Pacific pattern carries */
 function drawSigns(){
@@ -942,7 +1015,7 @@ function drawSigns(){
 var BASE=M.run(M.DEF);
 function render(){
   if(UPC&&UPC.view==='scen'&&document.getElementById('c-up')&&document.getElementById('c-up').firstChild)drawCoastMap();   /* CM is not set yet on the first pass */
-  var R=M.run(P),changed=false,k;
+  var R=M.run(P),RG=M.regions(P,D.areas.sub),changed=false,k;
   for(k in M.DEF)if(P[k]!==M.DEF[k])changed=true;
   $('#r27').firstChild.nodeValue=tons(R.y27.p50);$('#r28').firstChild.nodeValue=tons(R.y28.p50);
   $('#r27s').innerHTML='8 in 10: <b>'+tons(R.y27.p10)+' to '+tons(R.y27.p90)+'</b><br>'+pct(R.y27.p50/P.good*100)+' of a good year';
@@ -951,7 +1024,7 @@ function render(){
   var mb=function(y){var b=y.under10,g=y.over50,m=Math.max(0,1-b-g);return '<span class="mbar"><i class="bad" style="flex:'+b+' 1 0"></i><i class="mid" style="flex:'+m+' 1 0"></i><i class="good" style="flex:'+g+' 1 0"></i></span>';};
   $('#mini').innerHTML='<span><em>California</em></span>'+[[2027,R.y27],[2028,R.y28]].map(function(a){
     return '<span data-tip="<b>'+a[0]+'</b><br>middle '+tons(a[1].p50)+' tons<br>8 in 10 between '+tons(a[1].p10)+' and '+tons(a[1].p90)+'<br>'+pc(a[1].under10)+' under 10,000, '+pc(a[1].over50)+' over 50,000"><em>'+a[0]+'</em><b>'+tons(a[1].p50)+'</b><small>'+tons(a[1].p10)+' to '+tons(a[1].p90)+'</small>'+mb(a[1])+'</span>';}).join('')+
-    '<span><em>Oregon</em><b>'+tons(P.or27)+' · '+tons(P.or28)+'</b></span>';
+    '<span data-tip="<b>Oregon</b><br>2027: 8 in 10 between '+btw(RG.y27.oregon)+'<br>2028: 8 in 10 between '+btw(RG.y28.oregon)+'<br>worked out from the dials"><em>Oregon</em><b>'+tons(RG.y27.oregon.p50)+' · '+tons(RG.y28.oregon.p50)+'</b></span>';
   var o='';[[2027,R.y27],[2028,R.y28]].forEach(function(a){
     var b=a[1].under10,g=a[1].over50,m=Math.max(0,1-b-g),seg=function(c,v){return v<.005?'':'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=.08?pc(v):'')+'</i>';};
     o+='<div class="orow"><span>'+a[0]+'</span><div class="obar" data-tip="<b>'+a[0]+'</b><br>'+pc(b)+' under 10,000 tons<br>'+pc(m)+' between<br>'+pc(g)+' over 50,000">'+seg('bad',b)+seg('mid',m)+seg('good',g)+'</div></div>';});
@@ -959,16 +1032,20 @@ function render(){
   var two=R.y28.under10>.15&&R.y28.over50>.15;
   $('#say').textContent='With these settings 2027 is a wipe-out '+pc(R.types.collapse)+' of the time, a poor year (around '+tons(P.good*P.szP/100)+' tons) '+pc(R.types.poor)+', and an ordinary one '+pc(R.types.mild)+'. '+
     (two?'2028 is close to one thing or the other: a second lost year ('+pc(R.y28.under10)+') or a catch back above 50,000 tons ('+pc(R.y28.over50)+'). The middle figure sits between the two and is the less useful number.':'2028 comes in above 50,000 tons '+pc(R.y28.over50)+' of the time and under 10,000 '+pc(R.y28.under10)+'.');
-  $('#ror').textContent=tons(P.or27)+' · '+tons(P.or28);
-  var usd=function(t){var d=t*2000*P.price;return d>=1e6?'$'+(d/1e6).toFixed(d>=2e7?0:1)+' million':'$'+Math.round(d/1e3)+',000';};
-  $('#val').textContent='Dock value at '+usdTon(P.price*2000)+' a ton, on the middle estimates: about '+usd(R.y27.p50)+' in 2027 and '+usd(R.y28.p50)+' in 2028 for California. Both states: about '+tons(R.y27.p50+P.or27)+' tons in 2027 and '+tons(R.y28.p50+P.or28)+' in 2028.';
+  $('#ror').textContent=tons(RG.y27.oregon.p50)+' · '+tons(RG.y28.oregon.p50);
+  $('#rors').innerHTML='2027, then 2028, tons.<br>8 in 10: <b>'+rng(RG.y27.oregon)+'</b>, then <b>'+rng(RG.y28.oregon)+'</b><br>Worked out from the dials, not set by hand. <a href="#oregon">How</a>';
+  regTable(RG,R);
+  $('#val').textContent='Each line is its own middle, so the lines need not add up. North and south split California’s catch the way a past year of that kind was split; Oregon follows its own rule.';
+  $('#ns-lead').textContent='With the dials as they stand, the north lands about '+tons(RG.y27.north.p50)+' tons in calendar 2027 (8 in 10 outcomes between '+btw(RG.y27.north)+') and the south about '+tons(RG.y27.south.p50)+' ('+rng(RG.y27.south)+').';
+  $('#or-lead').textContent='With the dials as they stand: about '+tons(RG.y27.oregon.p50)+' tons in 2027 (8 in 10 outcomes between '+btw(RG.y27.oregon)+') and '+tons(RG.y28.oregon.p50)+' in 2028 ('+rng(RG.y28.oregon)+').';
+  orHow(RG);sideTable(R,RG);drawOregon(RG);
   for(k in outs){outs[k]();if(parseFloat(inputs[k].value)!==P[k])inputs[k].value=P[k];}
   drawHist(R);drawDist(R);
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawMaps();drawCoastMap();drawAdded();}
-tables();eventsTable();regsTable();all();
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawLinks();drawNS();drawMon3();drawOrFit();drawResp();drawMaps();drawCoastMap();drawAdded();}
+tables();eventsTable();regsTable();nsTable();all();
 document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
 document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
 var rz=0,lastW=document.documentElement.clientWidth;
@@ -1040,24 +1117,27 @@ function renderAdded(content){
 function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
 /* ---------- what the Ask Claude sidebar may use of this page */
 var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[it.k]=[it.min,it.max];});});
-function estimate(){var R=M.run(P),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];
-  o.price=Math.round(P.price*2000);df.price=Math.round(M.DEF.price*2000);rg.price=[600,2400];
+function estimate(){var R=M.run(P),RG=M.regions(P,D.areas.sub),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];
   var q=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90),chance_under_10000:+y.under10.toFixed(3),chance_over_50000:+y.over50.toFixed(3)};};
-  return {units:'short tons, California, calendar year; price is dollars a short ton',dials_now:o,model_defaults:df,dial_ranges:rg,california_2027:q(R.y27),california_2028:q(R.y28),
-    kinds_of_2027:{wipe_out:+R.types.collapse.toFixed(3),poor:+R.types.poor.toFixed(3),ordinary:+R.types.mild.toFixed(3)},oregon:{y2027:P.or27,y2028:P.or28},season_limit:M.CAP};}
+  var q3=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90)};},lands=function(g){return {south_of_point_conception:q3(g.south),north_of_point_conception:q3(g.north),oregon:q3(g.oregon),both_states:q3(g.both)};};
+  return {units:'short tons, calendar year',dials_now:o,model_defaults:df,dial_ranges:rg,california_2027:q(R.y27),california_2028:q(R.y28),
+    kinds_of_2027:{wipe_out:+R.types.collapse.toFixed(3),poor:+R.types.poor.toFixed(3),ordinary:+R.types.mild.toFixed(3)},
+    where_it_lands:{note:'Worked out from the dials, not set by hand; the regions part shows how. Each line is its own middle, so the lines need not add up.',y2027:lands(RG.y27),y2028:lands(RG.y28)},
+    season_limit:M.CAP,dials_no_longer_on_the_page:'price, or27 and or28. Dock prices were taken off the page, and Oregon now follows a rule. nR is the chance that what is left after a wipe-out is in the north.'};}
 /* what is on the page right now, read off the page itself, so the description never goes stale */
 function guide(){
   var secs=[].map.call(document.querySelectorAll('.panel'),function(p){var pl=p.querySelector('.plate'),bn=p.querySelector('.bar-note');
     return {panel:pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',about:bn?bn.textContent.trim():'',sections:[].map.call(p.querySelectorAll('h2'),function(h){return h.textContent.trim();})};});
-  return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',panels:secs,
+  return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',
+    changed_30_november_2026:'The dock price section, the price dial and the two Oregon dials are gone. Oregon, the north and the south are worked out from the dials; the regions part shows how. set_dials ignores price, or27 and or28. The one new dial is nR.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
-      other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet',prices:'dock price by season, dollars a ton',
+      other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet',regions:'north and south of Point Conception and Oregon for 2027 and 2028 and how they are worked out, Oregon\'s rule and the years it was read from, landings north and south by season, the three very strong El Niños month by month, and the cross-check on every winter since 1952',
       water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
     built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call(document.querySelectorAll('#watch .body > ul.prose:first-of-type li'),function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
   estimate:estimate,
-  set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k])){var v=k==='price'&&d[k]>10?d[k]/2000:d[k];P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],v));}sync();return estimate();},
+  set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],d[k]));sync();return estimate();},
   data:function(parts){var o={};(parts||[]).forEach(function(p){
     if(p==='estimate')o.estimate=estimate();
     else if(p==='landings')o.landings={units:'short tons',california_by_calendar_year:D.annual,oregon_by_year:D.oregon||null,so_far_2026:D.sofar,note:'2026 is a count in progress, not a final figure.'};
@@ -1065,7 +1145,14 @@ window.SquidPage={
     else if(p==='past_events')o.past_events={note:'Shares are percent of a good year for the fleet of that day. rule_ is what the model\'s rule would have said.',events:HEV.map(function(e){var h=M.hindcast(e);return {el_nino:evName(e.y1),year_after_peak:e.y1,landed_share_year1:e.s1,landed_share_year2:e.s2,rule_share_year1:+h.y1.toFixed(1),rule_share_year2:+h.y2.toFixed(1),warmth_off_peru_c:e.n12,strength:e.strength,la_nina_timing:e.timing};})};
     else if(p==='other_fisheries')o.other_fisheries={units:'short tons, California, calendar year',by_year:X.other,link_with_squid:{note:'Rank correlation of year-to-year changes, 1955-2025, each fishery from its start year. l-1: the other fishery a year before squid; l0: same year; l1: a year after; best: the lead with the strongest link; early and late: that link before 1981 and since; free: with the years a rule set the catch left out; dn_n: years squid fell by a third or more, dn_up: in how many of those the other fishery rose; up_n and up_up: the same for years squid rose by half or more. The page counts a link as real past 0.30 either way.',rows:X.corr.map(function(r){var c={};for(var q in r)if(q!=='pts')c[q]=r[q];return c;}),on_1981_to_2024_only:X.corr_era},law_and_limit_changes:X.regs};
     else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},boats_over_a_tonnage:{note:'An estimate, not a count: the state publishes no catch by boat, so each season\'s catch is spread over its boats as unevenly as the published shares imply. typed_by_reader is a count the reader entered on this device.',minimum_tons_a_season:ED.minTons,rows:X.boats.map(function(b){var r=boatRow(b);return {season_starting:b.y,boats_over:Math.round(r.n),tons_a_boat_among_them:Math.round(r.per),typed_by_reader:r.mine};})},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
-    else if(p==='prices')o.prices={units:'dollars a short ton at the dock, April-March seasons',note:'public_average is the state\'s season value divided by its tons (CDFW from 2000-01, PacFIN before); typed_by_reader is a figure the reader entered on this device and is not public.',by_season:D.night.price.map(function(r){return {season_starting:r.y,public_average:pricePub(r),in_2025_dollars:Math.round(r.r*2000),tons:r.t,share_of_a_good_year:r.s,typed_by_reader:ED.price[r.y]!=null?ED.price[r.y]:null};}),price_dial_now:Math.round(P.price*2000)};
+    else if(p==='prices')o.prices={note:'Dock prices were taken off this page on 30 November 2026. There is no price section and no price dial, so there is nothing to report or to set.'};
+    else if(p==='regions'){var RG=M.regions(P,D.areas.sub),f=D.areas.sub.orfit,kinds=function(g){return g.parts.filter(function(c){return c.w>=.0005;}).map(function(c){return {kind:glab(c),chance:+c.w.toFixed(3),california_tons:Math.round(c.ca),north_share_of_california:c.sh,north_tons:Math.round(c.north),south_tons:Math.round(c.south),oregon_by_the_rule:Math.round(c.rule)};});};
+      o.regions={units:'short tons; estimates are calendar years, the season table is April-March fishing seasons',note:'How the north, the south and Oregon are worked out from the dials. Each kind of year takes California\'s tons from the dials and the north\'s share of California\'s catch from the year that went that way. Oregon by the rule = a + b x that share, scaled by California tons / floor when California lands less than floor. The estimate blends the kinds, each with the rule\'s own miss (sd), never below nothing.',
+        estimate:estimate().where_it_lands,kinds_of_2027:kinds(RG.y27),kinds_of_2028:kinds(RG.y28),
+        oregon_rule:{a:f.a,b:f.b,sd:f.sd,share_of_swings_explained:f.r2,floor:f.floor,read_from:f.pts,before_oregon_had_a_squid_fishery:f.early,average_miss_leaving_each_year_out:{the_rule:f.loo.line,a_fixed_fraction_of_north_tons:f.loo.ratio,the_plain_average:f.loo.mean},caution:'Oregon banned separate light boats in March 2023; 2023, 2024 and 2025 all landed less than the rule says. The rule cannot see effort moving north.'},
+        north_and_south_by_season:{note:'y is the April the season opened; n north and s south of Point Conception; est marks this page\'s estimates for the two seasons the state has not split.',rows:D.areas.seasons},
+        three_very_strong_el_ninos_by_month:{note:'36 months from January of the build-up year; each month is [north, south], or [statewide] where the months are not split.',events:D.mon3},
+        winter_warmth_cross_check:{note:'x: December-February warmth off Peru and Ecuador, degrees C; p: that year\'s California catch as a percent of the middle of the five years ending two years earlier. fit: ln(p/100) = intercept + slope x max(x,0). at: what the fit gives for 2027 at three readings.',fit:D.resp.fit,at:D.resp.at,rows:D.resp.rows}};}
     else if(p==='water')o.water={note:'Sea-surface temperature on the squid grounds, NOAA OISST, degrees C above the 1991-2020 normal for the month. south is the Channel Islands grounds (33.0-34.5 N, 118.0-120.5 W), north is Monterey Bay (36.0-37.5 N, 121.75-123.25 W). by_year: s_on and n_on are October-November, s_djf and n_djf the following December-February, nxt the next calendar year\'s catch as a percent of a good year.',data_through:D.night.coast_through,months_of_2026:D.night.coast_mon,by_year:D.night.coast,rank_link_with_next_years_catch:D.night.coast_link,months_through_each_strong_el_nino_july_to_december_of_the_year_after:D.night.coast_paths};
     else if(p==='watch')o.watch={note:'What the watch list is built on. pace: catch from April through November as a percent of a good year, and the next calendar year\'s share; rest: December plus January catch (decjan) against the following April-December (nxt), both percent of a good year; running_totals: cumulative percent of a good year by month for the years after the last four strong El Niños and the years after those.',season_so_far:D.sofar,pace_by_year:D.night.pace,this_season:D.night.now,winter_catch:D.night.rest,running_totals_by_month:D.night.cum,ordinary_years:D.night.cum_ord,noaa_odds_issued_november_2026_percent_la_nina_neutral_el_nino:D.cpc,north_pacific_pattern_at_peak_and_the_winter_after:D.night.pdo,signs_so_far_button:{pC:85,pL:30}};
     else if(p==='sea_maps')o.sea_maps={note:'NOAA ERSSTv5, degrees C above the 30 years around each event (1991-2020 for recent ones). Months run June of the build-up year to May of the year after. n34: mid-Pacific (5S-5N, 170-120W); n12: off Peru and Ecuador (10S-0, 90-80W); cal: off California (30-40N, 126-116W, a coarse 2-degree grid that misses the narrow strip at the coast); npac: central North Pacific. east marks the El Niños hot against South America. share is the next year\'s squid catch as a percent of a good year.',months:D.sst.months,data_through:D.sst.through,events:D.sst.events};

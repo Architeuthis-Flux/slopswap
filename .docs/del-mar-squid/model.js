@@ -2,7 +2,7 @@
    Every outcome is a lognormal spread around a share of a good year for today's fleet; a year is a weighted blend of outcomes.
    The dials are the values in DEF; what is not a dial is fixed from the tables on the page. */
 var SquidModel=(function(){
-  var DEF={good:105000,pC:70,pL:40,mildShare:17,szC:3.4,szP:40,szM:60,szR:100,szL:3,szS:63,or27:540,or28:500,price:0.6};
+  var DEF={good:105000,pC:70,pL:40,mildShare:17,szC:3.4,szP:40,szM:60,szR:100,szL:3,szS:63,nR:50};
   var CAP=118000;                              // California season limit, short tons
   /* share of a good year, in percent: what each kind of year was, measured against what the fleet of its day could take */
   var SIZE={collapse:3.4,poor:40,mild:60,rebound:100,lost:3,ordinary:95,slow:63,aftermild:85};
@@ -53,7 +53,53 @@ var SquidModel=(function(){
     var L=(e.pdo_w!=null&&e.pdo_w>=0.25)?1:0,cap=CAP/DEF.good*100;
     return {y1:quantile(mix27(ty,100),.5,cap),y2:quantile(mix28(ty,L,100),.5,cap),types:ty,lingered:L===1};
   }
+  /* ---- Where it lands. Each kind of year carries the split of a year that went that way: of each California ton, how much
+     crossed the dock north of Point Conception (G.<guide>.north). A wipe-out has two guides: 1983-84, when what was left was in
+     the north, and 1998, when nothing was; p.nR is the chance of the first.
+     Oregon follows a rule fitted to its directed fishery (G.orfit, 2016-2025): tons = a + b x (the north's share of California's
+     catch), give or take the rule's own miss, never below nothing. The rule was learned in years when California landed at
+     least G.orfit.floor tons; in a smaller year the figure is scaled down in step. */
+  var GUIDE27={collapseN:'w83',collapseS:'w98',poor:'p16',mild:'o24'},GUIDE28={lost:'l84',rebound:'ord',slow:'s17',ordinary:'ord',aftermild:'a25'};
+  function parts(year,p,G){
+    var r=run(p),o=[],nR=clamp(p.nR==null?DEF.nR:p.nR,0,100)/100;
+    if(year===2027)r.mix27.forEach(function(c){
+      if(c.k==='collapse'){o.push({k:c.k,g:'w83',w:c.w*nR,med:c.med,sig:c.sig,sh:G.w83.north});o.push({k:c.k,g:'w98',w:c.w*(1-nR),med:c.med,sig:c.sig,sh:G.w98.north});}
+      else o.push({k:c.k,g:GUIDE27[c.k],w:c.w,med:c.med,sig:c.sig,sh:G[GUIDE27[c.k]].north});});
+    else r.mix28.forEach(function(c){o.push({k:c.k,g:GUIDE28[c.k],w:c.w,med:c.med,sig:c.sig,sh:G[GUIDE28[c.k]].north});});
+    return o;
+  }
+  function cdf1(c,x){return x>=CAP?1:x<=0?0:phi((Math.log(x)-Math.log(c.med))/c.sig);}
+  /* the rule's miss, taken as bell-shaped with the spread of its ten misses (G.orfit.sd), cut into 41 equally likely steps */
+  var ZN=(function(){var z=[];for(var j=0;j<41;j++){var q=(j+.5)/41,lo=-6,hi=6;for(var i=0;i<50;i++){var m=(lo+hi)/2;if(phi(m)<q)lo=m;else hi=m;}z.push((lo+hi)/2);}return z;})();
+  function orLine(G,sh){return Math.max(0,G.orfit.a+G.orfit.b*sh);}
+  function orLevels(G,sh){var f=G.orfit;return ZN.map(function(z){return Math.max(0,f.a+f.b*sh+z*f.sd);});}
+  /* chance the region lands x tons or less, for one kind of year */
+  function regCdf(c,G,what,x){
+    if(what==='ca')return cdf1(c,x);
+    if(what==='north')return c.sh>0?cdf1(c,x/c.sh):1;
+    if(what==='south')return c.sh<1?cdf1(c,x/(1-c.sh)):1;
+    var T=G.orfit.floor,L=orLevels(G,c.sh),s=0;
+    for(var j=0;j<L.length;j++){
+      if(what==='oregon')s+=L[j]<=x?1:cdf1(c,x*T/L[j]);
+      else s+=x<=T+L[j]?cdf1(c,x/(1+L[j]/T)):cdf1(c,x-L[j]);      // both states: California plus Oregon
+    }
+    return s/L.length;
+  }
+  function regQ(ps,G,what,q){
+    var F=function(x){var s=0;for(var i=0;i<ps.length;i++)if(ps[i].w>0)s+=ps[i].w*regCdf(ps[i],G,what,x);return s;};
+    if(F(0.5)>=q)return 0;
+    var lo=0,hi=CAP*1.2;for(var i=0;i<60;i++){var m=(lo+hi)/2;if(F(m)<q)lo=m;else hi=m;}
+    return (lo+hi)/2;
+  }
+  function regions(p,G){
+    var out={};[2027,2028].forEach(function(y){
+      var ps=parts(y,p,G),o={parts:ps.map(function(c){var one=[{k:c.k,g:c.g,w:1,med:c.med,sig:c.sig,sh:c.sh}],ca=Math.min(c.med,CAP);
+        return {k:c.k,g:c.g,w:c.w,sh:c.sh,ca:ca,north:ca*c.sh,south:ca*(1-c.sh),rule:orLine(G,c.sh)*Math.min(1,ca/G.orfit.floor),oregon:regQ(one,G,'oregon',.5)};})};
+      ['north','south','oregon','both'].forEach(function(k){o[k]={p10:regQ(ps,G,k,.1),p25:regQ(ps,G,k,.25),p50:regQ(ps,G,k,.5),p75:regQ(ps,G,k,.75),p90:regQ(ps,G,k,.9)};});
+      out['y'+String(y).slice(2)]=o;});
+    return out;
+  }
   return {DEF:DEF,CAP:CAP,SIZE:SIZE,SIG:SIG,LINGER:LINGER,TIMING:TIMING,rule:rule,felt:felt,lingerModel:lingerModel,types:types,mix27:mix27,mix28:mix28,
-          cdf:cdf,quantile:quantile,dens:dens,summary:summary,run:run,hindcast:hindcast,clamp:clamp};
+          cdf:cdf,quantile:quantile,dens:dens,summary:summary,run:run,hindcast:hindcast,clamp:clamp,regions:regions,regParts:parts,regCdf:regCdf,regQ:regQ,orLevels:orLevels,orLine:orLine,GUIDE27:GUIDE27,GUIDE28:GUIDE28};
 })();
 if(typeof module!=='undefined')module.exports=SquidModel;

@@ -48,6 +48,16 @@
   .sub b{color:var(--ink);font-weight:600}
   .was{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin:.25rem 0 0}
   .say{margin:.9rem 0 0;max-width:60rem}
+  .regh{margin:1rem 0 .3rem}
+  #t-reg td.r,#t-side td.r,#t-orhow td.r,#t-nsev td.r{color:inherit;white-space:nowrap}
+  #t-reg small,#t-orhow small{color:var(--dim);font-weight:400}#t-orhow td:first-child{min-width:7.5rem}#t-orhow td,#t-orhow th{padding-left:.35rem;padding-right:.35rem}#t-reg tr.in td:first-child{padding-left:1.1rem;color:var(--dim)}#t-reg tr.sum td{border-top:2px solid var(--line)}
+  #t-nsev td:first-child,#t-nsev td:nth-child(2){white-space:nowrap}
+  #t-side tr.pick{cursor:pointer}#t-side tr.pick:hover td,#t-side tr.pick:focus td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+  #t-side tr.now td{border-top:2px solid var(--line);font-weight:600}#t-side tr.mid td:first-child{color:var(--accent)}
+  #t-orhow tr.yr td{font-family:var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:.7rem;border-bottom:0}
+  #t-orhow tr.tot td{border-top:2px solid var(--line);font-weight:600}
+  .m3{display:grid;gap:.6rem 1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}.m3 figure{margin:0}
+  .key i.nk{background:var(--h2)}.key i.sk{background:var(--h1)}.key i.hollow{background:none;border:1.6px dashed var(--dim)}
   /* odds bars */
   .odds{display:grid;gap:.55rem;margin:.9rem 0 0}
   .orow{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.6rem;align-items:center}
@@ -247,12 +257,14 @@
     <div class="cards">
       <div class="card main"><span class="label">California 2027</span><div class="big" id="r27">—<small>tons</small></div><p class="sub" id="r27s"></p><p class="was" id="r27w"></p></div>
       <div class="card main"><span class="label">California 2028</span><div class="big" id="r28">—<small>tons</small></div><p class="sub" id="r28s"></p><p class="was" id="r28w"></p></div>
-      <div class="card"><span class="label">Oregon</span><div class="big" id="ror" style="font-size:2rem">—</div><p class="sub">2027, then 2028, tons. A small fishery that comes and goes; set under “Oregon and price”.</p></div>
+      <div class="card"><span class="label">Oregon</span><div class="big" id="ror" style="font-size:2rem">—</div><p class="sub" id="rors"></p></div>
     </div>
     <div class="odds" role="img" aria-label="Chances of a bad, middling or good year in 2027 and 2028" id="odds"></div>
     <div class="key"><span><i style="background:color-mix(in srgb,var(--c-bad) 88%,var(--bg))"></i>under 10,000 tons</span><span><i style="background:color-mix(in srgb,var(--c-mid) 88%,var(--bg))"></i>10,000 to 50,000</span><span><i style="background:color-mix(in srgb,var(--c-good) 88%,var(--bg))"></i>over 50,000</span></div>
     <p class="say" id="say"></p>
-    <p class="sub" id="val" style="margin-top:.6rem"></p>
+    <h3 class="regh">Where it lands</h3>
+    <div class="table-wrap"><table id="t-reg"></table></div>
+    <p class="sub" id="val" style="margin-top:.5rem"></p>
     <p class="sub" id="sofar" style="margin-top:.4rem"></p>
   </div>
 </section>
@@ -359,6 +371,13 @@
   <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 10,600 tons today. Touch a month for the figures.</figcaption></figure>
 </div></section>
 
+<section class="panel" id="sidebyside"><div class="bar"><span class="plate" style="padding-left:.85rem">Side by side</span><span class="bar-note">every button on the dials, and what it gives</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">Each button above the dials is a whole set of assumptions. Here they are on one table, with the dials as they stand now on the last line. Tap a line to load it.</p>
+  <div class="table-wrap" style="margin-top:.6rem"><table id="t-side"></table></div>
+  <p class="cap">Short tons. Low and high are the ends of the range 8 in 10 outcomes fall in. The four “again” lines are the four kinds of year the first version of this page weighed by hand, at 35, 35, 20 and 10 in a hundred; that gave 4,200 tons for 2027, with 2,300 to 31,300 as the range. The dials for the wipe-out chance, the lingering warm water and the poor-or-ordinary split now move that weight.</p>
+</div></section>
+
 <section class="panel"><div class="bar"><span class="plate"><b>03</b>On the record</span><span class="bar-note">the estimate beside 45 years of catch</span></div>
 <div class="body">
   <figure class="fig"><div id="c-hist" data-label="California squid landings 1981 to 2025 with the 2027 and 2028 estimates"></div>
@@ -379,6 +398,14 @@
     <li><b>The two nearest went opposite ways.</b> 1997 stood at 11% and 1998 landed 3%. 2023 stood at 15% and 2024 landed 60%. The difference was the fall: October and November brought 440 tons in 1997 and 13,400 in 2023.</li>
     <li><b>As a rule it is a real but loose guide.</b> Across all years the link between the catch through November and the next year is +0.45. After a season under 25% of a good year the next year’s middle was 49%; after a better one, 79%.</li>
     <li><b>What it does to the estimate:</b> it leans toward the wipe-out side. Together with the record warmth along the coast (watch list), the button “With the signs so far” moves that dial from 70% to 85%. The model’s own setting is left where it was.</li>
+  </ul>
+  <h2>A cross-check: every winter since 1952</h2>
+  <figure class="fig"><div id="c-resp" data-label="Winter warmth off Peru against that year's California squid catch, every year from 1952 to 2025"></div>
+  <div class="key"><span><i class="rampk"></i>a year, coloured by its catch</span><span><i class="ring" style="border-color:var(--accent)"></i>year after a strong El Niño peaked</span><span><i class="ring" style="border-color:var(--nino-e)"></i>after one like this one</span><span><i class="ln" style="background:var(--ink);opacity:.55"></i>the trend</span></div>
+  <figcaption>Across: how warm the water off Peru and Ecuador ran from December to February, in °C above normal. Up: that year’s California catch as a percentage of the middle of the five years ending two years before it, on a scale of multiples. Every year counts here, not only the El Niño ones.</figcaption></figure>
+  <ul class="prose">
+    <li><b>The warmer that water in winter, the smaller the year’s catch.</b> The trend explains about a quarter of the swing from year to year (74 years), so it is a second opinion and not the estimate.</li>
+    <li><b>It lands in the same place.</b> Read at +3.5 °C, which would tie the winter of 1997–98, it gives 5,400 tons for 2027, with 1,700 to 17,400 as the range 8 in 10 outcomes fall in. At +4.0 °C it gives 3,700 and at +4.5 °C 2,500. The model’s middle is 4,600. October ran at +4.4 °C.</li>
   </ul>
 </div></section>
 
@@ -456,12 +483,73 @@
   <h2>What that says about going north in 2027</h2>
   <ul class="prose">
     <li><b>If there are squid, they are likely north.</b> Both times the south emptied and there was still a catch (1983–84 and 2016), a third to two-thirds of it came from Monterey, San Francisco and Oregon. NOAA’s ecosystem team expects the same shift this time (watch list).</li>
-    <li><b>The tonnage is small.</b> On the model’s sizes a wipe-out year lands about 3,600 tons in all. Spread like 1983–84, about 2,400 of that is north of Point Conception: 1,100 at Monterey, 700 at San Francisco and 700 in Oregon. Spread like 1998, the north gets nothing.</li>
-    <li><b>A 2016-type year is the case that pays:</b> about 15,800 tons north of Point Conception, 7,600 of it at Monterey, 6,100 at San Francisco and 1,400 in Oregon. The dials give that kind of year about one chance in four.</li>
-    <li><b>Oregon is thin evidence either way.</b> It had little squid fishing before 2016 (its landings passed 500 tons once, in 1985), so the small numbers after 1983 and 1998 say little about what was in the water. The run since was the squid fleet following the squid north: 40 seiners landed there in its biggest year (<a href="https://www.pcouncil.org/documents/2026/03/2025-cps-stock-assessment-and-fishery-evaluation-safe-document-november-2025.pdf/">federal 2025 report</a>), and Oregon then wrote its first squid rules (<a href="https://www.fisheries.noaa.gov/feature-story/7-ways-el-nino-and-large-marine-heatwave-could-affect-west-coast-marine-species">NOAA, June 2026</a>).</li>
+    <li><b>The tonnage is small.</b> On the model’s sizes a wipe-out year lands about 3,600 tons in California. Spread like 1983–84, about 2,200 of that is north of Point Conception: 1,300 at Monterey and 800 at San Francisco. Oregon’s rule adds about 1,100. Spread like 1998, the north gets nothing and Oregon about 100.</li>
+    <li><b>A 2016-type year is the case that pays:</b> about 14,900 tons north of Point Conception in California, 7,900 of it at Monterey and 6,300 at San Francisco, and about 2,700 in Oregon. The dials give that kind of year about one chance in four.</li>
+    <li><b>Oregon has its own panel below.</b> Its figure is no longer a slider: it follows a rule read off the ten years Oregon has had a squid fishery, and the rule follows the dials.</li>
     <li><b>The water is the open question.</b> In 1983–84 and 2016 the north was the cooler water to move to. In November 2026 it is at record warmth all the way to Sonoma County, so the cooler water may be farther north again than Monterey.</li>
   </ul>
-  <p class="cap">Short tons by calendar year. 1981–2020 from PacFIN’s port groups; 2021–2025 from <a href="https://mfde.wildlife.ca.gov/summarize/CaliforniaCommercialLandings/WEB/CustomQueries">CDFW’s data explorer</a>, monthly landings by port area, read on 30 November 2026. Where CDFW withholds an area’s total to protect a single buyer, the area is given what the statewide total leaves and marked “left over”. Oregon is the state’s own landed volume. The Santa Barbara area includes Ventura and Port Hueneme; Los Angeles includes San Pedro and Terminal Island; Monterey includes Moss Landing. A 2027 view takes the size of that kind of year from the dials and spreads it the way the guide year was spread.</p>
+  <p class="cap">Short tons by calendar year. 1981–2020 from PacFIN’s port groups; 2021–2025 from <a href="https://mfde.wildlife.ca.gov/summarize/CaliforniaCommercialLandings/WEB/CustomQueries">CDFW’s data explorer</a>, monthly landings by port area, read on 30 November 2026. Where CDFW withholds an area’s total to protect a single buyer, the area is given what the statewide total leaves and marked “left over”. Oregon is the state’s own landed volume. The Santa Barbara area includes Ventura and Port Hueneme; Los Angeles includes San Pedro and Terminal Island; Monterey includes Moss Landing. A 2027 view takes the size of that kind of year from the dials and spreads it across California’s port areas the way the guide year was spread; Oregon’s circle is its rule’s figure for that split.</p>
+</div></section>
+
+<section class="panel" id="northsouth"><div class="bar"><span class="plate" style="padding-left:.85rem">North and south</span><span class="bar-note">of Point Conception: two fisheries, by season and by month</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">California’s squid fishery is two fisheries. South of Point Conception (the Channel Islands, Ventura, San Pedro) fishes mostly from October to March. North of it (Monterey Bay, Half Moon Bay and up) fishes mostly from April to September, so for the north the months that count are April to September 2027. <span id="ns-lead"></span></p>
+  <div class="two" style="margin-top:.7rem">
+    <figure class="fig"><h3>North: Monterey Bay, Half Moon Bay and up</h3><div id="c-ns-n" data-label="Squid landed north of Point Conception by fishing season, 1980-81 to 2025-26"></div></figure>
+    <figure class="fig"><h3>South: Channel Islands, Ventura, San Pedro</h3><div id="c-ns-s" data-label="Squid landed south of Point Conception by fishing season, 1980-81 to 2025-26"></div></figure>
+  </div>
+  <div class="key"><span><i class="rampk"></i>a season, coloured by its size on that side</span><span><i class="tri"></i>season that opened the April after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i class="hollow"></i>this page’s estimate</span><span><i class="nino"></i>El Niño</span></div>
+  <p class="cap">Short tons by fishing season, 1 April to 31 March, 1980–81 to 2025–26, each chart on its own scale. CDFW’s split by season stops at 2023–24. The last two seasons are the state’s season totals divided the way the port areas divided those calendar years, so read them as estimates.</p>
+  <ul class="prose">
+    <li><b>The two El Niños like this one went opposite ways.</b> In the season that opened in April 1983 the north landed 1,060 tons and the south 27. In the one that opened in April 1998 the north landed 26 tons and the south 11,700, nearly all of it from October on.</li>
+    <li><b>After 2015–16 both sides fished.</b> The north landed 15,000 tons in 2016–17 and the south 27,400.</li>
+    <li><b>The north has run from almost nothing to most of the catch.</b> It landed 63,700 tons in 2014–15, its record, and 81% of the catch in 2020–21. In the last four seasons it has been under a tenth.</li>
+    <li><b>The south’s record came right after a wipe-out:</b> 126,500 tons in 1999–2000, the season after it landed 11,700.</li>
+  </ul>
+  <h2>The three very strong El Niños, month by month</h2>
+  <p class="prose">Each strip runs 36 months from January of the year the El Niño built. The middle year, on the lighter band, is the one that corresponds to 2027.</p>
+  <div class="m3">
+    <figure class="fig"><h3>1982 to 1984</h3><div id="c-m3-0" data-label="California squid landings by month, 1982 to 1984, north and south of Point Conception"></div></figure>
+    <figure class="fig"><h3>1997 to 1999</h3><div id="c-m3-1" data-label="California squid landings by month, 1997 to 1999, north and south of Point Conception"></div></figure>
+    <figure class="fig"><h3>2015 to 2017</h3><div id="c-m3-2" data-label="California squid landings by month, 2015 to 2017"></div></figure>
+  </div>
+  <div class="key"><span><i class="nk"></i>north of Point Conception</span><span><i class="sk"></i>south of it</span><span><i style="background:var(--dim)"></i>statewide, where the months are not split</span></div>
+  <p class="cap">California, short tons a month, each strip on its own scale. Darker bars are bigger months for that strip. The public monthly file splits north from south through 1999 and not for 2015–17.</p>
+  <ul class="prose">
+    <li><b>1982 to 1984.</b> The south emptied by March 1983 and stayed empty through 1984. What was landed in 1983 after March, about 1,100 tons, was almost all in the north. Recovery waited until 1985.</li>
+    <li><b>1997 to 1999.</b> From January through September 1998 the whole state landed about 115 tons. La Niña set in that summer, the south started again in October, and 1999 landed more than 1997 had.</li>
+    <li><b>2015 to 2017.</b> A summer and fall fishery survived in 2016, 40,900 tons from May to December, about a third of it north of Point Conception.</li>
+  </ul>
+  <h2>What each strong El Niño did, north and south</h2>
+  <div class="table-wrap"><table id="t-nsev"></table></div>
+  <p class="cap">North and south are short tons in the fishing seasons that opened in the April after the peak and the April after that. The share of a good year is for the calendar year after the peak, measured against the fleet of its day. The 2024–25 and 2025–26 splits are this page’s estimates.</p>
+</div></section>
+
+<section class="panel" id="oregon"><div class="bar"><span class="plate" style="padding-left:.85rem">Oregon</span><span class="bar-note">worked out from its own record, not set by hand</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">Oregon is a young fishery that comes and goes with how far north the squid sit. Its figure used to be two sliders. Now it follows a rule read off its own landings, and the rule follows the dials. <span id="or-lead"></span></p>
+  <div class="two" style="margin-top:.7rem">
+    <figure class="fig"><h3>Landed by year, and the estimate</h3><div id="c-or" data-label="Oregon market squid landings by year, 1981 to 2025, with the estimates for 2027 and 2028"></div>
+    <div class="key"><span><i class="rampk"></i>landed, coloured by size</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i style="background:var(--c-now);border-radius:50%"></i>estimate: middle, and the range 8 in 10 fall in</span></div>
+    <figcaption>Short tons by calendar year. Oregon’s 2026 landings are not published yet.</figcaption></figure>
+    <figure class="fig"><h3>The rule: Oregon against the north’s share of California’s catch</h3><div id="c-orfit" data-label="Oregon squid landings against the share of California's catch landed north of Point Conception, 2016 to 2025, with 1983, 1984, 1985 and 1998 for comparison"></div>
+    <div class="key"><span><i class="rampk"></i>2016–2025, coloured by Oregon’s catch</span><span><i class="ring"></i>before Oregon had a squid fishery</span><span><i class="ln" style="background:var(--ink);opacity:.55"></i>the rule</span></div>
+    <figcaption>Across: of every 100 tons California landed that year, how many crossed the dock north of Point Conception. Up: tons landed in Oregon.</figcaption></figure>
+  </div>
+  <h2>How the figure is worked out</h2>
+  <div class="table-wrap"><table id="t-orhow"></table></div>
+  <p class="cap">This table moves with the dials. Each kind of year takes California’s tons from the dials and the north’s share from the year that went that way. “By the rule” is 400 tons plus 640 for every tenth of the catch in the north, scaled down when California lands less than 13,500 tons. The estimate blends the lines by their chances, each with the rule’s own miss of about 1,100 tons either way, and never below nothing.</p>
+  <ul class="prose">
+    <li><b>The rule.</b> In the ten years Oregon has had a squid fishery (2016–2025), its catch has followed how much of California’s catch was landed north of Point Conception: about 400 tons when none was, and about 640 more for every tenth that moved north. That one number accounts for 69% of Oregon’s swings.</li>
+    <li><b>It beat the other candidates.</b> Each year was left out in turn and called from the other nine. The rule missed by 920 tons on average. A fixed fraction of the north’s tonnage missed by 1,430, and the plain ten-year average by 1,750.</li>
+    <li><b>Oregon does not follow California’s total.</b> It ran against it (−0.45) and against the south (−0.59). Its big years, 2018 to 2021, were years when a large part of California’s catch was landed in the north.</li>
+    <li><b>A wipe-out is outside what the rule has seen.</b> The smallest California year it was read from is 2019, at 13,500 tons. In a year smaller than that the Oregon figure is scaled down in step, because the squid have to be there to be caught.</li>
+    <li><b>The 1980s point the same way.</b> With no squid fleet of its own, Oregon landed 149 tons in 1983, 473 in 1984 and 876 in 1985, the years most of California’s small catch was in the north, and 10 tons in 1998, when none of it was.</li>
+    <li><b>It may read high now.</b> Oregon banned separate light boats in March 2023 (<a href="https://www.dfw.state.or.us/news/2023/03_Mar/031723b.asp">ODFW</a>). All three years since landed less than the rule says, by 290 to 510 tons. Three years, all with the squid in the south, are too few to refit it.</li>
+    <li><b>What the rule cannot see is effort.</b> It was read from years the fleet could choose where to fish. If California boats go north in 2027 because the south is empty, Oregon could land more than this, provided the squid are there. As many as 40 boats have fished there in a year, and the catch passed 10 million pounds in 2020 (<a href="https://dfw.state.or.us/MRP/market_squid/index.asp">ODFW</a>).</li>
+    <li><b>Oregon’s own rules.</b> ODFW must hold a public hearing before the catch passes 4.5 million pounds, which is 2,250 tons, with no more than 3 million pounds taken north or south of Heceta Head (<a href="https://www.dfw.state.or.us/MRP/regulations/commercial_fishing/docs/MrktSquidPubMtg_2026_Final.pdf">ODFW public meeting, 2026</a>). It is a point for review, not a cap: every year from 2018 to 2022 passed it. The fishery closes from noon Friday to noon Sunday.</li>
+    <li><b>How thin the record is.</b> From 1981 to 2015 Oregon landed 2,300 tons in all. From 2016 to 2020 it landed 12,700. Ten years, two of them with nothing landed, is what the rule stands on.</li>
+  </ul>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>05</b>Where the model missed</span><span class="bar-note">its rule on each past El Niño, against what was landed</span></div>
@@ -506,21 +594,7 @@
   <div class="ofrow"><label>Count a boat only if it landed more than <input type="number" id="bt-min" class="edin" min="0" max="5000" step="10" value="80" style="width:5rem"> tons in the season</label><button id="bt-reset" hidden>Back to the estimates</button></div>
   <div class="table-wrap"><table id="t-boats"></table></div>
   <p class="cap">April–March seasons. The state publishes how many boats landed squid and how much they landed together (CDFW fishery management plan, Table 2-4), not what each boat landed. So the first two columns are worked out, not counted: each season’s catch is spread across its boats as unevenly as the published shares say it is. In 2023–24, 29 boats made 80% of the catch (<a href="https://www.pcouncil.org/documents/2026/03/2025-cps-stock-assessment-and-fishery-evaluation-safe-document-november-2025.pdf/">federal 2025 report</a>); in 2014, 52 of 64 made 95% (<a href="https://calcofi.org/downloads/publications/calcofireports/v56/Vol56-Fisheries.web.1-30.pdf">CalCOFI review</a>). Good to a handful of boats in ordinary seasons, rougher in the 1980s and in the wipe-outs. <b>Tap a pencil to type the real number for a season</b>; it is kept on this device only. Permit boats are those that hold, or later held, a squid vessel permit; none existed before 1998. The table has no rows for 2003–04 through 2019–20.</p>
-  <h2>Dock price by season</h2>
-  <div class="ofrow"><span class="seg" id="pr-tab" role="group" aria-label="Which dollars"><button data-t="paid" aria-pressed="true">As paid</button><button data-t="real" aria-pressed="false">In 2025 dollars</button></span>
-    <button id="pr-edit" aria-expanded="false">✎ Edit prices</button><button id="pr-reset" hidden>Back to the public figures</button></div>
-  <div id="pr-editor" hidden>
-    <p class="cap" style="margin:.5rem 0 0">Type what was paid, in dollars a short ton. Your figures are kept on this device only: they are not sent anywhere and nobody else sees them. An outlined bar is one of yours.</p>
-    <div id="pr-rows"></div>
-    <button id="pr-use"></button>
-  </div>
-  <figure class="fig"><div id="c-price" data-label="Dock price of California market squid by season, 1981 to 2025, in dollars a short ton"></div>
-  <figcaption>Dollars a short ton at the dock in each April–March season, coloured by how big the season was. These are averages: the season’s dock value divided by its tons, so they sit a little under the posted price. Seasons from 2000–01 are from <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Market-Squid-Landing">CDFW’s season table</a>; earlier ones from PacFIN’s monthly landings and values. Consumer prices bring old dollars forward.</figcaption></figure>
   <ul class="prose">
-    <li><b>The last six seasons averaged about $1,210, $1,200, $1,200, $1,080, $1,070 and $950 a ton.</b> The price dial starts at $1,200; the season that closed in March 2026 averaged a fifth less.</li>
-    <li><b>Scarcity used to lift it.</b> In today’s dollars the lost seasons of 1983–84 and 1984–85 paid 1.6 and 2.0 times what 1982–83 had, and 1998–99 paid 1.7 times what 1996–97 had.</li>
-    <li><b>Since 2016 it has not.</b> 2019–20, the smallest season since 1998–99 at 15,200 tons, averaged $1,000 a ton against $980 the season before. 2023–24 fell from 56,400 tons to 29,800 and the price fell with it, from about $1,200 to $1,080.</li>
-    <li><b>What it means for 2027.</b> The middle estimate of 4,600 tons is $4.4 million at the dock at $950 a ton and $5.5 million at $1,200, against $80 million for the 2025–26 season. A doubling like 1984’s would not close that gap.</li>
     <li><b>Fishing time got a little shorter in 2026.</b> The weekend closure now starts at 7 a.m. on Friday, not noon, and in Monterey Bay it runs to midnight on Sunday (<a href="https://marinespecies.wildlife.ca.gov/market-squid/management/">CDFW status report</a>). That is 115 open hours a week where there were 120, and 103 in Monterey. The “good year” on this page was measured under the old hours.</li>
   </ul>
 </div></section>
@@ -597,7 +671,6 @@
     <li><b>They were a different kind.</b> The newest paper on this splits El Niños by where the warm water sits. The eastern kind, warm against South America, is the one that cuts California landings. The central kind, more common this century, does not, and one variant goes with higher landings (<a href="https://doi.org/10.1029/2024JC021951">Lin and others 2025</a>). The peak-winter warmth off Peru and Ecuador shows it: +2.8 °C in 1983 and +3.5 in 1998, against +0.4 in 2010, +1.7 in 2016 and +1.3 in 2024.</li>
     <li><b>Upwelling held in 2024.</b> NOAA’s ecosystem reports found strong coastal upwelling kept the warm water offshore and the North Pacific stayed in its cool pattern through that El Niño, the first time on record the two indices split that far (<a href="https://www.fisheries.noaa.gov/feature-story/california-current-ecosystem-shows-resilience-strong-el-nino">2023–24 report</a>; <a href="https://www.fisheries.noaa.gov/feature-story/el-nino-yields-upwelling-california-current-renewing-productivity-west-coast-ecosystem">2024–25 report</a>; <a href="https://www.fisheries.noaa.gov/west-coast/science-data/2024-summary-ocean-ecosystem-indicators">Northwest indicators</a>).</li>
     <li><b>The squid and the fleet moved north.</b> North of Point Conception went from about 20% of the catch (1990–2013) to about 49% (2014–2018), and to about 71% in El Niño seasons. In a survey of 54 squid fishermen, three in four had changed how they fish in an El Niño: of those, 59% went north, 24% deeper, 17% further offshore and 15% tied up or switched fishery (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252554/">Powell, Levine and Ordonez-Gauger 2022</a>). Oregon has had a fishery since 2016 and squid have spawned as far as Alaska (<a href="https://doi.org/10.7755/MFR.83.1-2.1">Marine Fisheries Review 2021</a>).</li>
-    <li><b>Price.</b> The dock price roughly doubled from 2015 to 2023, so thinner schools are worth chasing (<a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=223947&inline=">CDFW advisory committee review</a>).</li>
   </ul>
   <h2>Why this one may not follow the recent pattern</h2>
   <ul>
@@ -623,19 +696,21 @@
   <ul>
     <li><b>The estimate is a blend of outcomes.</b> 2027 is one of three kinds of year: a wipe-out, a poor year or an ordinary one. 2028 follows from the kind of year and from whether warm water lingers off California. Each outcome is a spread around a share of a good year for today’s fleet, set from the past years in panel 05 and each on a dial: wipe-out 3.4%, poor 40%, ordinary 60%; then rebound 100%, second lost year 3%, slow recovery 63%. Calendar-year catch is capped at the 118,000-ton season limit.</li>
     <li><b>Measured:</b> the catch record, the El Niño record, the counts of how past El Niños ended, the surveys, the boats. <b>Judgment:</b> the dials. If it is not a wipe-out, the model splits the rest five to one between a poor year and an ordinary one.</li>
+    <li><b>Where it lands.</b> California’s total comes first. Each kind of year then takes the north’s share from a year that went that way: 61% after a wipe-out like 1983–84 or none like 1998 (a dial sets the odds between them, even to start), 35% in a poor year (2016) and 3% in an ordinary one (2024). For 2028 it is 87% in a second lost year (1984), 15% in a slow recovery (2017), 8% after an ordinary year (2025) and 12% otherwise (2021–25 taken together). Oregon is its rule on that share. In 1999 the north took a year longer than the south to come back, which the 2028 split does not allow for.</li>
     <li><b>Lingering warm water</b> is counted from the North Pacific pattern (PDO) in the winter after each strong El Niño: warm after 1 of 9 that turned to La Niña by summer, 3 of 6 that turned in fall or winter, and 3 of 5 that did not turn.</li>
     <li><b>A good year for an era</b> is the catch that four in five years stayed under in the nine years around it, leaving out the years after strong El Niños. 2005–25 is treated as one fleet.</li>
-    <li><b>Not on dials:</b> this winter’s warmth off Peru and when La Niña arrives, which set where the model’s dials sit; 2028 after a poor year if the ocean cools (95% of a good year) and after an ordinary year (85%). The dock value is tons times one price for both years, nothing more.</li>
+    <li><b>Not on dials:</b> this winter’s warmth off Peru and when La Niña arrives, which set where the model’s dials sit; 2028 after a poor year if the ocean cools (95% of a good year) and after an ordinary year (85%). North, south and Oregon take each kind of year’s split from one past year; only the wipe-out’s split is on a dial.</li>
     <li><b>Older landings.</b> State records start in 1916: about 140 tons that year, about 2,100 a year from 1923 to 1932 when most was dried for China, a 5,500-ton peak in 1930, and 19,000 in 1946. Catch before the 1950s followed the export market and is not used.</li>
     <li><b>2026 is a count in progress.</b> CDFW’s in-season figure is 10,170 tons from 1 April to 25 November. January to March is worked out here as the 2025–26 season total less April to December 2025, about 3,900 tons, which makes about 14,000 for the year so far.</li>
     <li><b>2025 for the other fisheries</b> is CDFW’s final monthly table; 1981–2024 is PacFIN. The two agree for 2024 except rock crab (531 tons at CDFW, 474 in PacFIN).</li>
     <li><b>The moon.</b> Squid fishing runs on the moon night to night, so the yearly record was tested against it three ways, 1955–2025. Where the moon stands on 1 October, which is how the lunar calendar falls against the solar year: it explains 3% of the swings in the catch, no more than shuffled years do. Seasons with five new moons between October and January against seasons with four: 85% of a good year against 69% in the middle case, but only ten seasons had five and chance gives a gap that size three times in ten. The 18.6-year swing in the moon’s tilt, which changes the tides: 8% of the swings, right at the one-in-twenty line, and it disappears when the three lost years are left out. Strong El Niños keep to neither lunar round. A <a href="https://swfsc-publications.fisheries.noaa.gov/publications/CR/2006/06Zei.pdf">2006 study of the 1981–2003 landings</a> found rhythms at one year and about four and a half years, the spacing of El Niños, and none at two weeks or a month. So the moon is left out of the estimate. Catch by night would be the place to look, and the state does not publish it.</li>
     <li><b>Not in hand:</b> Oregon’s 2026 landings, boats by season for 2003–19, any survey from this El Niño, and the years of the urchin rule changes.</li>
-    <li><b>Changed since the first version:</b> outcomes are measured against a good year for the fleet of the day, not against the two years before each El Niño. That leaves the wipe-out numbers where they were and raises the poor years and the recoveries.</li>
+    <li><b>Changed since the first version:</b> outcomes are measured against a good year for the fleet of the day, not against the two years before each El Niño. That leaves the wipe-out numbers where they were and raises the poor years and the recoveries. Oregon is worked out, not set. Dock prices are off the page.</li>
   </ul>
   <h2>Sources</h2>
   <ul class="refs">
     <li>Landings: <a href="https://marinespecies.wildlife.ca.gov/market-squid/the-fishery/">CDFW market squid status report</a> (2026) and <a href="https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=229573">fishery management plan</a> (seasons, and boats in Table 2-4); PacFIN and SWFSC series through <a href="https://github.com/cfree14/wcfish">wcfish</a>; <a href="https://dfw.state.or.us/fish/commercial/statistics.asp">ODFW landing statistics</a>; 2025 by month and by port, and this season’s count, from the <a href="https://wildlife.ca.gov/Conservation/Marine/Data-Management-Research/MFDE">CDFW Marine Fisheries Data Explorer</a> and <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Catch#commercial-catch">in-season tracker</a> (read 29 November 2026); early years from <a href="https://escholarship.org/uc/item/5wp5p99w">Fish Bulletin 74</a> and <a href="https://escholarship.org/uc/item/4q30b714">Fish Bulletin 131</a>.</li>
+    <li>Oregon’s fishery and its rules: <a href="https://dfw.state.or.us/MRP/market_squid/index.asp">ODFW market squid page</a>; the <a href="https://www.dfw.state.or.us/news/2023/03_Mar/031723b.asp">light-boat rule of 17 March 2023</a>; <a href="https://www.dfw.state.or.us/MRP/regulations/commercial_fishing/docs/MrktSquidPubMtg_2026_Final.pdf">ODFW’s 2026 public meeting</a> (hearing level, Heceta Head split). North and south by season: CDFW fishery management plan to 2023–24. Months of 1982–84, 1997–99 and 2015–17: PacFIN through wcfish.</li>
     <li>El Niño record: <a href="https://climexp.knmi.nl/data/iersst_nino3.4a.dat">ERSSTv5 Niño 3.4</a> and <a href="https://climexp.knmi.nl/data/iersst_nino12a.dat">Niño 1+2</a> (KNMI Climate Explorer); <a href="https://psl.noaa.gov/data/timeseries/month/data/nino34.long.anom.data">HadISST Niño 3.4</a> (NOAA PSL); <a href="https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt">NOAA ONI</a>; <a href="https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat">PDO</a> (NOAA NCEI); <a href="https://paleo.ltrr.arizona.edu/contributions_by_author/gergis2009/gergis2009enso.txt">Gergis and Fowler 2009</a>.</li>
     <li>Outlooks: NOAA Climate Prediction Center, November 2026 (33% La Niña for June–August 2027; 0.5 to 1.0 °C below normal by fall and winter); Columbia IRI, November 2026 (10%); <a href="https://www.severe-weather.eu/long-range-2/super-el-nino-collapse-la-nina-forecast-2027-seasonal-weather-winter-united-states-canada-europe-fa/">Severe Weather Europe</a> (about 90% by winter 2027–28).</li>
     <li>Rules: <a href="https://www.law.cornell.edu/regulations/california/14-CCR-149">squid season limit</a> and its <a href="https://www.independent.com/2010/12/13/commercial-market-squid-fishery-close-december-17/">first early closure</a>; <a href="https://www.pcouncil.org/current-season-management/">Pacific Council</a> on sardine, mackerel and anchovy, with the sardine quotas from <a href="https://calcofi.org/downloads/publications/calcofireports/v33/Vol_33_Wolf.pdf">Wolf 1992</a>; <a href="https://wildlife.ca.gov/Conservation/Marine/Lobster-FMP">lobster plan</a>; state reports on <a href="https://opc.ca.gov/webmaster/_media_library/2019/08/Draft_Marine-Species-Report_Rock-Crab.pdf">rock crab</a> and <a href="https://opc.ca.gov/webmaster/_media_library/2019/08/Draft_Marine-Species-Report_WartySeaCucumber.pdf">sea cucumber</a>; <a href="https://content.govdelivery.com/accounts/CNRA/bulletins/3e7f2b9">urchin, 2025</a>.</li>

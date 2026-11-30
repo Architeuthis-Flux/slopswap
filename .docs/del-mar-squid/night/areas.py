@@ -39,7 +39,36 @@ for k,s in scen.items(): s["share"]=shares(s["years"]); s["north"]=round(sum(s["
 pd.set_option("display.width",220); print(A.loc[[1983,1984,1985,1992,1998,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]].to_string())
 print("north (incl. Oregon) tons, best years:",A[NORTH].sum(axis=1).sort_values(ascending=False).head(6).to_dict()); print("Oregon best:",A.OR.sort_values(ascending=False).head(6).to_dict(), "north of Monterey in California (SF+BB+FB+EU) best:",A[["SF","BB","FB","EU"]].sum(axis=1).sort_values(ascending=False).head(6).to_dict())
 nt=A[NORTH].sum(axis=1); print("north incl. Oregon in guide years:",{y:int(nt[y]) for y in (1983,1984,1998,2010,2016,2024,2014)},"| Oregon >= 2000 t:",A.OR[A.OR>=2000].to_dict(),"| 1984 largest California area:",A.loc[1984].drop("OR").idxmax(),int(A.loc[1984].drop("OR").max()))
+# ---- for the estimates by region: of each California ton, how much sat north of Point Conception in the guide years, and Oregon's tons per California ton
+CAN=["EU","FB","BB","SF","MON","MB"]; CAS=["SB","LA","SD"]
+def reg(years):
+    t=A.loc[years].sum(); ca=float(t[CAN+CAS].sum()); return dict(north=round(float(t[CAN].sum())/ca,4),south=round(float(t[CAS].sum())/ca,4),orper=round(float(t["OR"])/ca,4),years=years)
+sub={"w98":reg([1998]),"w83":reg([1983,1984]),"p16":reg([2016]),"o24":reg([2024]),"l84":reg([1984]),"r99":reg([1999]),"s17":reg([2017]),"ord":reg([2021,2022,2023,2024,2025])}
+sub["a25"]=reg([2025])
+recent=[int(A.OR[y]) for y in range(2021,2026)]; sub["or_recent"]=dict(years=[2021,2025],tons=recent,median=int(sorted(recent)[2]))
+# ---- Oregon's rule: since its directed fishery began (2016), Oregon's tons against the share of California's catch landed north of Point Conception
+import numpy as np
+FY=list(range(2016,2026)); can=np.array([float(A.loc[y,CAN].sum()) for y in FY]); cat=np.array([float(A.loc[y,CAN+CAS].sum()) for y in FY]); orr=np.array([float(A.OR[y]) for y in FY]); sh=can/cat
+b,a=np.polyfit(sh,orr,1); res=orr-(a+b*sh); r=float(np.corrcoef(sh,orr)[0,1])
+def loo(f):
+    e=[]
+    for i in range(len(FY)):
+        m=np.ones(len(FY),bool); m[i]=False; e.append(abs(f(m,i)-orr[i]))
+    return round(float(np.mean(e)))
+def f_line(m,i):
+    bb,aa=np.polyfit(sh[m],orr[m],1); return max(0,aa+bb*sh[i])
+from scipy import stats as _st
+sub["orfit"]=dict(sd=round(float(np.sqrt((res**2).sum()/(len(FY)-2)))),a=round(float(a),1),b=round(float(b),1),r=round(r,3),r2=round(r*r,3),n=len(FY),years=[FY[0],FY[-1]],floor=int(cat.min()),floor_year=int(FY[int(cat.argmin())]),
+    res=[round(float(x)) for x in res],pts=[dict(y=y,sh=round(float(s_),4),orr=int(o),ca=int(c)) for y,s_,o,c in zip(FY,sh,orr,cat)],
+    loo=dict(line=loo(f_line),ratio=loo(lambda m,i: orr[m].sum()/can[m].sum()*can[i]),mean=loo(lambda m,i: orr[m].mean())),
+    r_north=round(float(np.corrcoef(can,orr)[0,1]),2),r_south=round(float(np.corrcoef(cat-can,orr)[0,1]),2),r_total=round(float(np.corrcoef(cat,orr)[0,1]),2),
+    rs=round(float(_st.spearmanr(sh,orr)[0]),2),p=round(float(_st.pearsonr(sh,orr)[1]),4),
+    early=[dict(y=y,sh=round(float(A.loc[y,CAN].sum()/A.loc[y,CAN+CAS].sum()),4),orr=int(A.OR[y]),ca=int(A.loc[y,CAN+CAS].sum())) for y in (1983,1984,1985,1998)])
+print("orfit:",{k:v for k,v in sub["orfit"].items() if k not in ("pts",)})
+print("regions:",{k:{q:v[q] for q in ("north","south","orper")} for k,v in sub.items() if "north" in v})
+# north and south by season (April-March): CDFW's split to 2023-24, then this page's two estimates
+ns=[dict(y=r["y"],n=r["n"],s=r["s"]) for r in D["north_south"]]+[dict(y=2024,n=round(63232*.03),s=round(63232*.97),est=True),dict(y=2025,n=round(84513*.09),s=round(84513*.91),est=True)]
 N=json.load(open(f"{W}/long/night.json"))
-N["areas"]=dict(keys=KEYS,names=NAME,north=NORTH,rows=rows,scen=scen,estimated=est,
+N["areas"]=dict(sub=sub,seasons=ns,keys=KEYS,names=NAME,north=NORTH,rows=rows,scen=scen,estimated=est,
   pos={"OR":[44.63,-124.06],"EU":[40.80,-124.17],"FB":[39.44,-123.81],"BB":[38.33,-123.05],"SF":[37.62,-122.50],"MON":[36.80,-121.80],"MB":[35.37,-120.86],"SB":[34.27,-119.28],"LA":[33.72,-118.27],"SD":[32.71,-117.20]})
 json.dump(N,open(f"{W}/long/night.json","w"))
