@@ -300,27 +300,38 @@ function tables(){
 
 /* ---------- 05: the rule on past years */
 function drawHind(){
-  var H=330,st=stage('c-hind',H),w=st.w,svg=st.svg,L=44,Rm=10,T0=12,B=42,x0=1956,x1=2027;
-  var Xt=lin(x0,x1,L,w-Rm),Yl=logs(1,200,H-B,T0),yr1=Xt(1)-Xt(0);
-  [1,3,10,30,100].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yl(v),y2:Yl(v),class:'grid-l'},svg);S('text',{x:L-6,y:Yl(v)+4,'text-anchor':'end'},svg,v+'%');});
-  S('line',{x1:L,x2:w-Rm,y1:Yl(100),y2:Yl(100),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
-  S('line',{x1:L,x2:w-Rm,y1:H-B,y2:H-B,class:'ax'},svg);
-  for(var y=1960;y<=2020;y+=10){S('line',{x1:Xt(y),x2:Xt(y),y1:T0,y2:H-B,class:'grid-l'},svg);S('text',{x:Xt(y),y:H-B+34,'text-anchor':'middle'},svg,y);}
-  HEV.forEach(function(e){
-    var h=M.hindcast(e),o=fade(e.y1,1958,2024,.5);
-    S('path',{d:'M'+Xt(e.y1+.5).toFixed(1)+','+Yl(e.s1).toFixed(1)+'L'+Xt(e.y1+1.5).toFixed(1)+','+Yl(e.s2).toFixed(1),stroke:css('dim'),'stroke-width':1.2,fill:'none',opacity:.6*o,'pointer-events':'none'},svg);
-    [{yr:e.y1,act:e.s1,mod:h.y1,two:0},{yr:e.y1+1,act:e.s2,mod:h.y2,two:1}].forEach(function(p){
-      var cx=Xt(p.yr+.5),ya=Yl(p.act),ym=Yl(p.mod),miss=Math.max(p.act,p.mod)/Math.min(p.act,p.mod);
-      var g=mk(svg,T(p.yr+(p.two?', the second year':', the year after the peak'),'after the '+evName(e.y1)+' El Niño<br>landed '+pct(p.act)+' of a good year then<br>the rule said '+pct(p.mod)+(p.two?(h.lingered?' (warm water lingered)':' (ocean cooled)'):' (collapse chance '+pc(h.types.collapse)+')')+(miss>2?'<br>off by '+miss.toFixed(1)+'×':'')),o);
-      S('line',{x1:cx,x2:cx,y1:ya,y2:ym,stroke:css('dim'),'stroke-width':miss>2?3:1.5},g);
-      S('circle',{class:'dot',cx:cx,cy:ym,r:4.5,fill:css('panel'),stroke:css('dim'),'stroke-width':2},g);
-      if(p.two)S('rect',{class:'dot',x:(cx-4.5).toFixed(1),y:(ya-4.5).toFixed(1),width:9,height:9,rx:1.5,fill:scol(p.act),stroke:css('panel'),'stroke-width':2,transform:'rotate(45 '+cx.toFixed(1)+' '+ya.toFixed(1)+')'},g);
-      else S('circle',{class:'dot',cx:cx,cy:ya,r:5.5,fill:scol(p.act),stroke:css('panel'),'stroke-width':2},g);
-      S('rect',{x:(cx-Math.max(5,yr1/2)).toFixed(1),y:Math.min(ya,ym)-9,width:Math.max(10,yr1).toFixed(1),height:Math.abs(ya-ym)+18,fill:'transparent'},g);
-    });
-    S('text',{x:Xt(e.y1+1),y:H-B+21,'text-anchor':'middle',class:'lab',opacity:o},svg,"'"+String(e.y1).slice(2));
+  var H=330,st=stage('c-hind',H),w=st.w,svg=st.svg,L=40,Rm=10,T0=14,B=42,rows=X.share,y0=rows[0].y,y1=rows[rows.length-1].y;
+  var bw=(w-L-Rm)/(y1-y0+1),Xc=function(y){return L+(y-y0+.5)*bw;},Y=lin(0,150,H-B,T0),tight=bw<8,ev={};
+  HEV.forEach(function(e){var h=M.hindcast(e);ev[e.y1]={e:e,h:h,act:e.s1,mod:h.y1,two:0};ev[e.y1+1]={e:e,h:h,act:e.s2,mod:h.y2,two:1};});
+  [0,50,100,150].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},svg,v+'%');});
+  S('line',{x1:L,x2:w-Rm,y1:Y(100),y2:Y(100),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
+  /* the two years the rule speaks for, after each strong El Nino, as a pale band */
+  HEV.forEach(function(e){S('rect',{x:(Xc(e.y1)-bw/2).toFixed(1),y:T0,width:(2*bw).toFixed(1),height:H-B-T0,fill:css('ink'),opacity:.06},svg);
+    S('text',{x:Xc(e.y1)+bw/2,y:H-B+21,'text-anchor':'middle',class:'lab'},svg,"'"+String(e.y1).slice(2));});
+  for(var y=1960;y<=2020;y+=10)S('text',{x:Xc(y),y:H-B+35,'text-anchor':'middle'},svg,y);
+  /* the catch record, every year, coloured by how good the year was */
+  var gr=S('linearGradient',{id:'g-hind',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:Y(100),y2:Y(0)},S('defs',{},svg));
+  [[0,'c-good'],[.5,'c-mid'],[1,'c-bad']].forEach(function(a){S('stop',{offset:a[0],style:'stop-color:var(--'+a[1]+')'},gr);});
+  var dl='',da='M'+Xc(y0).toFixed(1)+','+Y(0);
+  rows.forEach(function(r,i){var p=Xc(r.y).toFixed(1)+','+Y(Math.min(150,r.s)).toFixed(1);dl+=(i?'L':'M')+p;da+='L'+p;});
+  S('path',{d:da+'L'+Xc(y1).toFixed(1)+','+Y(0)+'Z',fill:css('dim'),opacity:.1,'pointer-events':'none'},svg);
+  S('path',{d:dl,fill:'none',stroke:'url(#g-hind)','stroke-width':2,'stroke-linejoin':'round','pointer-events':'none'},svg);
+  rows.forEach(function(r){
+    var cx=Xc(r.y),ya=Y(Math.min(150,r.s)),v=ev[r.y],words='landed '+pct(r.s)+' of a good year then<br>'+tons(r.t)+' tons';
+    if(v){var d=v.act-v.mod,ad=Math.abs(d);
+      words='the '+(v.two?'second year':'year')+' after the '+evName(v.e.y1)+' El Niño<br>The rule called <b>'+pct(v.mod)+'</b> of a good year.<br>The fleet landed <b>'+pct(v.act)+'</b> ('+tons(r.t)+' tons).<br>'+
+        (ad<10?'Close: within '+Math.max(1,Math.round(ad))+' points.':d>0?'The fleet beat the rule by '+Math.round(ad)+' points.':'The rule was too high by '+Math.round(ad)+' points.');}
+    var g=mk(svg,T(r.y,words),1);
+    S('line',{class:'vis',x1:cx,x2:cx,y1:T0,y2:H-B,stroke:'transparent','stroke-width':1},g);
+    if(v){var ym=Y(Math.min(150,v.mod)),big=Math.abs(v.act-v.mod)>=25;
+      S('line',{x1:cx,x2:cx,y1:ya,y2:ym,stroke:css('ink'),'stroke-width':big?3:1.6,opacity:.85},g);
+      S('circle',{class:'dot',cx:cx,cy:ym,r:tight?3.6:4.6,fill:css('panel'),stroke:css('ink'),'stroke-width':2},g);
+      S('circle',{class:'dot',cx:cx,cy:ya,r:tight?3.4:4.6,fill:scol(v.act),stroke:css('panel'),'stroke-width':1.5},g);
+      if(big&&!(tight&&Math.abs(v.act-v.mod)<35))S('text',{x:cx+(v.two?6:-6),y:(ya+ym)/2+4,'text-anchor':v.two?'start':'end',class:'lab','paint-order':'stroke',stroke:css('panel'),'stroke-width':3,'stroke-linejoin':'round'},g,sgn(v.act-v.mod,0));
+    }
+    S('rect',{x:(cx-bw/2).toFixed(1),y:T0,width:bw.toFixed(1),height:H-B-T0,fill:'transparent'},g);
   });
-  ninoAxis(svg,Xt,H-B,x0,x1);
+  ninoAxis(svg,function(yf){return L+(yf-y0)*bw;},H-B,y0,y1+1);
 }
 function eventsTable(){
   var h='<thead><tr><th>El Niño</th><th class="r">Peak warmth off Peru</th><th>La Niña</th><th class="r">Year after, share of a good year then</th><th class="r">In today’s tons</th><th class="r">Second year</th><th class="r">In today’s tons</th><th>N. Pacific next winter</th></tr></thead><tbody>';

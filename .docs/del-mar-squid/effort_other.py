@@ -114,4 +114,6 @@ out = dict(ev2=ev2, boats=boats, fits=[{k:v for k,v in f.items() if k!="off"} fo
            other=[dict(y=int(y), **{k:int(round(O[k][y])) for k in G}) for y in O.index], corr=rows,
            lobster=dict(before=round(float(100*an.reindex([y-1 for y in big]).mean()),1), same=round(float(100*an.reindex(big).mean()),1),
                         rest=round(float(100*an.drop(big, errors="ignore").mean()),1), poor=round(float(100*an.reindex(lowq).mean()),1), big=sorted(int(y) for y in big)))
+# every year from 1955 as a share of a good year for the fleet of that day: the line panel 05 is drawn on
+out["share"] = [dict(y=int(y), s=round(float(100*ca[y]/cap[y]), 1), t=int(round(ca[y]))) for y in range(1955, 2026)]
 json.dump(out, open(f"{W}/long/extra.json","w"), separators=(",",":"))

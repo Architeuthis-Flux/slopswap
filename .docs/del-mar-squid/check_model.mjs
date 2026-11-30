@@ -111,6 +111,11 @@ ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 59.8 && ev[2024
 const ore = Object.fromEntries(D.oregon.map(o => [o.y, o.t])); ok(ore[2016] === 1389 && ore[2020] === 5149 && ore[2017] === 0 && ore[2023] === 0 && Math.max(...D.oregon.map(o => o.t)) === 5149, 'Oregon range');
 const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 100, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 60 });
 near(worst.y27.p50, 3168, 0.01, 'worst 2027'); near(worst.y28.p50, 2673, 0.01, 'worst 2028'); near(best.y27.p50, 69000, 0.01, 'best 2027'); near(best.y28.p50, 97750, 0.01, 'best 2028');
+// panel 05's line: every year as a share of a good year then; it must agree with the event shares and with the labels drawn
+const shr = Object.fromEntries(X.share.map(r => [r.y, r.s]));
+ok(X.share.length === 71 && X.share[0].y === 1955 && Object.values(ev).every(e => shr[e.y1] === e.s1 && shr[e.y1 + 1] === e.s2) && Math.max(...X.share.map(r => r.s)) <= 150, 'share by year');
+const missOf = (y, two) => { const h = M.hindcast(ev[y]); return Math.round(two ? ev[y].s2 - h.y2 : ev[y].s1 - h.y1); };
+ok(missOf(2010, 0) === 80 && missOf(1992, 0) === -32 && missOf(1988, 0) === 47 && missOf(2024, 0) === 17 && Math.abs(missOf(1998, 0)) < 2 && Math.abs(missOf(1998, 1)) < 4 && Math.abs(missOf(1983, 0)) < 6, 'misses in points ' + [missOf(2010, 0), missOf(1992, 0), missOf(1988, 0), missOf(2024, 0)]);
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
