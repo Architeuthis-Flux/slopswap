@@ -56,6 +56,9 @@ d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next
               "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "price": nt["price"], "n12_jas": nt["n12_jas"],
               # night/coast.py: sea-surface temperature on the grounds (NOAA OISST v2.1), departures from the 1991-2020 normal
               "coast": nt["coast"], "coast_paths": nt["coast_paths"], "coast_mon": nt["coast_mon"], "coast_link": nt["coast_link"], "coast_through": nt["coast_through"]}
+# Pacific maps (night/sstmaps.py): box readings by month for each strong El Nino; the maps themselves are in sst.js, copied beside the page
+d["sst"] = {"months": nt["sst"]["months"], "through": nt["sst"]["through"], "events": [{k: e[k] for k in ("y1", "label", "east", "share", "months", "base", "box")} for e in nt["sst"]["events"]]}
+import shutil; shutil.copy(f"{W}/squid2/sst.js", f"{W}/squid2/out/sst.js")
 # NOAA Climate Prediction Center, official ENSO probabilities issued November 2026: percent La Nina, neutral, El Nino
 d["cpc"] = {"issued": "November 2026", "mjj": [13, 75, 12], "jja": [33, 61, 6]}
 # drop what the page does not draw

@@ -161,6 +161,19 @@
   .pctx{font-size:.88rem;line-height:1.5;margin:.5rem 0 0}
   .pcard h3 small{font-weight:400;color:var(--dim);text-transform:none;letter-spacing:0}
   .pdf{font:600 .62rem/1 var(--mono);letter-spacing:.06em;border:1px solid currentColor;border-radius:3px;padding:.08rem .25rem;vertical-align:.12em;opacity:.8}
+  .smgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.6rem 0 .4rem}
+  .smgrid figure:last-child{grid-column:1/-1}
+  @media (max-width:700px){.smgrid{grid-template-columns:minmax(0,1fr)}}
+  #seamaps .ofrow label{display:flex;align-items:center;gap:.45rem;min-width:0;max-width:100%}#seamaps .ofrow select{min-width:0;flex:1 1 auto}
+  .smgrid figure{margin:0}.smgrid h3{font-size:.8rem;margin:0 0 .3rem;min-height:2.1em}
+  .smgrid canvas,.smt canvas{display:block;width:100%;border-radius:3px;touch-action:pan-y}
+  .smkey{display:flex;align-items:center;gap:.5rem;font:500 .74rem/1 var(--mono);color:var(--dim);margin:.3rem 0 .2rem}
+  .smkey i{flex:1;max-width:22rem;height:.7rem;border-radius:2px;background:linear-gradient(90deg,#d0e6ff,#7db4f3 12.5%,#3f86da 25%,#2f62a2 37.5%,#2a313c 50%,#a34a2c 62.5%,#df602c 75%,#f68f4a 87.5%,#ffd68e)}
+  .smthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.6rem;margin:.5rem 0 1rem}
+  .smt{margin:0;padding:.3rem;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+  .smt.east{border-color:var(--nino-e)}.smt.on{outline:2px solid var(--accent);outline-offset:1px}
+  .smt figcaption{display:flex;flex-direction:column;gap:.1rem;font-size:.74rem;margin-top:.25rem}
+  #seamaps select{font:inherit;font-size:.9rem;background:var(--bg,#14181f);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.25rem .4rem;max-width:100%}
   .watch{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.75rem;max-width:62rem}
   .watch>li{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:.65rem .85rem .7rem}
   .watch .when{display:block;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
@@ -391,6 +404,34 @@
       <li><b>What it does to the estimate:</b> it leans toward a 2028 rebound. “With the signs so far” moves the warm-water dial from 40% to 30%. With its other change, that lifts the 2028 middle from about 84,600 tons to about 91,000.</li>
     </ul>
   </div>
+</div></section>
+
+<section class="panel" id="seamaps"><div class="bar"><span class="plate" style="padding-left:.85rem">Pacific maps</span><span class="bar-note">the water, month by month, in each strong El Niño and in this one</span></div>
+<div class="body">
+  <p class="prose" style="margin:0">Sea-surface temperature across the Pacific as a departure from normal, for every strong El Niño since 1957 and for 2026 through October. Pick two to set side by side; the third map is the first minus the second. Red is warmer than normal, blue cooler.</p>
+  <div class="ofrow" style="margin-top:.6rem"><label>Show <select id="sm-a" aria-label="First map"></select></label><label>against <select id="sm-b" aria-label="Second map"></select></label></div>
+  <div class="ofrow"><label class="rng">Month <input type="range" id="sm-m" min="0" max="11" step="1" value="4"><output id="sm-mo">October</output></label><label><input type="checkbox" id="sm-all"> average the whole run, June to May</label></div>
+  <div class="smgrid">
+    <figure><h3 id="sm-ta">2026, this one</h3><canvas id="sm-ca" role="img" aria-label="Map of Pacific sea-surface temperature departures for the first choice"></canvas></figure>
+    <figure><h3 id="sm-tb">1997–98</h3><canvas id="sm-cb" role="img" aria-label="Map of Pacific sea-surface temperature departures for the second choice"></canvas></figure>
+    <figure><h3 id="sm-td">The difference</h3><canvas id="sm-cd" role="img" aria-label="Map of the difference between the two"></canvas></figure>
+  </div>
+  <div class="smkey"><span>−4 °C</span><i></i><span>+4 °C</span><span style="margin-left:.6rem">boxes: where the readings below are taken</span></div>
+  <p class="cap" id="sm-read" style="min-height:1.3em">Touch a map for the reading at that spot.</p>
+  <p class="cap" id="sm-status"></p>
+  <h2>Every strong El Niño, the same month</h2>
+  <div class="smthumbs" id="sm-th"></div>
+  <p class="cap">An orange frame is an El Niño hot against South America, like this one. Under each is what the fleet landed the year after, as a share of a good year. Tap one to compare it.</p>
+  <h2>The readings, in °C above normal</h2>
+  <div class="table-wrap"><table id="t-sm"></table></div>
+  <ul class="prose">
+    <li><b>Two kinds.</b> In 1982–83 and 1997–98 the warm water piled against South America: +2.9 and +4.0 °C off Peru from November to January. In the other eight strong El Niños it averaged +1.1 there, with the heat out in mid-Pacific. Those two were the wipe-outs.</li>
+    <li><b>This one is the eastern kind, and bigger.</b> In October it stood at +3.1 in mid-Pacific and +4.7 off Peru, each the highest October of the eleven. 1997 had +2.5 and +3.6.</li>
+    <li><b>Off California the picture is less tidy.</b> From November to January the two eastern ones ran +0.7 and +1.5, the other eight +0.2 on average, but 2015–16 and 2023–24 were both +0.9. On this grid October 2026 is +1.9, second to October 2015 (+2.4).</li>
+    <li><b>What the grid cannot see.</b> Each square is about 140 miles across, so the narrow strip of very warm water against the coast is averaged away. The finer satellite record in the watch list puts the squid grounds 4 to 5 °C above normal.</li>
+    <li><b>The difference map shows where 2026 departs from 1997.</b> Warmer off Peru and along the equator, and much warmer across the North Pacific, where 1997 was cool.</li>
+  </ul>
+  <p class="cap">NOAA’s ERSSTv5 monthly record on a 2° grid, from the <a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/nceiErsstv5.html">CoastWatch server</a>. Each month is measured against the same month in the 30 years around the event (1991–2020 for the recent ones), so the long warming of the ocean does not colour the comparison. Coastlines from Natural Earth.</p>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>05</b>Where the model missed</span><span class="bar-note">its rule on each past El Niño, against what was landed</span></div>

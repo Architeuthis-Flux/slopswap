@@ -199,6 +199,16 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   // the spread against the published shares: the top 29 of 72 boats (2023-24, 80% published), the top 52 of 64 (2014, 95% published)
   const top = (p) => { let lo = -5, hi = 5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (1 - Phi(m) > p) lo = m; else hi = m; } return 1 - Phi((lo + hi) / 2 - S); };
   near(top(29 / 72), 0.8, 0.08, 'top 29 of 72 boats'); near(top(52 / 64), 0.95, 0.03, 'top 52 of 64 boats'); }
+// rev 12: Pacific maps, the box readings
+{ const SE = Object.fromEntries(D.sst.events.map(e => [e.y1, e])), ndj = (e, k) => (e.box[5][k] + e.box[6][k] + e.box[7][k]) / 3, r1 = v => Math.round(v * 10) / 10;
+  const others = D.sst.events.filter(e => !e.east), east = D.sst.events.filter(e => e.east && e.y1 !== 2027), mean = a => a.reduce((p, c) => p + c, 0) / a.length;
+  ok(D.sst.events.length === 11 && east.map(e => e.y1).join() === '1983,1998' && others.length === 8 && SE[2027].months === 5 && D.sst.through === '2026-10', 'eleven events, two eastern, 2026 through October');
+  ok(r1(ndj(SE[1983], 'n12')) === 2.9 && r1(ndj(SE[1998], 'n12')) === 4 && r1(mean(others.map(e => ndj(e, 'n12')))) === 1.1, 'off Peru, November to January');
+  ok(r1(ndj(SE[1983], 'cal')) === 0.7 && r1(ndj(SE[1998], 'cal')) === 1.5 && r1(mean(others.map(e => ndj(e, 'cal')))) === 0.2 && r1(ndj(SE[2016], 'cal')) === 0.9 && r1(ndj(SE[2024], 'cal')) === 0.9, 'off California, November to January');
+  const oct = k => D.sst.events.map(e => [e.box[4][k], e.y1]).sort((p, q) => q[0] - p[0]);
+  ok(oct('n34')[0][1] === 2027 && oct('n12')[0][1] === 2027 && r1(SE[2027].box[4].n34) === 3.1 && r1(SE[2027].box[4].n12) === 4.7 && r1(SE[1998].box[4].n34) === 2.5 && r1(SE[1998].box[4].n12) === 3.6, 'October 2026 is the highest of the eleven');
+  ok(oct('cal')[0][1] === 2016 && oct('cal')[1][1] === 2027 && r1(SE[2027].box[4].cal) === 1.9 && r1(SE[2016].box[4].cal) === 2.4, 'off California in October');
+  ok(SE[2027].box[4].npac > 2 && SE[1998].box[4].npac < -1, 'the North Pacific: warm now, cool in 1997'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

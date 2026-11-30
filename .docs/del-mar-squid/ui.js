@@ -779,6 +779,82 @@ function drawLinks(){
   });
 }
 
+/* ---------- Pacific maps: sea-surface temperature by month for each strong El Nino and for 2026 (sst.js, fetched when the panel comes near) */
+var SM={a:'2027',b:'1998',m:4,all:false,data:null,loading:false},SMM=['June','July','August','September','October','November','December','January','February','March','April','May'];
+function smName(k){return k==='east'?'The eastern kind: 1982–83 and 1997–98, averaged':k==='other'?'The other eight strong El Niños, averaged':k==='2027'?'2026, this one':SM.data?SM.data.ev[k].label:k;}
+function smLoad(){if(SM.data||SM.loading)return;SM.loading=true;$('#sm-status').textContent='Loading the maps…';
+  var s=document.createElement('script');s.src='sst.js';
+  s.onload=function(){var G=window.SQUID_SST;if(!G){smFail();return;}var bin=atob(G.b64),n=G.ny*G.nx,off=0,arr=new Int8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    G.ev={};G.events.forEach(function(e){e.maps=[];for(var k=0;k<e.months;k++){e.maps.push(arr.subarray(off,off+n));off+=n;}G.ev[e.y1]=e;});
+    SM.data=G;SM.loading=false;$('#sm-status').textContent='';drawMaps();};
+  s.onerror=smFail;document.head.appendChild(s);}
+function smFail(){SM.loading=false;$('#sm-status').textContent='The maps did not load. Check the connection and reload the page.';}
+function smOne(e,m){var q=e.maps[m];if(!q)return null;var f=new Float32Array(q.length);for(var i=0;i<q.length;i++)f[i]=q[i]===-128?NaN:q[i]*SM.data.scale;return f;}
+function smMean(fs){fs=fs.filter(Boolean);if(!fs.length)return null;if(fs.length===1)return fs[0];var n=fs[0].length,f=new Float32Array(n);
+  for(var i=0;i<n;i++){var s=0,c=0;for(var j=0;j<fs.length;j++){var v=fs[j][i];if(v===v){s+=v;c++;}}f[i]=c?s/c:NaN;}return f;}
+function smGroup(k){var G=SM.data;return k==='east'?G.events.filter(function(e){return e.east&&e.y1!==2027;}):k==='other'?G.events.filter(function(e){return !e.east;}):[G.ev[k]];}
+function smMonths(k){return Math.min.apply(null,smGroup(k).map(function(e){return e.months;}));}
+function smField(k,ms){return smMean(smGroup(k).map(function(e){return smMean(ms.map(function(m){return smOne(e,m);}));}));}
+var SMW=[[42,49,60],[96,58,46],[163,74,44],[223,96,44],[246,143,74],[255,214,142]],SMC=[[42,49,60],[44,70,104],[47,98,162],[63,134,218],[125,180,243],[208,230,255]];
+function smCol(v){var a=Math.min(4.999,Math.abs(v)),i=Math.floor(a),t=a-i,p=v>=0?SMW:SMC,c0=p[i],c1=p[i+1];return [c0[0]+(c1[0]-c0[0])*t,c0[1]+(c1[1]-c0[1])*t,c0[2]+(c1[2]-c0[2])*t];}
+function smPaint(cv,f,full){
+  var G=SM.data,w=Math.max(120,Math.round(cv.parentNode.clientWidth)),h=Math.round(w*(G.lat1-G.lat0)/(G.lon1-G.lon0)),dpr=Math.min(2,window.devicePixelRatio||1),ctx=cv.getContext('2d');
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cv._f=f;
+  ctx.fillStyle='#232a35';ctx.fillRect(0,0,w,h);
+  var Xp=function(lo){return (lo-G.lon0)/(G.lon1-G.lon0)*w;},Yp=function(la){return (G.lat1-la)/(G.lat1-G.lat0)*h;};
+  if(f){var off=document.createElement('canvas');off.width=G.nx;off.height=G.ny;var o2=off.getContext('2d'),im=o2.createImageData(G.nx,G.ny),dt=im.data;
+    for(var i=0;i<f.length;i++){var v=f[i],c=v===v?smCol(v):SMW[0];dt[4*i]=c[0];dt[4*i+1]=c[1];dt[4*i+2]=c[2];dt[4*i+3]=255;}
+    o2.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}ctx.drawImage(off,0,0,w,h);}
+  ctx.fillStyle='#151a22';ctx.strokeStyle='#5b6676';ctx.lineWidth=.7;
+  G.land.forEach(function(r){ctx.beginPath();for(var i=0;i<r.length;i+=2){var x=Xp(r[i]),y=Yp(r[i+1]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();});
+  if(!f){ctx.fillStyle='#aab3c0';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('not measured yet',w/2,h/2);return;}
+  if(!full)return;
+  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,Yp(0));ctx.lineTo(w,Yp(0));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.fillStyle='rgba(255,255,255,.85)';ctx.font=(w<420?9:10.5)+'px ui-monospace,monospace';ctx.textAlign='left';
+  [[190,240,-5,5,'mid-Pacific'],[270,280,-10,0,'Peru'],[234,244,30,40,'California']].forEach(function(q){ctx.strokeRect(Xp(q[0]),Yp(q[3]),Xp(q[1])-Xp(q[0]),Yp(q[2])-Yp(q[3]));
+    if(q[4]==='Peru'){ctx.textAlign='right';ctx.fillText(q[4],Xp(q[0])-3,Yp(q[2])+1);ctx.textAlign='left';}else ctx.fillText(q[4],Xp(q[0]),Yp(q[3])-3);});
+}
+function smBoxCell(v){var t=Math.min(1,Math.abs(v)/4);return '<td class="r" style="color:color-mix(in oklab,'+(v>=0?'#f08a4a':'#6fb0f0')+' '+Math.round(25+75*t)+'%,var(--ink))">'+sgn(v,1)+'</td>';}
+function drawMaps(){
+  var S_=D.sst,ms=SM.all?null:[SM.m],byY={};S_.events.forEach(function(e){byY[e.y1]=e;});
+  /* the readings table needs no maps */
+  var avg=function(e,k,list){var s=0,c=0;list.forEach(function(m){if(e.box[m]){s+=e.box[m][k];c++;}});return c?s/c:null;};
+  var h='<thead><tr><th>El Niño</th><th class="r">Mid-Pacific</th><th class="r">Off Peru</th><th class="r">Off California</th><th class="r">Catch the year after</th></tr></thead><tbody>';
+  S_.events.slice().reverse().forEach(function(e){var list=SM.all?e.box.map(function(_,i){return i;}):[SM.m],a=avg(e,'n34',list);
+    h+='<tr'+(e.east?' class="linked"':'')+'><td>'+e.label+(e.east?' <span class="pill">eastern</span>':'')+'</td>'+(a==null?'<td class="r dimc" colspan="3">not measured yet</td>':smBoxCell(a)+smBoxCell(avg(e,'n12',list))+smBoxCell(avg(e,'cal',list)))+'<td class="r">'+(e.share!=null?pct(e.share)+' of a good year':'—')+'</td></tr>';});
+  $('#t-sm').innerHTML=h+'</tbody>';
+  $('#sm-mo').textContent=SM.all?'June to May':SMM[SM.m];$('#sm-m').disabled=SM.all;
+  if(!SM.data)return;
+  var G=SM.data,na=smMonths(SM.a),nb=smMonths(SM.b),all=function(n){var o=[];for(var i=0;i<n;i++)o.push(i);return o;};
+  var ma=SM.all?all(na):[SM.m],mb=SM.all?all(nb):[SM.m],md=SM.all?all(Math.min(na,nb)):[SM.m];
+  var fa=smField(SM.a,ma),fb=smField(SM.b,mb),fda=smField(SM.a,md),fdb=smField(SM.b,md),fd=null;
+  if(fda&&fdb){fd=new Float32Array(fda.length);for(var i=0;i<fd.length;i++)fd[i]=fda[i]-fdb[i];}
+  var span=function(n){return SM.all?'June to '+SMM[n-1]:SMM[SM.m];};
+  $('#sm-ta').textContent=smName(SM.a)+' · '+span(na);$('#sm-tb').textContent=smName(SM.b)+' · '+span(nb);
+  $('#sm-td').textContent='The difference: first map minus second'+(SM.all&&na!==nb?' · June to '+SMM[Math.min(na,nb)-1]:'');
+  smPaint($('#sm-ca'),fa,true);smPaint($('#sm-cb'),fb,true);smPaint($('#sm-cd'),fd,true);
+  /* every strong El Nino for the same month, small */
+  var th=$('#sm-th');if(!th.firstChild)G.events.forEach(function(e){var f=document.createElement('figure');f.className='smt'+(e.east?' east':'');f.setAttribute('data-y',e.y1);
+    f.innerHTML='<canvas></canvas><figcaption><b>'+e.label+'</b>'+(e.share!=null?'<span style="color:'+scol(e.share)+'">'+(e.y1)+' landed '+pct(e.share)+'</span>':'<span>this one</span>')+'</figcaption>';
+    f.addEventListener('click',function(){SM.b=String(e.y1);if(SM.b===SM.a)SM.a=SM.a==='2027'?'1998':'2027';$('#sm-a').value=SM.a;$('#sm-b').value=SM.b;drawMaps();});th.appendChild(f);});
+  [].forEach.call(th.children,function(f){var e=G.ev[f.getAttribute('data-y')];f.className='smt'+(e.east?' east':'')+(String(e.y1)===SM.a||String(e.y1)===SM.b?' on':'');
+    smPaint(f.querySelector('canvas'),smMean((SM.all?all(e.months):[SM.m]).map(function(m){return smOne(e,m);})),false);});
+}
+(function wireMaps(){
+  var opts=[['2027','2026, this one']].concat(D.sst.events.filter(function(e){return e.y1!==2027;}).reverse().map(function(e){return [String(e.y1),e.label+(e.east?' (eastern kind)':'')];})).concat([['east','Eastern kind, averaged (1982–83, 1997–98)'],['other','The other eight, averaged']]);
+  ['a','b'].forEach(function(k){var sel=$('#sm-'+k);opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op);});sel.value=SM[k];
+    sel.addEventListener('change',function(){SM[k]=sel.value;drawMaps();});});
+  $('#sm-m').addEventListener('input',function(e){SM.m=parseInt(e.target.value,10);drawMaps();});
+  $('#sm-all').addEventListener('change',function(e){SM.all=e.target.checked;drawMaps();});
+  ['a','b','d'].forEach(function(k){var cv=$('#sm-c'+k),rd=function(ev){if(!SM.data||!cv._f)return;var G=SM.data,r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+      if(x<0||x>1||y<0||y>1)return;var i=Math.min(G.nx-1,Math.floor(x*G.nx)),j=Math.min(G.ny-1,Math.floor(y*G.ny)),lo=G.lon0+x*(G.lon1-G.lon0),la=G.lat1-y*(G.lat1-G.lat0),q=j*G.nx+i;
+      var val=function(c){var f=$('#sm-c'+c)._f,v=f?f[q]:NaN;return v===v?sgn(v,1)+' °C':'land';};
+      $('#sm-read').textContent=Math.abs(Math.round(la))+'°'+(la>=0?'N':'S')+' '+Math.round(lo>180?360-lo:lo)+'°'+(lo>180?'W':'E')+' · first map '+val('a')+' · second '+val('b')+' · difference '+val('d');};
+    cv.addEventListener('pointermove',rd);cv.addEventListener('pointerdown',rd);});
+  var pn=$('#seamaps');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){if(en.some(function(x){return x.isIntersecting;})){io.disconnect();smLoad();}},{rootMargin:'900px'});io.observe(pn);}else setTimeout(smLoad,1500);
+})();
+
 /* ---------- dock price by season, dollars a short ton, coloured by how big the season was; the reader can type what was really paid */
 var PRT={tab:'paid'};
 function pricePub(r){return Math.round(r.p*2000);}
@@ -857,7 +933,7 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawMaps();drawAdded();}
 tables();eventsTable();regsTable();all();
 document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
 document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
@@ -942,7 +1018,7 @@ function guide(){
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet',prices:'dock price by season, dollars a ton',
-      water:'sea temperature on the grounds, 1981 to now',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
+      water:'sea temperature on the grounds, 1981 to now',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
     built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call(document.querySelectorAll('#watch .body > ul.prose:first-of-type li'),function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
@@ -958,6 +1034,7 @@ window.SquidPage={
     else if(p==='prices')o.prices={units:'dollars a short ton at the dock, April-March seasons',note:'public_average is the state\'s season value divided by its tons (CDFW from 2000-01, PacFIN before); typed_by_reader is a figure the reader entered on this device and is not public.',by_season:D.night.price.map(function(r){return {season_starting:r.y,public_average:pricePub(r),in_2025_dollars:Math.round(r.r*2000),tons:r.t,share_of_a_good_year:r.s,typed_by_reader:ED.price[r.y]!=null?ED.price[r.y]:null};}),price_dial_now:Math.round(P.price*2000)};
     else if(p==='water')o.water={note:'Sea-surface temperature on the squid grounds, NOAA OISST, degrees C above the 1991-2020 normal for the month. south is the Channel Islands grounds (33.0-34.5 N, 118.0-120.5 W), north is Monterey Bay (36.0-37.5 N, 121.75-123.25 W). by_year: s_on and n_on are October-November, s_djf and n_djf the following December-February, nxt the next calendar year\'s catch as a percent of a good year.',data_through:D.night.coast_through,months_of_2026:D.night.coast_mon,by_year:D.night.coast,rank_link_with_next_years_catch:D.night.coast_link,months_through_each_strong_el_nino_july_to_december_of_the_year_after:D.night.coast_paths};
     else if(p==='watch')o.watch={note:'What the watch list is built on. pace: catch from April through November as a percent of a good year, and the next calendar year\'s share; rest: December plus January catch (decjan) against the following April-December (nxt), both percent of a good year; running_totals: cumulative percent of a good year by month for the years after the last four strong El Niños and the years after those.',season_so_far:D.sofar,pace_by_year:D.night.pace,this_season:D.night.now,winter_catch:D.night.rest,running_totals_by_month:D.night.cum,ordinary_years:D.night.cum_ord,noaa_odds_issued_november_2026_percent_la_nina_neutral_el_nino:D.cpc,north_pacific_pattern_at_peak_and_the_winter_after:D.night.pdo,signs_so_far_button:{pC:85,pL:30}};
+    else if(p==='sea_maps')o.sea_maps={note:'NOAA ERSSTv5, degrees C above the 30 years around each event (1991-2020 for recent ones). Months run June of the build-up year to May of the year after. n34: mid-Pacific (5S-5N, 170-120W); n12: off Peru and Ecuador (10S-0, 90-80W); cal: off California (30-40N, 126-116W, a coarse 2-degree grid that misses the narrow strip at the coast); npac: central North Pacific. east marks the El Niños hot against South America. share is the next year\'s squid catch as a percent of a good year.',months:D.sst.months,data_through:D.sst.through,events:D.sst.events};
     else if(p==='guide')o.guide=guide();
     else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
   });return o;},
