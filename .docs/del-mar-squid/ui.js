@@ -45,7 +45,7 @@ var GROUPS=[
  {h:'Oregon and price',items:[
   {k:'or27',label:'Oregon 2027',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'2016 landed 1,400 tons, 2024 about 200 and 2025 about 650.'},
   {k:'or28',label:'Oregon 2028',min:0,max:6000,step:20,fmt:function(v){return tons(v)+' tons';},hint:'After 2016, Oregon landed nothing in 2017 and 3,500 tons in 2018.'},
-  {k:'price',label:'Dock price',min:0.3,max:1.2,step:.01,fmt:function(v){return '$'+v.toFixed(2)+' a pound';},hint:'The last six seasons paid $0.60, $0.60, $0.60, $0.54, $0.53 and $0.48 a pound. Scarcity lifted the price in the 1983 and 1998 wipe-outs; it has not since 2016 (panel 06).'}]}
+  {k:'price',label:'Dock price, a short ton',min:0.3,max:1.2,step:.025,estep:25,show:function(v){return Math.round(v*2000);},unshow:function(x){return x/2000;},fmt:function(v){return usdTon(v*2000)+' a ton';},hint:'The state’s averages for the last six seasons work out to about $1,210, $1,200, $1,200, $1,080, $1,070 and $950 a ton. Tap the pencil to type the real figure; panel 06 has every season and takes your own prices.'}]}
 ];
 /* the range first, worst to best with the model in the middle; then the years to start from. The two ends are the worst and
    the best the record shows, each number from a real year, not the ends of the sliders. */
@@ -61,12 +61,26 @@ var PRESETS=[
  {n:'2016 again',g:'other',t:'A different kind: +1.7 °C off Peru, with the warm water mostly out in mid-Pacific. This one is the eastern kind.',p:{pC:0,pL:100,mildShare:0}},
  {n:'2024 again',g:'other',t:'A different kind: +1.3 °C off Peru, and upwelling held off California. This one is the eastern kind.',p:{pC:0,pL:0,mildShare:100}}
 ];
+/* figures the reader knows better than the public record: kept in this browser only */
+var EKEY=KEY+'-edits',ED={price:{},boats:{},minTons:80};
+try{var es=JSON.parse(localStorage.getItem(EKEY)||'{}');if(es&&typeof es==='object'){if(es.price&&typeof es.price==='object')ED.price=es.price;if(es.boats&&typeof es.boats==='object')ED.boats=es.boats;if(typeof es.minTons==='number'&&isFinite(es.minTons))ED.minTons=es.minTons;}}catch(e){}
+function saveEd(){try{localStorage.setItem(EKEY,JSON.stringify(ED));}catch(e){}}
+function usdTon(v){return '$'+Math.round(v).toLocaleString('en-US');}
+/* swap an element's words for a number box; done(number) on Enter or on leaving it, done(null) on Escape or nothing typed */
+function typeIn(host,val,done,step){
+  if(host.querySelector('input'))return;
+  var inp=document.createElement('input'),fin=false;inp.type='number';inp.className='edin';inp.value=val;if(step)inp.step=step;inp.setAttribute('inputmode','decimal');
+  function end(ok){if(fin)return;fin=true;var v=parseFloat(inp.value);host.textContent='';done(ok&&isFinite(v)?v:null);}
+  host.textContent='';host.appendChild(inp);inp.focus();try{inp.select();}catch(e){}
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();end(true);}else if(e.key==='Escape'){e.preventDefault();end(false);}});
+  inp.addEventListener('blur',function(){end(true);});
+}
 var outs={},inputs={};
 (function build(){
   var host=$('#dials');
   GROUPS.forEach(function(gp){var hh=document.createElement('h3');hh.textContent=gp.h;host.appendChild(hh);gp.items.forEach(function(it){
     var w=document.createElement('div');w.className='dial',f=(M.DEF[it.k]-it.min)/(it.max-it.min);
-    w.innerHTML='<div class="dl"><label for="d-'+it.k+'">'+it.label+'</label><output id="o-'+it.k+'"></output></div>'+
+    w.innerHTML='<div class="dl"><label for="d-'+it.k+'">'+it.label+'</label><span class="dv"><output id="o-'+it.k+'"></output><button type="button" class="ed" aria-label="Type a value for this dial" title="Type a value">✎</button></span></div>'+
       '<div class="track"><input type="range" id="d-'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'">'+
       '<i class="tick" title="model" style="left:calc('+(f*100)+'% + '+(0.55-1.1*f)+'rem)"></i></div><p class="hint">'+it.hint+'</p>';
     host.appendChild(w);
@@ -74,6 +88,8 @@ var outs={},inputs={};
     inputs[it.k]=inp;outs[it.k]=function(){out.textContent=it.fmt(P[it.k]);};
     inp.value=P[it.k];
     inp.addEventListener('input',function(){P[it.k]=parseFloat(inp.value);sync();});
+    w.querySelector('.ed').addEventListener('click',function(){typeIn(out,it.show?it.show(P[it.k]):P[it.k],function(v){
+      if(v!=null){v=it.unshow?it.unshow(v):v;P[it.k]=Math.max(it.min,Math.min(it.max,v));sync();}outs[it.k]();},it.estep||it.step);});
   });});
   var ph=$('#presets');
   var PG={range:'The range: worst case, the model, best case',signs:'What 2026 has shown that the model’s settings leave out',same:'Same kind of El Niño as this one: hot against South America',other:'A different kind: the warm water stayed out in mid-Pacific'},lastG='',cases=null;
@@ -104,7 +120,9 @@ function stage(id,h){var host=document.getElementById(id);host.textContent='';va
 function css(v){return 'var(--'+v+')';}
 function lin(d0,d1,r0,r1){return function(x){return r0+(x-d0)/(d1-d0)*(r1-r0);};}
 function logs(d0,d1,r0,r1){var a=Math.log(d0),b=Math.log(d1);return function(x){return r0+(Math.log(Math.max(x,d0))-a)/(b-a)*(r1-r0);};}
+D.episodes.forEach(function(e){e.east=e.n12!=null&&e.n12>=2.3;});
 var STRONG={};D.episodes.forEach(function(e){if(e.peak>=1.5)STRONG[e.y1]=e;});
+function ncol(east){return css(east?'nino-e':'accent');}
 /* older readings sit back: a year's strength on the page, from y0 (dimmest) to y1 (full) */
 function fade(y,y0,y1,lo){lo=lo==null?.3:lo;var f=Math.max(0,Math.min(1,(y-y0)/(y1-y0)));return (lo+(1-lo)*f*f).toFixed(2);}
 /* colour follows value: a poor reading to a strong one runs red, amber, green (the same three as the odds bars) */
@@ -113,18 +131,18 @@ function vcol(t){t=Math.max(0,Math.min(1,t));return t<.5?mixc('c-bad','c-mid',t*
 function tcol(x){return vcol(x<=10000?.3*x/10000:x<=50000?.3+.4*(x-10000)/40000:.7+.3*(x-50000)/50000);}
 function scol(p){return tcol(p/100*X.cap_now);}
 /* the mark for a year after a strong El Nino peaked */
-function tri(g,cx,y){return S('path',{d:'M'+(cx-4)+','+(y-10)+'L'+(cx+4)+','+(y-10)+'L'+cx+','+(y-4)+'Z',fill:css('accent'),'pointer-events':'none'},g);}
+function tri(g,cx,y,yr){return S('path',{d:'M'+(cx-4)+','+(y-10)+'L'+(cx+4)+','+(y-10)+'L'+cx+','+(y-4)+'Z',fill:ncol(STRONG[yr]&&STRONG[yr].east),'pointer-events':'none'},g);}
 /* El Nino seasons along a year axis: a gold bar under the axis for each one since 1854, taller and brighter the stronger it was */
 var SEAS3=['DJF','JFM','FMA','MAM','AMJ','MJJ','JJA','JAS','ASO','SON','OND','NDJ'];
 function sfrac(s,end){var a=s.split(' ');return +a[1]+(SEAS3.indexOf(a[0])+(end?1:0))/12;}
-var NINO=D.episodes.map(function(e){return {a:sfrac(e.start),b:sfrac(e.end,1),peak:e.peak,st:e.strength,lab:seas(e.start)+' to '+seas(e.end)};});
-NINO.push({a:2026+4/12,b:2026.92,peak:D.facts.oni,st:'very strong',lab:'Apr–Jun 2026 on, still running'});
+var NINO=D.episodes.map(function(e){return {a:sfrac(e.start),b:sfrac(e.end,1),peak:e.peak,st:e.strength,east:e.east,lab:seas(e.start)+' to '+seas(e.end)};});
+NINO.push({a:2026+4/12,b:2026.92,peak:D.facts.oni,st:'very strong',east:true,lab:'Apr–Jun 2026 on, still running'});
 function ninoAxis(svg,xf,y,x0,x1){
   NINO.forEach(function(n){
     if(n.b<=x0||n.a>=x1)return;
     var a=xf(Math.max(n.a,x0)),b=xf(Math.min(n.b,x1)),lv=n.peak>=2?3:n.peak>=1.5?2:n.peak>=1?1:0,wd=Math.max(2,b-a);
-    var g=mk(svg,T('El Niño, '+n.st,n.lab+'<br>peak '+sgn(n.peak,1)+' °C in the central Pacific'),1);
-    S('rect',{class:'barv',x:a.toFixed(1),y:y+2,width:wd.toFixed(1),height:[2,3,4.5,6][lv],rx:1,fill:css('accent'),'fill-opacity':[.4,.6,.85,1][lv]},g);
+    var g=mk(svg,T('El Niño, '+n.st,n.lab+'<br>peak '+sgn(n.peak,1)+' °C in the central Pacific'+(n.east?'<br>hot against South America: the same kind as 2026':'')),1);
+    S('rect',{class:'barv',x:a.toFixed(1),y:y+2,width:wd.toFixed(1),height:[2,3,4.5,6][lv],rx:1,fill:ncol(n.east),'fill-opacity':n.east?1:[.4,.6,.85,1][lv]},g);
     S('rect',{x:(a-2).toFixed(1),y:y,width:(wd+4).toFixed(1),height:12,fill:'transparent'},g);
   });
 }
@@ -161,7 +179,7 @@ function drawHist(R){
     var cx=x(y)+bw/2;if(by[y]==null)return;
     var hot=!!STRONG[y],h=Math.max(1.5,Y(0)-Y(by[y]));
     var g=mk(svg,T(y,tons(by[y])+' tons'+(hot?'<br>year after the '+evName(y)+' El Niño peaked':'')),fade(y,1981,2025,.45));
-    S('rect',{class:'barv',x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:tcol(by[y])},g);if(hot)tri(g,cx,Y(0)-h);
+    S('rect',{class:'barv',x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:tcol(by[y])},g);if(hot)tri(g,cx,Y(0)-h,y);
     S('rect',{x:x(y),y:T0,width:bw,height:300-B-T0,fill:'transparent'},g);
     if(narrow?(hot&&y!==1988&&y!==1992):(hot||y===1981))S('text',{x:cx,y:300-B+21,'text-anchor':'middle',class:hot?'lab':''},svg,bw<30?"'"+String(y).slice(2):y);
   });
@@ -292,22 +310,35 @@ function tables(){
   /* other fisheries */
   var NM={sardine:'Sardine',anchovy:'Anchovy',mackerel:'Mackerel (Pacific and jack)',lobster:'Spiny lobster','rock crab':'Rock crab',urchin:'Red urchin','sea cucumber':'Sea cucumber'};
   function cc(v){return v==null?'<td></td>':'<td class="r'+(Math.abs(v)>=0.3?' sig':'')+'">'+sgn(v,2)+'</td>';}
-  h='<thead><tr><th>Fishery</th><th class="r">A year before squid</th><th class="r">Same year</th><th class="r">A year after squid</th></tr></thead><tbody>';
-  X.corr.slice().sort(function(a,b){return clink(b)-clink(a);}).forEach(function(r){var s=clink(r)>=.3;h+='<tr'+(s?' class="linked"':'')+'><td>'+NM[r.species]+(s?' <span class="pill">linked</span>':'')+'</td>'+cc(r['l-1'])+cc(r.l0)+cc(r.l1)+'</tr>';});
+  h='<thead><tr><th>Fishery</th><th class="r">A year before squid</th><th class="r">Same year</th><th class="r">A year after squid</th><th class="r">Years</th></tr></thead><tbody>';
+  X.corr.slice().sort(function(a,b){return clink(b)-clink(a);}).forEach(function(r){var s=clink(r)>=.3;h+='<tr'+(s?' class="linked"':'')+'><td>'+NM[r.species]+(s?' <span class="pill">linked</span>':'')+'</td>'+cc(r['l-1'])+cc(r.l0)+cc(r.l1)+'<td class="r dimc">'+r.n+', from '+r.start+'</td></tr>';});
   $('#t-corr').innerHTML=h+'</tbody>';
   var oy={};X.other.forEach(function(o){oy[o.y]=o;});var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
   h='<thead><tr><th>Year</th><th class="r">Squid</th><th class="r">Sardine</th><th class="r">Mackerel</th><th class="r">Anchovy</th></tr></thead><tbody>';
   [1983,1984,1998,2016,2024,2025].forEach(function(y){var o=oy[y];h+='<tr><td>'+y+'</td><td class="r">'+tons(by[y])+'</td><td class="r">'+tons(o.sardine)+'</td><td class="r">'+tons(o.mackerel)+'</td><td class="r">'+tons(o.anchovy)+'</td></tr>';});
   $('#t-fall').innerHTML=h+'</tbody>';
   if(D.sofar)$('#sofar').innerHTML='<b>This season so far:</b> '+D.sofar.season.toLocaleString('en-US')+' tons since 1 April, '+D.sofar.pct+'% of the limit, through '+D.sofar.through+' (CDFW count). With January–March that is about '+tons(D.sofar.year)+' tons for 2026.';
-  /* boats */
-  var bt={};X.boats.forEach(function(b){bt[b.y]=b;});
-  h='<thead><tr><th>Season</th><th class="r">Permit boats that landed</th><th class="r">Tons they landed</th><th class="r">Tons per boat</th><th class="r">Every boat with a landing</th></tr></thead><tbody>';
-  [[1981,''],[1982,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2021,''],[2022,'']].forEach(function(a){var b=bt[a[0]];
-    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r">'+b.pb+'</td><td class="r">'+tons(b.pt)+'</td><td class="r">'+b.per.toLocaleString('en-US')+'</td><td class="r dimc">'+b.boats+'</td></tr>';});
-  $('#t-boats').innerHTML=h+'</tbody>';
+  boatsTable();
 }
-
+/* ---------- 06: how many boats landed more than so many tons. The state publishes no catch by boat, so the count is worked out:
+   each group's landings are spread over its boats on a bell curve in the logarithm, as wide as the published shares imply
+   (29 boats made 80% of the 2023-24 catch; 52 of 64 made 95% in 2014; 45 of 57 made 95% in a season reported in 2019). */
+function Phi(z){var t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+var BSIG=.95,BROWS=[[1981,''],[1982,''],[1983,'wipe-out'],[1984,'wipe-out'],[1996,''],[1997,'wipe-out'],[1998,'wipe-out'],[1999,''],[2020,''],[2021,''],[2022,''],[2023,'wipe-out, mild']];
+BROWS[BROWS.length-1][1]='';
+function over(n,t,x){if(!(n>0)||!(t>0))return {n:0,t:0};if(!(x>0))return {n:n,t:t};var mu=Math.log(t/n)-BSIG*BSIG/2,z=(Math.log(x)-mu)/BSIG;return {n:n*(1-Phi(z)),t:t*(1-Phi(z-BSIG))};}
+function boatRow(b){var mine=ED.boats[b.y];if(mine!=null)return {n:mine,per:mine>0?b.tons/mine:0,mine:true};
+  var a=over(b.pb,b.pt,ED.minTons),o=over(b.boats-b.pb,b.tons-b.pt,ED.minTons),n=a.n+o.n;return {n:n,per:n>=.5?(a.t+o.t)/n:0,mine:false};}
+function boatsTable(){
+  var bt={};X.boats.forEach(function(b){bt[b.y]=b;});
+  var h='<thead><tr><th>Season</th><th class="r">Boats over '+ED.minTons.toLocaleString('en-US')+' tons</th><th class="r">Tons a boat among them</th><th class="r">Permit boats that landed</th><th class="r">Every boat with a landing</th></tr></thead><tbody>';
+  BROWS.forEach(function(a){var b=bt[a[0]],r=boatRow(b);
+    h+='<tr><td>'+a[0]+'–'+String(a[0]+1).slice(2)+(a[1]?' <span class="pill">'+a[1]+'</span>':'')+'</td><td class="r" style="white-space:nowrap"><span class="bn'+(r.mine?' mine':'')+'">'+(r.mine?r.n+' (yours)':r.n<.5?'none':'about '+Math.round(r.n))+'</span><button type="button" class="ed" data-y="'+b.y+'" aria-label="Type the number of boats for this season" title="Type the number of boats">✎</button></td><td class="r">'+(r.per?Math.round(r.per).toLocaleString('en-US'):'–')+'</td><td class="r dimc">'+b.pb+'</td><td class="r dimc">'+b.boats+'</td></tr>';});
+  $('#t-boats').innerHTML=h+'</tbody>';
+  [].slice.call(document.querySelectorAll('#t-boats .ed')).forEach(function(bn){bn.addEventListener('click',function(){var y=+bn.getAttribute('data-y'),sp=bn.parentNode.querySelector('.bn'),r=boatRow(bt[y]);
+    typeIn(sp,Math.round(r.n),function(v){if(v!=null&&v>=0&&v<=400){ED.boats[y]=Math.round(v);saveEd();}boatsTable();},1);});});
+  var br=$('#bt-reset');if(br)br.hidden=!Object.keys(ED.boats).length;
+}
 /* ---------- 05: the rule on past years */
 function drawHind(){
   var H=330,st=stage('c-hind',H),w=st.w,svg=st.svg,L=40,Rm=10,T0=14,B=42,rows=X.share,y0=rows[0].y,y1=rows[rows.length-1].y;
@@ -353,7 +384,8 @@ function eventsTable(){
   HEV.slice().reverse().forEach(function(e){
     h+='<tr><td>'+evName(e.y1)+'</td><td class="r">'+sgn(e.n12)+' °C</td><td class="'+e.timing+'">'+TLAB[e.timing]+'</td><td class="r">'+pct(e.s1)+'</td><td class="r">'+tons(e.s1/100*X.cap_now)+'</td><td class="r">'+pct(e.s2)+'</td><td class="r">'+tons(e.s2/100*X.cap_now)+'</td><td>'+(e.pdo_w>=0.25?'warm':'cool')+' ('+sgn(e.pdo_w)+')</td></tr>';});
   $('#t-events').innerHTML=h+'</tbody>';
-  var off=function(a,m){var d=Math.round(a-m),ad=Math.abs(d);return '<td class="r'+(ad>=25?' sig':'')+'">'+(ad<10?'close':sgn(d,0)+' points')+'</td>';};
+  var off=function(a,m){var d=Math.round(a-m),ad=Math.abs(d),t=Math.min(1,ad/60);
+    return '<td class="r" style="color:color-mix(in oklab,var(--'+(d>=0?'c-good':'c-bad')+') '+Math.round(20+80*t)+'%,var(--ink))'+(ad>=25?';font-weight:700':'')+'">'+(ad<10?'close':sgn(d,0)+' points')+'</td>';};
   h='<thead><tr><th>El Niño</th><th class="r">Year after: the rule called</th><th class="r">Landed</th><th class="r">Off by</th><th class="r">Second year: the rule called</th><th class="r">Landed</th><th class="r">Off by</th></tr></thead><tbody>';
   HEV.forEach(function(e){var k=M.hindcast(e);
     h+='<tr><td>'+evName(e.y1)+'</td><td class="r">'+pct(k.y1)+'</td><td class="r">'+pct(e.s1)+'</td>'+off(e.s1,k.y1)+'<td class="r">'+pct(k.y2)+'</td><td class="r">'+pct(e.s2)+'</td>'+off(e.s2,k.y2)+'</tr>';});
@@ -369,7 +401,7 @@ function drawEffort(){
   rows.forEach(function(r,i){
     var cx=L+(i+.5)*bw,hot=!!STRONG[r.y],eq=Math.min(160000,r.eq);
     var g=mk(svg,T(r.y,'landed '+tons(r.t)+' tons<br>a good year then: '+tons(r.cap)+'<br>with today’s fleet: about '+tons(r.eq)),fade(r.y,1981,2025,.45));
-    S('rect',{class:'barv',x:cx-bar/2,y:Y(r.t),width:bar,height:Math.max(1.5,Y(0)-Y(r.t)),rx:Math.min(3,bar/3),fill:tcol(r.t)},g);if(hot)tri(g,cx,Math.min(Y(r.t),Y(eq)));
+    S('rect',{class:'barv',x:cx-bar/2,y:Y(r.t),width:bar,height:Math.max(1.5,Y(0)-Y(r.t)),rx:Math.min(3,bar/3),fill:tcol(r.t)},g);if(hot)tri(g,cx,Math.min(Y(r.t),Y(eq)),r.y);
     S('circle',{class:'dot',cx:cx,cy:Y(eq),r:Math.min(3.5,bw/2.4),fill:css('c-now'),stroke:css('panel'),'stroke-width':1},g);
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
     d+=(i?'L':'M')+cx.toFixed(1)+','+Y(eq).toFixed(1);
@@ -386,7 +418,7 @@ function drawEffort(){
   S('text',{x:w2-10,y:H2-4,'text-anchor':'end'},v2,'share of tows with squid hatchlings, Jan–May');
   f.pts.forEach(function(p){
     var g=mk(v2,T(p.y,tons(Math.exp(p.ly))+' tons landed<br>hatchlings in '+pct(Math.exp(p.x))+' of tows'+(p.y<1990?'<br>the 1980s fleet':'')),fade(p.y,1981,2015,.3));
-    S('circle',{class:'dot',cx:Xh(p.x),cy:Yh(p.ly),r:5,fill:tcol(Math.exp(p.ly)),stroke:css(STRONG[p.y]?'accent':'panel'),'stroke-width':STRONG[p.y]?2.5:1.5},g);
+    S('circle',{class:'dot',cx:Xh(p.x),cy:Yh(p.ly),r:5,fill:tcol(Math.exp(p.ly)),stroke:STRONG[p.y]?ncol(STRONG[p.y].east):css('panel'),'stroke-width':STRONG[p.y]?2.5:1.5},g);
     if(STRONG[p.y]||p.y===1984)S('text',{x:Xh(p.x)+8,y:Yh(p.ly)+4,'pointer-events':'none'},v2,"'"+String(p.y).slice(2));
   });
 }
@@ -403,7 +435,7 @@ function olink(k){var r=OCORR[k],o=[];if(!r)return '';
 /* line colours: a fixed order, checked for colour-blind separation on the panel ground; squid is the ink */
 var OCOLV={squid:'ink'};OKEYS.forEach(function(k,i){OCOLV[k]='s'+(i+1);});
 var OTH=(function(){
-  var by={};D.annual.forEach(function(a){by[a.y]=a.t;});
+  var by={};D.annual.forEach(function(a){by[a.y]=a.t;});X.share.forEach(function(r){if(by[r.y]==null)by[r.y]=r.t;});   /* squid before 1981 */
   var rows=X.other.map(function(o){var r={y:o.y,squid:by[o.y]};OKEYS.forEach(function(k){r[k]=o[k];});return r;}),mx={},at={};
   ['squid'].concat(OKEYS).forEach(function(k){mx[k]=Math.max.apply(null,rows.map(function(r){return r[k]||0;}));});
   rows.forEach(function(r){at[r.y]=r;});
@@ -424,7 +456,7 @@ function regsTable(){
     h+='<tr'+(OLINKED[k]?' class="linked"':'')+'><td>'+ONM[k]+'</td><td>'+(REGS[k]||[]).map(function(g){return '<b>'+regWhen(g)+'.</b> '+g.t;}).join('<br>')+'</td><td>'+RNOTE[k]+'</td></tr>';});
   $('#t-regs').innerHTML=h+'</tbody>';
 }
-var OF={mode:'one',year:1998,span:46,lag:0,nino:true,regs:true,on:{squid:1}};OKEYS.forEach(function(k){if(OLINKED[k])OF.on[k]=1;});
+var OF={mode:'one',year:1998,span:999,lag:0,nino:true,regs:true,on:{squid:1}};OKEYS.forEach(function(k){if(OLINKED[k])OF.on[k]=1;});
 var OLO=OTH.y0-.5,OHI=OTH.y1+1.5,OALL=OHI-OLO;   /* the year after the last full one holds the squid catch so far */
 function oview(){var span=Math.max(6,Math.min(OALL,OF.span)),lo=Math.max(OLO,Math.min(OHI-span,OF.year-span/2));return {lo:lo,hi:lo+span,span:span};}
 function odot(k){return '<i style="display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em;background:var(--'+OCOLV[k]+')"></i>';}
@@ -446,7 +478,7 @@ function drawOtherLine(){
   var cp=S('clipPath',{id:'clip-ol'},S('defs',{},svg));S('rect',{x:L,y:0,width:w-L-Rm,height:H-B+1},cp);
   var plot=S('g',{'clip-path':'url(#clip-ol)'},svg);
   if(OF.nino)NINO.forEach(function(n){if(n.peak<1.5||n.b-.5<=v.lo||n.a-.5>=v.hi)return;
-    S('rect',{x:Xy(n.a-.5).toFixed(1),y:T0,width:Math.max(1,Xy(n.b-.5)-Xy(n.a-.5)).toFixed(1),height:H-B-T0,fill:css('accent'),opacity:.07,'pointer-events':'none'},plot);});
+    S('rect',{x:Xy(n.a-.5).toFixed(1),y:T0,width:Math.max(1,Xy(n.b-.5)-Xy(n.a-.5)).toFixed(1),height:H-B-T0,fill:ncol(n.east),opacity:n.east?.13:.07,'pointer-events':'none'},plot);});
   keys.slice().reverse().forEach(function(k){
     var sh=k==='squid'?0:-OF.lag,col=css(OCOLV[k]),free='',bound='',prev=null;
     OTH.rows.forEach(function(r){
@@ -523,6 +555,7 @@ function drawOther(){
 }
 (function wireOther(){
   var chks=$('#of-chks'),host=$('#c-other-line'),ptr={},drag=null,pin=null,tm=0,acc=0;
+  $('#of-year').min=OTH.y0;$('#of-year').max=OTH.y1;$('#of-span').max=Math.ceil(OALL);$('#of-span').value=Math.ceil(OALL);
   ['squid'].concat(OKEYS).forEach(function(k){
     var lab=document.createElement('label');lab.className='ofchk'+(OLINKED[k]?' linked':'');lab._k=k;
     lab.innerHTML='<input type="checkbox"'+(OF.on[k]?' checked':'')+(k==='squid'?' disabled':'')+'><i style="background:var(--'+OCOLV[k]+')"></i><span><b>'+ONM[k]+'</b>'+(OLINKED[k]?'<em>'+olink(k)+'</em>':'')+'<small></small></span>';
@@ -568,7 +601,7 @@ function bars(id,rows,o){
   rows.forEach(function(r){
     var hot=!!STRONG[r.y],cx=L+(r.y-y0+.5)*bw,a=Y(Math.max(0,r.v)),b=Y(Math.min(0,r.v));
     var g=mk(svg,T(r.y,o.tip(r)),fade(r.y,y0,y1,.45));
-    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:o.col(r)},g);if(hot)tri(g,cx,a);
+    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:o.col(r)},g);if(hot)tri(g,cx,a,r.y);
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
     if(hot||r.y===y0||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
   });
@@ -585,7 +618,7 @@ function miniBars(id,rows,o){
   o.ticks.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,o.tf(v));});
   rows.forEach(function(r,i){
     var cx=L+(i+.5)*bw,a=Y(Math.max(0,r.v)),b=Y(Math.min(0,r.v)),g=mk(svg,r.tip,1);
-    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:2,fill:r.c},g);
+    S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:2,fill:r.c,stroke:r.ring?css('ink'):'none','stroke-width':r.ring?1.6:0},g);
     if(o.val)S('text',{x:cx,y:r.v>=0?a-4:b+12,'text-anchor':'middle',class:'lab'},g,o.tf(r.v));
     S('text',{x:cx,y:H-6,'text-anchor':'middle'},svg,r.l);
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
@@ -597,6 +630,7 @@ function miniDots(id,pts,o){
   o.yt.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yd(v),y2:Yd(v),class:'grid-l'},svg);S('text',{x:L-5,y:Yd(v)+4,'text-anchor':'end'},svg,o.yf(v));});
   S('text',{x:w-Rm,y:H-5,'text-anchor':'end'},svg,o.xl);
   if(o.hy!=null){S('line',{x1:L,x2:w-Rm,y1:Yd(o.hy),y2:Yd(o.hy),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);if(o.hl)S('text',{x:L+4,y:Yd(o.hy)-4},svg,o.hl);}
+  if(o.zx!=null)S('line',{x1:Xd(o.zx),x2:Xd(o.zx),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
   if(o.vx!=null){S('line',{x1:Xd(o.vx),x2:Xd(o.vx),y1:T0,y2:H-B,stroke:css('accent'),'stroke-width':2,'stroke-dasharray':'4 3'},svg);if(o.vl)S('text',{x:Xd(o.vx)+5,y:T0+10,class:'lab'},svg,o.vl);}
   pts.forEach(function(p){
     var cx=Xd(p.x),cy=Yd(p.y),g=mk(svg,p.tip,1);
@@ -701,12 +735,67 @@ function drawCoast(){
     S('line',{class:'hair',x1:Xm(i),x2:Xm(i),y1:T0,y2:H-B,stroke:css('dim'),'stroke-width':1,opacity:0},g);
     S('rect',{x:Xm(i-.5),y:T0,width:Xm(1)-Xm(0),height:H-B-T0,fill:'transparent'},g);})(i);}
 }
-/* ---------- dock price by season, in 2025 dollars, coloured by how big the season was */
-function drawPrice(){
-  var P_=D.night.price,rows=P_.map(function(r){return {l:r.y%5===0?yy(r.y):'',v:r.r,c:scol(r.s),
-    tip:T('Season '+r.y+'–'+String(r.y+1).slice(2),'$'+r.p.toFixed(2)+' a pound then, $'+r.r.toFixed(2)+' in 2025 dollars<br>'+r.t.toLocaleString('en-US')+' tons, '+pct(r.s)+' of a good year<br>$'+r.v+' million at the dock')};});
-  miniBars('c-price',rows,{H:210,max:.9,ticks:[0,.2,.4,.6,.8],tf:function(v){return '$'+v.toFixed(2);},L:42});
+/* ---------- 07: a card for each fishery with a real link to squid: the figure, what happened in squid's big moves, and every year as a dot */
+function drawLinks(){
+  var host=$('#links');if(!host)return;
+  var WHEN={'-1':'a year ahead of squid','0':'in the same year','1':'the year after squid'},WS={'-1':'the year before','0':'the same year','1':'the next year'},lim=Math.log(6);
+  var pc=function(v){return v===0?'0':(v>0?'+':'−')+Math.round(Math.abs(Math.exp(v)-1)*100)+'%';};
+  var each=function(fn){OKEYS.forEach(function(k,i){if(OLINKED[k])fn(k,OCORR[k],'c-link-'+i);});};
+  each(function(k,r,id){var v=r['l'+r.best],pos=v>0,nm=ONM[k];
+    if(!document.getElementById(id)){var f=document.createElement('figure');f.className='fig lcard';
+      var era=r.n_early>=10?'Before 1981 the link was '+sgn(r.early,2)+' over '+r.n_early+' years; since, '+sgn(r.late,2)+' over '+r.n_late+'.':'The record starts in '+r.start+', so there is no earlier stretch to test it on.';
+      f.innerHTML='<h3>'+nm+' <small>'+(pos?'moves with squid ':'moves against squid ')+WHEN[r.best]+'</small></h3>'+
+        '<p class="lnum"><b>'+sgn(v,2)+'</b><span>over '+r.n+' years, '+(r.start>1955?r.start:1956)+'–2025</span></p>'+
+        '<div id="'+id+'" data-label="Year-to-year change in '+nm+' landings against the change in squid landings"></div>'+
+        '<figcaption>Each dot is a year. Across: how much squid landings changed from the year before. Up: how much '+nm.toLowerCase()+' changed '+WS[r.best]+'. Bright dots moved the way the link says; dim ones did not.</figcaption>'+
+        '<ul class="prose"><li><b>When squid fell by a third or more</b> ('+r.dn_n+' years), '+nm.toLowerCase()+' fell '+WS[r.best]+' in '+(r.dn_n-r.dn_up)+' of them'+(r.dn_med<0?', by '+Math.abs(r.dn_med)+'% in the middle case':'')+'.</li>'+
+        '<li><b>When squid rose by half or more</b> ('+r.up_n+' years), it rose in '+r.up_up+(r.up_med>0?', by '+r.up_med+'% in the middle case':'')+'.</li>'+
+        '<li>'+era+' With the years a rule set the catch left out it is '+sgn(r.free,2)+'.</li></ul>';
+      host.appendChild(f);}});
+  each(function(k,r,id){var pos=r['l'+r.best]>0,nm=ONM[k],top=0;r.pts.forEach(function(p){top=Math.max(top,Math.abs(p.a));});
+    var yl=top>Math.log(3)?lim:top>Math.log(2)?Math.log(3):Math.log(2),yt=yl===lim?[Math.log(.25),Math.log(.5),0,Math.log(2),Math.log(4)]:yl>1?[Math.log(.5),Math.log(2/3),0,Math.log(1.5),Math.log(2)]:[Math.log(.5),Math.log(.75),0,Math.log(4/3),Math.log(2)];
+    miniDots(id,r.pts.map(function(p){var ok=pos?p.a*p.b>0:p.a*p.b<0,ys=p.y+r.best;
+      return {x:Math.max(-lim,Math.min(lim,p.b)),y:Math.max(-yl,Math.min(yl,p.a)),c:css(OCOLV[k]),dim:!ok,big:!!STRONG[p.y],l:STRONG[p.y]||p.y===1984||p.y===1999?yy(p.y):'',
+        tip:T(p.y,'squid '+pc(p.b)+' from '+(p.y-1)+'<br>'+nm.toLowerCase()+' '+pc(p.a)+(r.best?' in '+ys:'')+(STRONG[p.y]?'<br>the year after a strong El Niño peaked':''))};}),
+      {H:230,L:46,x0:-lim,x1:lim,y0:-yl*1.08,y1:yl*1.08,xt:[Math.log(.25),Math.log(.5),0,Math.log(2),Math.log(4)],yt:yt,xf:pc,yf:pc,xl:'change in squid landings',hy:0,zx:0});
+  });
 }
+
+/* ---------- dock price by season, dollars a short ton, coloured by how big the season was; the reader can type what was really paid */
+var PRT={tab:'paid'};
+function pricePub(r){return Math.round(r.p*2000);}
+function pricePaid(r){var e=ED.price[r.y];return e!=null?e:pricePub(r);}
+function drawPrice(){
+  var rows=D.night.price.map(function(r){var paid=pricePaid(r),real=paid*r.r/r.p,mine=ED.price[r.y]!=null;
+    return {l:r.y%5===0?yy(r.y):'',v:PRT.tab==='paid'?paid:real,c:scol(r.s),ring:mine,
+      tip:T('Season '+r.y+'–'+String(r.y+1).slice(2),usdTon(paid)+' a ton'+(mine?' (your figure; the public average is '+usdTon(pricePub(r))+')':' (the public average)')+'<br>'+usdTon(real)+' in 2025 dollars<br>'+r.t.toLocaleString('en-US')+' tons, '+pct(r.s)+' of a good year<br>about $'+(paid*r.t/1e6).toFixed(1)+' million at the dock')};});
+  var top=Math.max(PRT.tab==='paid'?1400:1800,Math.ceil(Math.max.apply(null,rows.map(function(r){return r.v;}))/200)*200),tk=[];
+  for(var v=0;v<=top;v+=top>1600?600:400)tk.push(v);
+  miniBars('c-price',rows,{H:220,max:top,ticks:tk,tf:function(v){return '$'+v.toLocaleString('en-US');},L:50});
+}
+function priceState(){var last=D.night.price[D.night.price.length-1];$('#pr-reset').hidden=!Object.keys(ED.price).length;
+  $('#pr-use').textContent='Use '+usdTon(pricePaid(last))+' a ton ('+last.y+'–'+String(last.y+1).slice(2)+') for the estimate';}
+function priceEditor(){
+  var host=$('#pr-rows');host.textContent='';
+  D.night.price.slice().reverse().forEach(function(r){
+    var pub=pricePub(r),row=document.createElement('label');row.className='prow'+(ED.price[r.y]!=null?' mine':'');
+    row.innerHTML='<span>'+r.y+'–'+String(r.y+1).slice(2)+'</span><input type="number" class="edin" min="0" max="6000" step="25" inputmode="numeric" value="'+pricePaid(r)+'"><small>public average '+usdTon(pub)+'</small>';
+    var inp=row.querySelector('input');
+    inp.addEventListener('change',function(){var v=parseFloat(inp.value);if(!isFinite(v)||v<=0||Math.round(v)===pub){delete ED.price[r.y];inp.value=pub;}else{ED.price[r.y]=Math.round(v);inp.value=Math.round(v);}
+      row.className='prow'+(ED.price[r.y]!=null?' mine':'');saveEd();drawPrice();priceState();});
+    host.appendChild(row);});
+  priceState();
+}
+(function wirePrice(){
+  document.querySelectorAll('#pr-tab button').forEach(function(b){b.addEventListener('click',function(){PRT.tab=b.getAttribute('data-t');document.querySelectorAll('#pr-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawPrice();});});
+  $('#pr-edit').addEventListener('click',function(){var ed=$('#pr-editor');ed.hidden=!ed.hidden;$('#pr-edit').setAttribute('aria-expanded',!ed.hidden);if(!ed.hidden)priceEditor();});
+  $('#pr-reset').addEventListener('click',function(){ED.price={};saveEd();drawPrice();if(!$('#pr-editor').hidden)priceEditor();else priceState();});
+  $('#pr-use').addEventListener('click',function(){var last=D.night.price[D.night.price.length-1];P.price=Math.max(.3,Math.min(1.2,pricePaid(last)/2000));sync();});
+  var bm=$('#bt-min');bm.value=ED.minTons;
+  bm.addEventListener('input',function(){var v=parseFloat(bm.value);if(isFinite(v)&&v>=0&&v<=5000){ED.minTons=Math.round(v);saveEd();boatsTable();}});
+  $('#bt-reset').addEventListener('click',function(){ED.boats={};saveEd();boatsTable();});
+  priceState();
+})();
 
 /* ---------- the signs so far: this season's pace, and how far the North Pacific pattern carries */
 function drawSigns(){
@@ -744,13 +833,13 @@ function render(){
     (two?'2028 is close to one thing or the other: a second lost year ('+pc(R.y28.under10)+') or a catch back above 50,000 tons ('+pc(R.y28.over50)+'). The middle figure sits between the two and is the less useful number.':'2028 comes in above 50,000 tons '+pc(R.y28.over50)+' of the time and under 10,000 '+pc(R.y28.under10)+'.');
   $('#ror').textContent=tons(P.or27)+' · '+tons(P.or28);
   var usd=function(t){var d=t*2000*P.price;return d>=1e6?'$'+(d/1e6).toFixed(d>=2e7?0:1)+' million':'$'+Math.round(d/1e3)+',000';};
-  $('#val').textContent='Dock value at $'+P.price.toFixed(2)+' a pound, on the middle estimates: about '+usd(R.y27.p50)+' in 2027 and '+usd(R.y28.p50)+' in 2028 for California. Both states: about '+tons(R.y27.p50+P.or27)+' tons in 2027 and '+tons(R.y28.p50+P.or28)+' in 2028.';
+  $('#val').textContent='Dock value at '+usdTon(P.price*2000)+' a ton, on the middle estimates: about '+usd(R.y27.p50)+' in 2027 and '+usd(R.y28.p50)+' in 2028 for California. Both states: about '+tons(R.y27.p50+P.or27)+' tons in 2027 and '+tons(R.y28.p50+P.or28)+' in 2028.';
   for(k in outs){outs[k]();if(parseFloat(inputs[k].value)!==P[k])inputs[k].value=P[k];}
   drawHist(R);drawDist(R);
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawAdded();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawPrice();drawLinks();drawAdded();}
 tables();eventsTable();regsTable();all();
 document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
 document.querySelectorAll('#trk-tab button').forEach(function(b){b.addEventListener('click',function(){TRK.tab=b.getAttribute('data-t');document.querySelectorAll('#trk-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawTrack();});});
@@ -823,20 +912,35 @@ function renderAdded(content){
 function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
 /* ---------- what the Ask Claude sidebar may use of this page */
 var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[it.k]=[it.min,it.max];});});
-function estimate(){var R=M.run(P),o={};for(var k in M.DEF)o[k]=P[k];
+function estimate(){var R=M.run(P),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];
+  o.price=Math.round(P.price*2000);df.price=Math.round(M.DEF.price*2000);rg.price=[600,2400];
   var q=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90),chance_under_10000:+y.under10.toFixed(3),chance_over_50000:+y.over50.toFixed(3)};};
-  return {units:'short tons, California, calendar year',dials_now:o,model_defaults:M.DEF,dial_ranges:RANGES,california_2027:q(R.y27),california_2028:q(R.y28),
+  return {units:'short tons, California, calendar year; price is dollars a short ton',dials_now:o,model_defaults:df,dial_ranges:rg,california_2027:q(R.y27),california_2028:q(R.y28),
     kinds_of_2027:{wipe_out:+R.types.collapse.toFixed(3),poor:+R.types.poor.toFixed(3),ordinary:+R.types.mild.toFixed(3)},oregon:{y2027:P.or27,y2028:P.or28},season_limit:M.CAP};}
+/* what is on the page right now, read off the page itself, so the description never goes stale */
+function guide(){
+  var secs=[].map.call(document.querySelectorAll('.panel'),function(p){var pl=p.querySelector('.plate'),bn=p.querySelector('.bar-note');
+    return {panel:pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',about:bn?bn.textContent.trim():'',sections:[].map.call(p.querySelectorAll('h2'),function(h){return h.textContent.trim();})};});
+  return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',panels:secs,
+    parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
+      other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet',prices:'dock price by season, dollars a ton',
+      water:'sea temperature on the grounds, 1981 to now',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
+    built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call(document.querySelectorAll('#watch .body > ul.prose:first-of-type li'),function(li){return li.textContent.trim();})};
+}
 window.SquidPage={
   estimate:estimate,
-  set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],d[k]));sync();return estimate();},
+  set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k])){var v=k==='price'&&d[k]>10?d[k]/2000:d[k];P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],v));}sync();return estimate();},
   data:function(parts){var o={};(parts||[]).forEach(function(p){
     if(p==='estimate')o.estimate=estimate();
     else if(p==='landings')o.landings={units:'short tons',california_by_calendar_year:D.annual,oregon_by_year:D.oregon||null,so_far_2026:D.sofar,note:'2026 is a count in progress, not a final figure.'};
     else if(p==='el_ninos')o.el_ninos={note:'peak is the three-month central Pacific index at its highest; n12 is the peak-winter warmth off Peru and Ecuador in degrees C; timing t1 means La Nina arrived by the next summer, t2 by the next winter, t3 not by winter; pdo_w is the North Pacific pattern the winter after (0.25 or more counts as warm water lingering).',episodes:D.episodes,how_strong_ones_ended:D.rates,current:{start:'Apr-Jun 2026',latest_three_month_index:D.facts.oni,latest_season:D.facts.oni_last,still_running:true}};
     else if(p==='past_events')o.past_events={note:'Shares are percent of a good year for the fleet of that day. rule_ is what the model\'s rule would have said.',events:HEV.map(function(e){var h=M.hindcast(e);return {el_nino:evName(e.y1),year_after_peak:e.y1,landed_share_year1:e.s1,landed_share_year2:e.s2,rule_share_year1:+h.y1.toFixed(1),rule_share_year2:+h.y2.toFixed(1),warmth_off_peru_c:e.n12,strength:e.strength,la_nina_timing:e.timing};})};
-    else if(p==='other_fisheries')o.other_fisheries={units:'short tons, California, calendar year',by_year:X.other,link_with_squid:{note:'Rank correlation of year-to-year changes, 1981-2024. l-1: the other fishery a year before squid; l0: same year; l1: a year after. Inside 0.30 either way is what chance gives.',rows:X.corr},law_and_limit_changes:X.regs};
-    else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
+    else if(p==='other_fisheries')o.other_fisheries={units:'short tons, California, calendar year',by_year:X.other,link_with_squid:{note:'Rank correlation of year-to-year changes, 1955-2025, each fishery from its start year. l-1: the other fishery a year before squid; l0: same year; l1: a year after; best: the lead with the strongest link; early and late: that link before 1981 and since; free: with the years a rule set the catch left out; dn_n: years squid fell by a third or more, dn_up: in how many of those the other fishery rose; up_n and up_up: the same for years squid rose by half or more. The page counts a link as real past 0.30 either way.',rows:X.corr.map(function(r){var c={};for(var q in r)if(q!=='pts')c[q]=r[q];return c;}),on_1981_to_2024_only:X.corr_era},law_and_limit_changes:X.regs};
+    else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},boats_over_a_tonnage:{note:'An estimate, not a count: the state publishes no catch by boat, so each season\'s catch is spread over its boats as unevenly as the published shares imply. typed_by_reader is a count the reader entered on this device.',minimum_tons_a_season:ED.minTons,rows:X.boats.map(function(b){var r=boatRow(b);return {season_starting:b.y,boats_over:Math.round(r.n),tons_a_boat_among_them:Math.round(r.per),typed_by_reader:r.mine};})},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
+    else if(p==='prices')o.prices={units:'dollars a short ton at the dock, April-March seasons',note:'public_average is the state\'s season value divided by its tons (CDFW from 2000-01, PacFIN before); typed_by_reader is a figure the reader entered on this device and is not public.',by_season:D.night.price.map(function(r){return {season_starting:r.y,public_average:pricePub(r),in_2025_dollars:Math.round(r.r*2000),tons:r.t,share_of_a_good_year:r.s,typed_by_reader:ED.price[r.y]!=null?ED.price[r.y]:null};}),price_dial_now:Math.round(P.price*2000)};
+    else if(p==='water')o.water={note:'Sea-surface temperature on the squid grounds, NOAA OISST, degrees C above the 1991-2020 normal for the month. south is the Channel Islands grounds (33.0-34.5 N, 118.0-120.5 W), north is Monterey Bay (36.0-37.5 N, 121.75-123.25 W). by_year: s_on and n_on are October-November, s_djf and n_djf the following December-February, nxt the next calendar year\'s catch as a percent of a good year.',data_through:D.night.coast_through,months_of_2026:D.night.coast_mon,by_year:D.night.coast,rank_link_with_next_years_catch:D.night.coast_link,months_through_each_strong_el_nino_july_to_december_of_the_year_after:D.night.coast_paths};
+    else if(p==='watch')o.watch={note:'What the watch list is built on. pace: catch from April through November as a percent of a good year, and the next calendar year\'s share; rest: December plus January catch (decjan) against the following April-December (nxt), both percent of a good year; running_totals: cumulative percent of a good year by month for the years after the last four strong El Niños and the years after those.',season_so_far:D.sofar,pace_by_year:D.night.pace,this_season:D.night.now,winter_catch:D.night.rest,running_totals_by_month:D.night.cum,ordinary_years:D.night.cum_ord,noaa_odds_issued_november_2026_percent_la_nina_neutral_el_nino:D.cpc,north_pacific_pattern_at_peak_and_the_winter_after:D.night.pdo,signs_so_far_button:{pC:85,pL:30}};
+    else if(p==='guide')o.guide=guide();
     else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
   });return o;},
   chartCard:specCard,added:renderAdded,redraw:function(){all();}

@@ -141,6 +141,21 @@
   .ofrow label.rng{flex:1 1 14rem;min-width:0}.ofrow label.rng input{flex:1;min-width:0}
   .ofrow output{font:600 .95rem/1 var(--mono);color:var(--head);min-width:2.6rem}
   .seg{display:inline-flex;flex-wrap:wrap;gap:.3rem}
+  :root{--nino-e:#f0763c}
+  .key i.nino.e{background:var(--nino-e)}.key i.tri.e{border-top-color:var(--nino-e)}
+  .dv{display:inline-flex;align-items:baseline;gap:.15rem}
+  button.ed{all:unset;cursor:pointer;color:var(--dim);font-size:.9rem;line-height:1;padding:.2rem .3rem;border-radius:4px}
+  button.ed:hover,button.ed:focus-visible{color:var(--accent);outline:1px solid var(--accent)}
+  input.edin{width:6.2rem;font:600 .95rem/1.2 var(--mono);background:var(--bg,#14181f);color:var(--ink);border:1px solid var(--accent);border-radius:4px;padding:.2rem .35rem;text-align:right}
+  .bn.mine{color:var(--accent);font-weight:700}
+  #pr-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.3rem .9rem;max-height:19rem;overflow:auto;padding:.2rem .1rem;margin:.4rem 0}
+  .prow{display:grid;grid-template-columns:4.6rem 6.4rem 1fr;align-items:center;gap:.4rem;font-size:.9rem}
+  .prow span{font-family:var(--mono)}.prow small{color:var(--dim);font-size:.76rem}.prow.mine span{color:var(--accent);font-weight:700}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:.6rem 0 1rem}
+  .lcard{margin:0;border:1px solid var(--line);border-radius:8px;padding:.75rem .85rem}
+  .lcard h3 small{font-weight:400;color:var(--dim);text-transform:none;letter-spacing:0}
+  .lnum{margin:.2rem 0 .3rem;display:flex;align-items:baseline;gap:.6rem}.lnum b{font:700 2rem/1 var(--mono);color:var(--accent)}.lnum span{color:var(--dim);font-size:.85rem}
+  .lcard ul.prose{margin:.4rem 0 0}
   .watch{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.75rem;max-width:62rem}
   .watch>li{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:.65rem .85rem .7rem}
   .watch .when{display:block;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
@@ -196,7 +211,7 @@
   <div class="mast">
     <div><p class="label">Del Mar Seafoods · internal working model</p>
     <h1>Squid landings outlook, 2027 and 2028</h1></div>
-    <p class="stamp">Built 29 Nov 2026 · public data only<br>California and Oregon market squid · short tons</p>
+    <p class="stamp">Built 30 Nov 2026 · public data only<br>California and Oregon market squid · short tons</p>
   </div>
   <p class="lede">A very strong El Niño is peaking this winter. The catch record says the year after one like it is the bad year, and the year after that turns on how fast the ocean cools. Three calls decide most of the answer and sit at the top of the dials; the rest are below them for anyone with a view. Set them to what you think and the two years move with you. The grey marker under each dial is where the model sits.</p>
 </header>
@@ -326,7 +341,7 @@
 <section class="panel"><div class="bar"><span class="plate"><b>03</b>On the record</span><span class="bar-note">the estimate beside 45 years of catch</span></div>
 <div class="body">
   <figure class="fig"><div id="c-hist" data-label="California squid landings 1981 to 2025 with the 2027 and 2028 estimates"></div>
-  <div class="key"><span><i class="rampk"></i>colour follows the size of the catch</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="ln" style="background:var(--dim)"></i>a good year for today’s fleet</span><span><i class="nino"></i>El Niño, under the axis; taller is stronger</span></div>
+  <div class="key"><span><i class="rampk"></i>colour follows the size of the catch</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i class="ln" style="background:var(--dim)"></i>a good year for today’s fleet</span><span><i class="nino"></i>El Niño, under the axis; taller is stronger</span></div>
   <figcaption>Calendar years, California. For 2027 and 2028 the thick bar holds half of the outcomes, the thin line 8 in 10, and the tick is the middle. 2026 is the outlined bar: about 14,000 tons through 25 November, not final. Older years are drawn dimmer; point at a bar to light it and read it.</figcaption></figure>
   <h2>Where past years would land</h2>
   <figure class="fig"><div id="c-dist" data-label="Spread of outcomes for 2027 and 2028 with past El Niño years marked"></div>
@@ -377,7 +392,7 @@
 <div class="body">
   <p class="prose">This is the place to argue with it. The rule is simple: the warmer the water off Peru and Ecuador in the peak winter, the likelier a wipe-out; then the second year depends on whether warm water hung on off California. Below, that rule is run on each strong El Niño since 1957, next to the real catch. Both are a share of a good year for the fleet of that day (panel 06).</p>
   <figure class="fig"><div id="c-hind" data-label="California squid catch each year since 1955 as a share of a good year, with what the model's rule would have called for the two years after each strong El Niño"></div>
-  <div class="key"><span><i class="rampk"></i>the catch, every year</span><span><i class="dots" style="border-top-color:var(--ink);border-top-style:dashed"></i>what the rule would have called (white, with white dots)</span><span><i style="background:var(--ink);opacity:.25"></i>the gap between the two</span><span><i class="nino"></i>El Niño; taller is stronger</span></div>
+  <div class="key"><span><i class="rampk"></i>the catch, every year</span><span><i class="dots" style="border-top-color:var(--ink);border-top-style:dashed"></i>what the rule would have called (white, with white dots)</span><span><i style="background:var(--ink);opacity:.25"></i>the gap between the two</span><span><i class="nino"></i>El Niño; taller is stronger</span><span><i class="nino e"></i>El Niño hot against South America, like this one</span></div>
   <figcaption>Two lines. The coloured one is every year’s catch, where 100% is a good year for the fleet of that day. At each strong El Niño a white dashed line branches off: where the rule would have put the next two years. Where the white line runs along the catch, the rule was right. Where they part, the shaded gap is the miss, and the number is its size in points: +80 means the fleet landed 80 points more than the rule called.</figcaption></figure>
   <div class="table-wrap"><table id="t-hind"></table></div>
   <ul class="prose">
@@ -398,7 +413,7 @@
   <p class="prose">A ton landed in 1983 and a ton landed in 2016 are not the same evidence: the fleet, the gear and the market changed in between. Two separate checks give the same correction, and the estimate now uses it.</p>
   <div class="two">
     <figure class="fig"><h3>Landed, and the same year with today’s fleet</h3><div id="c-eq" data-label="California squid landings 1981 to 2025 as landed and restated for today's fleet"></div>
-    <div class="key"><span><i class="rampk"></i>landed, coloured by size</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i style="background:var(--c-now);border-radius:50%"></i>with today’s fleet</span></div>
+    <div class="key"><span><i class="rampk"></i>landed, coloured by size</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i style="background:var(--c-now);border-radius:50%"></i>with today’s fleet</span></div>
     <figcaption>Each year’s catch as a share of a good year for its own era, put on today’s good year of 105,700 tons. The 1980s rise about four and a half times; from the late 1990s on almost nothing moves.</figcaption></figure>
     <figure class="fig"><h3>Same hatchling count, different catch</h3><div id="c-hatch" data-label="California landings against the share of tows with squid hatchlings, 1981 to 2015"></div>
     <figcaption>Each dot is a year, 1981–2015, coloured by its catch; a gold ring is the year after a strong El Niño peaked, and older years are dimmer. The 1980s sit lower at every hatchling count. Both scales are in multiples.</figcaption></figure>
@@ -411,30 +426,42 @@
     <li><b>What the correction changes.</b> The wipe-out years barely move; they were tiny by any measure. The poor years and the recoveries get bigger in today’s tons. A 2016-type year is about 41,000 tons, not the 27,000 the first version of this page gave, because that version measured 2016 against the two record years before it.</li>
     <li><b>What it cannot do.</b> The young-squid trawl index explains about half the swing in northern landings and almost none of the statewide total (0.06). No survey turns into a statewide tonnage.</li>
   </ul>
+  <h2>Boats that made a season of it</h2>
+  <div class="ofrow"><label>Count a boat only if it landed more than <input type="number" id="bt-min" class="edin" min="0" max="5000" step="10" value="80" style="width:5rem"> tons in the season</label><button id="bt-reset" hidden>Back to the estimates</button></div>
   <div class="table-wrap"><table id="t-boats"></table></div>
-  <p class="cap">April–March seasons, CDFW fishery management plan, Table 2-4. Permit boats are those that hold, or later held, a squid vessel permit. No permit existed before 1998, so the early rows count only boats that went on to get one and understate the catching fleet of the day. The last column is every boat with a landing receipt. The table has no rows for 2003–04 through 2019–20.</p>
+  <p class="cap">April–March seasons. The state publishes how many boats landed squid and how much they landed together (CDFW fishery management plan, Table 2-4), not what each boat landed. So the first two columns are worked out, not counted: each season’s catch is spread across its boats as unevenly as the published shares say it is. In 2023–24, 29 boats made 80% of the catch (<a href="https://www.pcouncil.org/documents/2026/03/2025-cps-stock-assessment-and-fishery-evaluation-safe-document-november-2025.pdf/">federal 2025 report</a>); in 2014, 52 of 64 made 95% (<a href="https://calcofi.org/downloads/publications/calcofireports/v56/Vol56-Fisheries.web.1-30.pdf">CalCOFI review</a>). Good to a handful of boats in ordinary seasons, rougher in the 1980s and in the wipe-outs. <b>Tap a pencil to type the real number for a season</b>; it is kept on this device only. Permit boats are those that hold, or later held, a squid vessel permit; none existed before 1998. The table has no rows for 2003–04 through 2019–20.</p>
   <h2>Dock price by season</h2>
-  <figure class="fig"><div id="c-price" data-label="Dock price of California market squid by season, 1981 to 2025, in 2025 dollars a pound"></div>
-  <figcaption>Dollars a pound at the dock in each April–March season, in 2025 dollars, coloured by how big the season was. Seasons from 2000–01 are from <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Market-Squid-Landing">CDFW’s season table</a>; earlier ones from PacFIN’s monthly landings and values. Consumer prices are used to bring old dollars forward.</figcaption></figure>
+  <div class="ofrow"><span class="seg" id="pr-tab" role="group" aria-label="Which dollars"><button data-t="paid" aria-pressed="true">As paid</button><button data-t="real" aria-pressed="false">In 2025 dollars</button></span>
+    <button id="pr-edit" aria-expanded="false">✎ Edit prices</button><button id="pr-reset" hidden>Back to the public figures</button></div>
+  <div id="pr-editor" hidden>
+    <p class="cap" style="margin:.5rem 0 0">Type what was paid, in dollars a short ton. Your figures are kept on this device only: they are not sent anywhere and nobody else sees them. An outlined bar is one of yours.</p>
+    <div id="pr-rows"></div>
+    <button id="pr-use"></button>
+  </div>
+  <figure class="fig"><div id="c-price" data-label="Dock price of California market squid by season, 1981 to 2025, in dollars a short ton"></div>
+  <figcaption>Dollars a short ton at the dock in each April–March season, coloured by how big the season was. These are averages: the season’s dock value divided by its tons, so they sit a little under the posted price. Seasons from 2000–01 are from <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Market-Squid-Landing">CDFW’s season table</a>; earlier ones from PacFIN’s monthly landings and values. Consumer prices bring old dollars forward.</figcaption></figure>
   <ul class="prose">
-    <li><b>The last six seasons paid $0.60, $0.60, $0.60, $0.54, $0.53 and $0.48 a pound.</b> The price dial starts at $0.60; the season that closed in March 2026 paid a fifth less.</li>
+    <li><b>The last six seasons averaged about $1,210, $1,200, $1,200, $1,080, $1,070 and $950 a ton.</b> The price dial starts at $1,200; the season that closed in March 2026 averaged a fifth less.</li>
     <li><b>Scarcity used to lift it.</b> In today’s dollars the lost seasons of 1983–84 and 1984–85 paid 1.6 and 2.0 times what 1982–83 had, and 1998–99 paid 1.7 times what 1996–97 had.</li>
-    <li><b>Since 2016 it has not.</b> 2019–20, the smallest season since 1998–99 at 15,200 tons, paid $0.50, a cent more than the season before. 2023–24 fell from 56,400 tons to 29,800 and the price fell with it, from $0.60 to $0.54.</li>
-    <li><b>What it means for 2027.</b> The middle estimate of 4,600 tons is $4.4 million at the dock at $0.48 a pound and $5.5 million at $0.60, against $80 million for the 2025–26 season. A doubling like 1984’s would not close that gap.</li>
+    <li><b>Since 2016 it has not.</b> 2019–20, the smallest season since 1998–99 at 15,200 tons, averaged $1,000 a ton against $980 the season before. 2023–24 fell from 56,400 tons to 29,800 and the price fell with it, from about $1,200 to $1,080.</li>
+    <li><b>What it means for 2027.</b> The middle estimate of 4,600 tons is $4.4 million at the dock at $950 a ton and $5.5 million at $1,200, against $80 million for the 2025–26 season. A doubling like 1984’s would not close that gap.</li>
     <li><b>Fishing time got a little shorter in 2026.</b> The weekend closure now starts at 7 a.m. on Friday, not noon, and in Monterey Bay it runs to midnight on Sunday (<a href="https://marinespecies.wildlife.ca.gov/market-squid/management/">CDFW status report</a>). That is 115 open hours a week where there were 120, and 103 in Monterey. The “good year” on this page was measured under the old hours.</li>
   </ul>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>07</b>Other fisheries</span><span class="bar-note">lobster, crab, urchin, sardine, anchovy and mackerel against squid</span></div>
 <div class="body">
-  <p class="prose">Year-to-year changes in California landings, 1981–2024, each fishery against squid. +1 would mean they rise and fall together every year, −1 that they always go opposite ways, 0 no link. With 42 years, anything inside ±0.30 is what chance gives; the ones that pass are in bold.</p>
+  <p class="prose">Year-to-year changes in California landings from 1955 to 2025, each fishery against squid. +1 would mean they rise and fall together every year, −1 that they always go opposite ways, 0 no link. This page counts a link as real past ±0.30, clear of what chance gives over this many years (about ±0.25).</p>
+  <h2>The ones that move with squid</h2>
+  <div class="lgrid" id="links"></div>
+  <h2>Every fishery, at each lead</h2>
   <div class="two">
     <div><div class="table-wrap"><table id="t-corr"></table></div></div>
     <ul class="prose" style="margin-top:0">
-      <li><b>Lobster and rock crab do run opposite to squid a year ahead</b> (−0.39 and −0.40). A down year for them tends to come before an up year for squid, which fits what fishermen say about egg beds crowding the bottom before a big year.</li>
-      <li><b>It is small, and it has a second explanation.</b> In the year before the eight biggest squid years, lobster sat only 2% under its own trend. And lobster catches rise in warm years while squid follows the cool ones a year later, which draws the same pattern. Landings cannot tell the two apart.</li>
-      <li><b>Urchin moves with squid in the same year</b> (+0.53); both fall in El Niño years. Lobster rises the year after squid does (+0.47).</li>
-      <li><b>Sardine, anchovy and mackerel show nothing usable</b> at any lead, all inside ±0.20, and nothing in the 1950–80 record either.</li>
+      <li><b>Two links hold over the whole record.</b> Urchin moves with squid in the same year (+0.50 since 1973), and lobster’s catch follows squid’s a year behind (+0.34 since 1955).</li>
+      <li><b>Going back to 1955 took one away.</b> On 1981–2024 lobster and rock crab ran opposite to squid a year ahead (−0.39 and −0.40), which fits what fishermen say about egg beds crowding the bottom before a big year. Before 1981 there is no sign of it (−0.03 and +0.01), and over the whole record they are −0.24 and −0.25: under the bar.</li>
+      <li><b>Rock crab’s is recent.</b> A year ahead of squid it ran −0.65 since southern permits were capped in 2005 and −0.22 over 1981–2004.</li>
+      <li><b>Sardine, anchovy and mackerel show nothing usable</b> at any lead over 70 years: all inside ±0.20.</li>
     </ul>
   </div>
   <h2>Each fishery beside squid</h2>
@@ -447,25 +474,24 @@
     <label><input type="checkbox" id="of-regs" checked> Law and limit changes</label>
   </div>
   <div class="ofrow" id="of-zoom">
-    <label class="rng">Year <input type="range" id="of-year" min="1981" max="2025" step="1" value="1998"><output id="of-yout">1998</output></label>
-    <label class="rng">Years shown <input type="range" id="of-span" min="6" max="46" step="1" value="46"><output id="of-sout">all</output></label>
+    <label class="rng">Year <input type="range" id="of-year" min="1955" max="2025" step="1" value="1998"><output id="of-yout">1998</output></label>
+    <label class="rng">Years shown <input type="range" id="of-span" min="6" max="72" step="1" value="72"><output id="of-sout">all</output></label>
   </div>
-  <figure class="fig" id="of-linefig" style="margin:0"><div id="c-other-line" data-label="Squid and the other fisheries on one chart, each as a share of its own best year, 1981 to 2025"></div></figure>
+  <figure class="fig" id="of-linefig" style="margin:0"><div id="c-other-line" data-label="Squid and the other fisheries on one chart, each as a share of its own best year, 1955 to 2025"></div></figure>
   <div id="c-other-all" class="ofgrid" hidden></div>
-  <div class="key"><span><i class="ln" style="background:var(--ink)"></i>squid</span><span><i class="dia"></i>a law or limit change</span><span><i class="dots"></i>years the rule set the catch</span><span><i class="nino"></i>El Niño; taller is stronger</span></div>
-  <p class="cap">Every fishery is drawn as a share of its own best year since 1981, so all of them fit one scale. The fisheries with a real link to squid come first and start switched on. Drag the chart sideways to move through the years; pinch, or hold Ctrl and scroll, to zoom; double-click for all years. Tap a year to pin it, and the boxes above read that year’s tons. “Others a year earlier” slides the other fisheries one year to the right, so last year’s lobster sits under this year’s squid. 2025 is from CDFW’s final tables; the 2026 point is squid only, so far.</p>
+  <div class="key"><span><i class="ln" style="background:var(--ink)"></i>squid</span><span><i class="dia"></i>a law or limit change</span><span><i class="dots"></i>years the rule set the catch</span><span><i class="nino"></i>El Niño; taller is stronger</span><span><i class="nino e"></i>El Niño hot against South America, like this one</span></div>
+  <p class="cap">Every fishery is drawn as a share of its own best year since 1955, so all of them fit one scale. Urchin was not fished before the 1970s, nor sea cucumber before 1978. The fisheries with a real link to squid come first and start switched on. Drag the chart sideways to move through the years; pinch, or hold Ctrl and scroll, to zoom; double-click for all years. Tap a year to pin it, and the boxes above read that year’s tons. “Others a year earlier” slides the other fisheries one year to the right, so last year’s lobster sits under this year’s squid. 2025 is from CDFW’s final tables; the 2026 point is squid only, so far.</p>
   <h2>Where the law set the catch</h2>
   <div class="table-wrap"><table id="t-regs"></table></div>
   <ul class="prose">
-    <li><b>The links survive it.</b> Leaving out 2010–13, when squid hit its limit and shut early four seasons running, lobster a year ahead is −0.40, rock crab −0.42 and urchin in the same year +0.56: all a touch stronger.</li>
-    <li><b>Lobster’s holds before its trap limit:</b> −0.32 over 1981–2016. <b>Rock crab’s is mostly recent:</b> −0.22 before southern permits were capped in 2005 and −0.65 since.</li>
+    <li><b>The links survive it.</b> Leaving out the years a rule set the catch, urchin in the same year is +0.53 and lobster a year behind +0.34: no different.</li>
     <li><b>Sardine cannot be read at all.</b> Its catch followed a closure or a quota in most of these years, so a flat link with squid says nothing about the fish.</li>
     <li><b>None of the bottom fisheries has a catch limit.</b> Their rules cap permits, traps or days, which steadies effort; the swings in their landings are the animals and the market.</li>
   </ul>
   <h2>What the same boats landed instead</h2>
   <div class="table-wrap"><table id="t-fall"></table></div>
   <p class="prose"><b>The fallback is gone.</b> In 1983 and 1984 the wetfish boats landed over 56,000 tons of mackerel a year, and in 1998 nearly 48,000 tons of sardine. Sardine has been closed to directed fishing since 2015, and mackerel was 1,600 tons in 2024 and 1,750 in 2025. A wipe-out in 2027 has nothing of that size behind it.</p>
-  <p class="cap">Short tons, California, calendar years. PacFIN landings through the wcfish database to 2024 and CDFW’s final monthly table for 2025; mackerel is Pacific, jack and unspecified together. The links above are worked on 1981–2024.</p>
+  <p class="cap">Short tons, California, calendar years. 1955–1980 from the state’s landing records (<a href="https://coastwatch.pfeg.noaa.gov/erddap/tabledap/erdCAMarCatLM.html">NOAA’s copy</a>, which matches PacFIN to within a few percent where the two overlap), PacFIN through the wcfish database for 1981–2024, and CDFW’s final monthly table for 2025. Mackerel is Pacific, jack and unspecified together. The links are worked on 1955–2025, each fishery from the year it got going.</p>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>08</b>What the surveys saw</span><span class="bar-note">young squid counted at sea, independent of the fleet</span></div>
@@ -474,7 +500,7 @@
     <figure class="fig"><h3>Young squid off central California, May–June</h3><div id="c-rreas" data-label="Young squid survey index 1990 to 2025"></div><figcaption>NOAA’s juvenile rockfish trawl survey, 1990–2025, relative catch rate. 1998 is the second lowest on file (2006 is the lowest) and 1999 stayed low. In 2016 it only dipped to just under average. 2024 ran below average and 2025 average. The 2027 survey reports in mid-2027 and is the first hard read on that year’s southern season.</figcaption></figure>
     <figure class="fig"><h3>Newly hatched squid off southern California, Jan–May</h3><div id="c-calcofi" data-label="Share of tows with squid hatchlings 1981 to 2015"></div><figcaption>CalCOFI surface tows, 1981–2015: share of tows that held squid hatchlings. 1998 is the lowest on file, 1984 the second lowest.</figcaption></figure>
   </div>
-  <div class="key"><span><i class="rampk"></i>colour follows the count, low to high</span><span><i class="tri"></i>year after a strong El Niño peaked</span></div>
+  <div class="key"><span><i class="rampk"></i>colour follows the count, low to high</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span></div>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>09</b>The science</span><span class="bar-note">why El Niño empties the grounds, and why lately it has not</span></div>

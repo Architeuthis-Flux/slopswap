@@ -78,17 +78,16 @@ ok(bt[1983].pb === 17 && bt[1984].pb === 21 && bt[1981].pb === 31 && bt[1982].pb
 ok(bt[1983].per === 44 && bt[1984].per === 23 && bt[1981].per === 366 && bt[1982].per === 252 && bt[1997].per === 216 && bt[1998].per === 141 && bt[1996].per > 1100 && bt[1999].per > 1100, 'tons per permit boat ' + [bt[1983].per, bt[1984].per, bt[1981].per, bt[1982].per, bt[1997].per, bt[1998].per, bt[1996].per, bt[1999].per]);
 ok(bt[1981].boats === 152 && bt[2021].boats === 87 && X.boats.every(b => b.pb <= b.boats && b.pt <= b.tons), 'every-boat column');
 const co = Object.fromEntries(X.corr.map(c => [c.species, c]));
-ok(co.lobster['l-1'] === -0.39 && co['rock crab']['l-1'] === -0.4 && co.lobster.l1 === 0.47 && co.urchin.l0 === 0.53, 'lobster, crab, urchin correlations');
+ok(co.lobster.l1 === 0.34 && co.urchin.l0 === 0.5 && co.lobster['l-1'] === -0.24 && co['rock crab']['l-1'] === -0.25 && co.lobster.best === 1 && co.urchin.best === 0, 'lobster, crab, urchin correlations on the long record');
 ok(['sardine', 'anchovy', 'mackerel'].every(k => ['l-1', 'l0', 'l1'].every(l => Math.abs(co[k][l]) <= 0.2)), 'sardine anchovy mackerel inside 0.2');
-ok(['sardine', 'anchovy', 'mackerel', 'lobster'].every(k => Math.abs(co[k].old0) <= 0.2 && Math.abs(co[k]['old-1']) <= 0.2), 'nothing in 1950-80');
 ok(Math.round(-X.lobster.before) === 2, 'lobster 2% under trend');
 const oy = Object.fromEntries(X.other.map(o => [o.y, o]));
-ok(X.other.length === 45 && X.other[0].y === 1981 && X.other[43].y === 2024 && X.other[44].y === 2025 && ['sardine', 'anchovy', 'mackerel', 'lobster', 'rock crab', 'urchin', 'sea cucumber'].every(s => X.other.every(o => o[s] >= 0) && Math.max(...X.other.map(o => o[s])) > 0), 'other fisheries, every year');
+ok(X.other.length === 71 && X.other[0].y === 1955 && X.other[69].y === 2024 && X.other[70].y === 2025 && ['sardine', 'anchovy', 'mackerel', 'lobster', 'rock crab', 'urchin', 'sea cucumber'].every(s => X.other.every(o => o[s] >= 0) && Math.max(...X.other.map(o => o[s])) > 0), 'other fisheries, every year');
 ok(oy[1983].mackerel > 56000 && oy[1984].mackerel > 56000 && oy[1998].sardine > 47000 && oy[1998].sardine < 48000 && Math.round(oy[2024].mackerel / 100) === 16, 'fallback tons');
 // rev 5: 2025 for the other fisheries, the season so far, and the links with the law-bound years left out
 ok(oy[2025].mackerel === 1754 && oy[2025].sardine === 1161 && oy[2025].lobster === 544 && oy[2025]['rock crab'] === 658 && oy[2025].urchin === 1302 && oy[2025]['sea cucumber'] === 43 && oy[2025].anchovy === 1692, '2025 other fisheries');
 ok(D.sofar.season === 10170 && D.sofar.janmar === 3900 && D.sofar.year === 14000 && D.sofar.aprdec25 === 80643, 'season so far ' + JSON.stringify(D.sofar));
-const sq = Object.fromEntries(D.annual.map(a => [a.y, a.t]));
+const sq = Object.fromEntries(D.annual.map(a => [a.y, a.t])); for (const r of X.share) if (sq[r.y] == null) sq[r.y] = r.t;
 const rank = a => { const s = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = Array(a.length); for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1][0] === s[i][0]) j++; for (let k = i; k <= j; k++) r[s[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
 const pear = (a, b) => { const n = a.length, ma = a.reduce((p, c) => p + c, 0) / n, mb = b.reduce((p, c) => p + c, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
 const dlog = (get, y) => Math.log(Math.max(1, get(y))) - Math.log(Math.max(1, get(y - 1)));
@@ -99,7 +98,7 @@ ok(link('lobster', -1, allY)[0] === -0.39 && link('rock crab', -1, allY)[0] === 
 ok(link('lobster', -1, noCap)[0] === -0.4 && link('rock crab', -1, noCap)[0] === -0.42 && link('urchin', 0, noCap)[0] === 0.56, 'links without the capped years ' + [link('lobster', -1, noCap), link('rock crab', -1, noCap), link('urchin', 0, noCap)]);
 ok(link('lobster', -1, y => y <= 2016)[0] === -0.32, 'lobster before the trap limit ' + link('lobster', -1, y => y <= 2016));
 ok(link('rock crab', -1, y => y <= 2004)[0] === -0.22 && link('rock crab', -1, y => y >= 2006)[0] === -0.65, 'rock crab before and after 2005 ' + [link('rock crab', -1, y => y <= 2004), link('rock crab', -1, y => y >= 2006)]);
-ok(X.regs.every(g => g.y >= 1981 && g.y <= 2026 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
+ok(X.regs.every(g => g.y >= 1970 && g.y <= 2026 && (!g.bind || g.y2 >= g.y)) && X.regs.filter(g => g.k === 'squid' && g.bind)[0].y2 === 2013, 'law changes');
 ok(D.nshare.find(r => r.y === 2014).v === 56 && D.nshare.find(r => r.y === 2020).v === 81 && D.nshare.at(-1).est, 'north share');
 ok(D.pdo_peak.find(p => p.y === 2024).v === -1.52 && D.pdo_peak.filter(p => !p.now && p.v < -0.5).length === 1, 'PDO: 2024 the only cool one');
 // the two end presets rest on real years: the sizes, the good-year band and Oregon's range
@@ -172,6 +171,34 @@ ok(r1(CMn.south[10]) === 4.1 && r1(CMn.south[11]) === 5.4 && r1(CMn.north[10]) =
 { const ww = NP.coast.filter(r => r.s_djf != null && r.s_djf >= 1);
   ok(ww.map(r => r.y).join() === '1982,1997,2014,2015,2025' && ww.slice(0, 4).map(r => Math.round(r.nxt)).join() === '9,3,38,39' && r1(CO[2025].s_djf) === 1.7 && r1(CO[2023].s_djf) === 0.9 && Math.round(CO[2023].nxt) === 60, 'warm winters on the southern grounds');
   near(100 * D.sofar.year / D.x.cap_now, 13, 0.05, '2026 so far as a share of a good year'); ok(r1(CMn.south[11]) >= 5, 'about 5 above normal in early November'); }
+// rev 10: the other fisheries on 1955-2025, recomputed here from the rows
+{ const OS = D.x.other_start, CE = D.x.corr_era;
+  const dl = (k, y) => { const g = t => k === 'squid' ? (t >= 1955 ? sq[t] : null) : (t >= OS[k] && oy[t] ? oy[t][k] : null); const a = g(y), b = g(y - 1); return a == null || b == null ? null : Math.log(Math.max(1, a)) - Math.log(Math.max(1, b)); };
+  const pairs = (k, lag, keep = () => true) => { const o = []; for (let y = 1955; y <= 2025; y++) { if (!keep(y)) continue; const u = dl(k, y + lag), v = dl('squid', y); if (u == null || v == null) continue; o.push([u, v, y]); } return o; };
+  const linkL = (k, lag, keep) => { const p = pairs(k, lag, keep); return [pear(rank(p.map(q => q[0])), rank(p.map(q => q[1]))), p.length]; };
+  const eq = (a, b, m) => ok(Math.abs(a - b) < 0.011, m + ' ' + a.toFixed(3) + ' vs ' + b);
+  for (const k of ['sardine', 'anchovy', 'mackerel', 'lobster', 'rock crab', 'urchin', 'sea cucumber']) for (const lag of [-1, 0, 1]) { const [v, n] = linkL(k, lag); eq(v, co[k]['l' + lag], 'long link ' + k + ' ' + lag); }
+  ok(linkL('urchin', 0)[1] === 52 && linkL('lobster', 1)[1] === 69 && OS.urchin === 1973 && OS.lobster === 1955 && OS['rock crab'] === 1957, 'years behind the two links');
+  eq(linkL('lobster', -1, y => y <= 1980)[0], CE.lob_ahead_early, 'lobster a year ahead before 1981'); eq(linkL('rock crab', -1, y => y >= 1958 && y <= 1980)[0], CE.crab_ahead_early, 'rock crab a year ahead before 1981');
+  ok(CE.lob_ahead_early === -0.03 && CE.crab_ahead_early === 0.01 && CE.lob_ahead_8124 === -0.39 && CE.crab_ahead_8124 === -0.4, 'the a-year-ahead links by era');
+  ok(['sardine', 'anchovy', 'mackerel'].every(k => [-2, -1, 0, 1].every(l => Math.abs(co[k]['l' + l]) <= 0.2)), 'wetfish inside 0.20');
+  ok(co.urchin.free === 0.53 && co.lobster.free === 0.34 && co.lobster.early === 0.17 && co.lobster.late === 0.46 && co.lobster.n_early === 25 && co.lobster.n_late === 44, 'links without rule-set years, and lobster by era');
+  const big = (k, lag) => { const p = pairs(k, lag).filter(q => q[0] !== 0 && q[1] !== 0), dn = p.filter(q => q[1] <= Math.log(2 / 3)), up = p.filter(q => q[1] >= Math.log(1.5)); return [dn.length, dn.filter(q => q[0] > 0).length, up.length, up.filter(q => q[0] > 0).length].join(); };
+  ok(big('urchin', 0) === '9,0,12,8' && big('lobster', 1) === '14,3,14,10', 'squid\'s big moves: ' + big('urchin', 0) + ' | ' + big('lobster', 1));
+  ok([co.urchin.dn_n, co.urchin.dn_up, co.urchin.up_n, co.urchin.up_up].join() === '9,0,12,8' && co.urchin.dn_med === -23 && co.urchin.up_med === 19 && co.lobster.dn_med === -9 && co.lobster.up_med === 8, 'card figures');
+  ok(X.regs.some(g => g.k === 'sardine' && g.y === 1974 && g.y2 === 1985 && g.bind) && X.regs.some(g => g.k === 'mackerel' && g.y === 1970 && g.y2 === 1977 && g.bind), 'earlier closures'); }
+// rev 10: dollars a ton; El Ninos of this one's kind; the boats-over-a-tonnage estimate
+ok([2020, 2021, 2022, 2023, 2024, 2025].map(y => Math.round(PR[y].p * 200) * 10).join() === '1210,1200,1200,1080,1070,950' && Math.round(PR[2019].p * 2000) === 1000 && Math.round(PR[2018].p * 200) * 10 === 980, 'prices a ton');
+near(4600 * 950 / 1e6, 4.4, 0.01, 'dock value at $950'); near(4600 * 1200 / 1e6, 5.5, 0.01, 'dock value at $1,200'); ok(M.DEF.price * 2000 === 1200, 'price dial starts at $1,200');
+ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() === '1878,1983,1998', 'El Ninos hot against South America');
+{ const Phi = z => { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const S = 0.95, over = (n, t, x) => { if (!(n > 0) || !(t > 0)) return { n: 0, t: 0 }; const mu = Math.log(t / n) - S * S / 2, z = (Math.log(x) - mu) / S; return { n: n * (1 - Phi(z)), t: t * (1 - Phi(z - S)) }; };
+  const B = Object.fromEntries(X.boats.map(b => [b.y, b])), row = y => { const b = B[y], a = over(b.pb, b.pt, 80), o = over(b.boats - b.pb, b.tons - b.pt, 80); return [a.n + o.n, (a.t + o.t) / (a.n + o.n)]; };
+  console.log('boats over 80 tons:', [1981, 1983, 1996, 1997, 1998, 2021, 2022, 2023].map(y => y + ': ' + row(y)[0].toFixed(1) + ' at ' + Math.round(row(y)[1])).join('; '));
+  ok(row(2022)[0] > 72 && row(2022)[0] < 78 && row(1983)[0] < 4 && row(1997)[0] < 45 && row(1996)[0] > 120, 'boats over 80 tons, by season');
+  // the spread against the published shares: the top 29 of 72 boats (2023-24, 80% published), the top 52 of 64 (2014, 95% published)
+  const top = (p) => { let lo = -5, hi = 5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (1 - Phi(m) > p) lo = m; else hi = m; } return 1 - Phi((lo + hi) / 2 - S); };
+  near(top(29 / 72), 0.8, 0.08, 'top 29 of 72 boats'); near(top(52 / 64), 0.95, 0.03, 'top 52 of 64 boats'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

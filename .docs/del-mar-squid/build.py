@@ -75,6 +75,10 @@ LB25 = {"sardine": 2322683, "anchovy": 3383125, "mackerel": 3267785 + 240862 + 1
         "rock crab": 22781 + 335582 + 2135 + 955655, "urchin": 2604620, "sea cucumber": 48188 + 346 + 38191}
 assert x["other"][-1]["y"] == 2024 and set(LB25) == set(x["other"][-1]) - {"y"}
 x["other"].append({"y": 2025, **{k: int(round(v / 2000)) for k, v in LB25.items()}})
+# the same fisheries taken back to 1955 (night/other_long.py): 1955-1980 from the CDFW landings long list, 1981 on as above; links recomputed on the whole run
+ol = json.load(open(f"{W}/long/other_long.json"))
+assert [r for r in ol["rows"] if r["y"] >= 1981] == x["other"], "the long record must end in the rows already here"
+x["other"] = ol["rows"]; x["corr"] = ol["corr"]; x["other_start"] = ol["start"]; x["corr_era"] = ol["era"]
 
 # ---- law and limit changes since 1981, by fishery. y2 closes a span; bind marks years when the rule, not the fish, set the catch.
 x["regs"] = [
@@ -82,10 +86,11 @@ x["regs"] = [
     {"k": "squid", "y": 2005, "t": "State management plan: a 118,000-ton season limit, a capped number of permits, weekend closures and light rules."},
     {"k": "squid", "y": 2010, "y2": 2013, "bind": True, "t": "The season limit was reached and the fishery closed early four seasons running (17 Dec 2010, 18 Nov 2011, 21 Nov 2012, and again in fall 2013)."},
     {"k": "squid", "y": 2026, "t": "From January 2026 the weekend closure starts at 7 a.m. on Friday, not noon, and in Monterey Bay (Point Lobos to Pigeon Point) runs to midnight on Sunday, not noon. A rib line on purse seines is required from 2031."},
-    {"k": "sardine", "y": 1981, "y2": 1985, "bind": True, "t": "Closed. A state moratorium on sardine fishing ran from 1974 to 1985."},
+    {"k": "sardine", "y": 1974, "y2": 1985, "bind": True, "t": "Closed. A state moratorium on sardine fishing ran from 1974 to 1985."},
     {"k": "sardine", "y": 1986, "y2": 1999, "bind": True, "t": "Reopened under small state quotas: 1,000 tons a year from 1986 to 1990, raised from 1991 (20,500 tons in 1992)."},
     {"k": "sardine", "y": 2000, "t": "Federal coastal pelagic plan: a yearly harvest guideline from the stock estimate. It was often reached."},
     {"k": "sardine", "y": 2015, "y2": 2025, "bind": True, "t": "Directed fishery closed on 28 April 2015 and has stayed closed: the stock is under the 150,000-ton cutoff. Bait and incidental catch only."},
+    {"k": "mackerel", "y": 1970, "y2": 1977, "bind": True, "t": "Pacific mackerel was closed from 1970 until a quota reopened it in 1977. Jack mackerel, counted in the same line here, stayed open."},
     {"k": "mackerel", "y": 2000, "t": "Federal harvest guideline replaces the state quota (the fishery had been closed 1970 to 1977). The 2026–27 catch is 11% of its target."},
     {"k": "anchovy", "y": 2000, "t": "Comes under the federal coastal pelagic plan. The limit is 25,000 metric tons a year; the 2026 catch is 4% of it."},
     {"k": "lobster", "y": 1997, "t": "Restricted access: the number of lobster permits is capped."},
