@@ -17,7 +17,7 @@
   .wrap{max-width:88rem;margin:0 auto}
   .top{margin:0 0 1rem}
   .mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 2rem;margin:.6rem 0 .5rem}
-  .mast .label{color:var(--gold);margin:0 0 .25rem}
+  .mast .label{color:var(--accent);margin:0 0 .25rem}
   .stamp{margin:0;font-family:var(--mono);font-size:.78rem;color:var(--dim);text-align:right}
   .lede{max-width:62rem;margin:.6rem 0 0;color:var(--ink)}
   .grid{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr);grid-template-areas:"readout" "dock" "rest"}
@@ -29,16 +29,15 @@
   /* the strip that stays in view on a phone while the dials are turned */
   .mini{position:sticky;top:4px;z-index:6;display:flex;gap:.25rem 1.25rem;flex-wrap:wrap;align-items:baseline;margin:0 0 .9rem;padding:.45rem .8rem;
     background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-family:var(--mono);font-size:.85rem}
-  .mini b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.03em;color:var(--gold)}
+  .mini b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.03em;color:var(--ink)}
   .mini span{white-space:nowrap}
   @media (min-width:66rem){.mini{display:none}}
   /* readout */
   .cards{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
   .card{background:var(--bg);border-radius:var(--r);padding:.8rem .9rem .7rem;border-top:3px solid var(--line);min-width:0}
-  .card.main{border-top-color:var(--gold)}
+  .card.main{border-top-color:var(--accent)}
   .card .label{display:block;margin-bottom:.15rem}
   .big{font-family:var(--display);font-size:clamp(2.4rem,7vw,3.4rem);line-height:1;letter-spacing:.02em;color:var(--ink)}
-  .card.main .big{color:var(--gold)}
   .big small{font-family:var(--label);font-size:1rem;letter-spacing:.1em;color:var(--dim);margin-left:.35rem}
   .sub{font-family:var(--mono);font-size:.84rem;color:var(--dim);margin:.3rem 0 0}
   .sub b{color:var(--ink);font-weight:600}
@@ -48,25 +47,26 @@
   .odds{display:grid;gap:.55rem;margin:.9rem 0 0}
   .orow{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.6rem;align-items:center}
   .orow>span{font-family:var(--label);letter-spacing:.08em;color:var(--dim)}
-  .obar{display:flex;height:2.1rem;gap:2px;border-radius:3px;overflow:hidden;background:var(--bg)}
+  .obar{display:flex;height:1.9rem;gap:2px;border-radius:3px;overflow:hidden;background:var(--bg)}
   .obar i{display:flex;align-items:center;justify-content:center;min-width:0;font:600 .82rem/1 var(--mono);font-style:normal;color:#0a1730;overflow:hidden;white-space:nowrap}
-  .obar .bad{background:var(--c-bad)}.obar .mid{background:var(--c-mid)}.obar .good{background:var(--c-good)}
+  /* large fills sit back a step into the ground; the small marks in the drawings keep the full colour */
+  .obar .bad{background:color-mix(in srgb,var(--c-bad) 88%,var(--bg))}.obar .mid{background:color-mix(in srgb,var(--c-mid) 88%,var(--bg))}.obar .good{background:color-mix(in srgb,var(--c-good) 88%,var(--bg))}
   .key{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.55rem 0 0;font-size:.84rem;color:var(--dim)}
   .key span{display:inline-flex;align-items:center;gap:.4rem}
   .key i{width:.85rem;height:.85rem;border-radius:2px;display:inline-block;flex:none}
   .key i.ln{height:3px;border-radius:2px;width:1.2rem}
   /* dials */
-  .dock h3{font-family:var(--label);font-weight:400;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:1.2rem 0 .4rem}
+  .dock h3{font-family:var(--label);font-weight:400;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:1.2rem 0 .4rem}
   .dock h3:first-child{margin-top:0}
   .dial{margin:0 0 .75rem}
   .dl{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
   .dl label{font-size:.95rem;line-height:1.3}
-  .dl output{font:600 .98rem/1 var(--mono);color:var(--gold);white-space:nowrap}
+  .dl output{font:600 .98rem/1 var(--mono);color:var(--ink);white-space:nowrap}
   .track{position:relative;padding-bottom:.55rem}
   .tick{position:absolute;bottom:0;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid var(--dim)}
   .hint{font-size:.82rem;line-height:1.4;margin:.1rem 0 0}
-  .derived{font:.86rem/1.4 var(--mono);color:var(--ink);background:var(--bg);border-left:3px solid var(--gold);padding:.4rem .6rem;margin:.2rem 0 .9rem;border-radius:0 3px 3px 0}
-  .derived b{color:var(--gold)}
+  .derived{font:.86rem/1.4 var(--mono);color:var(--ink);background:var(--bg);border-left:3px solid var(--accent);padding:.4rem .6rem;margin:.2rem 0 .9rem;border-radius:0 3px 3px 0}
+  .derived{color:var(--dim)}.derived b{color:var(--ink)}
   .presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .3rem}
   .presets button{font-size:.85rem;padding:.35rem .95rem .35rem .65rem;min-height:2.1rem}
   details.more{margin:.4rem 0 0;border-top:1px solid var(--line);padding-top:.5rem}
@@ -81,7 +81,7 @@
   svg text.lab{fill:var(--ink)}
   svg .ax{stroke:var(--line);stroke-width:1}
   svg .grid-l{stroke:var(--line);stroke-width:1;opacity:.45}
-  #tip{position:fixed;z-index:20;pointer-events:none;max-width:17rem;background:var(--bg);color:var(--ink);border:1px solid var(--gold);border-radius:3px;
+  #tip{position:fixed;z-index:20;pointer-events:none;max-width:17rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;
     padding:.35rem .55rem;font:.8rem/1.35 var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.45)}
   .two{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
   .prose{max-width:62rem}
@@ -117,7 +117,7 @@
       <div class="card"><span class="label">Oregon</span><div class="big" id="ror" style="font-size:2rem">—</div><p class="sub">2027, then 2028. Set under “Oregon” in the dials.</p></div>
     </div>
     <div class="odds" role="img" aria-label="Chances of a bad, middling or good year in 2027 and 2028" id="odds"></div>
-    <div class="key"><span><i style="background:var(--c-bad)"></i>under 10,000 tons</span><span><i style="background:var(--c-mid)"></i>10,000 to 50,000</span><span><i style="background:var(--c-good)"></i>over 50,000</span></div>
+    <div class="key"><span><i style="background:color-mix(in srgb,var(--c-bad) 88%,var(--bg))"></i>under 10,000 tons</span><span><i style="background:color-mix(in srgb,var(--c-mid) 88%,var(--bg))"></i>10,000 to 50,000</span><span><i style="background:color-mix(in srgb,var(--c-good) 88%,var(--bg))"></i>over 50,000</span></div>
     <p class="say" id="say"></p>
   </div>
 </section>
@@ -454,7 +454,7 @@ function drawHist(R){
     var cx=x(y)+bw/2;
     if(by[y]!=null){
       var hot=!!STRONG[y],h=Math.max(1.5,Y(0)-Y(by[y]));
-      S('rect',{x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'data-tip':y+': '+tons(by[y])+' tons'+(hot?' (year after the '+evName(y)+' El Niño peaked)':'')},svg);
+      S('rect',{x:cx-bar/2,y:Y(0)-h,width:bar,height:h,rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'fill-opacity':hot?1:.85,'data-tip':y+': '+tons(by[y])+' tons'+(hot?' (year after the '+evName(y)+' El Niño peaked)':'')},svg);
       if(narrow?(hot&&y!==1988&&y!==1992):(hot||y===1981))S('text',{x:cx,y:300-B+14,'text-anchor':'middle',class:hot?'lab':''},svg,bw<30?"'"+String(y).slice(2):y);
     }
   });
@@ -484,7 +484,7 @@ function drawDist(R){
     var n=160,pts=[],mx=0,a=Math.log(500),b=Math.log(150000),j;
     for(j=0;j<=n;j++){var lx=a+(b-a)*j/n,d=M.dens(r.mix,lx);pts.push([lx,d]);if(d>mx)mx=d;}
     var path='M'+L+','+base;pts.forEach(function(p){path+='L'+(L+(p[0]-a)/(b-a)*(w-Rm-L)).toFixed(1)+','+(base-p[1]/mx*44).toFixed(1);});path+='L'+(w-Rm)+','+base+'Z';
-    S('path',{d:path,fill:css('c-est'),opacity:.55},svg);
+    S('path',{d:path,fill:css('c-est'),opacity:.4},svg);
     S('line',{x1:L,x2:w-Rm,y1:base,y2:base,class:'ax'},svg);
     S('line',{x1:X(r.q.p10),x2:X(r.q.p90),y1:base+7,y2:base+7,stroke:css('c-est'),'stroke-width':2},svg);
     S('rect',{x:X(r.q.p25),y:base+4,width:Math.max(3,X(r.q.p75)-X(r.q.p25)),height:6,rx:2,fill:css('c-est')},svg);
@@ -593,7 +593,7 @@ function bars(id,rows,o){
   o.ticks.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,o.tf(v));});
   rows.forEach(function(r){
     var hot=!!STRONG[r.y],cx=L+(r.y-y0+.5)*bw,a=Y(Math.max(0,r.v)),b=Y(Math.min(0,r.v));
-    S('rect',{x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'data-tip':r.y+': '+o.tip(r)},svg);
+    S('rect',{x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,b-a),rx:Math.min(3,bar/3),fill:css(hot?'c-est':'c-record'),'fill-opacity':hot?1:.85,'data-tip':r.y+': '+o.tip(r)},svg);
     if(hot||r.y===y0||(r.y===y1&&!STRONG[r.y-1]))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,"'"+String(r.y).slice(2));
   });
 }
