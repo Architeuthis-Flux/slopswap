@@ -90,3 +90,5 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
 - `check_model.mjs` refits Oregon's rule, re-does the leave-one-out comparison, and checks `regions` against a Monte Carlo of its own.
 - The Ask Claude server's prompt (friend-sites kit, `servers/chat/src/sites/del-mar-squid.js`) still lists the price and Oregon dials.
   The page tells it otherwise through the `guide` and `estimate` parts, and ignores those dials if set. A redeploy would tidy it.
+- **Section table** (rev 16): the top bar is now `.topbar`, holding the readout strip (`.mini`) and a "Sections" button on the right.
+  `secNav` in `ui.js` builds the table from the panels on the page each time it opens, so new panels appear in it without any list to keep.

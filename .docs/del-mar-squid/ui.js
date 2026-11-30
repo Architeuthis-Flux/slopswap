@@ -1115,6 +1115,34 @@ function renderAdded(content){
   drawAdded();
 }
 function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
+/* ---------- the section table on the top bar: read off the panels on the page, so it cannot go stale */
+(function secNav(){
+  var btn=$('#sec-btn'),menu=$('#sec-menu'),now=$('#sec-now'),bar=$('#topbar'),items=[];
+  function list(){
+    menu.textContent='';items=[];
+    [].forEach.call(document.querySelectorAll('.panel'),function(p,i){
+      var pl=p.querySelector('.plate');if(p.hidden||!pl)return;
+      var nb=pl.querySelector('b'),num=nb?nb.textContent.trim():'',name=pl.textContent.replace(num,'').trim();
+      if(!p.id)p.id='s-'+(num||i);
+      var a=document.createElement('a'),b=document.createElement('b'),t=document.createElement('span');
+      a.href='#'+p.id;b.textContent=num||'·';t.textContent=name;a.appendChild(b);a.appendChild(t);
+      a.addEventListener('click',function(e){e.preventDefault();shut();go(p);});
+      menu.appendChild(a);items.push({p:p,a:a,name:name});});
+  }
+  function go(p){var y=p.getBoundingClientRect().top+window.pageYOffset-bar.offsetHeight-10;try{window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}catch(e){window.scrollTo(0,Math.max(0,y));}}
+  /* the section under the bar right now; the dials are left out where they ride along at the side */
+  function spy(){var lim=bar.offsetHeight+70,cur=null;
+    items.forEach(function(it){if(getComputedStyle(it.p).position==='sticky')return;if(it.p.getBoundingClientRect().top<=lim)cur=it;});
+    if(!cur)cur=items[0];
+    items.forEach(function(it){it.a.classList.toggle('here',it===cur);});now.textContent=cur?cur.name:'';}
+  function open(){list();spy();menu.hidden=false;btn.setAttribute('aria-expanded','true');}
+  function shut(){menu.hidden=true;btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(){if(menu.hidden)open();else shut();});
+  document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('.secnav'))shut();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){shut();btn.focus();}});
+  var tick=false;window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;spy();});},{passive:true});
+  list();spy();
+})();
 /* ---------- what the Ask Claude sidebar may use of this page */
 var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[it.k]=[it.min,it.max];});});
 function estimate(){var R=M.run(P),RG=M.regions(P,D.areas.sub),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];

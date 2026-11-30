@@ -27,9 +27,25 @@
     .dock{position:sticky;top:2.9rem;max-height:calc(100vh - 3.6rem);overflow:auto;scrollbar-width:thin}
   }
   /* the thin bar: the whole readout on one line, kept at the top while the page scrolls */
-  .mini{position:sticky;top:3px;z-index:6;display:flex;align-items:center;gap:0 1.5rem;margin:0 0 .9rem;padding:.15rem .8rem;min-height:1.9rem;
-    background:#0e1116;border-bottom:1px solid var(--line);border-radius:0 0 var(--r) var(--r);font-family:var(--mono);font-size:.78rem;
+  .topbar{position:sticky;top:3px;z-index:6;display:flex;align-items:stretch;margin:0 0 .9rem;background:#0e1116;border-bottom:1px solid var(--line);border-radius:0 0 var(--r) var(--r)}
+  .mini{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:0 1.5rem;padding:.15rem .8rem;min-height:1.9rem;font-family:var(--mono);font-size:.78rem;
     overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  /* the section table: a button on the right of the bar that opens every section of the page, to jump to */
+  .secnav{flex:none;display:flex;border-left:1px solid var(--line)}
+  #sec-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.1rem .75rem;font-size:.82rem;letter-spacing:.1em;color:var(--head);white-space:nowrap;border-radius:0 0 var(--r) 0}
+  #sec-btn:hover,#sec-btn[aria-expanded="true"]{background:var(--panel-2);color:var(--head)}
+  #sec-btn i{font-style:normal;color:var(--accent);font-size:.7rem}
+  #sec-now{display:none;color:var(--dim);max-width:16rem;overflow:hidden;text-overflow:ellipsis}
+  #sec-now:not(:empty)::before{content:"· "}
+  @media (min-width:66rem){#sec-now{display:inline-block}}
+  #sec-menu{position:absolute;right:0;top:100%;margin-top:5px;box-sizing:border-box;width:min(31rem,100%);max-height:calc(100vh - 4.2rem);overflow:auto;overscroll-behavior:contain;
+    background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px rgba(0,0,0,.55);padding:.35rem;columns:2;column-gap:.3rem}
+  #sec-menu[hidden]{display:none}
+  #sec-menu a{display:flex;gap:.5rem;align-items:baseline;break-inside:avoid;padding:.44rem .55rem;border-radius:3px;color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.2;border-left:2px solid transparent}
+  #sec-menu a b{flex:none;min-width:1.35rem;font-family:var(--mono);font-weight:500;font-size:.74rem;color:var(--accent)}
+  #sec-menu a:hover,#sec-menu a:focus-visible{background:var(--panel-2);color:var(--head)}
+  #sec-menu a.here{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--head)}
+  .panel{scroll-margin-top:3.1rem}
   .mini::-webkit-scrollbar{display:none}
   .mini>span{display:inline-flex;align-items:center;gap:.45rem;flex:none}
   .mini em{font-style:normal;font-family:var(--label);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
@@ -247,7 +263,13 @@
   <p class="lede">A very strong El Niño is peaking this winter. The catch record says the year after one like it is the bad year, and the year after that turns on how fast the ocean cools. Three calls decide most of the answer and sit at the top of the dials; the rest are below them for anyone with a view. Set them to what you think and the two years move with you. The grey marker under each dial is where the model sits.</p>
 </header>
 
-<div class="mini" id="mini" aria-live="polite"></div>
+<div class="topbar" id="topbar">
+  <div class="mini" id="mini" aria-live="polite"></div>
+  <nav class="secnav" aria-label="Sections of this page">
+    <button id="sec-btn" type="button" class="quiet" aria-expanded="false" aria-controls="sec-menu"><span class="sec-word">Sections</span><span id="sec-now"></span><i aria-hidden="true">▾</i></button>
+    <div id="sec-menu" hidden></div>
+  </nav>
+</div>
 
 <div class="grid">
 
