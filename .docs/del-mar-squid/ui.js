@@ -338,7 +338,10 @@ function render(){
   $('#r27s').innerHTML='8 in 10: <b>'+tons(R.y27.p10)+' to '+tons(R.y27.p90)+'</b><br>'+pct(R.y27.p50/P.good*100)+' of a good year';
   $('#r28s').innerHTML='8 in 10: <b>'+tons(R.y28.p10)+' to '+tons(R.y28.p90)+'</b><br>'+pct(R.y28.p50/P.good*100)+' of a good year';
   $('#r27w').textContent=changed?'Model: '+tons(BASE.y27.p50):'';$('#r28w').textContent=changed?'Model: '+tons(BASE.y28.p50):'';
-  $('#mini').innerHTML='<span>2027 <b>'+tons(R.y27.p50)+'</b></span><span>2028 <b>'+tons(R.y28.p50)+'</b></span><span>tons, California</span>';
+  var mb=function(y){var b=y.under10,g=y.over50,m=Math.max(0,1-b-g);return '<span class="mbar"><i class="bad" style="flex:'+b+' 1 0"></i><i class="mid" style="flex:'+m+' 1 0"></i><i class="good" style="flex:'+g+' 1 0"></i></span>';};
+  $('#mini').innerHTML='<span><em>California</em></span>'+[[2027,R.y27],[2028,R.y28]].map(function(a){
+    return '<span data-tip="<b>'+a[0]+'</b><br>middle '+tons(a[1].p50)+' tons<br>8 in 10 between '+tons(a[1].p10)+' and '+tons(a[1].p90)+'<br>'+pc(a[1].under10)+' under 10,000, '+pc(a[1].over50)+' over 50,000"><em>'+a[0]+'</em><b>'+tons(a[1].p50)+'</b><small>'+tons(a[1].p10)+' to '+tons(a[1].p90)+'</small>'+mb(a[1])+'</span>';}).join('')+
+    '<span><em>Oregon</em><b>540 · 500</b></span>';
   var o='';[[2027,R.y27],[2028,R.y28]].forEach(function(a){
     var b=a[1].under10,g=a[1].over50,m=Math.max(0,1-b-g),seg=function(c,v){return v<.005?'':'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=.08?pc(v):'')+'</i>';};
     o+='<div class="orow"><span>'+a[0]+'</span><div class="obar" data-tip="<b>'+a[0]+'</b><br>'+pc(b)+' under 10,000 tons<br>'+pc(m)+' between<br>'+pc(g)+' over 50,000">'+seg('bad',b)+seg('mid',m)+seg('good',g)+'</div></div>';});

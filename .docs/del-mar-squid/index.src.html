@@ -24,14 +24,19 @@
   .readout{grid-area:readout}.dock{grid-area:dock}.rest{grid-area:rest;display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
   @media (min-width:66rem){
     .grid{grid-template-columns:24rem minmax(0,1fr);grid-template-areas:"dock readout" "dock rest";align-items:start}
-    .dock{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto;scrollbar-width:thin}
+    .dock{position:sticky;top:2.9rem;max-height:calc(100vh - 3.6rem);overflow:auto;scrollbar-width:thin}
   }
-  /* the strip that stays in view on a phone while the dials are turned */
-  .mini{position:sticky;top:4px;z-index:6;display:flex;gap:.25rem 1.25rem;flex-wrap:wrap;align-items:baseline;margin:0 0 .9rem;padding:.45rem .8rem;
-    background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-family:var(--mono);font-size:.85rem}
-  .mini b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.03em;color:var(--ink)}
-  .mini span{white-space:nowrap}
-  @media (min-width:66rem){.mini{display:none}}
+  /* the thin bar: the whole readout on one line, kept at the top while the page scrolls */
+  .mini{position:sticky;top:3px;z-index:6;display:flex;align-items:center;gap:0 1.5rem;margin:0 0 .9rem;padding:.15rem .8rem;min-height:1.9rem;
+    background:#0e1116;border-bottom:1px solid var(--line);border-radius:0 0 var(--r) var(--r);font-family:var(--mono);font-size:.78rem;
+    overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .mini::-webkit-scrollbar{display:none}
+  .mini>span{display:inline-flex;align-items:center;gap:.45rem;flex:none}
+  .mini em{font-style:normal;font-family:var(--label);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .mini b{font-family:var(--display);font-weight:400;font-size:1.1rem;letter-spacing:.03em;color:var(--head)}
+  .mini small{color:var(--dim)}
+  .mbar{display:inline-flex;width:4.2rem;height:.5rem;gap:1px;border-radius:2px;overflow:hidden}
+  .mbar i{min-width:0}.mbar .bad{background:var(--c-bad)}.mbar .mid{background:var(--c-mid)}.mbar .good{background:var(--c-good)}
   /* readout */
   .cards{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
   .card{background:var(--bg);border-radius:var(--r);padding:.8rem .9rem .7rem;border-top:3px solid var(--line);min-width:0}
@@ -709,7 +714,10 @@ function render(){
   $('#r27s').innerHTML='8 in 10: <b>'+tons(R.y27.p10)+' to '+tons(R.y27.p90)+'</b><br>'+pct(R.y27.p50/P.good*100)+' of a good year';
   $('#r28s').innerHTML='8 in 10: <b>'+tons(R.y28.p10)+' to '+tons(R.y28.p90)+'</b><br>'+pct(R.y28.p50/P.good*100)+' of a good year';
   $('#r27w').textContent=changed?'Model: '+tons(BASE.y27.p50):'';$('#r28w').textContent=changed?'Model: '+tons(BASE.y28.p50):'';
-  $('#mini').innerHTML='<span>2027 <b>'+tons(R.y27.p50)+'</b></span><span>2028 <b>'+tons(R.y28.p50)+'</b></span><span>tons, California</span>';
+  var mb=function(y){var b=y.under10,g=y.over50,m=Math.max(0,1-b-g);return '<span class="mbar"><i class="bad" style="flex:'+b+' 1 0"></i><i class="mid" style="flex:'+m+' 1 0"></i><i class="good" style="flex:'+g+' 1 0"></i></span>';};
+  $('#mini').innerHTML='<span><em>California</em></span>'+[[2027,R.y27],[2028,R.y28]].map(function(a){
+    return '<span data-tip="<b>'+a[0]+'</b><br>middle '+tons(a[1].p50)+' tons<br>8 in 10 between '+tons(a[1].p10)+' and '+tons(a[1].p90)+'<br>'+pc(a[1].under10)+' under 10,000, '+pc(a[1].over50)+' over 50,000"><em>'+a[0]+'</em><b>'+tons(a[1].p50)+'</b><small>'+tons(a[1].p10)+' to '+tons(a[1].p90)+'</small>'+mb(a[1])+'</span>';}).join('')+
+    '<span><em>Oregon</em><b>540 · 500</b></span>';
   var o='';[[2027,R.y27],[2028,R.y28]].forEach(function(a){
     var b=a[1].under10,g=a[1].over50,m=Math.max(0,1-b-g),seg=function(c,v){return v<.005?'':'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=.08?pc(v):'')+'</i>';};
     o+='<div class="orow"><span>'+a[0]+'</span><div class="obar" data-tip="<b>'+a[0]+'</b><br>'+pc(b)+' under 10,000 tons<br>'+pc(m)+' between<br>'+pc(g)+' over 50,000">'+seg('bad',b)+seg('mid',m)+seg('good',g)+'</div></div>';});
