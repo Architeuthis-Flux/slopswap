@@ -646,8 +646,93 @@ function render(){
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
 var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
-function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();}
+function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawAdded();}
 tables();eventsTable();regsTable();all();
 var rz=0,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rz);rz=setTimeout(all,120);});
+/* ---------- a chart from a plain description: used for what Ask Claude draws in its sidebar and for what it adds to the page.
+   Everything in a description is written with textContent or as a number, never as markup. */
+function niceTicks(lo,hi){var raw=(hi-lo)/4||1,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),m=raw/p,st=(m<=1?1:m<=2?2:m<=5?5:10)*p,t=[];
+  for(var v=Math.floor(lo/st)*st;v<=hi+st*.001;v+=st)t.push(+v.toPrecision(12));if(t[t.length-1]<hi)t.push(+(t[t.length-1]+st).toPrecision(12));return t;}
+function num(v){var a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e4?Math.round(v/1e3)+'k':a>=100?Math.round(v).toLocaleString('en-US'):a>=10?String(Math.round(v*10)/10):String(Math.round(v*100)/100);}
+function full(v){return Math.abs(v)>=100?Math.round(v).toLocaleString('en-US'):String(Math.round(v*100)/100);}
+function specChart(host,c){
+  host.textContent='';
+  var w=Math.max(240,host.clientWidth||320),H=200,svg=S('svg',{viewBox:'0 0 '+w+' '+H,width:w,height:H,role:'img','aria-label':String(c.title||'')},host);
+  var L=44,Rm=10,T0=12,B=c.xLabel?40:26,n=c.x.length,vals=[],many=c.series.length>1,unit=c.yLabel?' '+c.yLabel:'';
+  c.series.forEach(function(s){s.values.forEach(function(v){if(typeof v==='number')vals.push(v);});});
+  if(!vals.length)vals=[0,1];
+  var yt=niceTicks(Math.min(0,Math.min.apply(null,vals)),Math.max.apply(null,vals)),Y=lin(yt[0],yt[yt.length-1],H-B,T0),top=yt[yt.length-1]||1;
+  yt.forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v===0?'ax':'grid-l'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,num(v));});
+  var dots=c.kind==='dots',bw=(w-L-Rm)/n,Xc,xt=null;
+  if(dots){var xs=c.x.map(Number);xt=niceTicks(Math.min.apply(null,xs),Math.max.apply(null,xs));var Xn=lin(xt[0],xt[xt.length-1]===xt[0]?xt[0]+1:xt[xt.length-1],L+6,w-Rm-6);Xc=function(i){return Xn(xs[i]);};
+    xt.forEach(function(v){S('text',{x:Xn(v),y:H-B+14,'text-anchor':'middle'},svg,num(v));});}
+  else{Xc=function(i){return L+(i+.5)*bw;};var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((w-L-Rm)/46))));
+    c.x.forEach(function(v,i){if(i%every===0||i===n-1&&(n-1)%every>every/2)S('text',{x:Xc(i),y:H-B+14,'text-anchor':'middle'},svg,String(v));});}
+  if(c.xLabel)S('text',{x:w-Rm,y:H-5,'text-anchor':'end'},svg,String(c.xLabel));
+  c.series.forEach(function(s,si){
+    var col=many?css('s'+(si%7+1)):null,d='',pen=false;
+    if(c.kind==='line'){s.values.forEach(function(v,i){if(typeof v!=='number'){pen=false;return;}d+=(pen?'L':'M')+Xc(i).toFixed(1)+','+Y(v).toFixed(1);pen=true;});
+      S('path',{d:d,fill:'none',stroke:col||css('ink'),'stroke-width':2,'stroke-linejoin':'round','pointer-events':'none'},svg);}
+    s.values.forEach(function(v,i){
+      if(typeof v!=='number')return;
+      var g=mk(svg,'',1),cx=Xc(i),fill=col||(c.kind==='line'?css('ink'):seq(Math.abs(v)/Math.abs(top),'h2'));
+      g._tip=function(){var b=document.createElement('b');b.textContent=(dots&&c.xLabel?c.xLabel+' ':'')+String(c.x[i]);var sp=document.createElement('span');sp.textContent=s.name+': '+full(v)+unit;return b.outerHTML+'<br>'+sp.innerHTML;};
+      if(c.kind==='bar'){var each=Math.min(40,bw*.72)/c.series.length,x0=cx-each*c.series.length/2+si*each,a=Y(Math.max(0,v)),b2=Y(Math.min(0,v));
+        S('rect',{class:'barv',x:x0.toFixed(1),y:a,width:Math.max(1.5,each-1.5).toFixed(1),height:Math.max(1.5,b2-a),rx:2,fill:fill},g);}
+      else S('circle',{class:'dot',cx:cx,cy:Y(v),r:c.kind==='line'?(n>30?2.2:3):4.2,fill:fill,stroke:css('panel'),'stroke-width':1},g);
+      S('circle',{cx:cx,cy:Y(v),r:9,fill:'transparent'},g);
+    });
+  });
+}
+/* a card holding one such chart, with its title, legend, note and source */
+function specCard(c){
+  var f=document.createElement('figure'),add=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;f.appendChild(e);return e;};f.className='fig pcard';
+  add('h3','',String(c.title||''));var box=document.createElement('div');f.appendChild(box);
+  if(c.series.length>1){var k=document.createElement('div');k.className='key';c.series.forEach(function(s,i){var sp=document.createElement('span'),sw=document.createElement('i');sw.className='ln';sw.style.background='var(--s'+(i%7+1)+')';sp.appendChild(sw);sp.appendChild(document.createTextNode(s.name));k.appendChild(sp);});f.appendChild(k);}
+  if(c.note)add('p','pf',String(c.note));
+  if(c.source||c.link){var cap=add('figcaption','',c.source?String(c.source)+' ':'');if(typeof c.link==='string'&&/^https:\/\//.test(c.link)){var a=document.createElement('a');a.href=c.link;a.rel='noopener';a.target='_blank';a.textContent='source';cap.appendChild(a);}}
+  return {el:f,draw:function(){specChart(box,c);}};
+}
+/* ---------- 11: what readers have added through Ask Claude (kept by the chat server, read when the page opens) */
+var ADDED=null,addedDraw=[];
+function renderAdded(content){
+  ADDED=content&&content.data?content.data:null;addedDraw=[];
+  var sec=$('#added'),nh=$('#added-notes'),ch=$('#added-charts'),ph=$('#presets'),d=ADDED||{},notes=d.notes||[],charts=d.charts||[],presets=d.presets||[];
+  nh.textContent='';ch.textContent='';
+  [].slice.call(ph.querySelectorAll('.added')).forEach(function(e){e.remove();});
+  sec.hidden=!(notes.length||charts.length);
+  notes.forEach(function(nt){var box=document.createElement('div');box.className='callout anote';
+    var h=document.createElement('b');h.textContent=String(nt.title||'');box.appendChild(h);
+    if(nt.panel){var pl=document.createElement('span');pl.className='pill';pl.textContent='panel '+('0'+nt.panel).slice(-2);box.appendChild(document.createTextNode(' '));box.appendChild(pl);}
+    var p=document.createElement('p');p.textContent=String(nt.text||'');box.appendChild(p);
+    if(typeof nt.link==='string'&&/^https:\/\//.test(nt.link)){var a=document.createElement('a');a.href=nt.link;a.rel='noopener';a.target='_blank';a.textContent='source';box.appendChild(a);}
+    nh.appendChild(box);});
+  charts.forEach(function(c){try{var card=specCard(c);ch.appendChild(card.el);addedDraw.push(card.draw);}catch(e){}});
+  if(presets.length){var gl=document.createElement('span');gl.className='pgl added';gl.textContent='Saved through Ask Claude';ph.appendChild(gl);
+    presets.forEach(function(pr){var b=document.createElement('button');b.className='added';b.textContent=String(pr.name||'');if(pr.note)b.title=String(pr.note);
+      b.addEventListener('click',function(){window.SquidPage.set(pr.dials||{},true);});ph.appendChild(b);});}
+  drawAdded();
+}
+function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
+/* ---------- what the Ask Claude sidebar may use of this page */
+var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[it.k]=[it.min,it.max];});});
+function estimate(){var R=M.run(P),o={};for(var k in M.DEF)o[k]=P[k];
+  var q=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90),chance_under_10000:+y.under10.toFixed(3),chance_over_50000:+y.over50.toFixed(3)};};
+  return {units:'short tons, California, calendar year',dials_now:o,model_defaults:M.DEF,dial_ranges:RANGES,california_2027:q(R.y27),california_2028:q(R.y28),
+    kinds_of_2027:{wipe_out:+R.types.collapse.toFixed(3),poor:+R.types.poor.toFixed(3),ordinary:+R.types.mild.toFixed(3)},oregon:{y2027:P.or27,y2028:P.or28},season_limit:M.CAP};}
+window.SquidPage={
+  estimate:estimate,
+  set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],d[k]));sync();return estimate();},
+  data:function(parts){var o={};(parts||[]).forEach(function(p){
+    if(p==='estimate')o.estimate=estimate();
+    else if(p==='landings')o.landings={units:'short tons',california_by_calendar_year:D.annual,oregon_by_year:D.oregon||null,so_far_2026:D.sofar,note:'2026 is a count in progress, not a final figure.'};
+    else if(p==='el_ninos')o.el_ninos={note:'peak is the three-month central Pacific index at its highest; n12 is the peak-winter warmth off Peru and Ecuador in degrees C; timing t1 means La Nina arrived by the next summer, t2 by the next winter, t3 not by winter; pdo_w is the North Pacific pattern the winter after (0.25 or more counts as warm water lingering).',episodes:D.episodes,how_strong_ones_ended:D.rates,current:{start:'Apr-Jun 2026',latest_three_month_index:D.facts.oni,latest_season:D.facts.oni_last,still_running:true}};
+    else if(p==='past_events')o.past_events={note:'Shares are percent of a good year for the fleet of that day. rule_ is what the model\'s rule would have said.',events:HEV.map(function(e){var h=M.hindcast(e);return {el_nino:evName(e.y1),year_after_peak:e.y1,landed_share_year1:e.s1,landed_share_year2:e.s2,rule_share_year1:+h.y1.toFixed(1),rule_share_year2:+h.y2.toFixed(1),warmth_off_peru_c:e.n12,strength:e.strength,la_nina_timing:e.timing};})};
+    else if(p==='other_fisheries')o.other_fisheries={units:'short tons, California, calendar year',by_year:X.other,link_with_squid:{note:'Rank correlation of year-to-year changes, 1981-2024. l-1: the other fishery a year before squid; l0: same year; l1: a year after. Inside 0.30 either way is what chance gives.',rows:X.corr},law_and_limit_changes:X.regs};
+    else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
+    else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
+  });return o;},
+  chartCard:specCard,added:renderAdded,redraw:function(){all();}
+};
 })();

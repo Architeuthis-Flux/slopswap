@@ -1,0 +1,121 @@
+/* Ask Claude: a sidebar on this page. It talks to Kevin's shared chat server (the friend-sites kit), where this page is
+   registered as an open site: no sign-in, a daily cap, and one fenced piece of JSON it may publish to the page.
+   Everything Claude or the web sends is written with textContent; nothing is ever set as markup. */
+(function(){
+var CHAT='https://crabbe-construction-chat.kevinc-af9.workers.dev',SITE='del-mar-squid',SP=window.SquidPage;
+if(!SP||!window.fetch||!window.ReadableStream||!window.TextDecoder)return;
+var $=function(s){return document.querySelector(s);},pane=$('#ask'),log=$('#ask-log'),box=$('#ask-in'),opener=$('#ask-open');
+var version=null,messages=[],busy=false,fetcher=window.__askFetch||window.fetch.bind(window);
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function bottom(){log.scrollTop=log.scrollHeight;}
+function say(role,text){var m=el('div','msg '+role,text);log.appendChild(m);bottom();return m;}
+function note(text){var m=el('div','msg tool',text);log.appendChild(m);bottom();return m;}
+function getJSON(path){return fetcher(CHAT+path+'?site='+SITE,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;});}
+/* what readers have added to the page shows whether or not the chat is switched on */
+function loadAdded(){return getJSON('/content').then(function(c){if(c)SP.added(c);return c;}).catch(function(){return null;});}
+loadAdded();
+getJSON('/status').then(function(s){if(s&&s.ready&&s.version){version=s.version;opener.hidden=false;}}).catch(function(){});
+
+var WORDS={full:'Ask Claude has answered as many questions as it is allowed today. It opens again tomorrow.',slow:'That is a lot of questions in one hour. Try again in a little while.',
+  off:'Ask Claude is switched off at the moment.',busy:'Claude is busy just now. Try again in a minute.',key:'Ask Claude is not set up correctly. Tell Kevin.',
+  long:'This conversation has grown too long. Start a new chat.',origin:'Ask Claude only works on the page itself.',rejected:'Claude could not take that request.',failed:'Something went wrong on the way. Try again.'};
+function words(e){return WORDS[e&&e.code]||WORDS.failed;}
+
+/* one request to the server: the reply streams in as lines of JSON */
+function call(){
+  return fetcher(CHAT+'/chat?site='+SITE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:version,messages:messages})}).then(function(r){
+    if(!r.ok)return r.json().catch(function(){return {};}).then(function(j){throw {code:j.error||'failed',version:j.version};});
+    var rd=r.body.getReader(),dec=new TextDecoder(),buf='',last=null,bubble=null,txt='';
+    function line(ln){if(!ln.trim())return;var o;try{o=JSON.parse(ln);}catch(e){return;}
+      if(o.type==='text'){if(!bubble)bubble=say('claude','');txt+=o.delta;bubble.textContent=txt;bottom();}
+      else if(o.type==='message'||o.type==='error')last=o;}
+    function pump(){return rd.read().then(function(x){
+      if(x.done){if(buf)line(buf);if(!last)throw {code:'failed'};if(last.type==='error')throw {code:last.error,detail:last.detail};last.bubble=bubble;return last;}
+      buf+=dec.decode(x.value,{stream:true});var i;while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i));buf=buf.slice(i+1);}
+      return pump();});}
+    return pump();
+  });
+}
+/* addresses in a finished reply become links; only https ones */
+function linkify(node){
+  var t=node.textContent,re=/https:\/\/[^\s<>"')\]]+/g,m,at=0,frag=document.createDocumentFragment(),any=false;
+  while((m=re.exec(t))){var u=m[0].replace(/[.,;:!?]+$/,'');any=true;frag.appendChild(document.createTextNode(t.slice(at,m.index)));var a=el('a','',u.replace(/^https:\/\/(www\.)?/,'').slice(0,60));a.href=u;a.target='_blank';a.rel='noopener';frag.appendChild(a);at=m.index+u.length;}
+  if(!any)return;frag.appendChild(document.createTextNode(t.slice(at)));node.textContent='';node.appendChild(frag);
+}
+/* what Claude looked up: the searches as it goes, the pages as a short list under the reply */
+function showWeb(content){
+  var src=[];
+  content.forEach(function(b){
+    if(b.type==='server_tool_use'&&b.name==='web_search'&&b.input&&b.input.query)note('Searched the web: '+String(b.input.query).slice(0,120));
+    else if(b.type==='server_tool_use'&&b.name==='web_fetch'&&b.input&&b.input.url)src.push({url:String(b.input.url),title:''});
+    else if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(function(r){if(r&&r.url)src.push({url:String(r.url),title:String(r.title||'')});});
+  });
+  var seen={},list=src.filter(function(s){if(!/^https:\/\//.test(s.url)||seen[s.url])return false;seen[s.url]=1;return true;}).slice(0,6);
+  if(!list.length)return;
+  var d=el('details','msg src'),sm=el('summary','','Pages it looked at ('+list.length+')');d.appendChild(sm);
+  list.forEach(function(s){var a=el('a','',s.title?s.title.slice(0,90):s.url.replace(/^https:\/\/(www\.)?/,'').slice(0,70));a.href=s.url;a.target='_blank';a.rel='noopener';d.appendChild(a);});
+  log.appendChild(d);bottom();
+}
+/* the tools this page runs for Claude */
+function run(u,published){
+  var a=u.input||{};
+  try{
+    if(u.name==='get_page_data')return Promise.resolve(JSON.stringify(SP.data(a.parts)));
+    if(u.name==='set_dials'){var e=SP.set(a.dials||{},!!a.reset);note('Moved the dials on your screen.');return Promise.resolve(JSON.stringify(e));}
+    if(u.name==='show_chart'){var card=SP.chartCard(a);card.el.classList.add('msg');log.appendChild(card.el);card.draw();bottom();return Promise.resolve('Drawn in the sidebar.');}
+    if(u.name==='read_page_notes')return getJSON('/content').then(function(c){return JSON.stringify(c||{version:0,data:null});});
+    if(u.name==='publish_to_page'||u.name==='undo_last_publish'){
+      var p=(published||[]).filter(function(x){return x.id===u.id;})[0];
+      if(!p)return Promise.resolve('Not done: the server did not report on this.');
+      if(!p.ok)return Promise.resolve('Not published. '+p.problem);
+      return loadAdded().then(function(){var n=note(u.name==='undo_last_publish'?'Took back the last change to the page.':'Published to the page. ');
+        if(u.name==='publish_to_page'){var j=el('a','','See it');j.href='#added';n.appendChild(j);}
+        return 'Done. It is live on the page now, for every reader (version '+p.version+').';});
+    }
+    return Promise.resolve('This page cannot do '+u.name+'.');
+  }catch(err){return Promise.resolve('That did not work: '+String(err&&err.message||err).slice(0,200));}
+}
+/* a turn: ask, run whatever Claude asks the page to do, hand the results back, until it has answered */
+function carryOn(left){
+  var wait=note('Thinking…');
+  return call().then(function(res){
+    wait.remove();
+    var msg=res.message;version=res.version||version;
+    messages.push({role:'assistant',content:msg.content});
+    showWeb(msg.content);
+    if(res.bubble)linkify(res.bubble);
+    if(msg.stop_reason==='pause_turn')return left>0?carryOn(left-1):undefined;
+    if(msg.stop_reason!=='tool_use')return;
+    var uses=msg.content.filter(function(b){return b.type==='tool_use';}),out=[];
+    return uses.reduce(function(p,u){return p.then(function(){return run(u,res.published);}).then(function(text){out.push({type:'tool_result',tool_use_id:u.id,content:String(text).slice(0,60000)});});},Promise.resolve())
+      .then(function(){messages.push({role:'user',content:out});if(left>0)return carryOn(left-1);note('That took a lot of steps. Say “carry on” to keep going.');});
+  },function(err){wait.remove();throw err;});
+}
+function go(){
+  busy=true;pane.classList.add('busy');
+  carryOn(14).catch(function(err){
+    var m=note(words(err));
+    if(err&&err.code==='updated'){version=err.version||version;messages=[];m.textContent='Ask Claude was updated while you were away, so this starts a new chat. Ask again.';return;}
+    var again=el('button','quiet','Try again');again.type='button';again.addEventListener('click',function(){if(busy)return;m.remove();go();});m.appendChild(document.createTextNode(' '));m.appendChild(again);
+  }).then(function(){busy=false;pane.classList.remove('busy');box.focus();});
+}
+function ask(text){
+  text=String(text||'').trim();if(!text||busy||!version)return;
+  var hint=$('#ask-hint');if(hint)hint.hidden=true;
+  say('you',text);
+  var last=messages[messages.length-1];
+  if(last&&last.role==='user'){if(Array.isArray(last.content))last.content.push({type:'text',text:text});else last.content+='\n\n'+text;}   /* an unanswered turn: add to it */
+  else messages.push({role:'user',content:text});
+  go();
+}
+function show(on){
+  pane.hidden=!on;opener.hidden=on||!version;document.documentElement.classList.toggle('asking',on);
+  setTimeout(function(){SP.redraw();if(on)box.focus();},60);
+}
+opener.addEventListener('click',function(){show(true);});
+$('#ask-close').addEventListener('click',function(){show(false);});
+$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
+$('#ask-form').addEventListener('submit',function(e){e.preventDefault();var t=box.value;box.value='';ask(t);});
+box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
+[].slice.call(document.querySelectorAll('#ask-hint button')).forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});
+})();

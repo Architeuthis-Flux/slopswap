@@ -49,7 +49,7 @@ ew = {int(r["year"]): r["oni_djf"] for r in csv.DictReader(open(f"{W}/data/enso_
 d["koslow"] = [{"y": c["y"], "share": c["share"], "oni": float(ew[c["y"]])} for c in d["calcofi"] if ew.get(c["y"]) not in (None, "")]
 
 # drop what the page does not draw
-for k in ("north_idx", "north_south", "seasons", "oregon"):
+for k in ("north_idx", "north_south", "seasons"):
     d.pop(k, None)
 d["annual"] = [a for a in d["annual"] if a["y"] >= 1981]
 d["rates"] = [r for r in d["rates"] if r["group"].startswith(("Strong", "Very strong"))]
@@ -88,7 +88,7 @@ x["regs"] = [
 d["x"] = x
 js = json.dumps(d, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 src = open(f"{W}/squid2/index.src.html").read()
-for tag, body in (("/*MODEL*/", open(f"{W}/squid2/model.js").read().strip()), ("/*UI*/", open(f"{W}/squid2/ui.js").read().strip()), ("/*DATA*/", js)):
+for tag, body in (("/*MODEL*/", open(f"{W}/squid2/model.js").read().strip()), ("/*UI*/", open(f"{W}/squid2/ui.js").read().strip()), ("/*ASK*/", open(f"{W}/squid2/ask.js").read().strip()), ("/*DATA*/", js)):
     assert src.count(tag) == 1 and "</script" not in body, tag
     src = src.replace(tag, body)
 os.makedirs(f"{W}/squid2/out", exist_ok=True)

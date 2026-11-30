@@ -29,3 +29,12 @@ Not verified: the page was tested in headless Chrome at 1400 and 390 pixels wide
 - Panel 07 is one zoomable line chart with filters (fisheries, El Nino years, law changes, a one-year slide) and a side-by-side view; panel 05 runs on a time axis;
   panel 09 has a small drawing per paper; every year axis carries the El Nino marks (`ninoAxis` in `ui.js`).
 - `check_model.mjs` recomputes the fishery links itself, with and without the years the squid limit closed the season early.
+
+## Ask Claude (rev 6, 29 Nov 2026)
+
+`ask.js` is the sidebar; `build.py` splices it in at `/*ASK*/`. It talks to Kevin's shared chat server (the friend-sites kit,
+`servers/chat`), where this page is the one open site: no sign-in, a daily cap, web search, and one fenced piece of JSON it can publish
+(notes, charts, saved dial settings). The page reads that JSON from the server when it opens and draws it in panel 11 and beside the dials,
+as text and numbers only. `window.SquidPage` at the end of `ui.js` is everything the sidebar may use of the page: the estimate, the dials,
+the data by part, and the chart drawn from a plain description. The Ask Claude button stays hidden until the server says the site is on.
+What Claude is told, its tools and the rules for what may be published are in the kit: `servers/chat/src/sites/del-mar-squid.js`.
