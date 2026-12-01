@@ -66,6 +66,9 @@ function run(u,published){
     if(u.name==='get_page_data')return Promise.resolve(JSON.stringify(SP.data(a.parts)));
     if(u.name==='set_dials'){var e=SP.set(a.dials||{},!!a.reset);note('Moved the dials on your screen.');return Promise.resolve(JSON.stringify(e));}
     if(u.name==='show_chart'){var card=SP.chartCard(a);card.el.classList.add('msg');log.appendChild(card.el);card.draw();bottom();return Promise.resolve('Drawn in the sidebar.');}
+    if(u.name==='try_view'){[].forEach.call(log.querySelectorAll('.vcard.msg'),function(o){if(o._vk){o._vk.stop();o.classList.add('old');}});
+      var vk=SP.viewCard({id:'draft',title:a.title||'A draft view',about:a.about,code:a.code,height:a.height},{trial:true});vk.el.classList.add('msg');vk.el._vk=vk;log.appendChild(vk.el);note('Trying a view here in the sidebar.');bottom();
+      return vk.trial().then(function(r){bottom();return JSON.stringify(r);});}
     if(u.name==='read_page_notes')return getJSON('/content').then(function(c){return JSON.stringify(c||{version:0,data:null});});
     if(u.name==='publish_to_page'||u.name==='undo_last_publish'||u.name==='restore_page_version'){
       var p=(published||[]).filter(function(x){return x.id===u.id;})[0];

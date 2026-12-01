@@ -123,6 +123,13 @@ x["regs"] = [
     {"k": "urchin", "y": 2025, "t": "More fishing days in the north from July 2025. Permits were limited and days cut after the 1988 peak; those years were not checked here."},
 ]
 d["x"] = x
+# ---- views (rev 23): the kit every view's frame gets, the views that come with the page, and the data made for views
+d["viewkit"] = {"js": open(f"{W}/squid2/view_kit.js").read(), "css": open(f"{W}/squid2/view_kit.css").read()}
+d["coast_monthly"] = json.load(open(f"{W}/long/coast_monthly.json"))
+d["sdm_boxes"] = json.load(open(f"{W}/sdm/boxes.json"))
+vb = f"{W}/squid2/views_built.json"
+d["views_built"] = json.load(open(vb)) if os.path.exists(vb) else []
+shutil.copy(f"{W}/squid2/sdm.js", f"{W}/squid2/out/sdm.js")
 js = json.dumps(d, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 src = open(f"{W}/squid2/index.src.html").read()
 for tag, body in (("/*MODEL*/", open(f"{W}/squid2/model.js").read().strip()), ("/*UI*/", open(f"{W}/squid2/ui.js").read().strip()), ("/*ASK*/", open(f"{W}/squid2/ask.js").read().strip()), ("/*DATA*/", js)):

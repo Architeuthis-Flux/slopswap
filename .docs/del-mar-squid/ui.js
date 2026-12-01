@@ -1097,7 +1097,7 @@ function render(){
   drawHist(R);drawDist(R);
 }
 /* one redraw per frame; the timer is for a page whose frames are paused (a hidden pane) */
-var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();};requestAnimationFrame(go);setTimeout(go,80);}
+var pend=false;function sync(){save();if(pend)return;pend=true;var go=function(){if(!pend)return;pend=false;render();tellViews();};requestAnimationFrame(go);setTimeout(go,80);}
 function all(){render();drawSwing();drawMonths();drawHind();drawEffort();drawOther();drawSurveys();drawPapers();drawSigns();drawTrack();drawCoast();drawLinks();drawRecs();drawNS();drawMon3();drawOrFit();drawResp();drawMaps();drawCoastMap();drawAdded();}
 tables();eventsTable();regsTable();nsTable();all();
 document.querySelectorAll('#cst-tab button').forEach(function(b){b.addEventListener('click',function(){CST.tab=b.getAttribute('data-t');document.querySelectorAll('#cst-tab button').forEach(function(o){o.setAttribute('aria-pressed',o===b);});drawCoast();});});
@@ -1250,11 +1250,134 @@ function renderAdded(content){
     presets.forEach(function(pr){var b=document.createElement('button');b.className='added';b.textContent=String(pr.name||'');b.title=[pr.note?String(pr.note):'',pr.by?'Saved by '+String(pr.by).slice(0,40):''].filter(Boolean).join(' · ');
       b.addEventListener('click',function(){window.SquidPage.set(pr.dials||{},true);});ph.appendChild(b);});}
   log.slice(0,20).forEach(function(l){var li=elt('li');var lby=l.by||(l.version===1&&l.at===EARLY_AT?'Joe':'');li.appendChild(elt('b','',when(l.at)));if(lby)li.appendChild(elt('i','who',String(lby).slice(0,40)));li.appendChild(document.createTextNode(String(l.summary||'a change')+' (version '+l.version+')'));lg.appendChild(li);});
+  here+=drawViews();
   $('#added-log-h').hidden=!log.length;sec.hidden=!(here||log.length);
   applyModel(d.model||null);applyUpdates(d.updates);sofarLine();
   all();
 }
 function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
+
+/* ---------- views: live blocks written through Ask Claude (and a few that came with the page). A view is HTML, CSS and script
+   for one thing: a map, an animation, a chart with its own controls. Each runs in its own frame, so it draws in a clean place
+   and cannot break the page's own charts. It asks the page for data by message, and may read data from the web. */
+var VK=D.viewkit||{js:'',css:''},VIEWS_OFF=/[?&]views=off\b/.test(location.search),LIVE=[],VIO=null,VCARDS=[],VHID={},VSEED=(D.views_built||[]).map(function(v){v.built=true;return v;});
+try{(JSON.parse(localStorage.getItem('squid-views-hidden')||'[]')||[]).forEach(function(k){VHID[k]=1;});}catch(e){}
+function viewDoc(code){
+  var fonts='';try{if(/^https?:$/.test(location.protocol)){var fu=new URL('../styles/fonts/',location.href).href;
+    fonts='@font-face{font-family:"Unica One";font-weight:400;font-display:swap;src:url('+fu+'UnicaOne-400.woff2) format("woff2")}@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url('+fu+'Overpass-var.woff2) format("woff2")}'+
+      '@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url('+fu+'IBMPlexMono-400.woff2) format("woff2")}@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url('+fu+'IBMPlexMono-600.woff2) format("woff2")}';}}catch(e){}
+  var head='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock"><style>'+fonts+VK.css+'<\/style><script>window.__sqOff=@@;<\/script><script>'+VK.js+'<\/script><\/head><body>\n';
+  head=head.replace('@@',function(){return String(head.split('\n').length-1);});
+  return head+String(code||'')+'\n<\/body><\/html>';
+}
+function viewCard(v,o){o=o||{};
+  var f=elt('figure','fig pcard vcard'),st={id:String(v.id||''),frame:null,ready:false,err:'',h:0,vis:true,wait:[],timer:0,report:null},shut=false;
+  f.setAttribute('data-view',st.id);f.appendChild(elt('h3','',String(v.title||'A view')));
+  var box=elt('div','vbox'),msg=elt('p','verr');msg.hidden=true;f.appendChild(box);f.appendChild(msg);
+  if(v.about)f.appendChild(elt('p','pf',String(v.about)));
+  var foot=elt('p','vfoot'),tg=elt('button','quiet','Hide');tg.type='button';
+  foot.appendChild(elt('span','',o.trial?'A draft, shown only here until it is published.':(v.built?'Came with the page':'Built through Ask Claude')+(v.by?' by '+String(v.by).slice(0,40):'')+(v.at?', '+when(v.at):'')+'. Ask Claude can change it.'));
+  if(!o.trial)foot.appendChild(tg);f.appendChild(foot);
+  function say(t){msg.textContent=t;msg.hidden=!t;}
+  function settle(){var w=st.wait;st.wait=[];w.forEach(function(fn){fn();});}
+  function start(){if(st.frame)return;st.ready=false;st.err='';st.report=null;say('');
+    var fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-forms');fr.setAttribute('title',String(v.title||'A view'));
+    fr.style.height=Math.max(60,Math.min(2400,+v.height||240))+'px';fr.srcdoc=viewDoc(v.code);box.textContent='';box.appendChild(fr);st.frame=fr;LIVE.push(st);
+    st.timer=setTimeout(function(){if(!st.ready&&st.frame){if(!st.err)say('This block did not start.');settle();}},9000);}
+  function stop(){clearTimeout(st.timer);if(st.frame){st.frame.remove();st.frame=null;}var i=LIVE.indexOf(st);if(i>=0)LIVE.splice(i,1);}
+  function rest(text,label){stop();shut=true;box.textContent='';box.appendChild(elt('p','cap',text));tg.textContent=label;}
+  st.say=say;st.settle=settle;
+  tg.addEventListener('click',function(){if(VIEWS_OFF)return;if(shut){shut=false;delete VHID[st.id];tg.textContent='Hide';start();}else{VHID[st.id]=1;rest('Hidden on this device.','Show');}
+    try{localStorage.setItem('squid-views-hidden',JSON.stringify(Object.keys(VHID)));}catch(e){}});
+  var k={el:f,st:st,stop:stop,
+    start:function(){if(st.frame||shut)return;if(VIEWS_OFF){rest('Views are switched off for this visit: the address ends in ?views=off.','');tg.hidden=true;return;}if(VHID[st.id]&&!o.trial){rest('Hidden on this device.','Show');return;}start();},
+    /* a draft in the sidebar: run it, let it settle, and report what happened in words Claude can act on */
+    trial:function(){start();var t0=Date.now(),until=function(test,ms){return new Promise(function(res){var done=false,fin=function(){if(done)return;if(test()||Date.now()-t0>ms){done=true;res();}else st.wait.push(fin);};st.wait.push(fin);setTimeout(function(){done||(done=true,res());},ms);fin();});};
+      return until(function(){return st.ready;},9500).then(function(){
+        if(!st.ready)return {started:false,error:st.err||'The view did not start within 9 seconds. Check for a script that never finishes or a syntax error.'};
+        return new Promise(function(res){setTimeout(res,2200);}).then(function(){st.report=null;try{st.frame.contentWindow.postMessage({t:'report',id:1},'*');}catch(e){}
+          t0=Date.now();return until(function(){return !!st.report;},1500);}).then(function(){var r=st.report||{};
+          return {started:true,error:st.err||null,width:r.width,height:r.height,marks_drawn:r.marks,controls:r.controls,wider_than_frame_by:r.wider_than_frame_by,words_it_shows:r.text,
+            note:st.err?'It started but then hit the error above.':(!r.marks?'It drew no marks. If it waits on data, check the part name and the field names.':'It ran. This draft is '+r.width+' px wide; on the page it may be up to about 1,100 px, so make sure it fits both.')};});});}};
+  return k;
+}
+window.addEventListener('message',function(e){var m=e.data;if(!m||m.squid!==1)return;var st=null;for(var i=0;i<LIVE.length;i++)if(LIVE[i].frame&&LIVE[i].frame.contentWindow===e.source){st=LIVE[i];break;}if(!st)return;
+  var back=function(o){try{if(st.frame)st.frame.contentWindow.postMessage(o,'*');}catch(x){}};
+  if(m.t==='ready'){st.ready=true;clearTimeout(st.timer);back({t:'visible',on:st.vis});st.settle();}
+  else if(m.t==='size'){var h=Math.max(40,Math.min(2400,Math.round(+m.h||0)));if(h!==st.h&&st.frame){st.h=h;st.frame.style.height=h+'px';}}
+  else if(m.t==='error'){st.err=String(m.msg||'error').slice(0,400);st.say('This block hit a problem: '+st.err);st.settle();}
+  else if(m.t==='report'){st.report=m;st.settle();}
+  else if(m.t==='get'){viewData(m.parts).then(function(d){back({t:'data',id:m.id,data:d});},function(x){back({t:'data',id:m.id,error:String(x&&x.message||x).slice(0,400)});});}
+  else if(m.t==='estimate'){var keep=P,r;try{P=fresh();var k;for(k in keep)P[k]=keep[k];for(k in m.dials||{})if(RANGES[k]&&isFinite(m.dials[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],+m.dials[k]));r=estimate();}finally{P=keep;}back({t:'data',id:m.id,data:r});}
+  else if(m.t==='dials'){var e2=estimate();back({t:'data',id:m.id,data:{dials:e2.dials_now,estimate:e2}});}
+});
+function tellViews(){if(!LIVE.length)return;var e=estimate();LIVE.forEach(function(st){if(st.ready&&st.frame)try{st.frame.contentWindow.postMessage({t:'dials',dials:e.dials_now,estimate:e},'*');}catch(x){}});}
+/* NOAA's map of where the ocean suits market squid, month by month (sdm.js, fetched the first time a view asks for it) */
+var SDM=null;
+function loadSDM(){if(SDM)return SDM;SDM=new Promise(function(res,rej){var s=document.createElement('script');s.src='sdm.js';
+    s.onload=function(){var G=window.SQUID_SDM;if(!G){rej(new Error('The squid-in-the-water maps did not load.'));return;}var bin=atob(G.b64),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+      res({note:SDM_NOTE,lat0:G.lat0,lon0:G.lon0,dlat:G.dlat,dlon:G.dlon,ny:G.ny,nx:G.nx,months:G.months,cells:G.cells,per:G.per,values:a});};
+    s.onerror=function(){SDM=null;rej(new Error('The squid-in-the-water maps did not load.'));};document.head.appendChild(s);});return SDM;}
+var SDM_NOTE='NOAA Southwest Fisheries Science Center, species distribution model for market squid (the GAM version; ERDDAP dataset FRD_CPS_SDMs). Each value is the modelled chance, from 0 to 1, that a survey trawl at that spot would catch market squid, given the ocean that month. It is built from juvenile-salmon survey trawls and an ocean model. It shows where the water suits squid, not how many squid there are, and not the spawning schools the fleet fishes. Monthly means of the daily fields, October 1997 to June 2024, on a 0.2-degree grid, sea cells only. The level steps up in 2011, when the ocean model behind it changed: compare months inside 1997-2010 or inside 2011-2024, not across. values is one byte a sea cell for each month in turn (months.length x cells.length); a value divided by per is the chance. cells gives each sea cell\'s place in the full grid: row = Math.floor(c / nx) counted from the south (lat0 + row x dlat), column = c % nx counted from the west (lon0 + column x dlon).';
+function viewData(parts){try{parts=[].concat(parts||[]).map(String).slice(0,12);var out={};
+    return Promise.all(parts.map(function(p){if(p==='squid_in_water')return loadSDM().then(function(g){out[p]=g;});
+      var d=window.SquidPage.data([p],true);if(!(p in d))throw new Error('There is no part called '+p+'. Ask get_page_data for the guide part to see the parts.');out[p]=d[p];})).then(function(){return out;});
+  }catch(x){return Promise.reject(x);}}
+/* where a view sits: right under the chart it names (after), else at the end of its section, else in section 11 */
+function viewPlace(strip,v){
+  if(typeof v.after==='string'&&/^[A-Za-z][\w-]*$/.test(v.after)){var a=document.getElementById(v.after),panel=a&&a.closest('.panel');
+    if(a&&panel&&panel.id!=='added'){var b=a;while(b.parentNode&&!(b.parentNode.classList&&(b.parentNode.classList.contains('body')||b.parentNode.tagName==='DETAILS')))b=b.parentNode;
+      if(b.parentNode){var nx=b.nextSibling;while(nx&&nx.classList&&nx.classList.contains('vstrip'))nx=nx.nextSibling;b.parentNode.insertBefore(strip,nx);return true;}}}
+  var panel2=v.panel==null?null:panelFor(v.panel);if(!panel2||panel2.id==='added')return false;(panel2.querySelector('.body')||panel2).appendChild(strip);return true;
+}
+function viewWatch(k){if(!('IntersectionObserver' in window)){k.start();return;}
+  if(!VIO)VIO=new IntersectionObserver(function(es){es.forEach(function(en){var q=en.target._vk;if(!q)return;q.st.vis=en.isIntersecting;if(en.isIntersecting)q.start();
+    if(q.st.ready&&q.st.frame)try{q.st.frame.contentWindow.postMessage({t:'visible',on:en.isIntersecting},'*');}catch(x){}});},{rootMargin:'350px 0px'});
+  k.el._vk=k;VIO.observe(k.el);}
+function viewList(){var seen={},all=[];((ADDED&&ADDED.views)||[]).forEach(function(v){if(v&&v.id){seen[v.id]=1;if(!v.off)all.push(v);}});VSEED.forEach(function(v){if(!seen[v.id])all.push(v);});return all;}
+function drawViews(){
+  VCARDS.forEach(function(k){if(VIO)VIO.unobserve(k.el);k.stop();});VCARDS=[];[].slice.call(document.querySelectorAll('.vstrip')).forEach(function(e){e.remove();});
+  var here=0,ch=$('#added-charts');
+  viewList().forEach(function(v){try{var k=viewCard(v),strip=elt('div','vstrip');if(!v.built)strip.appendChild(elt('p','pl','Built through Ask Claude, not checked'));strip.appendChild(k.el);
+    if(!viewPlace(strip,v)){ch.appendChild(strip);here++;}VCARDS.push(k);viewWatch(k);}catch(e){}});
+  return here;
+}
+/* how to build a view: handed to Ask Claude as the view_kit part, so it always matches the kit on this page */
+var VIEW_DOC=[
+'A view is a block of your own HTML, CSS and JavaScript that the page runs for every reader: a map, an animation, a chart with its own controls and layers, a calculator. Build one when show_chart, charts and tables cannot do what was asked. Kevin\'s rule: build what the person asks for; do not answer that the sidebar cannot do it.',
+'WHERE IT RUNS. In its own frame inside the section it belongs to. It can draw anything, read every number the page holds, and read data from the web. It is a new block beside the page\'s built-in charts; it cannot redraw those. If someone expects a built-in chart itself to change, say in one sentence that yours will sit right under it, and build it.',
+'WHAT YOU WRITE. One string, code: what goes inside <body>. Plain HTML with <style> and <script> blocks; no <html> or <head>. Write the code out in full: no libraries loaded from other sites (this page keeps to its own code and fonts). The frame is as wide as its section: about 300 px in this sidebar and on a phone, up to about 1,100 px on a desk. Measure squid.width(), draw to fit, and redraw on squid.on(\'resize\', fn). The frame\'s height follows its content. Dark theme only. Nothing is kept between visits: a view has no storage.',
+'THE LOOK is already there. Colours as CSS variables: --bg --panel --panel-2 --line --ink --dim --head --accent; hues --h1 to --h6; marks --c-record --c-bad --c-mid --c-good; series --s1 to --s7. Fonts: --body, --mono (figures), --label (headings and buttons). Already styled: button (aria-pressed="true" marks the chosen one), select, label, input, table (td.r for figures), h4, p, .row (a line of controls), .cap (a caption), .key, .two (two columns that stack on a phone), .big (a headline figure), svg text (class lab for a brighter label). In an SVG the classes land, stateline, axis and grid are styled.',
+'THE KIT is a global called squid.',
+'- squid.data(part) gives a Promise of one part of the page\'s data: the same parts get_page_data gives you, whole. squid.data([\'a\',\'b\']) gives an object holding both.',
+'- squid.estimate(dials) gives a Promise of the estimate (the estimate part) with your dials laid over the reader\'s, moving nothing on the page. squid.dials() gives {dials, estimate} as they stand. squid.on(\'dials\', function(dials, estimate){ }) runs whenever the reader moves a dial.',
+'- squid.get(url, \'json\' or \'csv\' or \'text\') gives a Promise: it reads an https address on the web. Many data sites refuse to be read by another page; then it rejects and says so. squid.jsonp(url, param) is for services that offer a callback: NOAA\'s ERDDAP servers do, with \'.jsonp\' as param on a .json address. squid.csv(text) gives rows of cells. If a site cannot be read either way, read it yourself with web_fetch and write the numbers into the view, or publish them as a table.',
+'- squid.el(tag, attrs, children) and squid.svg(tag, attrs, parent) make elements. In attrs, text sets the words, style takes an object, and onclick and the like take a function.',
+'- squid.shade(t, hue) gives a colour for t from 0 to 1, faint to strong, in hue \'h1\' to \'h6\', \'bad\', \'mid\', \'good\', \'record\' or \'warm\'. Shade every mark by its value this way. squid.fmt(n, decimals) gives 12,345.',
+'- squid.pick(host, [[value, label], ...], onPick, current) makes a row of buttons with one chosen: use it for layers. It has value() and set(v).',
+'- squid.player(host, {n, label: function(i){ }, onFrame: function(i){ }, ms, start, loop}) makes a Play button, a slider and a label that step through n frames, and pauses when the view is off screen. It has go(i), play(), stop(), index().',
+'- squid.map(host, {lat: [south, north], lon: [west, east], maxWidth}) gives a Promise of a base map of the west coast: {svg, x(lon), y(lat), w, h, under, over, ports, order}. Draw marks into over (above the land) or under (below it). ports is {key: {name, lat, lon, north}} for the port areas in the coast part; order lists the keys from north to south. Left out, lat and lon show Oregon to San Diego.',
+'- squid.heat(map, {lat0, lon0, dlat, dlon, ny, nx}, {hue, max, gamma}) gives {paint(values, max)}: a smooth field under the land from a full grid of values (ny x nx, row 0 the southernmost; NaN or null leaves a cell clear).',
+'- squid.key(host, {hue, min, max, label}) draws a legend for a shade. squid.tip(node, text or function) gives a hover and tap label. squid.width() is the frame\'s width.',
+'DATA MADE FOR VIEWS. coast_map: the coast outline and where each port area sits. coast_monthly: landings by port area and month. squid_in_water: NOAA\'s monthly map of where the ocean suits market squid, 1997 to 2024 (read its note before describing it: it is not a count of squid). all: everything the page holds, as the page keeps it. From here, get_page_data gives these in outline (their notes, shapes and a sample), which is what you need to write the code; raw lists every key the page holds with its size, and raw:<key> reads one.',
+'HOW TO BUILD ONE.',
+'1. Read the parts you will use with get_page_data, so you know their exact shape. Never guess a field name.',
+'2. Write the view. Aim for under 250 lines. Put a caption (class cap) under it: what is measured, where it is from, and what it cannot show. Use no number that is not from the page\'s data, a source the view reads, or the person.',
+'3. Call try_view. It runs the draft here in the sidebar and reports: whether it started, any error and its line, its width and height, how many marks and controls it drew, and the words it shows. A draft with an error, no marks, or wider_than_frame_by above 0 is not ready: fix it and try again. Three or four rounds is normal. Do not publish a draft you have not tried.',
+'4. Say in a sentence or two what you built and where it will sit; with the person\'s yes, publish it: publish_to_page with views: [{id, title, panel, after, about, code}]. id is a short name in small letters and hyphens. Each view you send is added, or replaces the one with the same id; views you leave out stay as they are. {id, remove: true} takes one away. after is optional: the id of a chart on the page (a Point note gives it), so the view sits right under that chart; without it the view goes to the end of its section (panel).',
+'To change a view that is on the page, read it with get_page_data part view:<id> (the views part lists them), change the code, try it, and publish it under the same id. The views that came with the page (built_in) are changed the same way, and hidden with {id, off: true}.',
+'A SMALL EXAMPLE (a map of the port areas that plays through the years):',
+'<div id="ctl" class="row"></div><div id="m"></div><p class="cap">Landings by port area, short tons. From the page\'s coast part.</p>',
+'<script>',
+'Promise.all([squid.data(\'coast\'), squid.map(\'#m\', {maxWidth: 380})]).then(function(r){',
+'  var rows = r[0].by_year, m = r[1], dots = {};',
+'  m.order.forEach(function(k){ var p = m.ports[k]; dots[k] = squid.svg(\'circle\', {cx: m.x(p.lon), cy: m.y(p.lat), r: 0}, m.over);',
+'    squid.tip(dots[k], function(){ return p.name + \': \' + squid.fmt(dots[k].tons) + \' tons\'; }); });',
+'  squid.player(\'#ctl\', {n: rows.length, start: rows.length - 1, label: function(i){ return String(rows[i].y); }, onFrame: function(i){',
+'    m.order.forEach(function(k){ var t = rows[i][k] || 0; dots[k].tons = t;',
+'      dots[k].setAttribute(\'r\', t > 0 ? Math.max(2.5, Math.sqrt(t / 60000) * m.w * .11) : 0); dots[k].setAttribute(\'fill\', squid.shade(t / 60000, \'h1\')); }); }});',
+'});',
+'<\/script>'].join('\n');
 /* ---------- the section table on the top bar: read off the panels on the page, so it cannot go stale */
 (function secNav(){
   var btn=$('#sec-btn'),menu=$('#sec-menu'),now=$('#sec-now'),bar=$('#topbar'),items=[];
@@ -1373,7 +1496,8 @@ function pointAt(n){
   if(n&&n.nodeType!==1)n=n.parentNode;if(!n||!n.closest||n.closest('#ask,#ask-open,#pick-bar,#pick-box,#tip,.topbar'))return null;
   var panel=n.closest('.panel');if(!panel)return null;
   var pl=panel.querySelector('.plate'),num=pl&&pl.querySelector('b')?pl.querySelector('b').textContent.trim():'',sec=pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',sub=subHead(n,panel),ppart=PANEL_PART[panel.id]||PANEL_PART[num]||'',o,e,h;
-  if((e=n.closest('.dial'))){var k=e.querySelector('input[type=range]').id.slice(2),it=null;GROUPS.forEach(function(g){g.items.forEach(function(q){if(q.k===k)it=q;});});
+  if((e=n.closest('.vcard'))){o={el:e,kind:'view',name:clip((e.querySelector('h3')||e).textContent,80),about:clip((e.querySelector('.pf')||{}).textContent||'',300),part:'view:'+e.getAttribute('data-view')};}
+  else if((e=n.closest('.dial'))){var k=e.querySelector('input[type=range]').id.slice(2),it=null;GROUPS.forEach(function(g){g.items.forEach(function(q){if(q.k===k)it=q;});});
     o={el:e,kind:'dial',name:it.label,key:k,now:it.fmt(P[k]),model:it.fmt(M.DEF[k]),lowest:it.fmt(it.min),highest:it.fmt(it.max),about:clip(it.hint,320),part:'estimate'};
     h=e.closest('details');sub=h?h.querySelector('h3').textContent.trim():((document.querySelector('#dials>h3')||{}).textContent||'').trim();}
   else if((e=n.closest('#presets button'))){o={el:e,kind:'button',name:clip(e.textContent,60),about:clip(e.title,420),part:'estimate'};sub='';}
@@ -1434,20 +1558,36 @@ function guide(){
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',
     pointing:'The sidebar has a Point at something button. The reader presses it and then clicks a dial, chart, table, watch-list reading, point, sub-section or section. Their next message then starts with a note in square brackets saying what they pointed at, where it is, what it shows and which part of get_page_data holds its numbers. Read that part before answering about it.',
     folded:'Every chart is always in view. What folds is the context: the points under a chart sit behind a small handle that says how many there are and how the first one begins, and a sub-section with no chart in it (a list of points, a table) opens from its heading. The section menu on the top bar has Open every part and Close every part. The watch list\'s readings and the finer dial groups fold the same way. If you point a reader to something, name the section and the heading so they can open it. Several charts have a box that shows every year and not only the El Niño ones. The Pacific maps open on the two kinds of El Niño averaged, and have a Play button that steps through the months.',
+    views:'Ask Claude can build views: live blocks of its own code on the page (a map, an animation, a chart with layers and controls), each in its own frame, reading the page\'s data and the web. Read the view_kit part before writing one; the views part lists the ones on the page.',
     built_in_1_december_2026:'Two things from Joe, added through this sidebar, were built into the page. (1) The fleet modernized after 2010, so the fleet line steps at 2010: a good year is 111,900 tons (was 105,700), 2005-2009 are measured against 69,700, and the wipe-out dial starts at 4% (was 3.4%) because more of today\'s boats keep fishing in a bad year. Ordinary is 57%, slow recovery 61%, after an ordinary year 78%: the same tons as before for this fleet\'s own years. The model\'s middle went from about 4,600 to 5,800 tons for 2027 and from 84,600 to 89,200 for 2028. Every share of a good year on the page was restated. The fleet part has the figures and the checks. (2) About 400 tons landed at Fort Bragg in 2026 and rough weather held effort down; both are in the watch list and Up the coast, unconfirmed by state data.',
     changed_1_december_2026:'A name box in the sidebar puts the reader\'s name and the date on what they add; the page shows it. Ask Claude can now keep tables of data on the page, change the model\'s settings for every reader, update three running figures (this season so far, landing records after 2021, Oregon in 2026) and pin a note, chart or table to any section. Section 11 keeps a log of every change. In the estimate part, model_defaults is the model as it stands, model_as_built is the model before any change, and model_changed_through_ask_claude says what was changed and why. The text of the page was written for the model as built.',
     changed_30_november_2026:'The dock price section, the price dial and the two Oregon dials are gone. Oregon, the north and the south are worked out from the dials; the regions part shows how. set_dials ignores price, or27 and or28. The one new dial is nR.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet, and landing records a year for 2005-2021',regions:'north and south of Point Conception and Oregon for 2027 and 2028 and how they are worked out, Oregon\'s rule and the years it was read from, landings north and south by season, the three very strong El Niños month by month, and the cross-check on every winter since 1952',
-      water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
+      water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share',view_kit:'how to build a view: the rules, the kit and an example',views:'the views on the page now (view:<id> reads one whole)',coast_map:'the coast outline and where the port areas sit, for a view\'s map',coast_monthly:'landings by port area and month',squid_in_water:'NOAA\'s monthly map of where the ocean suits market squid, 1997 to 2024 (an outline; a view gets the maps)',raw:'every key the page holds, with sizes (raw:<key> reads one)'},
     built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call((document.querySelector('#watch ul.prose')||{children:[]}).children,function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
   at:pointAt,flash:flashAt,
   estimate:estimate,
   set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],d[k]));sync();return estimate();},
-  data:function(parts){var o={};(parts||[]).forEach(function(p){
+  data:function(parts,whole){var o={};(parts||[]).forEach(function(p){
     if(p==='estimate')o.estimate=estimate();
+    else if(p==='view_kit')o.view_kit=VIEW_DOC;
+    else if(p==='views')o.views={note:'The views on the page now. built_in ones came with the page. Read one whole with the part view:<id>.',views:viewList().map(function(v){return {id:v.id,title:v.title,panel:v.panel==null?null:v.panel,after:v.after||null,about:v.about||'',by:v.by||null,at:v.at||null,built_in:!!v.built,lines_of_code:String(v.code||'').split('\n').length};})};
+    else if(p.indexOf('view:')===0){var vw=viewList().filter(function(v){return v.id===p.slice(5);})[0];o[p]=vw?{id:vw.id,title:vw.title,panel:vw.panel==null?null:vw.panel,after:vw.after||null,about:vw.about||'',built_in:!!vw.built,code:vw.code}:{error:'There is no view with that id. The views part lists them.'};}
+    else if(p==='coast_map'){var A2=D.areas,pp={};A2.keys.forEach(function(k){pp[k]={name:A2.names[k],lat:A2.pos[k][0],lon:A2.pos[k][1],north:A2.north.indexOf(k)>=0};});
+      o.coast_map={note:'The west coast, for squid.map: land as rings of lon, lat, lon, lat and so on; the state lines; and where each port area in the coast part sits. north marks the areas north of Point Conception.',lon:[-130.6,-116.4],lat:[32.1,47.3],
+        land:whole?D.wcland:'(a view gets the rings whole)',lines:[{lat:42,above:'Oregon',below:'California'},{lat:46.25,above:'Washington',below:''}],ports:pp,order:A2.keys};}
+    else if(p==='coast_monthly'){var CMo=D.coast_monthly||{years:{}},yk=Object.keys(CMo.years).sort();
+      o.coast_monthly=whole?CMo:{note:'Landings by port area and month. A view gets every year whole; here are the notes, the years it covers and two years as a sample. years[year][area] is a list of twelve figures, January to December; null is a month the state withholds.',units:CMo.units,months:CMo.months,regions_1981_2002:CMo.regions_1981_2002,source_1981_2002:CMo.source_1981_2002,source_later_years:CMo.source_later_years||null,later_years_note:CMo.later_years_note||null,withheld:CMo.withheld||null,
+        years_covered:yk,sample:(function(){var s={};[yk[2],yk[yk.length-1]].forEach(function(y){if(y)s[y]=CMo.years[y];});return s;})()};}
+    else if(p==='squid_in_water')o.squid_in_water={note:SDM_NOTE,a_view_gets:'{note, lat0, lon0, dlat, dlon, ny, nx, months: ["1997-10", ... "2024-06"], cells: [...], per: 250, values: Uint8Array}. To paint month i with squid.heat: make a Float32Array(ny*nx) filled with NaN, set grid[cells[j]] = values[i*cells.length + j] / per for each j, then heat.paint(grid, max).',
+      grid:{lat0:31,lon0:-127,dlat:.2,dlon:.2,ny:86,nx:53},months_covered:'1997-10 to 2024-06, 321 months',yearly_mean_chance_on_three_stretches_of_coast:D.sdm_boxes||null};
+    else if(p==='raw'){var rk={};Object.keys(D).forEach(function(k){if(k!=='viewkit'&&k!=='views_built')rk[k]=JSON.stringify(D[k]).length;});o.raw={note:'Every key the page holds, with its size in characters. Read one with the part raw:<key> (x holds the other fisheries, the fleet and the boats; night holds the season, the water and the watch list). A view gets all of it at once with squid.data(\'all\').',keys:rk};}
+    else if(p.indexOf('raw:')===0){var rkk=p.slice(4);o[p]=rkk!=='viewkit'&&Object.prototype.hasOwnProperty.call(D,rkk)?D[rkk]:{error:'The page holds no key called '+rkk+'. The raw part lists the keys.'};}
+    else if(p==='all'){if(whole){var cp={};Object.keys(D).forEach(function(k){if(k!=='viewkit'&&k!=='views_built')cp[k]=D[k];});o.all={note:'Everything the page holds, as the page keeps it. The other parts say what each piece means.',page:cp};}
+      else o.all={note:'A view gets everything the page holds with squid.data(\'all\') as {page: {...}}. From here, read the raw part for the keys and raw:<key> for one of them.'};}
     else if(p==='landings')o.landings={units:'short tons',california_by_calendar_year:D.annual,oregon_by_year:D.oregon||null,so_far_2026:D.sofar,note:'2026 is a count in progress, not a final figure.'};
     else if(p==='el_ninos')o.el_ninos={note:'peak is the three-month central Pacific index at its highest; n12 is the peak-winter warmth off Peru and Ecuador in degrees C; timing t1 means La Nina arrived by the next summer, t2 by the next winter, t3 not by winter; pdo_w is the North Pacific pattern the winter after (0.25 or more counts as warm water lingering).',episodes:D.episodes,how_strong_ones_ended:D.rates,current:{start:'Apr-Jun 2026',latest_three_month_index:D.facts.oni,latest_season:D.facts.oni_last,still_running:true}};
     else if(p==='past_events')o.past_events={note:'Shares are percent of a good year for the fleet of that day. rule_ is what the model\'s rule would have said.',events:HEV.map(function(e){var h=M.hindcast(e);return {el_nino:evName(e.y1),year_after_peak:e.y1,landed_share_year1:e.s1,landed_share_year2:e.s2,rule_share_year1:+h.y1.toFixed(1),rule_share_year2:+h.y2.toFixed(1),warmth_off_peru_c:e.n12,strength:e.strength,la_nina_timing:e.timing};})};
@@ -1468,6 +1608,7 @@ window.SquidPage={
     else if(p==='guide')o.guide=guide();
     else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
   });return o;},
-  chartCard:specCard,added:renderAdded,redraw:function(){all();}
+  chartCard:specCard,viewCard:viewCard,added:renderAdded,redraw:function(){all();}
 };
+drawViews();
 })();
