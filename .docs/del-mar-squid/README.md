@@ -92,3 +92,18 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
   The page tells it otherwise through the `guide` and `estimate` parts, and ignores those dials if set. A redeploy would tidy it.
 - **Section table** (rev 16): the top bar is now `.topbar`, holding the readout strip (`.mini`) and a "Sections" button on the right.
   `secNav` in `ui.js` builds the table from the panels on the page each time it opens, so new panels appear in it without any list to keep.
+
+## 1 December 2026, rev 17: the state's public table by port area, and landing records a year
+
+- **By port area, 2005-2021 now come from the state's own public table** (CDFW's data explorer, "Pounds and Value of Landings of
+  Commercial Fish into California by Area", read 1 December 2026; `night/state_public.py` holds it and writes
+  `state_public_2005_2021.json`). It shows more than PacFIN's port groups did: San Francisco and Monterey in 2020, for one.
+  A cell the state withholds stays empty; if it is the only one withheld that year it takes what the statewide total leaves
+  (`D.areas.estimated`). Nothing withheld is filled in from any other source.
+- Oregon's rule was refitted on those figures: a 395, b 6,416, sd 1,083, r2 0.69, floor 13,559 (2019); left-out miss 910 against
+  1,369 and 1,748. At the model's settings Oregon is about 875 tons in 2027 and 1,250 in 2028.
+- **Landing records a year, 2005-2021** (`D.recs`, `drawRecs`, panel 06): the count of market squid landing records behind each
+  year's catch, from the state's final landing tables for those years. Tons a record ran 20 to 33 through 2015 and 10 to 19 from
+  2016. The counts are not in the public explorer and stop at 2021.
+- The explorer has 2005 at 64,364 tons; PacFIN, which the long record uses, has 61,442 (all the difference at Santa Barbara).
+  The long record was left as it was; the page says so under Data and method.

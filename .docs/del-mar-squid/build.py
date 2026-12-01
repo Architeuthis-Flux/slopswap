@@ -59,6 +59,9 @@ d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next
 d["moon"] = nt["moon"]       # night/moon.py: the catch against the lunar calendar
 # Up the coast (night/areas.py): landings by port area, and the coastline for the map
 d["areas"] = nt["areas"]; d["wcland"] = nt["westcoast_land"]
+# landing records a year, 2005-2021, with the state's total for the year (the page's own where the state withholds the by-area total)
+sp = json.load(open(f"{W}/long/state_public_2005_2021.json"))["years"]; ann = {r["y"]: r["t"] for r in d["annual"]}
+d["recs"] = [{"y": int(y), "n": v["records"], "t": round(v["total_lb"] / 2000) if v["total_lb"] else ann[int(y)]} for y, v in sorted(sp.items())]
 # the three very strong El Ninos month by month (the first version's file: PacFIN months, split north and south where the file splits them)
 m3 = json.load(open(f"{W}/out_v1/monthly.json"))["rows"]
 d["mon3"] = []

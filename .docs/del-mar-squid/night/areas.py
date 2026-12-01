@@ -1,5 +1,7 @@
 """Squid landings by port area, California and Oregon, 1981-2025, in short tons, and where the catch sat in the years this page uses as guides.
-1981-2020: PacFIN port groups. 2021-2025 California: CDFW's data explorer, monthly landings by port area (read 30 Nov 2026); a year's total for an
+1981-2004: PacFIN port groups. 2005-2021 California: the state's own public table by port area (long/state_public_2005_2021.json, written by
+state_public.py), which shows more than PacFIN's port groups do. A cell the state withholds stays empty, unless it is the only one withheld
+that year: then it takes what the statewide total leaves, as for 2022-2025. 2022-2025 California: CDFW's data explorer, monthly landings by port area (read 30 Nov 2026); a year's total for an
 area is CDFW's own, and where CDFW withholds it the area takes what the statewide total leaves. Oregon 2021-2025: the state's landed volume."""
 import json, pandas as pd
 W="/home/claude/work"; ST=1.10231
@@ -23,6 +25,15 @@ for y,a in LB.items():
     r=dict(y=y,OR=ORE[y],EU=0,FB=0,BB=0,SF=0,MON=0,MB=0,SB=0,LA=0,SD=0)
     for k,v in a.items(): r[k]=(v if v is not None else max(0,tot-known))/2000
     est[y]=miss; rows.append(r); print(y,"statewide",round(tot/2000),"placed",round(known/2000),"left for",miss,round((tot-known)/2000))
+# 2005-2021 California: the state's public table by port area
+STATE={int(y):v for y,v in json.load(open(f"{W}/long/state_public_2005_2021.json"))["years"].items()}
+for r in rows:
+    if r["y"] in STATE:
+        v=STATE[r["y"]]; tot=(v["total_lb"] or sq[r["y"]]*2000)/2000; held=[k for k,x in v["lb"].items() if x is None]; shown=sum(x for x in v["lb"].values() if x is not None)/2000
+        for k,x in v["lb"].items(): r[k]=0 if x is None else x/2000
+        est.pop(r["y"],None)
+        if len(held)==1 and tot-shown>=0: r[held[0]]=tot-shown; est[r["y"]]=held
+        print("state",r["y"],"shown",round(shown),"of",round(tot),"| withheld:",held,"->",("placed "+str(round(tot-shown))) if len(held)==1 and tot-shown>=0 else ("left out "+str(round(tot-shown))))
 oreg={r["y"]:r["t"] for r in D["oregon"]}       # the page's Oregon series (the state's own figures) wherever it has a year
 for r in rows:
     if r["y"] in oreg: r["OR"]=oreg[r["y"]]
