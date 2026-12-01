@@ -160,6 +160,13 @@ for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != nul
 ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
 const sg = M.run({ ...M.DEF, pC: 85, pL: 30 }); near(sg.y27.p50, 5000, 0.02, 'signs 2027'); near(sg.y27.p10, 2600, 0.02, 'signs 2027 low'); near(sg.y27.p90, 40800, 0.01, 'signs 2027 high'); near(sg.y28.p50, 96600, 0.01, 'signs 2028');
 { const pr = /n:'With the signs so far'[^\n]*p:\{pC:85,pL:30\}/.test(html); ok(pr, 'the signs button carries 85 and 30'); }
+// every year, for the boxes that show them all: the same series the El Nino charts are drawn from, only more of them
+{ const PA = NP.pdo_all, byY = Object.fromEntries(PA.map(r => [r.y, r]));
+  ok(PA.length === 126 && PA[0].y === 1900 && PA.at(-1).y === 2025 && PA.filter(r => r.nino).length === NP.pdo.length && NP.pdo.every(r => byY[r.y].nino && byY[r.y].peak === r.peak && byY[r.y].after === r.after && byY[r.y].strong === r.strong), 'every winter since 1900 holds the 34 El Nino winters unchanged');
+  near(pear(rank(PA.map(r => r.peak)), rank(PA.map(r => r.after))), NP.pdo_all_link.all, 0.006, 'link across every winter'); ok(NP.pdo_all_link.all === 0.44 && NP.pdo_all_link.nino === 0.21 && NP.pdo_all_link.n === 126, 'every winter +0.44, El Nino winters +0.21');
+  const cy = Object.keys(NP.cum).map(Number); ok(cy.length === 45 && Math.min(...cy) === 1981 && Math.max(...cy) === 2025 && cy.every(y => NP.cum[y].length === 12 && NP.mont[y].length === 12 && Math.abs(NP.cum[y][11] - X.share.find(r => r.y === y).s) < 1), 'running totals for every year end within a point of the year\'s share (the monthly and yearly files differ a little)');
+  const py = Object.keys(NP.coast_paths).map(Number); ok(py.length === 46 && py.every(y => NP.coast_paths[y].south.length === 18 && NP.coast_paths[y].north.length === 18) && NP.coast_paths[1997].south[5] === NP.coast_paths[1996].south[17], 'water paths for every year, and they join up');
+  ok((html.match(/data-ally="/g) || []).length === 5 && /var SM=\{a:'east',b:'other',m:4,all:true/.test(html) && /id="sm-play"/.test(html), 'five every-year boxes; the maps open on the two kinds, averaged'); }
 // night pass 2: the watch list's counts, the tracking chart's benchmarks
 const RS = NP.rest, live = RS.filter(r => r.decjan >= 10), rr = Object.fromEntries(RS.map(r => [r.y, r]));
 ok(RS.length === 44 && live.length === 28 && Math.min(...live.map(r => r.nxt)) === 11 && Math.round(medOf(live.map(r => r.nxt))) === 57, 'a live winter never came before a wipe-out');

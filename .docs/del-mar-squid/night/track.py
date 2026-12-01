@@ -54,9 +54,9 @@ print("PacFIN season price vs CDFW table:",chk)
 P=pd.DataFrame(price).set_index("y"); print(P.to_string())
 print("rank link price(real) vs season catch share: all",sp(P.r,P.s),"| 2016 on",sp(P.r[P.index>=2016],P.s[P.index>=2016]),"| change in price vs change in catch",sp(P.r.pct_change().dropna(),P.s.pct_change().dropna()))
 N=json.load(open(f"{W}/long/night.json"))
-N["cum"]={str(y):cum(y) for y in (1983,1984,1998,1999,2016,2017,2024,2025)}
+N["cum"]={str(y):cum(y) for y in range(1981,2026)}          # every year, so the tracking chart can show them all
 N["cum_ord"]={"years":ordy,"med":[float(v) for v in np.round(np.median(A,axis=0),1)],"q25":[float(v) for v in np.round(np.percentile(A,25,axis=0),1)],"q75":[float(v) for v in np.round(np.percentile(A,75,axis=0),1)]}
-N["mont"]={str(y):[round(mon[(y,k)]) for k in range(1,13)] for y in (1983,1984,1998,1999,2016,2017,2024,2025)}
+N["mont"]={str(y):[round(mon[(y,k)]) for k in range(1,13)] for y in range(1981,2026)}
 n12=pd.read_csv(f"{W}/long/idx_ersst_n12.csv")
 N["n12_jas"]={str(y):round(float(n12[(n12.season=="JAS")&(n12.year==y)].s.iloc[0]),2) for y in (1982,1997,2015,2023,2026)}
 N["price"]=price

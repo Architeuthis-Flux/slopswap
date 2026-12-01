@@ -228,9 +228,37 @@
   /* Ask Claude: a sidebar beside the page, the whole screen on a phone */
   #tip{z-index:40}
   #ask-open{position:fixed;right:1rem;bottom:1rem;z-index:25;box-shadow:0 4px 18px rgba(0,0,0,.45);background:var(--accent);color:#14233f}
-  #ask{position:fixed;top:0;right:0;bottom:0;width:min(27rem,100vw);z-index:30;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(0,0,0,.35)}
+  #ask{position:fixed;top:0;right:0;bottom:0;width:min(var(--ask-w,27rem),100vw);z-index:30;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(0,0,0,.35)}
   #ask[hidden],#ask-open[hidden],#ask-hint[hidden]{display:none}
-  @media (min-width:64rem){html.asking body{margin-right:27rem}}
+  @media (min-width:64rem){html.asking body{margin-right:min(var(--ask-w,27rem),70vw)}}
+  #ask-grip{position:absolute;left:-6px;top:0;bottom:0;width:12px;cursor:ew-resize;z-index:2;touch-action:none}
+  #ask-grip::after{content:"";position:absolute;left:5px;top:50%;width:3px;height:3.2rem;margin-top:-1.6rem;border-radius:2px;background:var(--dim);opacity:.55}
+  #ask-grip:hover::after,#ask-grip:focus-visible::after,html.ask-drag #ask-grip::after{background:var(--accent);opacity:1}
+  #ask-grip:focus-visible{outline:none}
+  html.ask-drag,html.ask-drag *{user-select:none!important;-webkit-user-select:none!important;cursor:ew-resize!important}
+  @media (max-width:40rem){#ask-grip{display:none}}
+  /* folds: the detail stays on the page, closed until it is wanted */
+  details.tuck{margin:.9rem 0 0}
+  details.tuck>summary{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;padding:.35rem 0;border-radius:3px}
+  details.tuck>summary::-webkit-details-marker{display:none}
+  details.tuck>summary h2,details.tuck>summary h3{flex:1;min-width:0;margin:0}
+  details.tuck>summary::after{content:"+";flex:none;width:1.55rem;height:1.55rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font:500 1.05rem/1 var(--mono);color:var(--accent)}
+  details.tuck[open]>summary::after{content:"–"}
+  details.tuck>summary:hover::after{border-color:var(--accent)}
+  details.tuck>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  details.tuck:not([open])>summary h2{color:var(--ink)}
+  details.tuck[open]>summary{margin-bottom:.45rem}
+  .watch{grid-template-columns:minmax(0,1fr)}.watch>li{min-width:0}
+  .watch>li>details.wfold{margin:0;min-width:0}
+  details.tuck.wfold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;align-items:start;padding:0}
+  details.tuck.wfold>summary .when{grid-column:1;grid-row:1}details.tuck.wfold>summary h3{grid-column:1;grid-row:2;margin:.3rem 0 .1rem}
+  details.tuck.wfold>summary::after{grid-column:2;grid-row:1 / span 2;align-self:center}
+  .dfold{margin:.8rem 0 0;border-top:1px solid var(--line)}.dfold>summary{padding:.5rem 0 .35rem}
+  .dfold.chg>summary h3::after{content:" · moved";color:var(--c-now);letter-spacing:.06em}
+  .foldall{column-span:all;display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem;padding:.5rem .3rem .1rem;border-top:1px solid var(--line)}
+  .foldall button{min-height:0;padding:.35rem .6rem;font-size:.78rem}
+  label.ally{white-space:nowrap}
+  #sm-play{min-height:0;padding:.35rem .7rem;font-size:.8rem}#sm-play[aria-pressed="true"]{background:var(--accent);color:#14233f}
   .ask-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .6rem;border-bottom:1px solid var(--line);background:#0e1116}
   .ask-bar .plate{margin-right:auto}
   #ask-log{flex:1;overflow-y:auto;padding:.8rem .7rem;display:flex;flex-direction:column;gap:.55rem;overscroll-behavior:contain}
@@ -271,7 +299,7 @@
   <div class="mast">
     <div><p class="label">Del Mar Seafoods · internal working model</p>
     <h1>Squid landings outlook, 2027 and 2028</h1></div>
-    <p class="stamp">Built 30 Nov 2026 · public data only<br>California and Oregon market squid · short tons</p>
+    <p class="stamp">Built 1 Dec 2026 · public data, and what the fishery has added<br>California and Oregon market squid · short tons</p>
   </div>
   <p class="lede">A very strong El Niño is peaking this winter. The catch record says the year after one like it is the bad year, and the year after that turns on how fast the ocean cools. Three calls decide most of the answer and sit at the top of the dials; the rest are below them for anyone with a view. Set them to what you think and the two years move with you. The grey marker under each dial is where the model sits.</p>
 </header>
@@ -333,9 +361,9 @@
     <li><b>Put together:</b> the button “With the signs so far”, beside the dials, sets the wipe-out chance to 85% and lingering warm water to 30%. That gives a middle of about 5,000 tons for 2027 (8 in 10 between 2,600 and 40,800) and about 96,600 for 2028. The model’s own settings are unchanged.</li>
   </ul>
   <h2>The water on the grounds</h2>
-  <div class="ofrow"><span class="seg" id="cst-tab" role="group" aria-label="Which grounds"><button data-t="south" aria-pressed="true">Channel Islands grounds</button><button data-t="north" aria-pressed="false">Monterey Bay</button></span></div>
+  <div class="ofrow"><span class="seg" id="cst-tab" role="group" aria-label="Which grounds"><button data-t="south" aria-pressed="true">Channel Islands grounds</button><button data-t="north" aria-pressed="false">Monterey Bay</button></span><label class="ally"><input type="checkbox" data-ally="coast"> show every year</label></div>
   <figure class="fig"><div id="c-coast" data-label="Sea-surface temperature on the squid grounds, as a departure from normal, from July of each strong El Niño's build-up year to December of the year after, with 2026"></div>
-  <figcaption>Sea-surface temperature against the 1991–2020 normal for the month, in °C, from July of the build-up year to December of the year after. The white line is 2026, to 14 November. The others are the last four strong El Niños, coloured by what the year after landed. <a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.html">NOAA’s daily satellite record</a>, averaged over 33.0–34.5° N, 118.0–120.5° W and 36.0–37.5° N, 121.75–123.25° W. Touch a month for the figures.</figcaption></figure>
+  <figcaption>Sea-surface temperature against the 1991–2020 normal for the month, in °C, from July of the build-up year to December of the year after. The white line is 2026, to 14 November. The others are the last four strong El Niños, coloured by what the year after landed.<span id="ally-coast-cap"></span> <a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.html">NOAA’s daily satellite record</a>, averaged over 33.0–34.5° N, 118.0–120.5° W and 36.0–37.5° N, 121.75–123.25° W. Touch a month for the figures.</figcaption></figure>
   <ul class="prose">
     <li><b>A warm fall on the grounds has always meant a poor next year.</b> In five falls since 1981 the southern grounds ran 1 °C or more above normal in October–November: 1983, 1997, 2014, 2015 and 2018. The years after landed 3%, 3%, 36%, 37% and 12% of a good year. After the other 39 the middle was 78%.</li>
     <li><b>It does not separate a wipe-out from a poor year.</b> The falls of 2014 and 2015 were warmer in the south than 1997, and the fleet still landed 36% and 37%. What 1997 had and they lacked was the hot water against South America. 2026 has both.</li>
@@ -404,9 +432,9 @@
       </ul></li>
   </ol>
   <h2>Tracking the year as it comes in</h2>
-  <div class="ofrow"><span class="seg" id="trk-tab" role="group" aria-label="Which year to track"><button data-t="y1" aria-pressed="true">2027: the year after</button><button data-t="y2" aria-pressed="false">2028: the second year</button></span></div>
+  <div class="ofrow"><span class="seg" id="trk-tab" role="group" aria-label="Which year to track"><button data-t="y1" aria-pressed="true">2027: the year after</button><button data-t="y2" aria-pressed="false">2028: the second year</button></span><label class="ally"><input type="checkbox" data-ally="track"> show every year</label></div>
   <figure class="fig"><div id="c-track" data-label="Running total of California landings through the calendar year, as a share of a good year, for the years after the last four strong El Niños"></div>
-  <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 11,200 tons today. Touch a month for the figures.</figcaption></figure>
+  <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 11,200 tons today.<span id="ally-track-cap"></span> Touch a month for the figures.</figcaption></figure>
 </div></section>
 
 <section class="panel" id="sidebyside"><div class="bar"><span class="plate" style="padding-left:.85rem">Side by side</span><span class="bar-note">every button on the dials, and what it gives</span></div>
@@ -422,12 +450,13 @@
   <div class="key"><span><i class="rampk"></i>colour follows the size of the catch</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i class="ln" style="background:var(--dim)"></i>a good year for today’s fleet</span><span><i class="nino"></i>El Niño, under the axis; taller is stronger</span></div>
   <figcaption>Calendar years, California. For 2027 and 2028 the thick bar holds half of the outcomes, the thin line 8 in 10, and the tick is the middle. 2026 is the outlined bar: about 14,000 tons through 25 November, not final. Older years are drawn dimmer; point at a bar to light it and read it.</figcaption></figure>
   <h2>Where past years would land</h2>
+  <div class="ofrow"><label class="ally"><input type="checkbox" data-ally="dist"> show every year since 1955</label></div>
   <figure class="fig"><div id="c-dist" data-label="Spread of outcomes for 2027 and 2028 with past El Niño years marked"></div>
-  <figcaption>The hump is where your settings put the weight; two humps mean it is one outcome or the other, with little in between. Each dot is what a past El Niño did, restated for today’s fleet (panel 06): the year after the peak on the 2027 line, the second year on the 2028 line. Older ones are dimmer.</figcaption></figure>
+  <figcaption>The hump is where your settings put the weight; two humps mean it is one outcome or the other, with little in between. Each dot is what a past El Niño did, restated for today’s fleet (panel 06): the year after the peak on the 2027 line, the second year on the 2028 line. Older ones are dimmer.<span id="ally-dist-cap"></span></figcaption></figure>
   <h2>This season against other El Niño build-ups</h2>
   <div class="two">
-    <figure class="fig"><h3>Catch from April through November, as a share of a good year</h3><div id="c-pace" data-label="April to November catch in each season that led into a strong El Niño year, as a share of a good year, with 2026"></div>
-    <figcaption>Each bar is a season that led into the year after a strong El Niño, coloured by what that next year landed. The last bar is this season through 25 November.</figcaption></figure>
+    <figure class="fig"><h3>Catch from April through November, as a share of a good year</h3><div class="ofrow"><label class="ally"><input type="checkbox" data-ally="pace"> show every season</label></div><div id="c-pace" data-label="April to November catch in each season that led into a strong El Niño year, as a share of a good year, with 2026"></div>
+    <figcaption>Each bar is a season that led into the year after a strong El Niño, coloured by what that next year landed. The last bar is this season through 25 November.<span id="ally-pace-cap"></span></figcaption></figure>
     <figure class="fig"><h3>Does a slow season mean a poor next year?</h3><div id="c-pace2" data-label="Catch through November against the next calendar year's catch, every year since 1981"></div>
     <figcaption>Every year since 1981: catch through November against the next calendar year, both as a share of a good year then. The ringed dots led into a strong El Niño year. The dashed line is where 2026 stands.</figcaption></figure>
   </div>
@@ -463,8 +492,8 @@
   <details class="more"><summary>All episodes, 1854 to 2024</summary><div class="table-wrap"><table id="t-eps"></table></div></details>
   <h2>Will the North Pacific still be cool in 2028?</h2>
   <div class="two">
-    <figure class="fig"><div id="c-pdo2" data-label="The North Pacific pattern in each El Niño's peak winter against the winter after, 34 El Niños since 1900"></div>
-    <figcaption>34 El Niños since 1900. Across: the North Pacific pattern (PDO) in the peak winter. Up: the same pattern the winter after. Ringed dots are the strong ones. The dashed gold line is October 2026, at −2.2.</figcaption></figure>
+ <figure class="fig"><div class="ofrow"><label class="ally"><input type="checkbox" data-ally="pdo"> show every winter</label></div><div id="c-pdo2" data-label="The North Pacific pattern in each El Niño's peak winter against the winter after, 34 El Niños since 1900"></div>
+    <figcaption>34 El Niños since 1900. Across: the North Pacific pattern (PDO) in the peak winter. Up: the same pattern the winter after. Ringed dots are the strong ones. The dashed gold line is October 2026, at −2.2.<span id="ally-pdo-cap"></span></figcaption></figure>
     <ul class="prose" style="margin-top:0">
       <li><b>Warm water lingered far less often after a cool or neutral peak:</b> 2 of 8 after a cool one, 3 of 13 after a neutral one, against 6 of 13 after a warm one.</li>
       <li><b>The pattern is strongly cool now,</b> as it was at this point in 2023, and it stayed cool through 2024 and 2025.</li>
@@ -476,9 +505,9 @@
 
 <section class="panel" id="seamaps"><div class="bar"><span class="plate" style="padding-left:.85rem">Pacific maps</span><span class="bar-note">the water, month by month, in each strong El Niño and in this one</span></div>
 <div class="body">
-  <p class="prose" style="margin:0">Sea-surface temperature across the Pacific as a departure from normal, for every strong El Niño since 1957 and for 2026 through October. Pick two to set side by side; the third map is the first minus the second. Red is warmer than normal, blue cooler.</p>
+  <p class="prose" style="margin:0">Sea-surface temperature across the Pacific as a departure from normal, for every strong El Niño since 1957 and for 2026 through October. It opens on the two kinds of El Niño, each averaged over its events and over the whole run from June to May: the eastern kind, like this one, against the other eight. Pick any two to set side by side; the third map is the first minus the second. Play steps through the months. Red is warmer than normal, blue cooler.</p>
   <div class="ofrow" style="margin-top:.6rem"><label>Show <select id="sm-a" aria-label="First map"></select></label><label>against <select id="sm-b" aria-label="Second map"></select></label></div>
-  <div class="ofrow"><label class="rng">Month <input type="range" id="sm-m" min="0" max="11" step="1" value="4"><output id="sm-mo">October</output></label><label><input type="checkbox" id="sm-all"> average the whole run, June to May</label></div>
+  <div class="ofrow"><label class="rng">Month <input type="range" id="sm-m" min="0" max="11" step="1" value="4"><output id="sm-mo">October</output></label><label><input type="checkbox" id="sm-all" checked> average the whole run, June to May</label><button type="button" id="sm-play" aria-pressed="false">Play month by month</button></div>
   <div class="smgrid">
     <figure><h3 id="sm-ta">2026, this one</h3><canvas id="sm-ca" role="img" aria-label="Map of Pacific sea-surface temperature departures for the first choice"></canvas></figure>
     <figure><h3 id="sm-tb">1997–98</h3><canvas id="sm-cb" role="img" aria-label="Map of Pacific sea-surface temperature departures for the second choice"></canvas></figure>
@@ -539,6 +568,7 @@
   </div>
   <div class="key"><span><i class="rampk"></i>a season, coloured by its size on that side</span><span><i class="tri"></i>season that opened the April after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i class="hollow"></i>this page’s estimate</span><span><i class="nino"></i>El Niño</span></div>
   <p class="cap">Short tons by fishing season, 1 April to 31 March, 1980–81 to 2025–26, each chart on its own scale. CDFW’s split by season stops at 2023–24. The last two seasons are the state’s season totals divided the way the port areas divided those calendar years, so read them as estimates.</p>
+  <h2>What the seasons show</h2>
   <ul class="prose">
     <li><b>The two El Niños like this one went opposite ways.</b> In the season that opened in April 1983 the north landed 1,060 tons and the south 27. In the one that opened in April 1998 the north landed 26 tons and the south 11,700, nearly all of it from October on.</li>
     <li><b>After 2015–16 both sides fished.</b> The north landed 15,000 tons in 2016–17 and the south 27,400.</li>
@@ -598,6 +628,7 @@
   <div class="key"><span><i class="rampk"></i>the catch, every year</span><span><i class="dots" style="border-top-color:var(--ink);border-top-style:dashed"></i>what the rule would have called (white, with white dots)</span><span><i style="background:var(--ink);opacity:.25"></i>the gap between the two</span><span><i class="nino"></i>El Niño; taller is stronger</span><span><i class="nino e"></i>El Niño hot against South America, like this one</span></div>
   <figcaption>Two lines. The coloured one is every year’s catch, where 100% is a good year for the fleet of that day. At each strong El Niño a white dashed line branches off: where the rule would have put the next two years. Where the white line runs along the catch, the rule was right. Where they part, the shaded gap is the miss, and the number is its size in points: +80 means the fleet landed 80 points more than the rule called.</figcaption></figure>
   <div class="table-wrap"><table id="t-hind"></table></div>
+  <h2>Where the rule fit and where it missed</h2>
   <ul class="prose">
     <li><b>The wipe-outs and the 2016-type years fit.</b> 1998 and 1999, 1984, 1973 and 1974, 2016 and 2017 all land close to the rule.</li>
     <li><b>2024 beat it.</b> The rule called about 43% of a good year and the fleet landed 57%. That gap is why the model holds its wipe-out chance for 2027 at 70% and not the rule’s near-100%.</li>
@@ -621,6 +652,7 @@
     <figure class="fig"><h3>Same hatchling count, different catch</h3><div id="c-hatch" data-label="California landings against the share of tows with squid hatchlings, 1981 to 2015"></div>
     <figcaption>Each dot is a year, 1981–2015, coloured by its catch; a gold ring is the year after a strong El Niño peaked, and older years are dimmer. The 1980s sit lower at every hatchling count. Both scales are in multiples.</figcaption></figure>
   </div>
+  <h2>What the two checks show</h2>
   <ul class="prose">
     <li><b>The 1980s fleet landed about 0.3 of what today’s would.</b> For the same share of tows holding hatchlings, landings in 1981–89 ran 0.29 times those of 2005–15. The years 1990–2004 ran 1.06 times: no different.</li>
     <li><b>The catch itself says the same.</b> What the fleet took in a good year was about 22,900 tons in 1981–85, 74,200 in 1990–94, 98,900 in 1997–2001, 69,700 in 2005–09 and 111,900 from 2010 on. The step at 2010 is new; it is set out under “The fleet since 2010” below.</li>
@@ -758,6 +790,7 @@
 
 <section class="panel"><div class="bar"><span class="plate"><b>10</b>Data and method</span><span class="bar-note">what is measured, what is judgment</span></div>
 <div class="body prose">
+  <h2>How the estimate is worked out</h2>
   <ul>
     <li><b>The estimate is a blend of outcomes.</b> 2027 is one of three kinds of year: a wipe-out, a poor year or an ordinary one. 2028 follows from the kind of year and from whether warm water lingers off California. Each outcome is a spread around a share of a good year for today’s fleet, set from the past years in panel 05 and each on a dial: wipe-out 4%, poor 40%, ordinary 57%; then rebound 100%, second lost year 3%, slow recovery 61%. Calendar-year catch is capped at the 118,000-ton season limit.</li>
     <li><b>Measured:</b> the catch record, the El Niño record, the counts of how past El Niños ended, the surveys, the boats. <b>Judgment:</b> the dials. If it is not a wipe-out, the model splits the rest five to one between a poor year and an ordinary one.</li>
@@ -796,6 +829,7 @@
 </div>
 <button id="ask-open" hidden>Ask Claude</button>
 <aside id="ask" hidden aria-label="Ask Claude">
+  <div id="ask-grip" role="separator" aria-orientation="vertical" aria-label="Width of the Ask Claude sidebar: drag, or use the left and right arrow keys" tabindex="0" title="Drag to make the sidebar wider or narrower. Double-click to put it back."></div>
   <div class="ask-bar"><span class="plate"><b>AI</b>Ask Claude</span><button id="ask-new" class="quiet" type="button">New chat</button><button id="ask-close" class="quiet" type="button">Close</button></div>
   <label id="ask-who-row"><span>Your name</span><input id="ask-who" type="text" maxlength="40" autocomplete="name" placeholder="shown with what you add to the page"></label>
   <div id="ask-log" aria-live="polite">

@@ -14,7 +14,10 @@ function getJSON(path){return fetcher(CHAT+path+'?site='+SITE,{cache:'no-store'}
 /* what readers have added to the page shows whether or not the chat is switched on */
 function loadAdded(){return getJSON('/content').then(function(c){if(c)SP.added(c);return c;}).catch(function(){return null;});}
 loadAdded();
-getJSON('/status').then(function(s){if(s&&s.ready&&s.version){version=s.version;opener.hidden=false;}}).catch(function(){});
+/* on a screen wide enough for the page to sit beside it, the sidebar is open from the start, unless this reader closed it last time */
+getJSON('/status').then(function(s){if(s&&s.ready&&s.version){version=s.version;opener.hidden=false;
+  var shut=false;try{shut=localStorage.getItem(SKEY)==='1';}catch(e){}
+  if(!shut&&window.matchMedia&&window.matchMedia('(min-width:64rem)').matches)show(true,true);}}).catch(function(){});
 
 var WORDS={full:'Ask Claude has answered as many questions as it is allowed today. It opens again tomorrow.',slow:'That is a lot of questions in one hour. Try again in a little while.',
   off:'Ask Claude is switched off at the moment.',busy:'Claude is busy just now. Try again in a minute.',key:'Ask Claude is not set up correctly. Tell Kevin.',
@@ -143,12 +146,33 @@ function ask(text){
   else messages.push({role:'user',content:att.length?blocks:sent});
   go();
 }
-function show(on){
+var SKEY='squid-ask-shut';
+function show(on,quiet){
   pane.hidden=!on;opener.hidden=on||!version;document.documentElement.classList.toggle('asking',on);
-  setTimeout(function(){SP.redraw();if(on)box.focus();},60);
+  setTimeout(function(){SP.redraw();if(on&&!quiet)box.focus();},60);
 }
-opener.addEventListener('click',function(){show(true);});
-$('#ask-close').addEventListener('click',function(){show(false);});
+opener.addEventListener('click',function(){show(true);try{localStorage.removeItem(SKEY);}catch(e){}});
+$('#ask-close').addEventListener('click',function(){show(false);try{localStorage.setItem(SKEY,'1');}catch(e){}});
+/* the sidebar's width: drag its left edge, or use the left and right arrow keys on it. Kept in this browser. */
+var grip=$('#ask-grip'),GKEY='squid-ask-w';
+function clampW(w){return Math.max(300,Math.min(Math.min(1000,Math.round(window.innerWidth*.7)),Math.round(w)));}
+function setW(w,save){
+  if(w==null){document.documentElement.style.removeProperty('--ask-w');try{localStorage.removeItem(GKEY);}catch(e){}return;}
+  w=clampW(w);document.documentElement.style.setProperty('--ask-w',w+'px');if(grip)grip.setAttribute('aria-valuenow',w);
+  if(save)try{localStorage.setItem(GKEY,String(w));}catch(e){}
+}
+try{var w0=parseInt(localStorage.getItem(GKEY)||'',10);if(w0)setW(w0,false);}catch(e){}
+if(grip){
+  var drag=false,rt=0,later=function(){clearTimeout(rt);rt=setTimeout(function(){SP.redraw();},140);};
+  grip.addEventListener('pointerdown',function(e){drag=true;try{grip.setPointerCapture(e.pointerId);}catch(x){}document.documentElement.classList.add('ask-drag');e.preventDefault();});
+  grip.addEventListener('pointermove',function(e){if(!drag)return;setW(window.innerWidth-e.clientX,false);later();});
+  var end=function(){if(!drag)return;drag=false;document.documentElement.classList.remove('ask-drag');setW(pane.getBoundingClientRect().width,true);later();};
+  grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+  grip.addEventListener('dblclick',function(){setW(null);later();});
+  grip.addEventListener('keydown',function(e){var w=pane.getBoundingClientRect().width,d=e.key==='ArrowLeft'?32:e.key==='ArrowRight'?-32:0;
+    if(d){e.preventDefault();setW(w+d,true);later();}else if(e.key==='Home'){e.preventDefault();setW(300,true);later();}else if(e.key==='End'){e.preventDefault();setW(9999,true);later();}});
+  window.addEventListener('resize',function(){var cur=parseInt(document.documentElement.style.getPropertyValue('--ask-w'),10);if(cur)setW(cur,false);});
+}
 $('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];told='';drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
 $('#ask-form').addEventListener('submit',function(e){e.preventDefault();var t=box.value;box.value='';ask(t);});
 box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask-form').dispatchEvent(new Event('submit',{cancelable:true}));}});

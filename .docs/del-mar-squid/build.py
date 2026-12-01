@@ -53,7 +53,7 @@ d["koslow"] = [{"y": c["y"], "share": c["share"], "oni": float(ew[c["y"]])} for 
 # ---- night pass 1: season-to-date pace by year, and the North Pacific pattern at each El Nino's peak and the winter after (night/pace.py)
 nt = json.load(open(f"{W}/long/night.json"))
 d["night"] = {"pace": [{k: r[k] for k in ("y", "todate", "pace", "octnov", "next_share", "build")} for r in nt["pace"]], "now": nt["now"],
-              "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"],
+              "pdo": [{k: r[k] for k in ("y", "peak", "after", "strong")} for r in nt["pdo_persist"]], "pdo_now": d["facts"]["pdo"], "pdo_all": nt["pdo_all"], "pdo_all_link": nt["pdo_all_link"],
               # night pass 2 (night/track.py): running totals by month, winter catch against what followed, Nino 1+2 in July-September
               "cum": nt["cum"], "cum_ord": nt["cum_ord"], "mont": nt["mont"], "rest": nt["rest"], "n12_jas": nt["n12_jas"],
               # night/coast.py: sea-surface temperature on the grounds (NOAA OISST v2.1), departures from the 1991-2020 normal

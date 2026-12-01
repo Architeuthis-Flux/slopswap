@@ -48,7 +48,7 @@ NJ=json.load(open(f"{W}/long/night.json"))
 NJ["coast"]=[dict(y=int(y),s_on=None if np.isnan(r.s_on) else float(r.s_on),n_on=None if np.isnan(r.n_on) else float(r.n_on),s_djf=None if np.isnan(r.s_djf) else float(r.s_djf),
                   n_djf=None if np.isnan(r.n_djf) else float(r.n_djf),nxt=None if r.nxt is None or (isinstance(r.nxt,float) and np.isnan(r.nxt)) else float(r.nxt)) for y,r in R.iterrows()]
 NJ["coast_paths"]={str(y):{"south":[None if np.isnan(v) else round(v,2) for v in [get(S,y+(k>12),[k if k<=12 else k-12]) for k in range(7,25)]],
-                           "north":[None if np.isnan(v) else round(v,2) for v in [get(N,y+(k>12),[k if k<=12 else k-12]) for k in range(7,25)]]} for y in (1982,1997,2015,2023,2026)}
+                           "north":[None if np.isnan(v) else round(v,2) for v in [get(N,y+(k>12),[k if k<=12 else k-12]) for k in range(7,25)]]} for y in range(1981,2027)}   # every year, for the box that shows them all
 NJ["coast_through"]=str(sd26.index[-1].date())
 NJ["coast_mon"]={"south":{int(r.m):round(float(r.a),2) for r in S[(S.y==2026)&(S.m>=7)].itertuples()},"north":{int(r.m):round(float(r.a),2) for r in N[(N.y==2026)&(N.m>=7)].itertuples()}}
 NJ["coast_link"]={k:sp(R[k],R.nxt)[0] for k in ("s_on","n_on","s_djf","n_djf")}

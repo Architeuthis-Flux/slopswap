@@ -62,4 +62,12 @@ cool2=[e for e in ep if son(e["y1"])<=-1.0]; print("Sep-Nov PDO <= -1.0 before t
 print("this event: Aug/Sep/Oct 2026 PDO",[pm[(2026,k)] for k in (8,9,10)])
 out=dict(pace=[dict(y=int(y),**{k:(None if (isinstance(v,float) and np.isnan(v)) else (bool(v) if isinstance(v,(bool,np.bool_)) else (float(v) if isinstance(v,(float,np.floating)) else int(v)))) for k,v in r.items()}) for y,r in P.iterrows()],
          now=now, pdo_persist=[dict(y=int(e["y1"]),peak=round(float(djf(e["y1"])),2),son=round(float(son(e["y1"])),2),after=e["pdo_w"],strong=e["peak"]>=1.5) for e in ep])
-json.dump(out,open(f"{W}/long/night.json","w"),separators=(",",":"))
+# every winter since 1900, not only the El Nino ones: the pattern in December-February and in the November-March after it
+nino={e["y1"]:e for e in D["episodes"]}
+def nm(y): return np.mean([pm[(y,11)],pm[(y,12)],pm[(y+1,1)],pm[(y+1,2)],pm[(y+1,3)]])
+out["pdo_all"]=[dict(y=y,peak=round(float(djf(y)),2),after=round(float(nm(y)),2),nino=y in nino,strong=bool(y in nino and nino[y]["peak"]>=1.5)) for y in range(1900,2026) if (y+1,3) in pm]
+pa=pd.DataFrame(out["pdo_all"]); out["pdo_all_link"]=dict(all=sp(pa.peak,pa.after)[0],nino=sp(pa.peak[pa.nino],pa.after[pa.nino])[0],n=len(pa)); print("all winters since 1900: n",len(pa),"rank link peak vs after",sp(pa.peak,pa.after),"| El Nino winters",sp(pa.peak[pa.nino],pa.after[pa.nino]))
+# this script writes its own keys and leaves the rest of the file alone
+try: NJ=json.load(open(f"{W}/long/night.json"))
+except Exception: NJ={}
+NJ.update(out); json.dump(NJ,open(f"{W}/long/night.json","w"),separators=(",",":"))
