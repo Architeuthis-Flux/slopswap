@@ -127,8 +127,12 @@ d["x"] = x
 d["viewkit"] = {"js": open(f"{W}/squid2/view_kit.js").read(), "css": open(f"{W}/squid2/view_kit.css").read()}
 d["coast_monthly"] = json.load(open(f"{W}/long/coast_monthly.json"))
 d["sdm_boxes"] = json.load(open(f"{W}/sdm/boxes.json"))
-vb = f"{W}/squid2/views_built.json"
-d["views_built"] = json.load(open(vb)) if os.path.exists(vb) else []
+d["blocks"] = json.load(open(f"{W}/long/blocks.json"))
+# the views that come with the page: views/<id>.html, listed with their titles in views/index.json
+VB = json.load(open(f"{W}/squid2/views/index.json")) if os.path.exists(f"{W}/squid2/views/index.json") else []
+for v in VB:
+    v["code"] = open(f"{W}/squid2/views/{v['id']}.html").read().strip(); assert len(v["code"]) <= 30000, (v["id"], len(v["code"]))
+d["views_built"] = VB
 shutil.copy(f"{W}/squid2/sdm.js", f"{W}/squid2/out/sdm.js")
 js = json.dumps(d, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 src = open(f"{W}/squid2/index.src.html").read()

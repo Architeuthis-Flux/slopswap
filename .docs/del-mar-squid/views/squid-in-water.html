@@ -1,0 +1,40 @@
+<div class="row"><label>Year <select id="yr"></select></label><span id="lay"></span></div>
+<div id="pl"></div>
+<div class="two"><div id="m"></div>
+<div><p class="lead" id="head"></p><div id="k"></div><table id="tb"></table><p class="cap" id="era"></p></div></div>
+<p class="cap">NOAA’s model of where the ocean suits market squid: the chance a survey trawl there would catch any. It shows where, not how many.</p>
+<details><summary>What the model is, what it cannot show, and where it is from</summary><p class="cap" id="cap"></p></details>
+<script>
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+Promise.all([squid.data('squid_in_water'),squid.map('#m',{maxWidth:300,lat:[31.4,48.2],lon:[-127.2,-116.4]})]).then(function(r){
+  var S=r[0],m=r[1],nc=S.cells.length,nm=S.months.length,n=S.ny*S.nx,layer='month',usual={},
+    hm=squid.heat(m,S,{hue:'h3',gamma:1.7,floor:.06}),hp=squid.heat(m,S,{hue:'warm',gamma:.8,floor:.04}),hn=squid.heat(m,S,{hue:'h2',gamma:.8,floor:.04}),
+    BOX=[['Channel Islands grounds',33.0,34.6,-120.6,-117.9],['Monterey Bay',36.0,37.6,-123.3,-121.7],['Oregon coast',42.0,46.2,-125.4,-123.8]],inbox=BOX.map(function(){return [];});
+  S.cells.forEach(function(c,j){var la=S.lat0+Math.floor(c/S.nx)*S.dlat,lo=S.lon0+(c%S.nx)*S.dlon;BOX.forEach(function(b,q){if(la>=b[1]&&la<=b[2]&&lo>=b[3]&&lo<=b[4])inbox[q].push(j);});});
+  var years=[];S.months.forEach(function(k){var y=k.slice(0,4);if(years.indexOf(y)<0)years.push(y);});years.forEach(function(y){document.getElementById('yr').appendChild(squid.el('option',{value:y,text:y}));});
+  function era(i){return S.months[i]<'2011-01'?0:1;}
+  /* the usual chance for a calendar month, inside the same stretch of years: the model's level steps up in 2011 */
+  function norm(i){var key=era(i)+'-'+S.months[i].slice(5);if(usual[key])return usual[key];var a=new Float32Array(nc),k=0;
+    for(var q=0;q<nm;q++){if(era(q)!==era(i)||S.months[q].slice(5)!==S.months[i].slice(5))continue;k++;for(var j=0;j<nc;j++)a[j]+=S.values[q*nc+j]/S.per;}
+    for(j=0;j<nc;j++)a[j]/=k;return usual[key]=a;}
+  function grid(fn){var g=new Float32Array(n).fill(NaN);for(var j=0;j<nc;j++)g[S.cells[j]]=fn(j);return g;}
+  var none=new Float32Array(n).fill(NaN);
+  function draw(i){var u=norm(i),v=function(j){return S.values[i*nc+j]/S.per;},mo=+S.months[i].slice(5)-1,y=S.months[i].slice(0,4);
+    document.getElementById('yr').value=y;
+    if(layer==='diff'){hm.paint(none,1);hp.paint(grid(function(j){return Math.max(0,v(j)-u[j]);}),.3);hn.paint(grid(function(j){return Math.max(0,u[j]-v(j));}),.3);}
+    else{hp.paint(none,1);hn.paint(none,1);hm.paint(grid(layer==='usual'?function(j){return u[j];}:v),.6);}
+    document.getElementById('head').textContent=MN[mo]+' '+y+(layer==='usual'?': the usual '+MN[mo]:layer==='diff'?' against the usual '+MN[mo]:'')+'.';
+    var kk=document.getElementById('k');kk.textContent='';
+    if(layer==='diff'){squid.key(kk,{hue:'h2',min:'',max:'less likely than usual'});squid.key(kk,{hue:'warm',min:'',max:'more likely than usual'});}else squid.key(kk,{hue:'h3',min:'unlikely',max:'likely',label:'chance of squid in a trawl'});
+    var tb=document.getElementById('tb');tb.textContent='';tb.appendChild(squid.el('tr',null,[squid.el('th',{text:'Stretch of coast'}),squid.el('th',{class:'r',text:'Chance'}),squid.el('th',{class:'r',text:'Usual'})]));
+    BOX.forEach(function(b,q){var a=0,c=0;inbox[q].forEach(function(j){a+=v(j);c+=u[j];});a/=inbox[q].length;c/=inbox[q].length;
+      tb.appendChild(squid.el('tr',null,[squid.el('td',{text:b[0]}),squid.el('td',{class:'r',text:Math.round(100*a)+'%'}),squid.el('td',{class:'r',text:Math.round(100*c)+'%'})]));});
+    document.getElementById('era').textContent='Usual means the average '+MN[mo]+' of '+(era(i)?'2011 to 2024':'1997 to 2010')+'.';}
+  var player=squid.player('#pl',{n:nm,start:nm-1,ms:420,name:'Month',label:function(i){return MN[+S.months[i].slice(5)-1].slice(0,3)+' '+S.months[i].slice(0,4);},onFrame:draw});
+  document.getElementById('yr').addEventListener('change',function(e){player.stop();for(var i=0;i<nm;i++)if(S.months[i].slice(0,4)===e.target.value){player.go(i);break;}});
+  squid.pick('#lay',[['month','The month'],['usual','Usual for the month'],['diff','Against usual']],function(v){layer=v;draw(player.index());},layer);
+  document.getElementById('cap').textContent='NOAA’s Southwest Fisheries Science Center fits a model to survey trawls (for market squid, the juvenile-salmon surveys) and to an ocean model’s temperature, currents and food, then runs it over the whole coast for every day. Each cell is the chance, from 0 to 1, that a trawl there would catch market squid in the ocean of that month; this is the monthly average of the daily maps, October 1997 to June 2024, on a 0.2-degree grid. '
+    +'It is a map of suitable water, not of squid: it does not say how many there are, and it knows nothing of the spawning schools inshore that the fleet fishes at night. The wipe-out year 1998 looks ordinary on it. The whole map steps up in 2011, when the ocean model behind it changed, so “usual” is taken inside 1997 to 2010 or inside 2011 to 2024 and the two stretches should not be compared with each other. '
+    +'Source: NOAA SWFSC, species distribution models for coastal pelagic species (the GAM version), ERDDAP dataset FRD_CPS_SDMs.';
+});
+</script>

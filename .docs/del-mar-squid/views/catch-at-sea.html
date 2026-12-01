@@ -1,0 +1,37 @@
+<div class="row"><span id="lay"></span></div>
+<div id="pl"></div>
+<div class="two"><div id="m"></div>
+<div><p class="lead" id="head"></p><p id="read"></p><div id="k"></div><table id="tb"></table></div></div>
+<p class="cap">Where the fleet reported taking its catch, by 10-minute fishing block, smoothed. It is catch, not a count of squid in the water.</p>
+<details><summary>What a block is, what is missing, and where it is from</summary><p class="cap" id="cap"></p></details>
+<script>
+Promise.all([squid.data('catch_by_block'),squid.map('#m',{maxWidth:420,lat:[32.35,38.55],lon:[-123.6,-115.1]})]).then(function(r){
+  var B=r[0],m=r[1],years=Object.keys(B.years).sort(),layer='tons',G={lat0:32.5,lon0:-123.75,dlat:1/6,dlon:1/6,ny:38,nx:42},
+    heat=squid.heat(m,G,{hue:'warm',gamma:.6}),cell={},n=G.ny*G.nx,ALL={},marks=squid.svg('g',{},m.over);
+  /* each block goes to the grid cell its centre falls in */
+  Object.keys(B.centres).forEach(function(b){var c=B.centres[b],row=Math.round((c[0]-G.lat0)/G.dlat),col=Math.round((c[1]-G.lon0)/G.dlon);if(row>=0&&row<G.ny&&col>=0&&col<G.nx)cell[b]=row*G.nx+col;});
+  years.forEach(function(y){for(var b in B.years[y])ALL[b]=(ALL[b]||0)+B.years[y][b];});
+  function field(d){var g=new Float32Array(n),s=new Float32Array(n),b,i,q;for(b in d)if(cell[b]!=null)g[cell[b]]+=d[b];
+    /* spread each block a little over its neighbours, so the map reads as ground and not as squares */
+    for(i=0;i<n;i++){if(!g[i])continue;var rr=Math.floor(i/G.nx),cc=i%G.nx;for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r2=rr+dr,c2=cc+dc;if(r2<0||r2>=G.ny||c2<0||c2>=G.nx)continue;s[r2*G.nx+c2]+=g[i]*(dr===0&&dc===0?.52:dr===0||dc===0?.09:.03);}}
+    return s;}
+  ['MON','SB','LA','SD','SF'].forEach(function(k){var p=m.ports[k];squid.svg('circle',{cx:m.x(p.lon),cy:m.y(p.lat),r:2.5,fill:'var(--head)'},marks);squid.svg('text',{x:m.x(p.lon)+6,y:m.y(p.lat)+4,class:'lab',text:p.name},marks);});
+  squid.svg('line',{x1:m.x(-123.5),x2:m.x(-120.47),y1:m.y(34.45),y2:m.y(34.45),class:'stateline'},marks);squid.svg('text',{x:m.x(-123.5),y:m.y(34.45)-5,text:'Point Conception'},marks);
+  function draw(i){var all=i>=years.length,y=all?null:years[i],d=all?ALL:B.years[y],tot=0,north=0,b,list=[];
+    for(b in d){tot+=d[b];if(B.centres[b][0]>34.45)north+=d[b];list.push([b,d[b]]);}
+    var f=field(d),mx=0,k;if(layer==='share'){for(k=0;k<n;k++)f[k]=tot>0?f[k]/tot:0;}for(k=0;k<n;k++)mx=Math.max(mx,f[k]);
+    var top=layer==='share'?.22:all?70000:9000;heat.paint(f,top);
+    var st=all?null:B.statewide_tons[y];
+    document.getElementById('head').textContent=(all?'All years, '+years[0]+' to '+years[years.length-1]:y)+': '+squid.fmt(tot)+' tons shown by block'+(st?', of '+squid.fmt(st)+' landed ('+Math.round(100*tot/st)+'%)':'')+'.';
+    document.getElementById('read').textContent=Math.round(100*north/Math.max(1,tot))+'% of it was taken north of Point Conception.';
+    list.sort(function(a,c){return c[1]-a[1];});var tb=document.getElementById('tb');tb.textContent='';
+    tb.appendChild(squid.el('tr',null,[squid.el('th',{text:'Biggest blocks'}),squid.el('th',{class:'r',text:'Tons'}),squid.el('th',{class:'r',text:'Share'})]));
+    list.slice(0,6).forEach(function(p){var c=B.centres[p[0]];tb.appendChild(squid.el('tr',null,[squid.el('td',{text:'Block '+p[0]+' · '+c[0].toFixed(1)+'°N '+(-c[1]).toFixed(1)+'°W'}),squid.el('td',{class:'r',text:squid.fmt(p[1])}),squid.el('td',{class:'r',text:Math.round(100*p[1]/Math.max(1,tot))+'%'})]));});
+    var kk=document.getElementById('k');kk.textContent='';squid.key(kk,{hue:'warm',min:'less',max:'more',label:layer==='share'?'share of the year’s catch':all?'tons, all years':'tons that year'});}
+  var player=squid.player('#pl',{n:years.length+1,start:years.length,ms:900,name:'Year',label:function(i){return i>=years.length?'All years':years[i];},onFrame:draw});
+  squid.pick('#lay',[['tons','Tons'],['share','Share of the year']],function(v){layer=v;draw(player.index());},layer);
+  document.getElementById('cap').textContent='Each landing names the fishing block the catch came from: a box ten minutes of latitude by ten of longitude, about 9 by 11 miles. The map adds the tons by block for the year, spreads each block slightly over its neighbours and shades by tons, so the same shade means the same tons in every year; “Share of the year” shades by each ground’s share and shows where the catch sat regardless of how big the year was. '
+    +'The state withholds a block in a year when too few boats or buyers reported it, so small and far-flung grounds drop out: the heading says how much of the year’s catch is shown. Blocks are what fishermen report, and a night’s catch from two grounds goes down as one. '
+    +'This is where the fleet found squid within reach of its ports and markets. It says nothing about squid where nobody fished. Source: CDFW Marine Fisheries Data Explorer, market squid by year and block, read 1 December 2026; block centres from CDFW’s fishing block layer.';
+});
+</script>

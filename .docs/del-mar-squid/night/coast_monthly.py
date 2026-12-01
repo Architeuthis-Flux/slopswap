@@ -15,7 +15,7 @@ o={"units":"short tons","months":"each list runs January to December",
    "source_1981_2002":"California Department of Fish and Wildlife landings by month and port region, as kept by NOAA SWFSC (ERDDAP erdCAMarCatLM)","years":years}
 mf=f"{W}/long/mfde_monthly.json"
 if os.path.exists(mf):
-    m=json.load(open(mf)); o["years"].update(m["years"]); o["source_later_years"]=m["source"]; o["withheld"]=m.get("withheld",{}); o["later_years_note"]=m["note"]
+    m=json.load(open(mf)); o["years"].update(m["years"]); o["source_later_years"]=m["source"]; o["statewide"]=m["statewide"]; o["withheld_tons"]=m["withheld_tons"]; o["later_years_note"]=m["note"]
 json.dump(o,open(f"{W}/long/coast_monthly.json","w"),separators=(",",":"))
 print("years",min(years),max(o["years"]),len(o["years"]),"| bytes",os.path.getsize(f"{W}/long/coast_monthly.json"))
 for y in (1981,1983,1984,1998,1999,2002): print(y,{k:sum(v) for k,v in years[str(y)].items()})

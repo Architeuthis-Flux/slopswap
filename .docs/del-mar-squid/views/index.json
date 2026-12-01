@@ -1,0 +1,23 @@
+[
+ {
+  "id": "coast-by-month",
+  "title": "Up the coast, month by month",
+  "panel": "upcoast",
+  "after": "c-up",
+  "about": "Play through the months since 1981, switch to each area's share of the month, or to the effort layer that restates every year for today's fleet."
+ },
+ {
+  "id": "catch-at-sea",
+  "title": "Where the catch was taken, year by year",
+  "panel": "upcoast",
+  "after": "c-up",
+  "about": "Tons by the fishing block the fleet reported, 2003 to 2025, smoothed into grounds. Play through the years, or switch to each ground's share of the year."
+ },
+ {
+  "id": "squid-in-water",
+  "title": "Where the ocean suits market squid, month by month",
+  "panel": "upcoast",
+  "after": "c-up",
+  "about": "NOAA's own model of the chance of finding market squid, from Baja to Washington, October 1997 to June 2024. Play through the months, or set a month against its usual."
+ }
+]

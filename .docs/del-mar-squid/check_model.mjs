@@ -332,6 +332,24 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');
+// rev 23: the data made for views, and the views that come with the page
+{ const CM = D.coast_monthly, yrs = Object.keys(CM.years).sort(), sum = (y, k) => (CM.years[y][k] || []).reduce((a, v) => a + (v || 0), 0), row = y => D.areas.rows.find(r => r.y === +y);
+  ok(yrs[0] === '1981' && yrs[yrs.length - 1] === '2025' && yrs.length === 45, 'months by port area run 1981 to 2025');
+  ok(yrs.every(y => Object.values(CM.years[y]).every(a => a.length === 12)), 'every area has twelve months');
+  for (const [y, k] of [[1981, 'MON'], [1983, 'LA'], [1999, 'SB'], [2002, 'MON']]) ok(Math.abs(sum(y, k) - row(y)[k]) <= Math.max(5, 0.006 * row(y)[k]), `months add to the year: ${y} ${k}`);
+  for (const [y, k] of [[2014, 'MON'], [2016, 'SB'], [2022, 'SB']]) ok(sum(y, k) <= row(y)[k] * 1.01 && sum(y, k) >= row(y)[k] * 0.9, `months shown sit within the year's total: ${y} ${k}`);
+  const st = y => CM.statewide[y].reduce((a, v) => a + (v || 0), 0), ann = y => D.annual.find(a => a.y === +y).t;
+  for (const y of [2010, 2016, 2024, 2025]) ok(Math.abs(st(y) - ann(y)) <= 0.02 * ann(y), `statewide months add to the page's year: ${y}`);
+  ok(yrs.filter(y => +y >= 2003).every(y => CM.withheld_tons[y].every((h, m) => h == null || h <= (CM.statewide[y][m] || 0))), 'withheld tons never exceed the month');
+  const B = D.blocks, by = Object.keys(B.years).sort();
+  ok(by[0] === '2003' && by.length === 23 && Object.keys(B.centres).length === 116, 'blocks: 2003 to 2025, 116 blocks');
+  ok(by.every(y => Object.values(B.years[y]).reduce((a, v) => a + v, 0) === B.shown_tons[y] && B.shown_tons[y] <= B.statewide_tons[y] && B.shown_tons[y] >= 0.7 * B.statewide_tons[y]), 'blocks shown fall a little short of each year, never over');
+  ok(by.every(y => Object.keys(B.years[y]).every(b => B.centres[b] && B.centres[b][0] > 32 && B.centres[b][0] < 39 && B.centres[b][1] < -117 && B.centres[b][1] > -124)), 'every block has a centre off California');
+  ok(B.years[2025]['807'] === 13458 && B.years[2014]['526'] === 24405 && B.centres['526'][0] === 36.6, 'blocks: spot checks');
+  ok(D.sdm_boxes.by_year.length === 26 && D.sdm_boxes.by_year[0].y === 1998, 'squid-in-the-water yearly readings');
+  ok(D.viewkit.js.includes('window.squid=') && D.viewkit.css.includes('--accent') && !/src=["']https?:/.test(D.viewkit.js), 'the view kit is in the page and loads nothing');
+  ok(D.views_built.length === 3 && D.views_built.every(v => /^[a-z][a-z0-9-]{1,39}$/.test(v.id) && v.code.length > 500 && v.code.length <= 30000 && v.title && v.panel === 'upcoast'), 'three views come with the page, each small enough for the sidebar to republish');
+  ok(html.includes("sandbox','allow-scripts allow-popups") && !html.includes('allow-same-origin'), 'views run in their own frame'); }
 const r0 = M.run(M.DEF), f = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)]));
 console.log('2027', JSON.stringify(f(r0.y27))); console.log('2028', JSON.stringify(f(r0.y28)));
 for (const e of Object.values(ev)) { const h = M.hindcast(e); console.log(e.y1, 'y1 rule', h.y1.toFixed(1), 'landed', e.s1, '| y2 rule', h.y2.toFixed(1), 'landed', e.s2); }
