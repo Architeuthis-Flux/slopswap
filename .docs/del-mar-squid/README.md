@@ -107,3 +107,23 @@ Every figure quoted in the new text is recomputed in `check_model.mjs`. The Ask 
   2016. The counts are not in the public explorer and stop at 2021.
 - The explorer has 2005 at 64,364 tons; PacFIN, which the long record uses, has 61,442 (all the difference at Santa Barbara).
   The long record was left as it was; the page says so under Data and method.
+
+## 1 December 2026, rev 18: Ask Claude can change more of the page
+
+Kevin's call: the people who know the fishery will add context and data themselves, so the sidebar can now do more than pin notes. It is still open to anyone on the page, with no sign-in.
+
+What it can publish, for every reader at once:
+
+- Notes, charts and saved dial settings, as before, and now **tables** of data (the page charts a table and lists its numbers).
+- **The model's settings**: the dial positions every reader starts from. The Readout says that they were changed, when and why, lists each dial as built and as changed, and keeps the model as built one tap away. The Model button, the marks on the dials and the Side by side table follow.
+- **Three running figures** the page already shows: this season so far, landing records for years after 2021, and Oregon's landings for 2026. Each is marked as added where it shows.
+- A note, chart or table can be **pinned to any section**; it sits at the end of that section under "Added through Ask Claude, not checked". Anything unpinned goes in section 11.
+- Section 11 keeps a **log** of every change, newest first. The sidebar can take back the last change or put back any earlier version.
+
+What it cannot change: the page's own text, charts, formulas and layout. Those are still built here.
+
+How it is kept safe: the chat server checks every publish against a fixed shape (text and numbers only, within the dials' ranges, with size limits) before keeping it, and the page draws all of it with `textContent`, never as HTML. A publish has to say which version it was written from, so two people adding at once cannot drop each other's work. The rules for what belongs on a public page (nothing about one business or boat, nothing the state withholds as confidential) are in the server's instructions for the sidebar; they are instructions to a model and not a filter.
+
+Also new: the sidebar takes a CSV or text file with the + button (read in the browser and sent as part of the message; other file types are turned away).
+
+Reading the page's code: `renderAdded`, `applyModel`, `applyUpdates`, `tableCard`, `pinHost` in `ui.js`; `take`, `ask`, `run` in `ask.js`. The server side is not in this repository.

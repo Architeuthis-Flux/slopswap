@@ -64,11 +64,11 @@ function run(u,published){
     if(u.name==='set_dials'){var e=SP.set(a.dials||{},!!a.reset);note('Moved the dials on your screen.');return Promise.resolve(JSON.stringify(e));}
     if(u.name==='show_chart'){var card=SP.chartCard(a);card.el.classList.add('msg');log.appendChild(card.el);card.draw();bottom();return Promise.resolve('Drawn in the sidebar.');}
     if(u.name==='read_page_notes')return getJSON('/content').then(function(c){return JSON.stringify(c||{version:0,data:null});});
-    if(u.name==='publish_to_page'||u.name==='undo_last_publish'){
+    if(u.name==='publish_to_page'||u.name==='undo_last_publish'||u.name==='restore_page_version'){
       var p=(published||[]).filter(function(x){return x.id===u.id;})[0];
       if(!p)return Promise.resolve('Not done: the server did not report on this.');
       if(!p.ok)return Promise.resolve('Not published. '+p.problem);
-      return loadAdded().then(function(){var n=note(u.name==='undo_last_publish'?'Took back the last change to the page.':'Published to the page. ');
+      return loadAdded().then(function(){var n=note(u.name==='undo_last_publish'?'Took back the last change to the page.':u.name==='restore_page_version'?'Put an earlier version of the page’s additions back.':'Published to the page. ');
         if(u.name==='publish_to_page'){var j=el('a','','See it');j.href='#added';n.appendChild(j);}
         return 'Done. It is live on the page now, for every reader (version '+p.version+').';});
     }
@@ -99,13 +99,40 @@ function go(){
     var again=el('button','quiet','Try again');again.type='button';again.addEventListener('click',function(){if(busy)return;m.remove();go();});m.appendChild(document.createTextNode(' '));m.appendChild(again);
   }).then(function(){busy=false;pane.classList.remove('busy');box.focus();});
 }
+/* files a reader attaches: text and CSV only, read here and sent as part of their message. Nothing is uploaded anywhere else. */
+var files=[],held=0,fin=$('#ask-file'),chips=$('#ask-files'),FILE_MAX=150000,HELD_MAX=450000;
+function drawChips(){
+  chips.textContent='';chips.hidden=!files.length;
+  files.forEach(function(f,i){var c=el('span','chip',f.name+' '),x=el('button','quiet','×');x.type='button';x.setAttribute('aria-label','Remove '+f.name);
+    x.addEventListener('click',function(){files.splice(i,1);drawChips();});c.appendChild(x);chips.appendChild(c);});
+}
+function take(f){
+  var name=String(f.name||'file').slice(0,80);
+  if(files.length>=3){note('Three files at a time.');return;}
+  if(/\.(xlsx?|xlsm|numbers|pdf|docx?|pptx?|png|jpe?g|heic|gif|webp|zip)$/i.test(name)||/^(image|video|audio)\//.test(f.type||'')){note('“'+name+'” cannot be read here. Save it as CSV or plain text, or paste the numbers.');return;}
+  var r=new FileReader();
+  r.onload=function(){var t=String(r.result||'');
+    if(t.indexOf('\u0000')>=0||!t.trim()){note('“'+name+'” cannot be read here. Save it as CSV or plain text, or paste the numbers.');return;}
+    var cut=t.length>FILE_MAX;files.push({name:name,text:t.slice(0,FILE_MAX),cut:cut});drawChips();
+    if(cut)note('“'+name+'” is long. Only its first part will be read; split it if the rest matters.');};
+  r.onerror=function(){note('Could not read “'+name+'”.');};
+  r.readAsText(f);
+}
+if(fin){$('#ask-attach').addEventListener('click',function(){fin.click();});
+  fin.addEventListener('change',function(){[].slice.call(fin.files||[]).forEach(take);fin.value='';});}
 function ask(text){
-  text=String(text||'').trim();if(!text||busy||!version)return;
+  text=String(text||'').trim();if((!text&&!files.length)||busy||!version)return;
+  var size=files.reduce(function(n,f){return n+f.text.length;},0);
+  if(held+size>HELD_MAX){note('This chat is holding as many files as it can. Start a new chat to attach more.');return;}
+  var att=files;files=[];held+=size;drawChips();
+  if(!text)text=att.length>1?'Here are '+att.length+' files.':'Here is a file.';
   var hint=$('#ask-hint');if(hint)hint.hidden=true;
-  say('you',text);
+  say('you',text);att.forEach(function(f){note('Attached: '+f.name);});
+  var blocks=att.map(function(f){return {type:'text',text:'[File the reader attached: '+f.name+(f.cut?', its first '+FILE_MAX.toLocaleString('en-US')+' characters':'')+']\n'+f.text};});
+  blocks.push({type:'text',text:text});
   var last=messages[messages.length-1];
-  if(last&&last.role==='user'){if(Array.isArray(last.content))last.content.push({type:'text',text:text});else last.content+='\n\n'+text;}   /* an unanswered turn: add to it */
-  else messages.push({role:'user',content:text});
+  if(last&&last.role==='user'){if(!Array.isArray(last.content))last.content=[{type:'text',text:last.content}];blocks.forEach(function(b){last.content.push(b);});}   /* an unanswered turn: add to it */
+  else messages.push({role:'user',content:att.length?blocks:text});
   go();
 }
 function show(on){
@@ -114,7 +141,7 @@ function show(on){
 }
 opener.addEventListener('click',function(){show(true);});
 $('#ask-close').addEventListener('click',function(){show(false);});
-$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
+$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
 $('#ask-form').addEventListener('submit',function(e){e.preventDefault();var t=box.value;box.value='';ask(t);});
 box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
 [].slice.call(document.querySelectorAll('#ask-hint button')).forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});

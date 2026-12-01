@@ -3,14 +3,15 @@ var M=SquidModel,D=JSON.parse(document.getElementById('data').textContent),X=D.x
 var $=function(s){return document.querySelector(s);};
 var KEY='dmsquid.v2',P={};
 function fresh(){var o={};for(var k in M.DEF)o[k]=M.DEF[k];return o;}
+var DEF0=fresh();                 /* the model as built: M.DEF itself moves when its settings are changed through Ask Claude */
 P=fresh();
 /* ---------- state: this browser, or the link */
 (function load(){
   try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in M.DEF)if(typeof s[k]==='number'&&isFinite(s[k]))P[k]=s[k];}catch(e){}
   try{var h=new URLSearchParams(location.hash.slice(1));h.forEach(function(v,k){var n=parseFloat(v);if(k in M.DEF&&isFinite(n))P[k]=n;});}catch(e){}
 })();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
-function link(){var q=[];for(var k in M.DEF)if(P[k]!==M.DEF[k])q.push(k+'='+P[k]);return location.origin+location.pathname+(q.length?'#'+q.join('&'):'');}
+function save(){try{var k,own=false;for(k in M.DEF)if(P[k]!==M.DEF[k])own=true;if(own)localStorage.setItem(KEY,JSON.stringify(P));else localStorage.removeItem(KEY);}catch(e){}}
+function link(){var q=[];for(var k in DEF0)if(P[k]!==DEF0[k])q.push(k+'='+P[k]);return location.origin+location.pathname+(q.length?'#'+q.join('&'):'');}
 
 /* ---------- words and numbers */
 function tons(x){var r=x>=1000?100:10;return (Math.round(x/r)*r).toLocaleString('en-US');}
@@ -73,14 +74,14 @@ function typeIn(host,val,done,step){
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();end(true);}else if(e.key==='Escape'){e.preventDefault();end(false);}});
   inp.addEventListener('blur',function(){end(true);});
 }
-var outs={},inputs={};
+var outs={},inputs={},CASES=[];
 (function build(){
   var host=$('#dials');
   GROUPS.forEach(function(gp){var hh=document.createElement('h3');hh.textContent=gp.h;host.appendChild(hh);gp.items.forEach(function(it){
     var w=document.createElement('div');w.className='dial',f=(M.DEF[it.k]-it.min)/(it.max-it.min);
     w.innerHTML='<div class="dl"><label for="d-'+it.k+'">'+it.label+'</label><span class="dv"><output id="o-'+it.k+'"></output><button type="button" class="ed" aria-label="Type a value for this dial" title="Type a value">✎</button></span></div>'+
       '<div class="track"><input type="range" id="d-'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'">'+
-      '<i class="tick" title="model" style="left:calc('+(f*100)+'% + '+(0.55-1.1*f)+'rem)"></i></div><p class="hint">'+it.hint+'</p>';
+      '<i class="tick" id="tk-'+it.k+'" title="model" style="left:calc('+(f*100)+'% + '+(0.55-1.1*f)+'rem)"></i></div><p class="hint">'+it.hint+'</p>';
     host.appendChild(w);
     var inp=w.querySelector('input'),out=w.querySelector('output');
     inputs[it.k]=inp;outs[it.k]=function(){out.textContent=it.fmt(P[it.k]);};
@@ -100,7 +101,7 @@ var outs={},inputs={};
     /* a range button carries its own two middles, so the three can be read side by side */
     var o=fresh(),k,R,box=document.createElement('div'),nums=document.createElement('small');for(k in pr.p)o[k]=pr.p[k];R=M.run(o);
     box.className='case'+(pr.n==='Model'?' mid':'');nums.innerHTML='<i>2027</i> '+tons(R.y27.p50)+'<br><i>2028</i> '+tons(R.y28.p50);
-    box.appendChild(b);box.appendChild(nums);cases.appendChild(box);
+    box.appendChild(b);box.appendChild(nums);cases.appendChild(box);CASES.push({pr:pr,nums:nums,b:b,p0:pr.p});
   });
   $('#reset').addEventListener('click',function(){P=fresh();sync();try{history.replaceState(null,'',location.pathname);}catch(e){}});
   $('#share').addEventListener('click',function(){
@@ -110,6 +111,13 @@ var outs={},inputs={};
   });
 })();
 
+/* when the model's settings move: the mark on each dial and the figures under the three range buttons follow */
+function modelMoved(){
+  GROUPS.forEach(function(gp){gp.items.forEach(function(it){var t=document.getElementById('tk-'+it.k),f=(M.DEF[it.k]-it.min)/(it.max-it.min);if(t)t.style.left='calc('+(f*100)+'% + '+(0.55-1.1*f)+'rem)';});});
+  var k0,amended=false;for(k0 in DEF0)if(M.DEF[k0]!==DEF0[k0])amended=true;
+  CASES.forEach(function(c){if(c.pr.n==='Model'){c.pr.p={};for(var q in c.p0)c.pr.p[q]=M.DEF[q];c.b.title=amended?'Where the model sits, as changed through Ask Claude.':c.pr.t;}});
+  CASES.forEach(function(c){var o=fresh(),k,R;for(k in c.pr.p)o[k]=c.pr.p[k];R=M.run(o);c.nums.innerHTML='<i>2027</i> '+tons(R.y27.p50)+'<br><i>2028</i> '+tons(R.y28.p50);});
+}
 /* ---------- drawing helpers */
 var NS='http://www.w3.org/2000/svg';
 function S(tag,at,par,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
@@ -315,7 +323,7 @@ function tables(){
   h='<thead><tr><th>Year</th><th class="r">Squid</th><th class="r">Sardine</th><th class="r">Mackerel</th><th class="r">Anchovy</th></tr></thead><tbody>';
   [1983,1984,1998,2016,2024,2025].forEach(function(y){var o=oy[y];h+='<tr><td>'+y+'</td><td class="r">'+tons(by[y])+'</td><td class="r">'+tons(o.sardine)+'</td><td class="r">'+tons(o.mackerel)+'</td><td class="r">'+tons(o.anchovy)+'</td></tr>';});
   $('#t-fall').innerHTML=h+'</tbody>';
-  if(D.sofar)$('#sofar').innerHTML='<b>This season so far:</b> '+D.sofar.season.toLocaleString('en-US')+' tons since 1 April, '+D.sofar.pct+'% of the limit, through '+D.sofar.through+' (CDFW count). With January–March that is about '+tons(D.sofar.year)+' tons for 2026.';
+  sofarLine();
   boatsTable();
 }
 /* ---------- 06: how many boats landed more than so many tons. The state publishes no catch by boat, so the count is worked out:
@@ -914,9 +922,10 @@ function orHow(RG){
   $('#t-orhow').innerHTML=h+'</tbody>';
 }
 function drawOregon(RG){
+  var a26=D.oregon.filter(function(r){return r.added;})[0];$('#or-cap').textContent='Short tons by calendar year. '+(a26?'The 2026 bar ('+Math.round(a26.t).toLocaleString('en-US')+' tons) was added through Ask Claude and is not a published figure.':'Oregon’s 2026 landings are not published yet.');
   var H=230,st=stage('c-or',H),w=st.w,svg=st.svg,L=34,Rm=8,T0=18,B=24,rows=D.oregon,y0=rows[0].y,y1=2028,bw=(w-L-Rm)/(y1-y0+1),top=6000,Y=lin(0,top,H-B,T0),bar=Math.min(22,Math.max(2,bw-2)),Xc=function(y){return L+(y-y0+.5)*bw;};
   [0,2000,4000,6000].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Y(v),y2:Y(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-5,y:Y(v)+4,'text-anchor':'end'},svg,v?v/1000+'k':'0');});
-  rows.forEach(function(r){var hot=!!STRONG[r.y],cx=Xc(r.y),a=Y(r.t),g=mk(svg,T(r.y,Math.round(r.t).toLocaleString('en-US')+' tons landed in Oregon'),fade(r.y,y0,2025,.5));
+  rows.forEach(function(r){var hot=!!STRONG[r.y],cx=Xc(r.y),a=Y(r.t),g=mk(svg,T(r.y,Math.round(r.t).toLocaleString('en-US')+' tons landed in Oregon'+(r.added?'<br>added through Ask Claude':'')),fade(r.y,y0,2025,.5));
     S('rect',{class:'barv',x:cx-bar/2,y:a,width:bar,height:Math.max(1.5,Y(0)-a),rx:Math.min(3,bar/3),fill:vcol(r.t/5200)},g);if(hot)tri(g,cx,a,r.y);
     S('rect',{x:cx-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
     if(hot||r.y===2020||(r.y===y0&&bw>9))S('text',{x:cx,y:H-6,'text-anchor':'middle',class:hot?'lab':''},svg,yy(r.y));});
@@ -941,13 +950,19 @@ function drawOrFit(){
       S('path',{d:'M'+pt(0,f.a+f.sd)+'L'+pt(xu,top)+'L'+pt(100,top)+'L'+pt(100,f.a+f.b-f.sd)+'L'+pt(xl,0)+'L'+pt(0,0)+'Z',fill:css('ink'),opacity:.07},svg);
       S('line',{x1:Xd(0),x2:Xd(100),y1:Yd(f.a),y2:Yd(f.a+f.b),stroke:css('ink'),'stroke-width':1.6,opacity:.55,'stroke-linecap':'round'},svg);}});
 }
+function sofarLine(){
+  var f=D.sofar,e=$('#sofar');if(!f)return;e.textContent='';
+  var b=document.createElement('b');b.textContent='This season so far:';e.appendChild(b);
+  e.appendChild(document.createTextNode(' '+Math.round(f.season).toLocaleString('en-US')+' tons since 1 April, '+f.pct+'% of the limit, through '+f.through+(f.added?' (updated through Ask Claude'+(f.source?': '+f.source:'')+').':' (CDFW count).')+' With January–March that is about '+tons(f.year)+' tons for 2026.'));
+}
 /* landing records a year and tons a record, 2005-2021: the effort record for the years the boat table lacks */
 function drawRecs(){
-  var rows=D.recs,num=function(v){return Math.round(v).toLocaleString('en-US');};
-  bars('c-recn',rows.map(function(r){return {y:r.y,v:r.n,t:r.t};}),{H:190,min:0,max:5000,ticks:[0,1000,2000,3000,4000,5000],tf:function(v){return v?v/1000+'k':'0';},col:function(r){return vcol(r.v/4700);},
-    tip:function(r){return num(r.v)+' landing records<br>'+num(r.t)+' tons landed<br>'+(r.t/r.v).toFixed(1)+' tons a record';}});
-  bars('c-rect',rows.map(function(r){return {y:r.y,v:r.t/r.n,n:r.n,t:r.t};}),{H:190,min:0,max:35,ticks:[0,10,20,30],tf:function(v){return String(v);},col:function(r){return vcol(r.v/33);},
-    tip:function(r){return r.v.toFixed(1)+' tons a record<br>'+num(r.t)+' tons in '+num(r.n)+' records';}});
+  var rows=D.recs,num=function(v){return Math.round(v).toLocaleString('en-US');},more=rows.filter(function(r){return r.added;}),ra=$('#recs-added');
+  ra.hidden=!more.length;ra.textContent=more.length?'Added through Ask Claude, not part of the state’s tables above: '+more.map(function(r){return r.y+' ('+num(r.n)+' records, '+(r.t/r.n).toFixed(1)+' tons a record)';}).join('; ')+'.':'';
+  bars('c-recn',rows.map(function(r){return {y:r.y,v:r.n,t:r.t,added:r.added};}),{H:190,min:0,max:5000,ticks:[0,1000,2000,3000,4000,5000],tf:function(v){return v?v/1000+'k':'0';},col:function(r){return vcol(r.v/4700);},
+    tip:function(r){return num(r.v)+' landing records<br>'+num(r.t)+' tons landed<br>'+(r.t/r.v).toFixed(1)+' tons a record'+(r.added?'<br>added through Ask Claude':'');}});
+  bars('c-rect',rows.map(function(r){return {y:r.y,v:r.t/r.n,n:r.n,t:r.t,added:r.added};}),{H:190,min:0,max:35,ticks:[0,10,20,30],tf:function(v){return String(v);},col:function(r){return vcol(r.v/33);},
+    tip:function(r){return r.v.toFixed(1)+' tons a record<br>'+num(r.t)+' tons in '+num(r.n)+' records'+(r.added?'<br>added through Ask Claude':'');}});
 }
 /* north and south by fishing season; the last two seasons are this page's estimates and are drawn hollow */
 function drawNS(){
@@ -999,7 +1014,8 @@ function sideTable(R,RG){
   if(!SIDE)SIDE=PRESETS.map(function(pr){var p=fresh(),k;for(k in pr.p)p[k]=pr.p[k];return {pr:pr,R:M.run(p),G:M.regions(p,D.areas.sub)};});
   var row=function(n,R,G,cls,i){return '<tr class="'+cls+'"'+(i!=null?' data-i="'+i+'" tabindex="0" role="button"':'')+'><td>'+n+'</td><td class="r">'+pc(R.types.collapse)+'</td><td class="r">'+tons(R.y27.p10)+'</td><td class="r"><b>'+tons(R.y27.p50)+'</b></td><td class="r">'+tons(R.y27.p90)+'</td><td class="r">'+tons(G.y27.north.p50)+'</td><td class="r">'+tons(G.y27.oregon.p50)+'</td><td class="r"><b>'+tons(R.y28.p50)+'</b></td><td class="r">'+tons(G.y28.oregon.p50)+'</td></tr>';};
   var h='<thead><tr><th>Setting</th><th class="r">Chance of a wipe-out</th><th class="r">2027 low</th><th class="r">California 2027</th><th class="r">2027 high</th><th class="r">North of Pt. Conception 2027</th><th class="r">Oregon 2027</th><th class="r">California 2028</th><th class="r">Oregon 2028</th></tr></thead><tbody>';
-  SIDE.forEach(function(q,i){h+=row(q.pr.n,q.R,q.G,'pick'+(q.pr.n==='Model'?' mid':''),i);});
+  SIDE.forEach(function(q,i){h+=row(q.pr.n==='Model'&&ADDED&&ADDED.model?'Model, as changed through Ask Claude':q.pr.n,q.R,q.G,'pick'+(q.pr.n==='Model'?' mid':''),i);});
+  if(ADDED&&ADDED.model)h+=row('Model as built',M.run(DEF0),M.regions(DEF0,D.areas.sub),'',null);
   $('#t-side').innerHTML=h+row('The dials now',R,RG,'now',null)+'</tbody>';
 }
 (function wireSide(){var t=$('#t-side'),go=function(e){var tr=e.target.closest&&e.target.closest('tr.pick');if(!tr)return;var pr=PRESETS[+tr.getAttribute('data-i')],k;P=fresh();for(k in pr.p)P[k]=pr.p[k];sync();};
@@ -1102,25 +1118,95 @@ function specCard(c){
   if(c.source||c.link){var cap=add('figcaption','',c.source?String(c.source)+' ':'');if(typeof c.link==='string'&&/^https:\/\//.test(c.link)){var a=document.createElement('a');a.href=c.link;a.rel='noopener';a.target='_blank';a.textContent='source';cap.appendChild(a);}}
   return {el:f,draw:function(){specChart(box,c);}};
 }
-/* ---------- 11: what readers have added through Ask Claude (kept by the chat server, read when the page opens) */
-var ADDED=null,addedDraw=[];
+/* ---------- 11: what readers have added through Ask Claude (kept by the chat server, read when the page opens).
+   Notes, charts, tables, saved settings; the model's settings for every reader; updates to three running figures; and a log.
+   Everything is drawn as text and numbers: nothing from the server is ever put into the page as HTML. */
+var ADDED=null,addedDraw=[],SOFAR0=D.sofar?JSON.parse(JSON.stringify(D.sofar)):null,RECS0=D.recs.slice(),OR0=D.oregon.slice();
+function elt(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function srcLink(link){if(typeof link!=='string'||!/^https:\/\//.test(link))return null;var a=elt('a','','source');a.href=link;a.rel='noopener';a.target='_blank';return a;}
+/* a numbered section by its number, any other by its name */
+function panelFor(p){
+  if(typeof p==='number'){var want=('0'+p).slice(-2),hit=null;[].forEach.call(document.querySelectorAll('.panel .plate b'),function(b){if(b.textContent.trim()===want)hit=b.closest('.panel');});return hit;}
+  if(typeof p!=='string'||!/^[a-z]+$/.test(p))return null;
+  if(p==='readout')return document.querySelector('.panel.readout');if(p==='dials')return document.querySelector('.panel.dock');
+  var e=document.getElementById(p);return e&&e.classList.contains('panel')?e:null;
+}
+/* where a pinned note, chart or table goes: one strip at the end of its section, or null for section 11 */
+function pinHost(p){
+  var panel=p==null?null:panelFor(p);if(!panel||panel.id==='added')return null;
+  var body=panel.querySelector('.body')||panel,h=null;[].forEach.call(body.children,function(c){if(c.classList&&c.classList.contains('pinned'))h=c;});
+  if(!h){h=elt('div','pinned');h.appendChild(elt('p','pl','Added through Ask Claude, not checked'));body.appendChild(h);}
+  return h;
+}
+function noteBox(nt){
+  var box=elt('div','callout anote');box.appendChild(elt('b','',String(nt.title||'')));box.appendChild(elt('p','',String(nt.text||'')));
+  var a=srcLink(nt.link);if(a)box.appendChild(a);return box;
+}
+function fmtCell(v){return v==null?'–':typeof v==='number'?(Math.abs(v)>=100?Math.round(v).toLocaleString('en-US'):String(Math.round(v*100)/100)):String(v);}
+/* a table of data: a chart of its numbers where that can be drawn, then the numbers themselves */
+function tableCard(t){
+  var f=elt('figure','fig pcard atable'),cols=t.columns||[],rows=t.rows||[],draw=function(){};
+  f.appendChild(elt('h3','',String(t.title||'')));
+  var ser=cols.slice(1,7).map(function(c,ci){return {name:String(c.name)+(c.unit?' ('+c.unit+')':''),values:rows.map(function(r){return typeof r[ci+1]==='number'?r[ci+1]:null;})};});
+  if(rows.length>1&&rows.length<=60&&ser.length){
+    var allNum=rows.every(function(r){return typeof r[0]==='number';}),spec={title:'',kind:allNum&&rows.length>6?'line':'bar',x:rows.map(function(r){return allNum?r[0]:String(r[0]).slice(0,16);}),series:ser,xLabel:String(cols[0].name||''),yLabel:cols[1]&&cols[1].unit?String(cols[1].unit):''};
+    var box=elt('div');f.appendChild(box);draw=function(){specChart(box,spec);};
+    if(ser.length>1){var k=elt('div','key');ser.forEach(function(q,i){var sp=elt('span'),sw=elt('i','ln');sw.style.background='var(--s'+(i%7+1)+')';sp.appendChild(sw);sp.appendChild(document.createTextNode(q.name));k.appendChild(sp);});f.appendChild(k);}
+  }
+  var wrap=elt('div','table-wrap'),tb=elt('table'),th=elt('thead'),hr=elt('tr'),bd=elt('tbody');
+  cols.forEach(function(c,i){var h=elt('th',i?'r':'',String(c.name)+(c.unit?', '+c.unit:''));hr.appendChild(h);});th.appendChild(hr);tb.appendChild(th);
+  rows.forEach(function(r){var tr=elt('tr');r.forEach(function(v,i){tr.appendChild(elt('td',i?'r':'',i?fmtCell(v):String(v)));});bd.appendChild(tr);});
+  tb.appendChild(bd);wrap.appendChild(tb);f.appendChild(wrap);
+  if(t.note)f.appendChild(elt('p','pf',String(t.note)));
+  var cap=elt('figcaption','',String(t.source||'')+' '),a=srcLink(t.link);if(a)cap.appendChild(a);f.appendChild(cap);
+  return {el:f,draw:draw};
+}
+/* the model's settings as changed for every reader, or back to the model as built */
+function applyModel(m){
+  var k,on=true,was={};for(k in M.DEF){was[k]=M.DEF[k];if(P[k]!==M.DEF[k])on=false;}       /* a reader sitting on the model moves with it */
+  for(k in DEF0)M.DEF[k]=DEF0[k];
+  if(m&&m.dials)for(k in m.dials)if(k in DEF0&&RANGES[k]&&typeof m.dials[k]==='number'&&isFinite(m.dials[k]))M.DEF[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],m.dials[k]));
+  var moved=false;for(k in M.DEF)if(M.DEF[k]!==was[k])moved=true;
+  if(moved){BASE=M.run(M.DEF);SIDE=null;if(on){P=fresh();for(k in inputs)inputs[k].value=P[k];}modelMoved();}
+  var box=$('#amended');box.textContent='';box.hidden=true;
+  var diff=[];for(k in DEF0)if(M.DEF[k]!==DEF0[k])diff.push(k);
+  if(!diff.length)return;
+  var B0=M.run(DEF0),label={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){label[it.k]=it;});});
+  box.hidden=false;box.appendChild(elt('b','','The model’s settings were changed through Ask Claude'+(m.at?' on '+when(m.at):'')+'.'));
+  box.appendChild(elt('p','',String(m.reason||'')+(m.by?' ('+m.by+')':'')));
+  var ul=elt('ul');diff.forEach(function(k2){var it=label[k2];ul.appendChild(elt('li','',it.label+': '+it.fmt(DEF0[k2])+' as built, now '+it.fmt(M.DEF[k2])));});box.appendChild(ul);
+  box.appendChild(elt('p','','As built, the model gave '+tons(B0.y27.p50)+' tons for 2027 and '+tons(B0.y28.p50)+' for 2028. The text further down the page was written for those settings.'));
+  var b=elt('button','','See the model as built');b.type='button';b.addEventListener('click',function(){P={};for(var q in DEF0)P[q]=DEF0[q];sync();});box.appendChild(b);
+}
+function when(iso){var d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();}
+/* updates to three figures the page already shows; each starts again from what the page was built with */
+function applyUpdates(u){
+  u=u||{};
+  if(SOFAR0){D.sofar=JSON.parse(JSON.stringify(SOFAR0));var f=u.season_so_far;
+    if(f&&typeof f.season==='number'&&isFinite(f.season)&&f.season>=0){D.sofar.season=Math.round(f.season);D.sofar.pct=Math.round(1000*f.season/M.CAP)/10;D.sofar.through=String(f.through||'');
+      if(typeof f.year==='number'&&isFinite(f.year))D.sofar.year=Math.round(f.year);D.sofar.added=true;D.sofar.source=f.source?String(f.source):'';}}
+  var ok=function(v,lo,hi){return typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;};
+  D.recs=RECS0.slice();(Array.isArray(u.landing_counts)?u.landing_counts:[]).forEach(function(r){if(r&&ok(r.y,2022,2032)&&ok(r.n,1,20000)&&ok(r.t,0,200000)&&!D.recs.some(function(q){return q.y===r.y;}))D.recs.push({y:r.y,n:r.n,t:r.t,added:true});});
+  D.recs.sort(function(a,b){return a.y-b.y;});
+  D.oregon=OR0.slice();(Array.isArray(u.oregon)?u.oregon:[]).forEach(function(r){if(r&&r.y===2026&&ok(r.t,0,30000)&&!D.oregon.some(function(q){return q.y===r.y;}))D.oregon.push({y:r.y,t:r.t,added:true});});
+  D.oregon.sort(function(a,b){return a.y-b.y;});
+}
 function renderAdded(content){
   ADDED=content&&content.data?content.data:null;addedDraw=[];
-  var sec=$('#added'),nh=$('#added-notes'),ch=$('#added-charts'),ph=$('#presets'),d=ADDED||{},notes=d.notes||[],charts=d.charts||[],presets=d.presets||[];
-  nh.textContent='';ch.textContent='';
+  var sec=$('#added'),nh=$('#added-notes'),ch=$('#added-charts'),ph=$('#presets'),lg=$('#added-log'),d=ADDED||{},notes=d.notes||[],charts=d.charts||[],tables=d.tables||[],presets=d.presets||[],log=content&&Array.isArray(content.log)?content.log:(content&&content.version&&content.data?[{version:content.version,at:content.at,summary:content.summary}]:[]),here=0;
+  nh.textContent='';ch.textContent='';lg.textContent='';
+  [].slice.call(document.querySelectorAll('.pinned')).forEach(function(e){e.remove();});
   [].slice.call(ph.querySelectorAll('.added')).forEach(function(e){e.remove();});
-  sec.hidden=!(notes.length||charts.length);
-  notes.forEach(function(nt){var box=document.createElement('div');box.className='callout anote';
-    var h=document.createElement('b');h.textContent=String(nt.title||'');box.appendChild(h);
-    if(nt.panel){var pl=document.createElement('span');pl.className='pill';pl.textContent='panel '+('0'+nt.panel).slice(-2);box.appendChild(document.createTextNode(' '));box.appendChild(pl);}
-    var p=document.createElement('p');p.textContent=String(nt.text||'');box.appendChild(p);
-    if(typeof nt.link==='string'&&/^https:\/\//.test(nt.link)){var a=document.createElement('a');a.href=nt.link;a.rel='noopener';a.target='_blank';a.textContent='source';box.appendChild(a);}
-    nh.appendChild(box);});
-  charts.forEach(function(c){try{var card=specCard(c);ch.appendChild(card.el);addedDraw.push(card.draw);}catch(e){}});
+  notes.forEach(function(nt){try{var host=pinHost(nt.panel);if(host)host.appendChild(noteBox(nt));else{nh.appendChild(noteBox(nt));here++;}}catch(e){}});
+  var card=function(c,make){try{var k=make(c),host=pinHost(c.panel);if(host)host.appendChild(k.el);else{ch.appendChild(k.el);here++;}addedDraw.push(k.draw);}catch(e){}};
+  tables.forEach(function(t){card(t,tableCard);});charts.forEach(function(c){card(c,specCard);});
   if(presets.length){var gl=document.createElement('span');gl.className='pgl added';gl.textContent='Saved through Ask Claude';ph.appendChild(gl);
     presets.forEach(function(pr){var b=document.createElement('button');b.className='added';b.textContent=String(pr.name||'');if(pr.note)b.title=String(pr.note);
       b.addEventListener('click',function(){window.SquidPage.set(pr.dials||{},true);});ph.appendChild(b);});}
-  drawAdded();
+  log.slice(0,20).forEach(function(l){var li=elt('li');li.appendChild(elt('b','',when(l.at)));li.appendChild(document.createTextNode(String(l.summary||'a change')+' (version '+l.version+')'));lg.appendChild(li);});
+  $('#added-log-h').hidden=!log.length;sec.hidden=!(here||log.length);
+  applyModel(d.model||null);applyUpdates(d.updates);sofarLine();
+  all();
 }
 function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
 /* ---------- the section table on the top bar: read off the panels on the page, so it cannot go stale */
@@ -1156,7 +1242,8 @@ var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[i
 function estimate(){var R=M.run(P),RG=M.regions(P,D.areas.sub),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];
   var q=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90),chance_under_10000:+y.under10.toFixed(3),chance_over_50000:+y.over50.toFixed(3)};};
   var q3=function(y){return {middle:Math.round(y.p50),low_1_in_10:Math.round(y.p10),high_9_in_10:Math.round(y.p90)};},lands=function(g){return {south_of_point_conception:q3(g.south),north_of_point_conception:q3(g.north),oregon:q3(g.oregon),both_states:q3(g.both)};};
-  return {units:'short tons, calendar year',dials_now:o,model_defaults:df,dial_ranges:rg,california_2027:q(R.y27),california_2028:q(R.y28),
+  var amended=ADDED&&ADDED.model?{dials:ADDED.model.dials,reason:ADDED.model.reason,at:ADDED.model.at||null}:null;
+  return {units:'short tons, calendar year',dials_now:o,model_defaults:df,model_as_built:DEF0,model_changed_through_ask_claude:amended,dial_ranges:rg,california_2027:q(R.y27),california_2028:q(R.y28),
     kinds_of_2027:{wipe_out:+R.types.collapse.toFixed(3),poor:+R.types.poor.toFixed(3),ordinary:+R.types.mild.toFixed(3)},
     where_it_lands:{note:'Worked out from the dials, not set by hand; the regions part shows how. Each line is its own middle, so the lines need not add up.',y2027:lands(RG.y27),y2028:lands(RG.y28)},
     season_limit:M.CAP,dials_no_longer_on_the_page:'price, or27 and or28. Dock prices were taken off the page, and Oregon now follows a rule. nR is the chance that what is left after a wipe-out is in the north.'};}
@@ -1165,6 +1252,7 @@ function guide(){
   var secs=[].map.call(document.querySelectorAll('.panel'),function(p){var pl=p.querySelector('.plate'),bn=p.querySelector('.bar-note');
     return {panel:pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',about:bn?bn.textContent.trim():'',sections:[].map.call(p.querySelectorAll('h2'),function(h){return h.textContent.trim();})};});
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',
+    changed_1_december_2026:'Ask Claude can now keep tables of data on the page, change the model\'s settings for every reader, update three running figures (this season so far, landing records after 2021, Oregon in 2026) and pin a note, chart or table to any section. Section 11 keeps a log of every change. In the estimate part, model_defaults is the model as it stands, model_as_built is the model before any change, and model_changed_through_ask_claude says what was changed and why. The text of the page was written for the model as built.',
     changed_30_november_2026:'The dock price section, the price dial and the two Oregon dials are gone. Oregon, the north and the south are worked out from the dials; the regions part shows how. set_dials ignores price, or27 and or28. The one new dial is nR.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet, and landing records a year for 2005-2021',regions:'north and south of Point Conception and Oregon for 2027 and 2028 and how they are worked out, Oregon\'s rule and the years it was read from, landings north and south by season, the three very strong El Niños month by month, and the cross-check on every winter since 1952',
@@ -1180,7 +1268,7 @@ window.SquidPage={
     else if(p==='el_ninos')o.el_ninos={note:'peak is the three-month central Pacific index at its highest; n12 is the peak-winter warmth off Peru and Ecuador in degrees C; timing t1 means La Nina arrived by the next summer, t2 by the next winter, t3 not by winter; pdo_w is the North Pacific pattern the winter after (0.25 or more counts as warm water lingering).',episodes:D.episodes,how_strong_ones_ended:D.rates,current:{start:'Apr-Jun 2026',latest_three_month_index:D.facts.oni,latest_season:D.facts.oni_last,still_running:true}};
     else if(p==='past_events')o.past_events={note:'Shares are percent of a good year for the fleet of that day. rule_ is what the model\'s rule would have said.',events:HEV.map(function(e){var h=M.hindcast(e);return {el_nino:evName(e.y1),year_after_peak:e.y1,landed_share_year1:e.s1,landed_share_year2:e.s2,rule_share_year1:+h.y1.toFixed(1),rule_share_year2:+h.y2.toFixed(1),warmth_off_peru_c:e.n12,strength:e.strength,la_nina_timing:e.timing};})};
     else if(p==='other_fisheries')o.other_fisheries={units:'short tons, California, calendar year',by_year:X.other,link_with_squid:{note:'Rank correlation of year-to-year changes, 1955-2025, each fishery from its start year. l-1: the other fishery a year before squid; l0: same year; l1: a year after; best: the lead with the strongest link; early and late: that link before 1981 and since; free: with the years a rule set the catch left out; dn_n: years squid fell by a third or more, dn_up: in how many of those the other fishery rose; up_n and up_up: the same for years squid rose by half or more. The page counts a link as real past 0.30 either way.',rows:X.corr.map(function(r){var c={};for(var q in r)if(q!=='pts')c[q]=r[q];return c;}),on_1981_to_2024_only:X.corr_era},law_and_limit_changes:X.regs};
-    else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,landing_records_by_year:{note:'California, calendar years 2005-2021. n: market squid landing records (a line on a landing receipt, not a trip); t: short tons landed. Tons a record ran 20 to 33 in 2005-2015 and 10 to 19 in 2016-2021. No counts after 2021.',rows:D.recs},boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},boats_over_a_tonnage:{note:'An estimate, not a count: the state publishes no catch by boat, so each season\'s catch is spread over its boats as unevenly as the published shares imply. typed_by_reader is a count the reader entered on this device.',minimum_tons_a_season:ED.minTons,rows:X.boats.map(function(b){var r=boatRow(b);return {season_starting:b.y,boats_over:Math.round(r.n),tons_a_boat_among_them:Math.round(r.per),typed_by_reader:r.mine};})},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
+    else if(p==='fleet')o.fleet={good_year_for_todays_fleet:X.cap_now,landing_records_by_year:{note:'California, calendar years 2005-2021. n: market squid landing records (a line on a landing receipt, not a trip); t: short tons landed. Tons a record ran 20 to 33 in 2005-2015 and 10 to 19 in 2016-2021. The state\'s tables end in 2021; a row marked added was put in through Ask Claude.',rows:D.recs},boats_by_season:{note:'pb: permit boats that landed squid; pt: tons they landed; per: tons per permit boat; boats: every boat with a landing.',rows:X.boats},boats_over_a_tonnage:{note:'An estimate, not a count: the state publishes no catch by boat, so each season\'s catch is spread over its boats as unevenly as the published shares imply. typed_by_reader is a count the reader entered on this device.',minimum_tons_a_season:ED.minTons,rows:X.boats.map(function(b){var r=boatRow(b);return {season_starting:b.y,boats_over:Math.round(r.n),tons_a_boat_among_them:Math.round(r.per),typed_by_reader:r.mine};})},each_year_on_todays_fleet:{note:'t: landed; cap: a good year for the fleet then; eq: the same year restated for today\'s fleet.',rows:X.adj}};
     else if(p==='prices')o.prices={note:'Dock prices were taken off this page on 30 November 2026. There is no price section and no price dial, so there is nothing to report or to set.'};
     else if(p==='regions'){var RG=M.regions(P,D.areas.sub),f=D.areas.sub.orfit,kinds=function(g){return g.parts.filter(function(c){return c.w>=.0005;}).map(function(c){return {kind:glab(c),chance:+c.w.toFixed(3),california_tons:Math.round(c.ca),north_share_of_california:c.sh,north_tons:Math.round(c.north),south_tons:Math.round(c.south),oregon_by_the_rule:Math.round(c.rule)};});};
       o.regions={units:'short tons; estimates are calendar years, the season table is April-March fishing seasons',note:'How the north, the south and Oregon are worked out from the dials. Each kind of year takes California\'s tons from the dials and the north\'s share of California\'s catch from the year that went that way. Oregon by the rule = a + b x that share, scaled by California tons / floor when California lands less than floor. The estimate blends the kinds, each with the rule\'s own miss (sd), never below nothing.',

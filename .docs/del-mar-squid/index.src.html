@@ -247,7 +247,16 @@
   #ask-form{display:flex;gap:.4rem;padding:.55rem .6rem;border-top:1px solid var(--line)}
   #ask-in{flex:1;min-width:0;resize:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.45rem .55rem;font-size:1rem}
   .ask-fine{margin:0;padding:0 .7rem .6rem;font-size:.72rem;color:var(--dim)}
+  #ask-attach{align-self:stretch;min-width:2.6rem;padding:0 .5rem;font-size:1.5rem;line-height:1;font-family:var(--sans,inherit);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;clip-path:none}
+  #ask-files{display:flex;flex-wrap:wrap;gap:.35rem;padding:.45rem .6rem 0}#ask-files[hidden]{display:none}
+  #ask-files .chip{display:inline-flex;align-items:center;gap:.2rem;max-width:100%;padding:.1rem .15rem .1rem .5rem;border:1px solid var(--line);border-radius:3px;font-size:.8rem;overflow-wrap:anywhere}
+  #ask-files .chip button{min-height:0;padding:0 .4rem;font-size:1.15rem;line-height:1.2;clip-path:none;color:var(--ink)}
   .anotes{display:grid;gap:.6rem;margin:.4rem 0 1rem}.anote p{margin:.3rem 0 0;white-space:pre-wrap}
+  .pinned{margin-top:1.1rem;padding-top:.7rem;border-top:1px dashed var(--line);display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
+  .pinned .pl{margin:0;font-family:var(--label);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .atable .table-wrap{max-height:15rem;overflow:auto;margin:.4rem 0}.atable td.r{color:inherit;white-space:nowrap}
+  .alog{font-size:.9rem}.alog li{margin:.15rem 0}.alog b{font-family:var(--mono);font-weight:500;font-size:.8rem;color:var(--dim);margin-right:.6rem;white-space:nowrap}
+  #amended{margin:.9rem 0 0;border-color:var(--accent)}#amended p{margin:.35rem 0}#amended ul{margin:.3rem 0 .3rem 1.1rem;padding:0;font-size:.92rem}#amended button{margin-top:.3rem}
   .foot{margin:1.5rem 0 0;font-size:.82rem;color:var(--dim);max-width:62rem}
 </style>
 </head>
@@ -284,6 +293,7 @@
     <div class="odds" role="img" aria-label="Chances of a bad, middling or good year in 2027 and 2028" id="odds"></div>
     <div class="key"><span><i style="background:color-mix(in srgb,var(--c-bad) 88%,var(--bg))"></i>under 10,000 tons</span><span><i style="background:color-mix(in srgb,var(--c-mid) 88%,var(--bg))"></i>10,000 to 50,000</span><span><i style="background:color-mix(in srgb,var(--c-good) 88%,var(--bg))"></i>over 50,000</span></div>
     <p class="say" id="say"></p>
+    <div class="callout" id="amended" hidden></div>
     <h3 class="regh">Where it lands</h3>
     <div class="table-wrap"><table id="t-reg"></table></div>
     <p class="sub" id="val" style="margin-top:.5rem"></p>
@@ -553,7 +563,7 @@
   <div class="two" style="margin-top:.7rem">
     <figure class="fig"><h3>Landed by year, and the estimate</h3><div id="c-or" data-label="Oregon market squid landings by year, 1981 to 2025, with the estimates for 2027 and 2028"></div>
     <div class="key"><span><i class="rampk"></i>landed, coloured by size</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i style="background:var(--c-now);border-radius:50%"></i>estimate: middle, and the range 8 in 10 fall in</span></div>
-    <figcaption>Short tons by calendar year. Oregon’s 2026 landings are not published yet.</figcaption></figure>
+    <figcaption id="or-cap">Short tons by calendar year. Oregon’s 2026 landings are not published yet.</figcaption></figure>
     <figure class="fig"><h3>The rule: Oregon against the north’s share of California’s catch</h3><div id="c-orfit" data-label="Oregon squid landings against the share of California's catch landed north of Point Conception, 2016 to 2025, with 1983, 1984, 1985 and 1998 for comparison"></div>
     <div class="key"><span><i class="rampk"></i>2016–2025, coloured by Oregon’s catch</span><span><i class="ring"></i>before Oregon had a squid fishery</span><span><i class="ln" style="background:var(--ink);opacity:.55"></i>the rule</span></div>
     <figcaption>Across: of every 100 tons California landed that year, how many crossed the dock north of Point Conception. Up: tons landed in Oregon.</figcaption></figure>
@@ -623,6 +633,7 @@
     <figure class="fig"><h3>Tons a record</h3><div id="c-rect" data-label="Tons of market squid per landing record in California, 2005 to 2021"></div></figure>
   </div>
   <div class="key"><span><i class="rampk"></i>a year, coloured by its size on that chart</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="nino"></i>El Niño</span></div>
+  <p class="cap" id="recs-added" hidden></p>
   <p class="cap">California, calendar years. A record is a line on a landing receipt, not a trip: a load split between two buyers, or written up in two lines, counts twice. Counts from the state’s final landing tables for 2005–2021; tons from CDFW’s data explorer.</p>
   <ul class="prose">
     <li><b>In the one poor year here, the fleet kept delivering.</b> 2016 has 2,513 records, two-thirds more than 2015’s 1,497, for the same catch: 40,900 tons against 40,600. The loads were small, 16 tons a record against 27.</li>
@@ -742,6 +753,7 @@
     <li><b>The moon.</b> Squid fishing runs on the moon night to night, so the yearly record was tested against it three ways, 1955–2025. Where the moon stands on 1 October, which is how the lunar calendar falls against the solar year: it explains 3% of the swings in the catch, no more than shuffled years do. Seasons with five new moons between October and January against seasons with four: 85% of a good year against 69% in the middle case, but only ten seasons had five and chance gives a gap that size three times in ten. The 18.6-year swing in the moon’s tilt, which changes the tides: 8% of the swings, right at the one-in-twenty line, and it disappears when the three lost years are left out. Strong El Niños keep to neither lunar round. A <a href="https://swfsc-publications.fisheries.noaa.gov/publications/CR/2006/06Zei.pdf">2006 study of the 1981–2003 landings</a> found rhythms at one year and about four and a half years, the spacing of El Niños, and none at two weeks or a month. So the moon is left out of the estimate. Catch by night would be the place to look, and the state does not publish it.</li>
     <li><b>Two records of 2005.</b> CDFW’s data explorer puts California’s 2005 catch at 64,400 tons; PacFIN, which the long record on this page uses, has 61,400, with the difference all in the Santa Barbara area. From 2006 to 2021 the two agree to within 150 tons a year.</li>
     <li><b>Not in hand:</b> Oregon’s 2026 landings, boats by season for 2003–19, landing counts after 2021, any survey from this El Niño, and the years of the urchin rule changes.</li>
+    <li><b>What readers can change.</b> Through the Ask Claude button anyone on this page can add notes, charts and tables, bring three figures up to date (this season so far, landing counts after 2021, Oregon’s 2026 landings) and change the model’s settings for every reader. Each change shows at once, is marked where it sits, is listed in section 11, and can be taken back there. None of it is checked. The page’s own text, charts and formulas do not change this way.</li>
     <li><b>Changed since the first version:</b> outcomes are measured against a good year for the fleet of the day, not against the two years before each El Niño. That leaves the wipe-out numbers where they were and raises the poor years and the recoveries. Oregon is worked out, not set. Dock prices are off the page.</li>
   </ul>
   <h2>Sources</h2>
@@ -755,8 +767,9 @@
   </ul>
 </div></section>
 
-<section class="panel" id="added" hidden><div class="bar"><span class="plate"><b>11</b>Added through Ask Claude</span><span class="bar-note">notes and charts put here by readers</span></div>
-<div class="body"><p class="cap">Readers added these through the Ask Claude sidebar. They are not part of the model and nobody has checked them.</p><div id="added-notes" class="anotes"></div><div id="added-charts" class="pgrid"></div></div></section>
+<section class="panel" id="added" hidden><div class="bar"><span class="plate"><b>11</b>Added through Ask Claude</span><span class="bar-note">notes, data and changes put here by readers</span></div>
+<div class="body"><p class="cap">Readers added these through the Ask Claude sidebar, and nobody has checked them. Anything pinned to another section shows there, marked the same way.</p><div id="added-notes" class="anotes"></div><div id="added-charts" class="pgrid"></div>
+<h2 id="added-log-h" hidden>Every change, newest first</h2><ul id="added-log" class="prose alog"></ul></div></section>
 
 </div><!-- rest -->
 </div><!-- grid -->
@@ -766,13 +779,14 @@
 <aside id="ask" hidden aria-label="Ask Claude">
   <div class="ask-bar"><span class="plate"><b>AI</b>Ask Claude</span><button id="ask-new" class="quiet" type="button">New chat</button><button id="ask-close" class="quiet" type="button">Close</button></div>
   <div id="ask-log" aria-live="polite">
-    <div id="ask-hint"><span>Ask about the estimate, a past year or the science. It can move the dials, draw a chart here, look things up, and add your notes to the page. For example:</span>
+    <div id="ask-hint"><span>Ask about the estimate, a past year or the science. It can move the dials, draw a chart here and look things up. It can also change this page for everyone: add your notes and data, bring the season’s figures up to date, and change the model’s settings. Attach a CSV or text file with the + button. For example:</span>
       <button type="button">What happens to 2028 if the water stays warm?</button>
       <button type="button">Chart squid against lobster since 2000</button>
       <button type="button">What is the latest on this season’s landings?</button></div>
   </div>
-  <form id="ask-form"><textarea id="ask-in" rows="2" aria-label="Your question" placeholder="Ask a question"></textarea><button id="ask-send">Send</button></form>
-  <p class="ask-fine">Claude is an AI and can be wrong; check anything that matters. Anything it adds to the page is public.</p>
+  <div id="ask-files" hidden></div>
+  <form id="ask-form"><button id="ask-attach" class="quiet" type="button" aria-label="Attach a CSV or text file" title="Attach a CSV or text file">+</button><input id="ask-file" type="file" accept=".csv,.tsv,.txt,.json,.md,text/*" multiple hidden><textarea id="ask-in" rows="2" aria-label="Your question" placeholder="Ask a question"></textarea><button id="ask-send">Send</button></form>
+  <p class="ask-fine">Claude is an AI and can be wrong; check anything that matters. Anything it puts on the page is public and shows for every reader at once.</p>
 </aside>
 <div id="tip" hidden></div>
 
