@@ -1289,7 +1289,7 @@ function drawAdded(){(addedDraw||[]).forEach(function(f){try{f();}catch(e){}});}
 })();
 /* ---------- folding: the detail stays on the page, closed until it is wanted. Every sub-heading in a section is the handle of
    its own fold; so is each reading in the watch list, and each group of finer dials. A reader's choices are kept in this browser. */
-var FOLD_OPEN={'Where things stand, end of November 2026':1,'What would change it':1,'What that says about going north in 2027':1,'The fleet since 2010':1,'The ones that move with squid':1,'Why this one may not follow the recent pattern':1};
+var FOLD_OPEN={'Where things stand, end of November 2026':1,'What would change it':1,'What that says about going north in 2027':1,'The fleet since 2010':1,'Why this one may not follow the recent pattern':1};
 var FOLDS=[],DIALFOLDS=[];
 function dialMarks(){(DIALFOLDS||[]).forEach(function(f){f.el.classList.toggle('chg',f.keys.some(function(k){return P[k]!==M.DEF[k];}));});}
 (function folds(){
@@ -1298,16 +1298,41 @@ function dialMarks(){(DIALFOLDS||[]).forEach(function(f){f.el.classList.toggle('
   function fold(key,open,cls){var d=document.createElement('details');d.className='tuck'+(cls?' '+cls:'');d.appendChild(document.createElement('summary'));
     d.open=Object.prototype.hasOwnProperty.call(saved,key)?!!saved[key]:!!open;FOLDS.push({key:key,el:d});
     /* a chart drawn while its fold was shut has no width to go by, so it is drawn again when the fold opens */
-    d.addEventListener('toggle',function(){if(quiet)return;keep();if(d.open){clearTimeout(t);t=setTimeout(all,40);}else if(d.contains(document.getElementById('sm-th')))smStop();});return d;}
+    d.addEventListener('toggle',function(){if(quiet)return;keep();if(d.open&&d.querySelector('svg,canvas')){clearTimeout(t);t=setTimeout(all,40);}});return d;}
   function until(n,stop,into){while(n&&!stop(n)){var nx=n.nextSibling;into.appendChild(n);n=nx;}}
-  /* 1. the sub-headings of each section; the section a reader's additions go in is left alone */
+  /* 1. Each section, sub-heading by sub-heading. A chart, its controls and its key always stay in view; what folds is the
+     context under a chart: the points, the figures behind it, the notes on the data. A sub-section with no chart in it
+     (a list of points, a table) folds whole, under its heading. The section a reader's additions go in is left alone. */
+  function chartish(n){return n.nodeType===1&&(n.matches('.smthumbs,.smgrid,.lgrid,.pgrid,.ofgrid')||(n.matches('figure,.two,.m3,.upgrid')&&!!n.querySelector('svg,canvas,[data-label]')));}
+  function stays(n){return n.matches('.ofrow,.ofctl,.ofchks,.key,.smkey,.callout,details,#up-head,#sm-read,#sm-status,#recs-added');}
+  function worth(els){var txt=0,hit=false;els.forEach(function(n){if(n.matches('ul,ol,.table-wrap')||n.querySelector('ul,ol,table'))hit=true;txt+=n.textContent.length;});return hit||txt>280;}
+  function label(els){var lis=0,lead='',tab=false;els.forEach(function(n){
+      (n.matches('ul,ol')?[n]:[].slice.call(n.querySelectorAll('ul,ol'))).forEach(function(l){[].forEach.call(l.children,function(li){if(li.tagName!=='LI')return;lis++;
+        if(!lead){var b=li.querySelector('b');lead=(b?b.textContent:li.textContent).trim().replace(/[.:]$/,'');}});});
+      if(n.matches('.table-wrap')||n.querySelector('table'))tab=true;});
+    return {n:lis?(lis===1?'1 point':lis+' points'):tab?'The figures':'Notes on the data',t:lead.slice(0,110)};}
+  function ctx(key,run){var els=run.filter(function(n){return n.nodeType===1;});if(!els.length||!worth(els))return;
+    var L=label(els),d=fold(key,false,'ctx'),a=document.createElement('span'),b=document.createElement('span');a.className='cn';a.textContent=L.n;b.className='ct';b.textContent=L.t;
+    d.firstChild.appendChild(a);d.firstChild.appendChild(b);els[0].parentNode.insertBefore(d,els[0]);run.forEach(function(n){d.appendChild(n);});}
+  /* a list that sits beside its chart, in the same row, folds where it is */
+  function beside(key,box){if(!box.matches('.two,.upgrid'))return;[].slice.call(box.querySelectorAll('ul.prose')).forEach(function(u,i){if(!u.closest('details')&&u.children.length>1)ctx(key+'|beside'+i,[u]);});}
+  function under(key,nodes){var seen=false,run=[],k=0,flush=function(){if(run.length)ctx(key+'|'+(k++),run);run=[];};
+    nodes.forEach(function(n){
+      if(n.nodeType!==1){if(run.length)run.push(n);return;}
+      if(chartish(n)){flush();seen=true;beside(key,n);return;}
+      if(!seen||stays(n)){flush();return;}
+      run.push(n);});
+    flush();}
   [].forEach.call(document.querySelectorAll('.panel'),function(p,pi){
     if(p.id==='added')return;var body=p.querySelector('.body');if(!body)return;
-    var pl=p.querySelector('.plate'),pk=p.id||(pl?pl.textContent.trim():'p'+pi);
-    [].slice.call(body.children).filter(function(c){return c.tagName==='H2';}).forEach(function(h){
-      var name=h.textContent.trim(),d=fold(pk+'|'+name,FOLD_OPEN[name]),n=h.nextSibling;
-      body.insertBefore(d,h);d.firstChild.appendChild(h);
-      until(n,function(q){return q.nodeType===1&&(q.tagName==='H2'||q.classList.contains('pinned'));},d);});
+    var pl=p.querySelector('.plate'),pk=p.id||(pl?pl.textContent.trim():'p'+pi),parts=[{h:null,nodes:[]}];
+    [].slice.call(body.childNodes).forEach(function(n){
+      if(n.nodeType===1&&n.classList.contains('pinned'))return;
+      if(n.nodeType===1&&n.tagName==='H2')parts.push({h:n,nodes:[]});else parts[parts.length-1].nodes.push(n);});
+    parts.forEach(function(part){
+      var name=part.h?part.h.textContent.trim():'top',key=pk+'|'+name;
+      if(part.h&&!part.nodes.some(chartish)){var d=fold(key,FOLD_OPEN[name]);body.insertBefore(d,part.h);d.firstChild.appendChild(part.h);part.nodes.forEach(function(n){d.appendChild(n);});}
+      else under(key,part.nodes);});
   });
   /* 2. the watch list: each reading opens on its own; the one that is live now starts open */
   [].forEach.call(document.querySelectorAll('ol.watch > li'),function(li,i){
@@ -1319,7 +1344,7 @@ function dialMarks(){(DIALFOLDS||[]).forEach(function(f){f.el.classList.toggle('
     until(n,function(q){return q.nodeType===1&&q.tagName==='H3';},d);
     DIALFOLDS.push({el:d,keys:GROUPS[gi].items.map(function(it){return it.k;})});});
   dialMarks();
-  function setAll(open){quiet=true;FOLDS.forEach(function(f){f.el.open=open;});if(!open)smStop();setTimeout(function(){quiet=false;keep();if(open)all();},80);}
+  function setAll(open){quiet=true;FOLDS.forEach(function(f){f.el.open=open;});setTimeout(function(){quiet=false;keep();},80);}
   window.SquidFolds={all:setAll,count:function(){return {n:FOLDS.length,open:FOLDS.filter(function(f){return f.el.open;}).length};}};
   /* on paper everything is open */
   var was=null;window.addEventListener('beforeprint',function(){was=FOLDS.map(function(f){return f.el.open;});quiet=true;FOLDS.forEach(function(f){f.el.open=true;});all();});
@@ -1343,7 +1368,7 @@ function guide(){
   var secs=[].map.call(document.querySelectorAll('.panel'),function(p){var pl=p.querySelector('.plate'),bn=p.querySelector('.bar-note');
     return {panel:pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',about:bn?bn.textContent.trim():'',sections:[].map.call(p.querySelectorAll('h2'),function(h){return h.textContent.trim();})};});
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',
-    folded:'Most sub-sections open and close: a reader taps a heading to open it, and the section menu on the top bar has Open every part and Close every part. The watch list\'s readings and the finer dial groups fold the same way. If you point a reader to something, name the section and the heading so they can open it. Several charts have a box that shows every year and not only the El Niño ones. The Pacific maps open on the two kinds of El Niño averaged, and have a Play button that steps through the months.',
+    folded:'Every chart is always in view. What folds is the context: the points under a chart sit behind a small handle that says how many there are and how the first one begins, and a sub-section with no chart in it (a list of points, a table) opens from its heading. The section menu on the top bar has Open every part and Close every part. The watch list\'s readings and the finer dial groups fold the same way. If you point a reader to something, name the section and the heading so they can open it. Several charts have a box that shows every year and not only the El Niño ones. The Pacific maps open on the two kinds of El Niño averaged, and have a Play button that steps through the months.',
     built_in_1_december_2026:'Two things from Joe, added through this sidebar, were built into the page. (1) The fleet modernized after 2010, so the fleet line steps at 2010: a good year is 111,900 tons (was 105,700), 2005-2009 are measured against 69,700, and the wipe-out dial starts at 4% (was 3.4%) because more of today\'s boats keep fishing in a bad year. Ordinary is 57%, slow recovery 61%, after an ordinary year 78%: the same tons as before for this fleet\'s own years. The model\'s middle went from about 4,600 to 5,800 tons for 2027 and from 84,600 to 89,200 for 2028. Every share of a good year on the page was restated. The fleet part has the figures and the checks. (2) About 400 tons landed at Fort Bragg in 2026 and rough weather held effort down; both are in the watch list and Up the coast, unconfirmed by state data.',
     changed_1_december_2026:'A name box in the sidebar puts the reader\'s name and the date on what they add; the page shows it. Ask Claude can now keep tables of data on the page, change the model\'s settings for every reader, update three running figures (this season so far, landing records after 2021, Oregon in 2026) and pin a note, chart or table to any section. Section 11 keeps a log of every change. In the estimate part, model_defaults is the model as it stands, model_as_built is the model before any change, and model_changed_through_ask_claude says what was changed and why. The text of the page was written for the model as built.',
     changed_30_november_2026:'The dock price section, the price dial and the two Oregon dials are gone. Oregon, the north and the south are worked out from the dials; the regions part shows how. set_dials ignores price, or27 and or28. The one new dial is nR.',panels:secs,

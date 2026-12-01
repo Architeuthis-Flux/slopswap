@@ -248,6 +248,14 @@
   details.tuck>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   details.tuck:not([open])>summary h2{color:var(--ink)}
   details.tuck[open]>summary{margin-bottom:.45rem}
+  details.tuck.ctx{margin:.55rem 0 0;border:1px solid var(--line);border-radius:6px;padding:0 .75rem;min-width:0}
+  details.tuck.ctx>summary{padding:.5rem 0;gap:.7rem;min-width:0}
+  details.tuck.ctx[open]>summary{margin-bottom:.1rem}
+  .ctx .cn{flex:none;font-family:var(--label);font-size:.95rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+  .ctx .ct{flex:1;min-width:0;color:var(--dim);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctx[open] .ct{visibility:hidden}
+  .two>details.ctx,.upgrid details.ctx{align-self:start;margin-top:0}
+  .ctx>ul.prose:first-of-type,.ctx>.table-wrap:first-of-type{margin-top:.2rem}
   .watch{grid-template-columns:minmax(0,1fr)}.watch>li{min-width:0}
   .watch>li>details.wfold{margin:0;min-width:0}
   details.tuck.wfold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;align-items:start;padding:0}
