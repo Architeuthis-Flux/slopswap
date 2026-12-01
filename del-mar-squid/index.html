@@ -2070,9 +2070,19 @@ function pinHost(p){
 }
 /* who added a thing and when: the name is what its author typed in the sidebar's name box, the date is the server's */
 function byLine(x){if(!x||(!x.by&&!x.at))return null;var d=x.at?when(x.at):'';return elt('small','byl',(x.by?'Added by '+String(x.by).slice(0,40):'Added')+(d?(x.by?', ':' ')+d:''));}
+/* Two notes were added on 1 December 2026, before the sidebar had a name box, so the server holds no name for them. Kevin says
+   they are Joe's, and the page has since built both in. This applies only while a note is still as it was stored that morning
+   (same title, no name or date on it): once it is changed through the sidebar, the server's own name and date take over. */
+var EARLY_AT='2026-12-01T18:30:47.755Z',EARLY={
+  'The fleet has not stood still since 2010':'Since built into the page: the fleet line now steps at 2010 and a wipe-out lands 4% of a good year. See “The fleet since 2010” in this section.',
+  'Fort Bragg landed squid in 2026':'Since built into the page: the watch list, and Fort Bragg on the map in Up the coast.'};
+function early(nt){return nt&&!nt.by&&!nt.at&&Object.prototype.hasOwnProperty.call(EARLY,nt.title)?EARLY[nt.title]:null;}
 function noteBox(nt){
   var box=elt('div','callout anote');box.appendChild(elt('b','',String(nt.title||'')));box.appendChild(elt('p','',String(nt.text||'')));
-  var a=srcLink(nt.link);if(a)box.appendChild(a);var by=byLine(nt);if(by)box.appendChild(by);return box;
+  var a=srcLink(nt.link);if(a)box.appendChild(a);
+  var since=early(nt),by=byLine(since?{by:'Joe',at:EARLY_AT}:nt);if(by)box.appendChild(by);
+  if(since)box.appendChild(elt('small','byl',since));
+  return box;
 }
 function fmtCell(v){return v==null?'–':typeof v==='number'?(Math.abs(v)>=100?Math.round(v).toLocaleString('en-US'):String(Math.round(v*100)/100)):String(v);}
 /* a table of data: a chart of its numbers where that can be drawn, then the numbers themselves */
@@ -2135,7 +2145,7 @@ function renderAdded(content){
   if(presets.length){var gl=document.createElement('span');gl.className='pgl added';gl.textContent='Saved through Ask Claude';ph.appendChild(gl);
     presets.forEach(function(pr){var b=document.createElement('button');b.className='added';b.textContent=String(pr.name||'');b.title=[pr.note?String(pr.note):'',pr.by?'Saved by '+String(pr.by).slice(0,40):''].filter(Boolean).join(' · ');
       b.addEventListener('click',function(){window.SquidPage.set(pr.dials||{},true);});ph.appendChild(b);});}
-  log.slice(0,20).forEach(function(l){var li=elt('li');li.appendChild(elt('b','',when(l.at)));if(l.by)li.appendChild(elt('i','who',String(l.by).slice(0,40)));li.appendChild(document.createTextNode(String(l.summary||'a change')+' (version '+l.version+')'));lg.appendChild(li);});
+  log.slice(0,20).forEach(function(l){var li=elt('li');var lby=l.by||(l.version===1&&l.at===EARLY_AT?'Joe':'');li.appendChild(elt('b','',when(l.at)));if(lby)li.appendChild(elt('i','who',String(lby).slice(0,40)));li.appendChild(document.createTextNode(String(l.summary||'a change')+' (version '+l.version+')'));lg.appendChild(li);});
   $('#added-log-h').hidden=!log.length;sec.hidden=!(here||log.length);
   applyModel(d.model||null);applyUpdates(d.updates);sofarLine();
   all();
