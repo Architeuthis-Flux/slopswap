@@ -2,10 +2,13 @@
    Every outcome is a lognormal spread around a share of a good year for today's fleet; a year is a weighted blend of outcomes.
    The dials are the values in DEF; what is not a dial is fixed from the tables on the page. */
 var SquidModel=(function(){
-  var DEF={good:105000,pC:70,pL:40,mildShare:17,szC:3.4,szP:40,szM:60,szR:100,szL:3,szS:63,nR:50};
+  var DEF={good:112000,pC:70,pL:40,mildShare:17,szC:4,szP:40,szM:57,szR:100,szL:3,szS:61,nR:50};
   var CAP=118000;                              // California season limit, short tons
-  /* share of a good year, in percent: what each kind of year was, measured against what the fleet of its day could take */
-  var SIZE={collapse:3.4,poor:40,mild:60,rebound:100,lost:3,ordinary:95,slow:63,aftermild:85};
+  /* share of a good year, in percent: what each kind of year was, measured against what the fleet of its day could take.
+     Since 1 Dec 2026 the fleet's line steps up at 2010 (Joe: the fleet modernized), so the years of today's fleet (2017, 2024, 2025)
+     are smaller shares of a bigger good year and come to the same tons. A wipe-out stays what the old fleets landed (3.4) in this
+     table, which is the rule run on past years; the dial for today's fleet (DEF.szC) is 4: more of its boats keep fishing. */
+  var SIZE={collapse:3.4,poor:40,mild:57,rebound:100,lost:3,ordinary:95,slow:61,aftermild:78};
   var SIG={collapse:.45,poor:.35,mild:.25,rebound:.25,lost:.6,ordinary:.25,slow:.3,aftermild:.25};
   var LINGER={t1:1/9,t2:3/6,t3:3/5};           // strong El Ninos whose next winter stayed PDO-warm, by when La Nina came
   var TIMING={t1:.30,t2:.50,t3:.20};           // the model's odds for when La Nina comes

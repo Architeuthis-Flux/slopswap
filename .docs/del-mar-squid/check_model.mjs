@@ -31,7 +31,7 @@ for (let i = 0; i < 4000; i++) {
 }
 // 2. against a Monte Carlo written here with its own sampling
 const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
-const SZ = { collapse: [3.4, .45], poor: [40, .35], mild: [60, .25], rebound: [100, .25], lost: [3, .6], ordinary: [95, .25], slow: [63, .3], aftermild: [85, .25] };
+const SZ = { collapse: [3.4, .45], poor: [40, .35], mild: [57, .25], rebound: [100, .25], lost: [3, .6], ordinary: [95, .25], slow: [61, .3], aftermild: [78, .25] };
 function mc(p, N = 400000) {
   const dial = { collapse: p.szC, poor: p.szP, mild: p.szM, rebound: p.szR, lost: p.szL, slow: p.szS };   // the dialled sizes; the other two are fixed
   const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * (dial[k] ?? SZ[k][0]) * Math.exp(SZ[k][1] * gauss()));
@@ -54,7 +54,8 @@ for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { ...M.DEF, good: 90000, p
 }
 // 3. the model's fixed values against the tables they come from
 near(M.lingerModel(), 0.40, 0.01, 'linger from timing and counts'); ok(M.DEF.pL === 40 && M.DEF.pC === 70, 'dial defaults');
-ok(M.DEF.szC === M.SIZE.collapse && M.DEF.szP === M.SIZE.poor && M.DEF.szM === M.SIZE.mild && M.DEF.szR === M.SIZE.rebound && M.DEF.szL === M.SIZE.lost && M.DEF.szS === M.SIZE.slow, 'dial sizes start at the fixed table');
+// the wipe-out dial starts above the old fleets' 3.4: more of today's boats keep fishing (panel 06)
+ok(M.DEF.szC === 4 && M.SIZE.collapse === 3.4 && M.DEF.good === 112000 && M.DEF.szP === M.SIZE.poor && M.DEF.szM === M.SIZE.mild && M.DEF.szR === M.SIZE.rebound && M.DEF.szL === M.SIZE.lost && M.DEF.szS === M.SIZE.slow, 'dial sizes start at the fixed table');
 ok(M.rule(4.0) > 0.99, 'rule at +4.0');
 const st = D.episodes.filter(e => e.peak >= 1.5), vs = st.filter(e => e.peak >= 2);
 ok(D.episodes.length === 41 && st.length === 20 && vs.length === 8, 'episode counts');
@@ -65,12 +66,12 @@ let warm = 0; for (const t of ['t1', 't2', 't3']) { const g = st.filter(e => e.t
 ok(warm === 7 && st.filter(e => e.timing !== 't1' && e.pdo_w >= 0.25).length === 6 && st.filter(e => e.timing !== 't1').length === 11, 'warm after 7 of 20, 6 of 11');
 const ev = Object.fromEntries(D.events.filter(e => e.s1 != null).map(e => [e.y1, e]));
 ok(Object.keys(ev).length === 10, 'ten events with a share');
-const want = { 1983: [8.8, 2.7], 1998: [3.2, 102.5], 2016: [38.7, 65.1], 2024: [59.8, 82.4], 1973: [42.1, 94.9], 1992: [19.5, 60.9], 1958: [42.9, 113.0] };
+const want = { 1983: [8.8, 2.7], 1998: [3.2, 102.5], 2016: [36.5, 61.5], 2024: [56.5, 77.8], 1973: [42.1, 94.9], 1992: [19.5, 60.9], 1958: [42.9, 113.0] };
 for (const y in want) ok(ev[y].s1 === want[y][0] && ev[y].s2 === want[y][1], 'share ' + y + ' ' + ev[y].s1 + ' ' + ev[y].s2);
-ok(X.cap_now === 105692, 'good year now ' + X.cap_now);
-near(38.7 / 100 * X.cap_now, 41000, 0.01, '2016-type in today tons'); near(0.36 * 75168, 27000, 0.01, 'first version 2016-type');
+ok(X.cap_now === 111925, 'good year now ' + X.cap_now);
+near(36.5 / 100 * X.cap_now, 41000, 0.01, '2016-type in today tons'); near(0.36 * 75168, 27000, 0.01, 'first version 2016-type');
 const adj = Object.fromEntries(X.adj.map(a => [a.y, a]));
-near(adj[1983].eq / adj[1983].t, 4.6, 0.03, '1980s rise'); near(adj[2016].eq, adj[2016].t, 0.001, 'modern years unchanged');
+near(adj[1983].eq / adj[1983].t, 4.9, 0.03, '1980s rise'); near(adj[1998].eq / adj[1998].t, 1.125, 0.02, 'late 1990s rise by an eighth'); near(adj[2007].eq / adj[2007].t, 1.6, 0.02, '2005-09 rise by six-tenths'); ok(X.adj.filter(a => a.y >= 2010).every(a => a.eq === a.t), 'from 2010 nothing moves'); near(adj[2016].eq, adj[2016].t, 0.001, 'modern years unchanged');
 const med = a => { a = [...a].sort((p, q) => p - q); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
 const capOf = (a, b) => med(X.adj.filter(r => r.y >= a && r.y <= b).map(r => r.cap));
 ok(Math.round(capOf(1981, 1985) / 100) === 229 && Math.round(capOf(1990, 1994) / 100) === 742 && Math.round(capOf(1997, 2001) / 100) === 989, 'good-year levels ' + [capOf(1981, 1985), capOf(1990, 1994), capOf(1997, 2001)]);
@@ -108,24 +109,48 @@ ok(D.pdo_peak.find(p => p.y === 2024).v === -1.52 && D.pdo_peak.filter(p => !p.n
 // the two end presets rest on real years: the sizes, the good-year band and Oregon's range
 const strongY = new Set(D.episodes.filter(e => e.peak >= 1.5).map(e => e.y1)), ordinary = D.annual.filter(a => a.y >= 2005 && a.y <= 2025 && !strongY.has(a.y)).map(a => a.t).sort((p, q) => p - q);
 const pctl = p => { const i = (ordinary.length - 1) * p, f = Math.floor(i); return ordinary[f] + (i - f) * ((ordinary[f + 1] ?? ordinary[f]) - ordinary[f]); };
-ok(ordinary.length === 18, 'eighteen ordinary years since 2005'); near(pctl(.8), X.cap_now, 0.001, 'good year is the 80th percentile');
+ok(ordinary.length === 18, 'eighteen ordinary years since 2005');
+// the fleet line steps at 2010 (Joe, 1 Dec 2026): each side is the 80th percentile of its own ordinary years
+{ const FL = X.fleet, pick = (a, b) => D.annual.filter(r => r.y >= a && r.y <= b && !strongY.has(r.y)).map(r => r.t).sort((p, q) => p - q);
+  const pc80 = (v, p) => { const i = (v.length - 1) * p, f = Math.floor(i); return v[f] + (i - f) * ((v[f + 1] ?? v[f]) - v[f]); }, o1 = pick(2005, 2009), o2 = pick(2010, 2025);
+  ok(o1.length === 5 && o2.length === 13 && FL.n_before === 5 && FL.n_now === 13, 'five ordinary years before 2010, thirteen after');
+  near(pc80(o2, .8), X.cap_now, 0.001, 'good year is the 80th percentile since 2010'); near(pc80(o1, .8), FL.before, 0.001, 'and of 2005-09 before'); near(pc80(ordinary, .8), FL.flat, 0.001, 'the old flat line');
+  ok(Math.round(FL.now / 100) === 1119 && Math.round(FL.flat / 100) === 1057 && Math.round(FL.before / 100) === 697 && FL.step === 1.61, 'good year 111,900, was 105,700; 69,700 before 2010');
+  ok(Math.round(o1[0] / 1000) === 42 && Math.round(o1[4] / 100) === 1026 && o1[3] < 62000 && o1[3] > 61000, 'the five before 2010: 42,000 to 102,600, four under 62,000');
+  near(pc80(o2, .9), 115000, 0.005, 'top tenth since 2010'); ok(FL.best_since_2015 === 87116 && Math.max(...D.annual.filter(r => r.y >= 2015 && r.y <= 2025).map(r => r.t)) === 87116, 'no year since 2014 passed 87,100');
+  ok(FL.hatch.mult === 1.45 && FL.hatch.lo === 0.71 && FL.hatch.hi === 2.95 && FL.hatch.n_after === 6 && FL.hatch.n_before === 5 && FL.hatch.lo < 1 && FL.hatch.hi > 1, 'hatchling check: 1.45, margin 0.7 to 3.0, spans one');
+  ok(Math.round(FL.trawl.mult) === 5 && FL.trawl.lo === 0.84 && FL.trawl.hi > 30, 'trawl check: five times, 0.8 to over 30');
+  const T2 = FL.turn; ok(T2.boats.w83.join() === '17,21,30' && T2.boats.w98.join() === '46,67,77' && T2.boats.now.join() === '66,72,78' && T2.w83[0] === 0.58 && T2.w98[1] === 0.87 && T2.now.join() === '0.85,0.93', 'boats that turned out');
+  const lo = Math.min(...T2.w83, ...T2.w98), hi = Math.max(...T2.w83, ...T2.w98); ok(lo >= 0.55 && hi <= 0.9, 'six to nine in ten');
+  near(3.4 * ((T2.now[0] + T2.now[1]) / 2) / ((T2.w83[0] + T2.w98[0]) / 2), 5, 0.04, 'about 5% if the turn-out held'); ok(M.DEF.szC > 3.4 && M.DEF.szC < 5, 'the dial sits between');
+  // the same years in tons, before and after the step
+  for (const [y, sz] of [[2024, M.DEF.szM], [2017, M.DEF.szS], [2025, M.SIZE.aftermild]]) near(sz / 100 * M.DEF.good, D.annual.find(r => r.y === y).t, 0.012, 'this fleet\'s own year comes to the same tons ' + y);
+  const old = M.run({ ...M.DEF, good: 105000, szC: 3.4, szM: 60, szS: 63 }); near(old.y27.p50, 4600, 0.01, 'the 2027 middle before'); near(M.run(M.DEF).y27.p50, 5800, 0.01, 'and after'); near(M.run(M.DEF).y28.p50, 89200, 0.005, '2028 after');
+  ok(/n:'Best Case'[^\n]*\n[^\n]*szM:57\}/.test(html), 'the best case is a 2024-type year on the new line'); }
+near(pctl(.8), 105692, 0.001, 'the flat line was the 80th percentile since 2005');
+// Joe's second note: Fort Bragg in 2026, and the split the year before carrying over
+{ const A = D.areas, row = y => A.rows.find(r => r.y === y), ca = r => A.keys.filter(k => k !== 'OR').reduce((s, k) => s + r[k], 0), nth = r => A.north.filter(k => k !== 'OR').reduce((s, k) => s + r[k], 0), sh = y => Math.round(100 * nth(row(y)) / ca(row(y)));
+  ok([1982, 1983, 1997, 1998, 2015, 2016, 2023, 2024].map(sh).join() === '65,53,12,0,55,35,2,3', 'north share the year before and the year after ' + [1982, 1983, 1997, 1998, 2015, 2016, 2023, 2024].map(sh));
+  ok(A.rows.every(r => r.FB === (r.y === 2020 ? 55 : 0)) && A.rows[0].y === 1981 && A.rows.at(-1).y === 2025 && (A.estimated[2020] || []).includes('FB'), 'Fort Bragg: 55 tons in 2020, nothing else on the record');
+  ok(D.joe.fb_tons === 400 && Math.round(100 * D.joe.fb_tons / D.sofar.year) === 3, 'Fort Bragg 2026 by Joe: 400 tons, about 3% of the year so far');
+  ok(/if\(q\.fb>=\.5\)/.test(html) && /Math\.min\(nCA,tot\*D\.joe\.fb_tons\/D\.sofar\.year\)/.test(html), 'the ring is inside the north, not added'); }
 near(pctl(.75), 99000, 0.005, 'top quarter ' + pctl(.75)); near(pctl(.9), 115000, 0.005, 'top tenth ' + pctl(.9));
-ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 59.8 && ev[2024].s2 === 82.4, 'record sizes behind the end presets');
+ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 56.5 && ev[2024].s2 === 77.8, 'record sizes behind the end presets');
 const ore = Object.fromEntries(D.oregon.map(o => [o.y, o.t])); ok(ore[2016] === 1389 && ore[2020] === 5149 && ore[2017] === 0 && ore[2023] === 0 && Math.max(...D.oregon.map(o => o.t)) === 5149, 'Oregon range');
-const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 60, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 60 });
-near(worst.y27.p50, 3168, 0.01, 'worst 2027'); ok(M.LINGER.t3 === 0.6 && ore[2024] === 204, 'Byrne model: 3 of 5, Oregon 2024'); console.log('Byrne 2028', Math.round(worst.y28.p50), worst.y28.under10.toFixed(2), worst.y28.over50.toFixed(2)); ok(worst.y28.p50 > 3500 && worst.y28.p50 < 6500 && Math.abs(worst.y28.over50 - 0.4) < 0.01, 'worst 2028'); near(best.y27.p50, 69000, 0.01, 'best 2027'); near(best.y28.p50, 97750, 0.01, 'best 2028');
+const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 60, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 57 });
+near(worst.y27.p50, 3168, 0.01, 'worst 2027'); ok(M.LINGER.t3 === 0.6 && ore[2024] === 204, 'Byrne model: 3 of 5, Oregon 2024'); console.log('Byrne 2028', Math.round(worst.y28.p50), worst.y28.under10.toFixed(2), worst.y28.over50.toFixed(2)); ok(worst.y28.p50 > 3500 && worst.y28.p50 < 6500 && Math.abs(worst.y28.over50 - 0.4) < 0.01, 'worst 2028'); near(best.y27.p50, 65550, 0.01, 'best 2027'); near(best.y28.p50, 89700, 0.01, 'best 2028');
 // panel 05's line: every year as a share of a good year then; it must agree with the event shares and with the labels drawn
 const shr = Object.fromEntries(X.share.map(r => [r.y, r.s]));
 ok(X.share.length === 71 && X.share[0].y === 1955 && Object.values(ev).every(e => shr[e.y1] === e.s1 && shr[e.y1 + 1] === e.s2) && Math.max(...X.share.map(r => r.s)) <= 150, 'share by year');
 const missOf = (y, two) => { const h = M.hindcast(ev[y]); return Math.round(two ? ev[y].s2 - h.y2 : ev[y].s1 - h.y1); };
-ok(missOf(2010, 0) === 80 && missOf(1992, 0) === -32 && missOf(1988, 0) === 47 && missOf(2024, 0) === 17 && Math.abs(missOf(1998, 0)) < 2 && Math.abs(missOf(1998, 1)) < 4 && Math.abs(missOf(1983, 0)) < 6, 'misses in points ' + [missOf(2010, 0), missOf(1992, 0), missOf(1988, 0), missOf(2024, 0)]);
+ok(missOf(2010, 0) === 75 && missOf(1992, 0) === -30 && missOf(1988, 0) === 50 && missOf(2024, 0) === 14 && Math.abs(missOf(1998, 0)) < 2 && Math.abs(missOf(1998, 1)) < 4 && Math.abs(missOf(1983, 0)) < 6, 'misses in points ' + [missOf(2010, 0), missOf(1992, 0), missOf(1988, 0), missOf(2024, 0)]);
 // night pass 1: the season's pace, the North Pacific pattern's carry-over, and how well the ranges covered the past
 const NP = D.night, pc = Object.fromEntries(NP.pace.map(r => [r.y, r])), bu = NP.pace.filter(r => r.build);
-ok(NP.now.pace === 9.6 && bu.length === 7 && Math.min(...bu.map(r => r.pace)) === 11 && Math.max(...bu.map(r => Math.round(r.pace))) === 56 && bu.every(r => r.pace > NP.now.pace), 'this season is the weakest build-up');
-ok(pc[1997].pace === 11 && pc[1997].next_share === 3.2 && pc[2023].pace === 14.9 && pc[2023].next_share === 59.8 && Math.round(pc[1997].octnov / 10) === 44 && Math.round(pc[2023].octnov / 100) === 134, 'the two nearest seasons');
-const pp = NP.pace.filter(r => r.next_share != null); near(pear(rank(pp.map(r => r.pace)), rank(pp.map(r => r.next_share))), 0.45, 0.02, 'pace link');
+ok(NP.now.pace === 9.1 && bu.length === 7 && Math.min(...bu.map(r => r.pace)) === 11 && Math.max(...bu.map(r => Math.round(r.pace))) === 85 && bu.every(r => r.pace > NP.now.pace), 'this season is the weakest build-up');
+ok(pc[1997].pace === 11 && pc[1997].next_share === 3.2 && pc[2023].pace === 14.1 && pc[2023].next_share === 56.5 && Math.round(pc[1997].octnov / 10) === 44 && Math.round(pc[2023].octnov / 100) === 134, 'the two nearest seasons');
+const pp = NP.pace.filter(r => r.next_share != null); near(pear(rank(pp.map(r => r.pace)), rank(pp.map(r => r.next_share))), 0.38, 0.02, 'pace link');
 const medOf = a => { a = [...a].sort((p, q) => p - q); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
-near(medOf(pp.filter(r => r.pace <= 25).map(r => r.next_share)), 49, 0.02, 'after a slow season'); near(medOf(pp.filter(r => r.pace > 25).map(r => r.next_share)), 79, 0.02, 'after a better one');
+near(medOf(pp.filter(r => r.pace <= 25).map(r => r.next_share)), 58, 0.02, 'after a slow season'); near(medOf(pp.filter(r => r.pace > 25).map(r => r.next_share)), 79, 0.02, 'after a better one');
 const lg = g => [g.filter(r => r.after >= 0.25).length, g.length].join('/');
 ok(NP.pdo.length === 34 && lg(NP.pdo.filter(r => r.peak <= -0.5)) === '2/8' && lg(NP.pdo.filter(r => r.peak > -0.5 && r.peak < 0.5)) === '3/13' && lg(NP.pdo.filter(r => r.peak >= 0.5)) === '6/13', 'lingering by the pattern at the peak');
 near(pear(rank(NP.pdo.map(r => r.peak)), rank(NP.pdo.map(r => r.after))), 0.21, 0.03, 'pattern carry-over'); ok(NP.pdo_now === -2.2, 'PDO now');
@@ -133,14 +158,14 @@ let in1 = 0, in2 = 0; const capS = M.CAP / M.DEF.good * 100;
 for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != null && e.pdo_w >= 0.25 ? 1 : 0, a = M.mix27(h.types, 100), b2 = M.mix28(h.types, L, 100);
   if (e.s1 >= M.quantile(a, .1, capS) && e.s1 <= M.quantile(a, .9, capS)) in1++; if (e.s2 >= M.quantile(b2, .1, capS) && e.s2 <= M.quantile(b2, .9, capS)) in2++; }
 ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
-const sg = M.run({ ...M.DEF, pC: 85, pL: 30 }); near(sg.y27.p50, 3900, 0.02, 'signs 2027'); near(sg.y27.p10, 2100, 0.01, 'signs 2027 low'); near(sg.y27.p90, 38300, 0.01, 'signs 2027 high'); near(sg.y28.p50, 91000, 0.01, 'signs 2028');
+const sg = M.run({ ...M.DEF, pC: 85, pL: 30 }); near(sg.y27.p50, 5000, 0.02, 'signs 2027'); near(sg.y27.p10, 2600, 0.02, 'signs 2027 low'); near(sg.y27.p90, 40800, 0.01, 'signs 2027 high'); near(sg.y28.p50, 96600, 0.01, 'signs 2028');
 { const pr = /n:'With the signs so far'[^\n]*p:\{pC:85,pL:30\}/.test(html); ok(pr, 'the signs button carries 85 and 30'); }
 // night pass 2: the watch list's counts, the tracking chart's benchmarks
 const RS = NP.rest, live = RS.filter(r => r.decjan >= 10), rr = Object.fromEntries(RS.map(r => [r.y, r]));
-ok(RS.length === 44 && live.length === 28 && Math.min(...live.map(r => r.nxt)) === 11 && Math.round(medOf(live.map(r => r.nxt))) === 56, 'a live winter never came before a wipe-out');
-ok(rr[1982].decjan < 3 && rr[1997].decjan < 3 && Math.round(rr[2015].decjan) === 1 && Math.round(rr[2015].nxt) === 39 && rr[1982].nxt < 10 && rr[1997].nxt < 10, 'dead winters');
+ok(RS.length === 44 && live.length === 28 && Math.min(...live.map(r => r.nxt)) === 11 && Math.round(medOf(live.map(r => r.nxt))) === 57, 'a live winter never came before a wipe-out');
+ok(rr[1982].decjan < 3 && rr[1997].decjan < 3 && Math.round(rr[2015].decjan) === 1 && Math.round(rr[2015].nxt) === 37 && rr[1982].nxt < 10 && rr[1997].nxt < 10, 'dead winters');
 ok([1987, 1991, 2009, 2023].every(y => rr[y].decjan >= 10) && rr[2015].decjan < 10, 'four of five build-up winters were live');
-near(0.1 * D.x.cap_now, 10600, 0.01, '10% of a good year'); near(0.09 * D.x.cap_now, 9500, 0.01, '9% of a good year');
+near(0.1 * D.x.cap_now, 11200, 0.01, '10% of a good year'); near(0.09 * D.x.cap_now, 10100, 0.01, '9% of a good year'); near(D.sofar.season + 0.1 * D.x.cap_now, 21000, 0.02, 'a live winter on top of the count so far');
 { const p = 0.7, lr = 1 / 0.2, post = p / (1 - p) * lr; near(post / (1 + post), 0.92, 0.01, 'dead winter moves 70% to about 90%'); }
 const J = NP.n12_jas; ok(J[2026] === 3.92 && J[1997] === 3.82 && J[1982] === 1.15 && J[2023] === 2.88, 'Nino 1+2 July-September');
 ok(ev[1998].n12 === 3.47 && ev[1983].n12 === 2.84 && ev[2016].n12 === 1.74 && ev[2024].n12 === 1.34, 'Nino 1+2 winter'); ok(M.rule(3) > 0.9 && M.rule(2) < 0.3, 'rule at +3 and +2');
@@ -148,7 +173,7 @@ ok(lg(NP.pdo.filter(r => r.peak < 0.5)) === '5/21', 'cool or neutral peak: 5 of 
 const lingerAt = t1 => t1 * M.LINGER.t1 + (1 - t1) * (5 / 7 * M.LINGER.t2 + 2 / 7 * M.LINGER.t3); near(lingerAt(0.6), 0.28, 0.02, 'linger at 60% by summer'); near(lingerAt(0.15), 0.47, 0.02, 'linger at 15% by summer'); near(lingerAt(0.3), 0.40, 0.02, 'linger at the model 30%');
 ok(D.cpc.jja.join() === '33,61,6' && D.cpc.mjj.join() === '13,75,12', 'NOAA odds');
 const CU = NP.cum, MT = NP.mont;
-ok(CU[1998][6] === 0 && CU[1998][11] === 3.2 && CU[1983][11] === 8.8 && Math.max(CU[1983][11], CU[1998][11]) < 9 && CU[2016][5] > 7 && CU[2016][3] === 0, 'wipe-out years never passed 9%');
+ok(CU[1998][6] === 0 && CU[1998][11] === 3.2 && CU[1983][11] === 8.8 && Math.max(CU[1983][11], CU[1998][11]) < 9 && CU[2016][5] > 6 && CU[2016][3] === 0, 'wipe-out years never passed 9%');
 ok(Math.round(MT[2016][5] / 100) === 69 && Math.round(MT[2016][6] / 100) === 103 && MT[1998].slice(3, 7).reduce((a, b) => a + b) === 5 && MT[2016].slice(0, 4).reduce((a, b) => a + b) === 5, 'Monterey 2016 against 1998');
 ok(Math.round(MT[1998][9] / 100) === 5 && Math.round(MT[1998][10] / 100) === 11 && Math.round(MT[1998][11] / 100) === 15 && MT[1983].slice(9).reduce((a, b) => a + b) === 1 && CU[1999][3] === 18 && CU[1984][3] === 0.4 && CU[1999][11] > 100, 'the fall of 1998 and of 1983');
 ok(NP.cum_ord.med.length === 12 && NP.cum_ord.q25.every((v, i) => v <= NP.cum_ord.med[i] && NP.cum_ord.med[i] <= NP.cum_ord.q75[i]), 'ordinary band');
@@ -159,16 +184,16 @@ ok(r1(CMn.south[10]) === 4.1 && r1(CMn.south[11]) === 5.4 && r1(CMn.north[10]) =
 { const prev = NP.coast.filter(r => r.y < 2026), ms = prev.reduce((a, r) => r.s_on > a.s_on ? r : a), mn = prev.reduce((a, r) => r.n_on > a.n_on ? r : a);
   ok(ms.y === 2015 && r1(ms.s_on) === 2.6 && mn.y === 1983 && r1(mn.n_on) === 2.4 && NP.coast.length === 46 && CO[2026].s_on > 4.5 && CO[2026].n_on > 4, 'warmest falls before this one');
   const warm = prev.filter(r => r.s_on >= 1 && r.nxt != null), rest = prev.filter(r => r.s_on < 1 && r.nxt != null);
-  ok(warm.map(r => r.y).join() === '1983,1997,2014,2015,2018' && warm.map(r => Math.round(r.nxt)).join() === '3,3,38,39,13' && rest.length === 39 && Math.round(medOf(rest.map(r => r.nxt))) === 71, 'after a warm fall');
+  ok(warm.map(r => r.y).join() === '1983,1997,2014,2015,2018' && warm.map(r => Math.round(r.nxt)).join() === '3,3,36,37,12' && rest.length === 39 && Math.round(medOf(rest.map(r => r.nxt))) === 78, 'after a warm fall');
   ok(CO[2014].s_on > CO[1997].s_on && CO[2015].s_on > CO[1997].s_on, '2014 and 2015 were warmer in the south than 1997');
-  const dj = prev.filter(r => r.s_djf != null && r.nxt != null); near(pear(rank(dj.map(r => r.s_djf)), rank(dj.map(r => r.nxt))), -0.55, 0.02, 'winter temperature link'); ok(dj.length === 44 && NP.coast_link.s_djf === -0.55, 'winter link n'); }
+  const dj = prev.filter(r => r.s_djf != null && r.nxt != null); near(pear(rank(dj.map(r => r.s_djf)), rank(dj.map(r => r.nxt))), -0.60, 0.02, 'winter temperature link'); ok(dj.length === 44 && NP.coast_link.s_djf === -0.6, 'winter link n'); }
 { const s97 = CP[1997].south, s82 = CP[1982].south, q = (a, i0, i1) => a.slice(i0, i1 + 1).reduce((x, y) => x + y) / (i1 - i0 + 1);
   ok(Math.abs(s97[10]) < 0.25 && s97[15] < 0 && s97[16] < 0 && s97[17] < 0, 'the south was back to normal by May 1998');
   ok(q(s82, 15, 16) > q(s82, 5, 7) && r1(q(s82, 15, 17)) === 1.4, 'fall 1983 warmer than the winter before');
   ok(r1(q(s97, 15, 17)) === -0.9 && r1(q(CP[2015].south, 15, 17)) === 0.3 && r1(q(CP[2023].south, 15, 17)) === -0.5, 'fall of the year after');
-  ok(ev[1998].s2 > 100 && Math.round(ev[2016].s2) === 65 && Math.round(ev[2024].s2) === 82, 'second years'); }
+  ok(ev[1998].s2 > 100 && Math.round(ev[2016].s2) === 62 && Math.round(ev[2024].s2) === 78, 'second years'); }
 { const ww = NP.coast.filter(r => r.s_djf != null && r.s_djf >= 1);
-  ok(ww.map(r => r.y).join() === '1982,1997,2014,2015,2025' && ww.slice(0, 4).map(r => Math.round(r.nxt)).join() === '9,3,38,39' && r1(CO[2025].s_djf) === 1.7 && r1(CO[2023].s_djf) === 0.9 && Math.round(CO[2023].nxt) === 60, 'warm winters on the southern grounds');
+  ok(ww.map(r => r.y).join() === '1982,1997,2014,2015,2025' && ww.slice(0, 4).map(r => Math.round(r.nxt)).join() === '9,3,36,37' && r1(CO[2025].s_djf) === 1.7 && r1(CO[2023].s_djf) === 0.9 && Math.round(CO[2023].nxt) === 57, 'warm winters on the southern grounds');
   near(100 * D.sofar.year / D.x.cap_now, 13, 0.05, '2026 so far as a share of a good year'); ok(r1(CMn.south[11]) >= 5, 'about 5 above normal in early November'); }
 // rev 10: the other fisheries on 1955-2025, recomputed here from the rows
 { const OS = D.x.other_start, CE = D.x.corr_era;
@@ -217,9 +242,9 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   ok(Math.max(...AR.rows.map(r => r.OR)) === ay[2020].OR && Math.round(ay[2020].OR / 100) === 51 && AR.rows.filter(r => r.OR >= 2000).map(r => r.y).join() === '2018,2019,2020,2021,2022', 'Oregon\'s best years');
   ok(AR.rows.filter(r => r.y < 2016 && r.OR >= 500).map(r => r.y).join() === '1985', 'Oregon before 2016');
   const G = AR.sub, F = G.orfit, wt = M.DEF.good * M.DEF.szC / 100, pt = M.DEF.good * M.DEF.szP / 100, caS = (k, a) => sc[k].share[a] / (1 - sc[k].share.OR), orule = (k, t) => M.orLine(G, G[k].north) * Math.min(1, t / F.floor);
-  near(wt, 3600, 0.02, 'a wipe-out year in California'); near(wt * G.w83.north, 2200, 0.02, 'north in a 1983-84 pattern');
-  near(wt * caS('w83', 'MON'), 1300, 0.03, 'Monterey'); near(wt * caS('w83', 'SF'), 800, 0.04, 'San Francisco'); near(orule('w83', wt), 1100, 0.04, 'Oregon by the rule, 1983-84 pattern'); near(orule('w98', wt), 100, 0.07, 'Oregon by the rule, 1998 pattern');
-  near(pt * G.p16.north, 14900, 0.01, 'north in a 2016 pattern'); near(pt * caS('p16', 'MON'), 7900, 0.01, 'Monterey 2016'); near(pt * caS('p16', 'SF'), 6300, 0.01, 'San Francisco 2016'); near(orule('p16', pt), 2700, 0.015, 'Oregon by the rule, 2016 pattern');
+  near(wt, 4500, 0.02, 'a wipe-out year in California'); near(wt * G.w83.north, 2700, 0.02, 'north in a 1983-84 pattern');
+  near(wt * caS('w83', 'MON'), 1700, 0.03, 'Monterey'); near(wt * caS('w83', 'SF'), 1000, 0.05, 'San Francisco'); near(orule('w83', wt), 1400, 0.04, 'Oregon by the rule, 1983-84 pattern'); near(orule('w98', wt), 130, 0.07, 'Oregon by the rule, 1998 pattern');
+  near(pt * G.p16.north, 15900, 0.01, 'north in a 2016 pattern'); near(pt * caS('p16', 'MON'), 8400, 0.01, 'Monterey 2016'); near(pt * caS('p16', 'SF'), 6700, 0.01, 'San Francisco 2016'); near(orule('p16', pt), 2700, 0.015, 'Oregon by the rule, 2016 pattern');
   const ty = M.run(M.DEF).types; ok(ty.poor > 0.22 && ty.poor < 0.28, 'a poor year: about one chance in four ' + ty.poor.toFixed(2)); }
 // ---- where it lands: Oregon's rule refitted here, the regional arithmetic against a Monte Carlo written here, and the figures the new panels state
 { const AR = D.areas, G = AR.sub, F = G.orfit, ay = Object.fromEntries(AR.rows.map(r => [r.y, r])), CAN = ['EU', 'FB', 'BB', 'SF', 'MON', 'MB'], CAS = ['SB', 'LA', 'SD'], sm = (r, ks) => ks.reduce((a, k) => a + r[k], 0);
@@ -256,10 +281,10 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
     for (const [nm, arr] of [['north', north], ['south', south], ['oregon', og], ['both', both]]) { arr.sort();
       for (const [p, k] of [[.1, 'p10'], [.5, 'p50'], [.9, 'p90']]) { const a = RG[key][nm][k], b = q(arr, p); ok(Math.abs(a - b) <= Math.max(90, 0.05 * b), `regions ${yr} ${nm} ${k}: model ${Math.round(a)} sampled ${Math.round(b)}`); } } }
   const t100 = v => Math.round(v / 100) * 100, t10 = v => Math.round(v / 10) * 10;
-  near(RG.y27.oregon.p50, 875, 0.01, 'Oregon 2027 at the model settings'); near(RG.y28.oregon.p50, 1250, 0.01, 'Oregon 2028 at the model settings');
-  ok(RG.y27.oregon.p10 === 0 && t100(RG.y27.oregon.p90) === 3000 && RG.y28.oregon.p10 === 0 && t100(RG.y28.oregon.p90) === 2700, 'Oregon ranges at the model settings');
-  ok(t100(RG.y27.north.p50) === 1800 && RG.y27.north.p10 === 0 && t100(RG.y27.north.p90) === 16200 && t100(RG.y27.south.p50) === 3400 && t100(RG.y27.south.p10) === 1100 && t100(RG.y27.south.p90) === 36400, 'north and south at the model settings');
-  ok(t100(RG.y27.both.p50) === 5500 && t100(RG.y28.both.p50) === 85900, 'both states at the model settings');
+  near(RG.y27.oregon.p50, 1058, 0.01, 'Oregon 2027 at the model settings'); near(RG.y28.oregon.p50, 1268, 0.01, 'Oregon 2028 at the model settings');
+  ok(RG.y27.oregon.p10 === 0 && t100(RG.y27.oregon.p90) === 3100 && RG.y28.oregon.p10 === 0 && t100(RG.y28.oregon.p90) === 2700, 'Oregon ranges at the model settings');
+  ok(t100(RG.y27.north.p50) === 2200 && RG.y27.north.p10 === 0 && t100(RG.y27.north.p90) === 17300 && t100(RG.y27.south.p50) === 4300 && t100(RG.y27.south.p10) === 1400 && t100(RG.y27.south.p90) === 38700, 'north and south at the model settings');
+  ok(t100(RG.y27.both.p50) === 6800 && t100(RG.y28.both.p50) === 90400, 'both states at the model settings');
   ok(RG.y27.parts.length === 4 && RG.y28.parts.length === 5 && Math.abs(RG.y27.parts.reduce((t, c) => t + c.w, 0) - 1) < 1e-9 && Math.abs(RG.y28.parts.reduce((t, c) => t + c.w, 0) - 1) < 1e-9, 'kinds of year add to one');
   // the dials move it the right way: more chance the north holds means more in the north and in Oregon, and California is untouched
   const lo = M.regions({ ...M.DEF, nR: 0 }, G), hi = M.regions({ ...M.DEF, nR: 100 }, G);
@@ -287,7 +312,7 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   ok(RC[2016].n === 2513 && RC[2015].n === 1497 && Math.abs(RC[2016].n / RC[2015].n - 5 / 3) < 0.02, '2016 against 2015: two-thirds more records');
   near(RC[2016].t, 40900, 0.002, '2016 catch'); near(RC[2015].t, 40600, 0.002, '2015 catch'); ok(Math.round(per(2016)) === 16 && Math.round(per(2015)) === 27, 'tons a record, 2016 and 2015');
   ok(Math.min(...yrs(2005, 2015)) >= 19.95 && Math.round(Math.max(...yrs(2005, 2015))) === 33 && Math.round(Math.min(...yrs(2016, 2021))) === 10 && Math.max(...yrs(2016, 2021)) < 19, 'loads: 20 to 33, then 10 to 19');
-  ok(Math.round(per(2021)) === 15, '2021 tons a record'); near(D.x.cap_now / per(2021), 7000, 0.01, 'records a good year would take at 2021 loads');
+  ok(Math.round(per(2021)) === 15, '2021 tons a record'); near(D.x.cap_now / per(2021), 7400, 0.01, 'records a good year would take at 2021 loads');
   ok(Math.max(...D.recs.map(r => r.n)) === 4730 && RC[2011].n === 4730, 'most records on file');
   ok(D.recs.every(r => Math.abs(r.t - D.annual.find(a => a.y === r.y).t) <= 150 || r.y === 2005), 'state and PacFIN totals agree within 150 tons except 2005');
   near(RC[2005].t, 64400, 0.001, 'the state\'s 2005'); near(D.annual.find(a => a.y === 2005).t, 61400, 0.001, 'PacFIN\'s 2005');
@@ -295,8 +320,8 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   near(ay[2005].SB - 24181, 2922, 0.01, 'the 2005 difference is all at Santa Barbara'); ok(ay[2020].SF === 2839 && ay[2020].MON === 13285 && ay[2016].MON === 7680, 'by-area figures from the state\'s table');
   ok(JSON.stringify(D.areas.estimated[2020]) === '["FB"]' && JSON.stringify(D.areas.estimated[2014]) === '["BB"]', 'one withheld area takes what is left'); }
 // the moon: the short note in panel 10
-{ const MO = D.moon; ok(Math.round(MO.age_oct1[0] * 100) === 3 && MO.age_oct1[1] > 0.3 && Math.round(MO.nodal[0] * 100) === 8 && MO.nodal[1] > 0.03 && MO.nodal[1] < 0.07, 'moon: alignment and tilt');
-  ok(MO.newmoons.n5 === 10 && MO.newmoons.med5 === 85 && MO.newmoons.med4 === 69 && Math.round(MO.newmoons.p * 10) === 3 && MO.nino_nodal[1] > 0.5 && MO.nino_metonic[1] > 0.5 && MO.years.join() === '1955,2025', 'moon: new moons and El Ninos'); }
+{ const MO = D.moon; ok(Math.round(MO.age_oct1[0] * 100) === 3 && MO.age_oct1[1] > 0.3 && Math.round(MO.nodal[0] * 100) === 10 && MO.nodal[1] > 0.02 && MO.nodal[1] < 0.03, 'moon: alignment and tilt');
+  ok(MO.newmoons.n5 === 10 && MO.newmoons.med5 === 90 && MO.newmoons.med4 === 69 && Math.abs(MO.newmoons.p - 1 / 7) < 0.01 && MO.nino_nodal[1] > 0.5 && MO.nino_metonic[1] > 0.5 && MO.years.join() === '1955,2025', 'moon: new moons and El Ninos'); }
 const kr = (a, b) => pear(rank(a), rank(b)); near(kr(D.koslow.map(r => r.share), D.koslow.map(r => r.oni)), -0.34, 0.03, 'hatchlings against the winter index');
 const lowest = [...D.rreas].sort((a, b) => a.v - b.v).map(r => r.y); ok(lowest[0] === 2006 && lowest[1] === 1998, 'RREAS order');
 const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r => r.y); ok(cal[0] === 1998 && cal[1] === 1984, 'CalCOFI lowest two');

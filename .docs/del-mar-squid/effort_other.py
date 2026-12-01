@@ -59,8 +59,14 @@ for y in range(1950, 2026):
     w = ok[(ok.index >= y-4) & (ok.index <= y+4)]
     cap[y] = float(np.percentile(w, 80))
 cap = pd.Series(cap)
-now = float(np.percentile(ok[(ok.index >= 2005) & (ok.index <= 2025)], 80))     # the last 20 years taken as one fleet
-cap.loc[2005:2025] = now
+# 1 Dec 2026, from Joe (in the fishery since the 1980s): the fleet modernized after 2010 (better boats, more effort as prices rose,
+# better fishermen), so 2005-2025 is not one fleet. The line now steps at 2010: each side is the 80th percentile of its own
+# ordinary years. "Today's fleet" is the fleet since 2010.
+flat = float(np.percentile(ok[(ok.index >= 2005) & (ok.index <= 2025)], 80))   # what the page used until rev 18: one fleet since 2005
+before = float(np.percentile(ok[(ok.index >= 2005) & (ok.index <= 2009)], 80))
+now = float(np.percentile(ok[(ok.index >= 2010) & (ok.index <= 2025)], 80))
+cap.loc[2005:2009] = before
+cap.loc[2010:2025] = now
 adj = [dict(y=int(y), t=int(round(ca[y])), cap=int(round(cap[y])), eq=int(round(ca[y]*now/cap[y]))) for y in range(1981, 2026)]
 print("good-year level: 1981-85 %d, 1990-94 %d, 1997-2001 %d, 2005-25 %d" % (cap.loc[1981:1985].median(), cap.loc[1990:1994].median(), cap.loc[1997:2001].median(), now))
 ev2 = {}
@@ -69,6 +75,27 @@ for y1 in (1958, 1966, 1973, 1983, 1988, 1992, 1998, 2010, 2016, 2024):
     ev2[y1] = dict(s1=round(float(s1),1), s2=round(float(s2),1), cap=int(round(cap[y1])))
     print(y1, "year after %.1f%% of a good year then (%d tons today); second year %.1f%% (%d tons today)" % (s1, s1/100*now, s2, s2/100*now))
 print("2024-25 average as share of today's good year: %.2f" % ((ca[2024]+ca[2025])/2/now))
+# ---------- 1d. can the surveys see the step at 2010? Landings against the hatchling count with the 2005-15 years split at 2010,
+# and the margin on that split (ordinary least squares on logs; the margin is two standard errors each way)
+def step(y, x, eras, name):
+    d = pd.DataFrame({"y": np.log(y), "x": x}).dropna(); d = d[np.isfinite(d.y)]
+    X = np.column_stack([d.x.values] + [((d.index>=a)&(d.index<=b)).astype(float) for a,b in eras])
+    beta, *_ = np.linalg.lstsq(X, d.y.values, rcond=None); res = d.y.values - X@beta
+    n, k = X.shape; cov = (res@res/(n-k))*np.linalg.inv(X.T@X); i, j = k-1, k-2          # last era against the one before it
+    dl = beta[i]-beta[j]; se_ = float(np.sqrt(cov[i,i]+cov[j,j]-2*cov[i,j]))
+    out = dict(name=name, mult=round(float(np.exp(dl)),2), lo=round(float(np.exp(dl-2*se_)),2), hi=round(float(np.exp(dl+2*se_)),2), n_after=int(X[:,i].sum()), n_before=int(X[:,j].sum()))
+    print("step at 2010:", out); return out
+stepC = step(ca.reindex(cal.index), lc, [(1981,1989),(1990,2004),(2005,2009),(2010,2015)], "California year vs hatchling share")
+stepN = step(north.reindex(rre.index), rre, [(1990,2004),(2005,2009),(2010,2025)], "north season vs young-squid trawl index")
+# boats that turned out: permit boats landing in a bad season against the seasons around it (Table 2-4)
+turn = dict(w83=[round(bt.pb[1983]/bt.pb[[1981,1982]].mean(),2), round(bt.pb[1984]/bt.pb[[1981,1982]].mean(),2)],
+            w98=[round(bt.pb[1997]/bt.pb[1996],2), round(bt.pb[1998]/bt.pb[1996],2)],
+            now=[round(bt.pb[2020]/bt.pb[[2021,2022]].mean(),2), round(bt.pb[2023]/bt.pb[[2021,2022]].mean(),2)],
+            boats=dict(w83=[int(bt.pb[1983]),int(bt.pb[1984]),int(round(bt.pb[[1981,1982]].mean()))], w98=[int(bt.pb[1997]),int(bt.pb[1998]),int(bt.pb[1996])],
+                       now=[int(bt.pb[2020]),int(bt.pb[2023]),int(round(bt.pb[[2021,2022]].mean()))]),
+            season_share=dict(y2020=round(float(100*se.total[2020]/now),1), y2023=round(float(100*se.total[2023]/now),1),
+                              y1983=round(float(100*bt.tons[1983]/cap[1983]),1), y1984=round(float(100*bt.tons[1984]/cap[1984]),1), y1997=round(float(100*bt.tons[1997]/cap[1997]),1), y1998=round(float(100*bt.tons[1998]/cap[1998]),1)))
+print("turn-out:", turn)
 # ---------- 2. other fisheries
 p1 = pyreadr.read_r(f"{W}/dl/wcfish/data/pacfin_all1.rda")["pacfin_all1"]
 c1 = p1[p1.state.astype(str).str.contains("Calif")]
@@ -110,7 +137,11 @@ alt = O[["sardine","anchovy","mackerel"]].sum(axis=1)
 for y in (1983, 1984, 1992, 1998, 2016, 2024): print(y, "squid", int(O.squid[y]), "sardine", int(O.sardine[y]), "anchovy", int(O.anchovy[y]), "mackerel", int(O.mackerel[y]))
 print("sardine 2014-2024:", [int(O.sardine[y]) for y in range(2014, 2025)])
 print("anchovy 2014-2024:", [int(O.anchovy[y]) for y in range(2014, 2025)])
-out = dict(ev2=ev2, boats=boats, fits=[{k:v for k,v in f.items() if k!="off"} for f in (fA,fB,fC,fD)], adj=adj, cap_now=int(round(now)),
+fleet = dict(flat=int(round(flat)), before=int(round(before)), now=int(round(now)), step=round(now/before,2), n_before=int(((ok.index>=2005)&(ok.index<=2009)).sum()), n_now=int(((ok.index>=2010)&(ok.index<=2025)).sum()),
+             lo_before=int(round(ok[(ok.index>=2005)&(ok.index<=2009)].min())), hi_before=int(round(ok[(ok.index>=2005)&(ok.index<=2009)].max())),
+             q75=int(round(np.percentile(ok[(ok.index >= 2010) & (ok.index <= 2025)], 75))), q90=int(round(np.percentile(ok[(ok.index >= 2010) & (ok.index <= 2025)], 90))),
+             best_since_2015=int(round(ca.loc[2015:2025].max())), hatch=stepC, trawl=stepN, turn=turn)
+out = dict(fleet=fleet, ev2=ev2, boats=boats, fits=[{k:v for k,v in f.items() if k!="off"} for f in (fA,fB,fC,fD)], adj=adj, cap_now=int(round(now)),
            other=[dict(y=int(y), **{k:int(round(O[k][y])) for k in G}) for y in O.index], corr=rows,
            lobster=dict(before=round(float(100*an.reindex([y-1 for y in big]).mean()),1), same=round(float(100*an.reindex(big).mean()),1),
                         rest=round(float(100*an.drop(big, errors="ignore").mean()),1), poor=round(float(100*an.reindex(lowq).mean()),1), big=sorted(int(y) for y in big)))

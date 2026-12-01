@@ -23,7 +23,7 @@ function words(e){return WORDS[e&&e.code]||WORDS.failed;}
 
 /* one request to the server: the reply streams in as lines of JSON */
 function call(){
-  return fetcher(CHAT+'/chat?site='+SITE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:version,messages:messages})}).then(function(r){
+  return fetcher(CHAT+'/chat?site='+SITE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:version,messages:messages,who:who()})}).then(function(r){
     if(!r.ok)return r.json().catch(function(){return {};}).then(function(j){throw {code:j.error||'failed',version:j.version};});
     var rd=r.body.getReader(),dec=new TextDecoder(),buf='',last=null,bubble=null,txt='';
     function line(ln){if(!ln.trim())return;var o;try{o=JSON.parse(ln);}catch(e){return;}
@@ -99,6 +99,13 @@ function go(){
     var again=el('button','quiet','Try again');again.type='button';again.addEventListener('click',function(){if(busy)return;m.remove();go();});m.appendChild(document.createTextNode(' '));m.appendChild(again);
   }).then(function(){busy=false;pane.classList.remove('busy');box.focus();});
 }
+/* the name box: who is adding to the page. Kept in this browser; sent with each request so the server can put it on what is
+   published; and said to Claude once, at the start of the reader's next message, whenever it changes. A label, not a login. */
+var whoBox=$('#ask-who'),WKEY='squid-ask-who',told='';
+function who(){return whoBox?String(whoBox.value||'').replace(/[<>\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,40):'';}
+if(whoBox){try{whoBox.value=localStorage.getItem(WKEY)||'';}catch(e){}
+  whoBox.addEventListener('change',function(){try{var w=who();if(w)localStorage.setItem(WKEY,w);else localStorage.removeItem(WKEY);}catch(e){}});}
+function whoLine(){var w=who();if(w===told)return '';told=w;return w?'[Name box: '+w+']\n':'[Name box: now empty]\n';}
 /* files a reader attaches: text and CSV only, read here and sent as part of their message. Nothing is uploaded anywhere else. */
 var files=[],held=0,fin=$('#ask-file'),chips=$('#ask-files'),FILE_MAX=150000,HELD_MAX=450000;
 function drawChips(){
@@ -129,10 +136,11 @@ function ask(text){
   var hint=$('#ask-hint');if(hint)hint.hidden=true;
   say('you',text);att.forEach(function(f){note('Attached: '+f.name);});
   var blocks=att.map(function(f){return {type:'text',text:'[File the reader attached: '+f.name+(f.cut?', its first '+FILE_MAX.toLocaleString('en-US')+' characters':'')+']\n'+f.text};});
-  blocks.push({type:'text',text:text});
+  var sent=whoLine()+text;
+  blocks.push({type:'text',text:sent});
   var last=messages[messages.length-1];
   if(last&&last.role==='user'){if(!Array.isArray(last.content))last.content=[{type:'text',text:last.content}];blocks.forEach(function(b){last.content.push(b);});}   /* an unanswered turn: add to it */
-  else messages.push({role:'user',content:att.length?blocks:text});
+  else messages.push({role:'user',content:att.length?blocks:sent});
   go();
 }
 function show(on){
@@ -141,7 +149,7 @@ function show(on){
 }
 opener.addEventListener('click',function(){show(true);});
 $('#ask-close').addEventListener('click',function(){show(false);});
-$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
+$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];told='';drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
 $('#ask-form').addEventListener('submit',function(e){e.preventDefault();var t=box.value;box.value='';ask(t);});
 box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
 [].slice.call(document.querySelectorAll('#ask-hint button')).forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});

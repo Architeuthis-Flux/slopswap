@@ -247,6 +247,10 @@
   #ask-form{display:flex;gap:.4rem;padding:.55rem .6rem;border-top:1px solid var(--line)}
   #ask-in{flex:1;min-width:0;resize:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.45rem .55rem;font-size:1rem}
   .ask-fine{margin:0;padding:0 .7rem .6rem;font-size:.72rem;color:var(--dim)}
+  #ask-who-row{display:flex;gap:.55rem;align-items:center;padding:.4rem .7rem;border-bottom:1px solid var(--line);font-size:.8rem;color:var(--dim);white-space:nowrap}
+  #ask-who{flex:1;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.3rem .5rem;font-size:1rem}
+  .byl{display:block;margin-top:.4rem;font-size:.78rem;color:var(--dim)}figure .byl{margin-top:.25rem}
+  .alog i.who{font-style:normal;color:var(--accent);margin-right:.6rem}
   #ask-attach{align-self:stretch;min-width:2.6rem;padding:0 .5rem;font-size:1.5rem;line-height:1;font-family:var(--sans,inherit);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;clip-path:none}
   #ask-files{display:flex;flex-wrap:wrap;gap:.35rem;padding:.45rem .6rem 0}#ask-files[hidden]{display:none}
   #ask-files .chip{display:inline-flex;align-items:center;gap:.2rem;max-width:100%;padding:.1rem .15rem .1rem .5rem;border:1px solid var(--line);border-radius:3px;font-size:.8rem;overflow-wrap:anywhere}
@@ -320,21 +324,22 @@
   <p class="prose" style="margin:0">This estimate goes stale as the winter comes in. Below is where things stand, then the readings that would change it, in the order they arrive. Each one says which dial to move and how far, and each rests on the counts shown, which are small.</p>
   <h2>Where things stand, end of November 2026</h2>
   <ul class="prose">
-    <li><b>Catch:</b> 10,170 tons since 1 April, 9.6% of a good year. No season that led into a strong El Niño year stood lower at this date (panel 03).</li>
+    <li><b>Catch:</b> 10,170 tons since 1 April, 9.1% of a good year. No season that led into a strong El Niño year stood lower at this date (panel 03).</li>
+    <li><b>From the docks (Joe, 1 December):</b> rough weather has held effort down this season, so part of that low pace is lost fishing time and not missing squid. About 400 tons were landed at Fort Bragg, a first, and boats will now work as far north as Fort Bragg and Crescent City. Neither is in the state’s figures yet.</li>
     <li><b>Water off South America:</b> +3.9 °C for July to September in the Niño 1+2 box, ahead of 1997 at the same point. NOAA’s <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">12 November update</a> put it at +4.4 on its own measure, and expects the El Niño to keep strengthening before it starts to weaken early in 2027.</li>
     <li><b>Water off California:</b> by satellite, the Channel Islands grounds ran 4.1 °C (7.4 °F) above normal in October and 5.4 °C (9.7 °F) in the first two weeks of November. Off Monterey Bay it was 3.5 and 5.0 °C. Nothing in 45 years comes close: the warmest October–November before this was +2.6 °C in the south (2015) and +2.4 off Monterey (1983). Close to shore it is warmer still, and the forecast keeps it that way through at least January or February (<a href="https://weatherwest.com/archives/44182">Daniel Swain, Weather West, 11 November</a>).</li>
     <li><b>NOAA’s ecosystem team</b> expects fewer market squid and a shift north, with 2015–16 as its guide: less fishing in the south, more in the north. Its experimental forecast gives an 80 to 100% chance of marine heat waves off California through early 2027 (<a href="https://www.integratedecosystemassessment.noaa.gov/regions/california-current/california-current-ocean-assessment-status-takeaways-c-coast">4 November status page</a>).</li>
     <li><b>North Pacific pattern:</b> −2.2 in October, strongly cool, which favours a quicker recovery once the El Niño ends (panel 04).</li>
-    <li><b>Put together:</b> the button “With the signs so far”, beside the dials, sets the wipe-out chance to 85% and lingering warm water to 30%. That gives a middle of about 3,900 tons for 2027 (8 in 10 between 2,100 and 38,300) and about 91,000 for 2028. The model’s own settings are unchanged.</li>
+    <li><b>Put together:</b> the button “With the signs so far”, beside the dials, sets the wipe-out chance to 85% and lingering warm water to 30%. That gives a middle of about 5,000 tons for 2027 (8 in 10 between 2,600 and 40,800) and about 96,600 for 2028. The model’s own settings are unchanged.</li>
   </ul>
   <h2>The water on the grounds</h2>
   <div class="ofrow"><span class="seg" id="cst-tab" role="group" aria-label="Which grounds"><button data-t="south" aria-pressed="true">Channel Islands grounds</button><button data-t="north" aria-pressed="false">Monterey Bay</button></span></div>
   <figure class="fig"><div id="c-coast" data-label="Sea-surface temperature on the squid grounds, as a departure from normal, from July of each strong El Niño's build-up year to December of the year after, with 2026"></div>
   <figcaption>Sea-surface temperature against the 1991–2020 normal for the month, in °C, from July of the build-up year to December of the year after. The white line is 2026, to 14 November. The others are the last four strong El Niños, coloured by what the year after landed. <a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.html">NOAA’s daily satellite record</a>, averaged over 33.0–34.5° N, 118.0–120.5° W and 36.0–37.5° N, 121.75–123.25° W. Touch a month for the figures.</figcaption></figure>
   <ul class="prose">
-    <li><b>A warm fall on the grounds has always meant a poor next year.</b> In five falls since 1981 the southern grounds ran 1 °C or more above normal in October–November: 1983, 1997, 2014, 2015 and 2018. The years after landed 3%, 3%, 38%, 39% and 13% of a good year. After the other 39 the middle was 71%.</li>
-    <li><b>It does not separate a wipe-out from a poor year.</b> The falls of 2014 and 2015 were warmer in the south than 1997, and the fleet still landed 38% and 39%. What 1997 had and they lacked was the hot water against South America. 2026 has both.</li>
-    <li><b>Winter is the better guide.</b> Across 44 years the link between December–February temperature on the southern grounds and the next year’s catch is −0.55, stronger than the catch-so-far guide (+0.45).</li>
+    <li><b>A warm fall on the grounds has always meant a poor next year.</b> In five falls since 1981 the southern grounds ran 1 °C or more above normal in October–November: 1983, 1997, 2014, 2015 and 2018. The years after landed 3%, 3%, 36%, 37% and 12% of a good year. After the other 39 the middle was 78%.</li>
+    <li><b>It does not separate a wipe-out from a poor year.</b> The falls of 2014 and 2015 were warmer in the south than 1997, and the fleet still landed 36% and 37%. What 1997 had and they lacked was the hot water against South America. 2026 has both.</li>
+    <li><b>Winter is the better guide.</b> Across 44 years the link between December–February temperature on the southern grounds and the next year’s catch is −0.60, stronger than the catch-so-far guide (+0.38).</li>
     <li><b>How fast it cools decides the year after.</b> After 1997 the southern grounds were back to normal by May 1998 and below it by fall. After 1982 they were warmer in the fall of 1983 than they had been the winter before, and 1984 was lost.</li>
   </ul>
   <h2>What would change it</h2>
@@ -343,10 +348,11 @@
       <h3>Does the southern winter fishery show up?</h3>
       <p>The state’s <a href="https://wildlife.ca.gov/Conservation/Marine/Pelagic-Fisheries/Catch#commercial-catch">in-season count</a> stood at 10,170 tons on 25 November. December and January are the test.</p>
       <ul>
-        <li><b>A live winter has never come before a wipe-out.</b> In 28 of the 44 winters since 1981, December and January together brought at least 10% of a good year (about 10,600 tons today). The worst that followed any of them was 11% of a good year over the next April to December; the middle was 56%.</li>
-        <li><b>A dead winter leaves it open.</b> 1982–83 and 1997–98 were dead and so were the years after. 2015–16 was just as dead (1% of a good year) and 2016 still landed 39% of a good year, through Monterey in summer.</li>
-        <li><b>If the count passes about 20,000 tons by 31 January:</b> <span class="move">wipe-out dial to 15% or less</span>.</li>
+        <li><b>A live winter has never come before a wipe-out.</b> In 28 of the 44 winters since 1981, December and January together brought at least 10% of a good year (about 11,200 tons today). The worst that followed any of them was 11% of a good year over the next April to December; the middle was 57%.</li>
+        <li><b>A dead winter leaves it open.</b> 1982–83 and 1997–98 were dead and so were the years after. 2015–16 was just as dead (1% of a good year) and 2016 still landed 37% of a good year, through Monterey in summer.</li>
+        <li><b>If the count passes about 21,000 tons by 31 January:</b> <span class="move">wipe-out dial to 15% or less</span>.</li>
         <li><b>If it is still under about 12,000:</b> <span class="move">wipe-out dial to about 90%</span>. Four of the five winters before a strong-El-Niño year that was not a wipe-out were live.</li>
+        <li><b>Where this season’s catch crossed the dock.</b> The split the year before has carried over each time. North of Point Conception took 65% of California’s catch in 1982 and 53% in 1983; 12% in 1997 and none in 1998; 55% in 2015 and 35% in 2016; 2% in 2023 and 3% in 2024. The state has not published 2026 by port, and Fort Bragg’s first landings (above) are the only word so far. If most of this season came across northern docks, the dial “what is left is in the north” belongs <span class="move">above 50%</span>; if it was the south, below.</li>
       </ul></li>
     <li><span class="when">10 December, then monthly</span>
       <h3>Is the water against South America still hot?</h3>
@@ -363,7 +369,7 @@
       <ul>
         <li><b>The record:</b> in four winters the southern grounds averaged 1 °C or more above normal from December to February: 1982–83, 1997–98, 2014–15 and 2015–16. The years after landed 9%, 3%, 38% and 39% of a good year. Last winter was a fifth, at +1.7, and 2026 stands near 13% with a month to go.</li>
         <li><b>If the winter still averages 1 °C or more above normal:</b> no change. The wipe-out chance already assumes it.</li>
-        <li><b>If it falls under +1:</b> that is the winter of 2023–24 (+0.9), which led to 60% of a good year. <span class="move">Wipe-out dial to 40% or less</span>.</li>
+        <li><b>If it falls under +1:</b> that is the winter of 2023–24 (+0.9), which led to 57% of a good year. <span class="move">Wipe-out dial to 40% or less</span>.</li>
       </ul></li>
     <li><span class="when">Mid-December, then monthly</span>
       <h3>Does the North Pacific stay cool?</h3>
@@ -385,7 +391,7 @@
       <p>The chart below shows how each year after a strong El Niño built up. Monterey is what separated 2016 from 1998. It needs the coast to cool first: the water there was at record warmth in November.</p>
       <ul>
         <li><b>2016:</b> 5 tons through April, then 6,900 in June and 10,300 in July. <b>1998:</b> 5 tons from April through July.</li>
-        <li><b>Past 9% of a good year at any point in 2027 (about 9,500 tons):</b> more than either wipe-out year landed in all twelve months. <span class="move">Wipe-out dial to 0</span>, and choose between a poor and an ordinary year with the dial under it.</li>
+        <li><b>Past 9% of a good year at any point in 2027 (about 10,100 tons):</b> more than either wipe-out year landed in all twelve months. <span class="move">Wipe-out dial to 0</span>, and choose between a poor and an ordinary year with the dial under it.</li>
       </ul></li>
     <li><span class="when">October to December 2027</span>
       <h3>Do they come back in the fall?</h3>
@@ -393,14 +399,14 @@
       <ul>
         <li><b>1998:</b> the squid returned in October: 500 tons, then 1,100 in November and 1,500 in December. 1999 was a full good year, and had 18% of it in by the end of April.</li>
         <li><b>1983:</b> one ton from October to December. 1984 was lost too, and had 0.4% in by the end of April.</li>
-        <li><b>The water says it sooner.</b> From October to December the southern grounds were still 1.4 °C above normal in 1983. In the same months they were 0.9 below in 1998, 0.3 above in 2016 and 0.5 below in 2024, and the years after those three landed a full good year, 65% and 82%.</li>
+        <li><b>The water says it sooner.</b> From October to December the southern grounds were still 1.4 °C above normal in 1983. In the same months they were 0.9 below in 1998, 0.3 above in 2016 and 0.5 below in 2024, and the years after those three landed a full good year, 62% and 78%.</li>
         <li><b>A few thousand tons in the fall after a dead summer:</b> <span class="move">warm-water dial to 15% or less</span>. <b>Nothing, or water still 1 °C above normal:</b> <span class="move">warm-water dial to 80% or more</span>.</li>
       </ul></li>
   </ol>
   <h2>Tracking the year as it comes in</h2>
   <div class="ofrow"><span class="seg" id="trk-tab" role="group" aria-label="Which year to track"><button data-t="y1" aria-pressed="true">2027: the year after</button><button data-t="y2" aria-pressed="false">2028: the second year</button></span></div>
   <figure class="fig"><div id="c-track" data-label="Running total of California landings through the calendar year, as a share of a good year, for the years after the last four strong El Niños"></div>
-  <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 10,600 tons today. Touch a month for the figures.</figcaption></figure>
+  <figcaption>The running total through the calendar year, as a share of a good year for the fleet of the day, coloured by where the year ended. The grey band is the middle half of ordinary years since 2005 and the dashed line their middle. 10% of a good year is about 11,200 tons today. Touch a month for the figures.</figcaption></figure>
 </div></section>
 
 <section class="panel" id="sidebyside"><div class="bar"><span class="plate" style="padding-left:.85rem">Side by side</span><span class="bar-note">every button on the dials, and what it gives</span></div>
@@ -426,10 +432,10 @@
     <figcaption>Every year since 1981: catch through November against the next calendar year, both as a share of a good year then. The ringed dots led into a strong El Niño year. The dashed line is where 2026 stands.</figcaption></figure>
   </div>
   <ul class="prose">
-    <li><b>This is the weakest season of any that led into a strong El Niño year.</b> 10,170 tons through 25 November is 9.6% of a good year. The seven before it ran from 11% to 56%.</li>
-    <li><b>The two nearest went opposite ways.</b> 1997 stood at 11% and 1998 landed 3%. 2023 stood at 15% and 2024 landed 60%. The difference was the fall: October and November brought 440 tons in 1997 and 13,400 in 2023.</li>
-    <li><b>As a rule it is a real but loose guide.</b> Across all years the link between the catch through November and the next year is +0.45. After a season under 25% of a good year the next year’s middle was 49%; after a better one, 79%.</li>
-    <li><b>What it does to the estimate:</b> it leans toward the wipe-out side. Together with the record warmth along the coast (watch list), the button “With the signs so far” moves that dial from 70% to 85%. The model’s own setting is left where it was.</li>
+    <li><b>This is the weakest season of any that led into a strong El Niño year.</b> 10,170 tons through 25 November is 9.1% of a good year. The seven before it ran from 11% to 85%. Rough weather cost fishing time this season (Joe, 1 December), so not all of the gap is squid.</li>
+    <li><b>The two nearest went opposite ways.</b> 1997 stood at 11% and 1998 landed 3%. 2023 stood at 14% and 2024 landed 57%. The difference was the fall: October and November brought 440 tons in 1997 and 13,400 in 2023.</li>
+    <li><b>As a rule it is a real but loose guide.</b> Across all years the link between the catch through November and the next year is +0.38. After a season under 25% of a good year the next year’s middle was 58%; after a better one, 79%.</li>
+    <li><b>What it does to the estimate:</b> it leans toward the wipe-out side. Together with the record warmth along the coast (watch list), the button “With the signs so far” moves that dial from 70% to 85%. The lost fishing time takes some weight off this sign, and there is no figure for how much, so the button stays at 85%. The model’s own setting is left where it was.</li>
   </ul>
   <h2>A cross-check: every winter since 1952</h2>
   <figure class="fig"><div id="c-resp" data-label="Winter warmth off Peru against that year's California squid catch, every year from 1952 to 2025"></div>
@@ -437,7 +443,7 @@
   <figcaption>Across: how warm the water off Peru and Ecuador ran from December to February, in °C above normal. Up: that year’s California catch as a percentage of the middle of the five years ending two years before it, on a scale of multiples. Every year counts here, not only the El Niño ones.</figcaption></figure>
   <ul class="prose">
     <li><b>The warmer that water in winter, the smaller the year’s catch.</b> The trend explains about a quarter of the swing from year to year (74 years), so it is a second opinion and not the estimate.</li>
-    <li><b>It lands in the same place.</b> Read at +3.5 °C, which would tie the winter of 1997–98, it gives 5,400 tons for 2027, with 1,700 to 17,400 as the range 8 in 10 outcomes fall in. At +4.0 °C it gives 3,700 and at +4.5 °C 2,500. The model’s middle is 4,600. October ran at +4.4 °C.</li>
+    <li><b>It lands in the same place.</b> Read at +3.5 °C, which would tie the winter of 1997–98, it gives 5,400 tons for 2027, with 1,700 to 17,400 as the range 8 in 10 outcomes fall in. At +4.0 °C it gives 3,700 and at +4.5 °C 2,500. The model’s middle is 5,800. October ran at +4.4 °C.</li>
   </ul>
 </div></section>
 
@@ -463,7 +469,7 @@
       <li><b>Warm water lingered far less often after a cool or neutral peak:</b> 2 of 8 after a cool one, 3 of 13 after a neutral one, against 6 of 13 after a warm one.</li>
       <li><b>The pattern is strongly cool now,</b> as it was at this point in 2023, and it stayed cool through 2024 and 2025.</li>
       <li><b>It is a loose guide, not a rule.</b> The link between the two winters is only +0.21, and two of the eight cool ones (1969, 1995) flipped warm.</li>
-      <li><b>What it does to the estimate:</b> it leans toward a 2028 rebound. “With the signs so far” moves the warm-water dial from 40% to 30%. With its other change, that lifts the 2028 middle from about 84,600 tons to about 91,000.</li>
+      <li><b>What it does to the estimate:</b> it leans toward a 2028 rebound. “With the signs so far” moves the warm-water dial from 40% to 30%. With its other change, that lifts the 2028 middle from about 89,200 tons to about 96,600.</li>
     </ul>
   </div>
 </div></section>
@@ -515,8 +521,9 @@
   <h2>What that says about going north in 2027</h2>
   <ul class="prose">
     <li><b>If there are squid, they are likely north.</b> Both times the south emptied and there was still a catch (1983–84 and 2016), a third to two-thirds of it came from Monterey, San Francisco and Oregon. NOAA’s ecosystem team expects the same shift this time (watch list).</li>
-    <li><b>The tonnage is small.</b> On the model’s sizes a wipe-out year lands about 3,600 tons in California. Spread like 1983–84, about 2,200 of that is north of Point Conception: 1,300 at Monterey and 800 at San Francisco. Oregon’s rule adds about 1,100. Spread like 1998, the north gets nothing and Oregon about 100.</li>
-    <li><b>A 2016-type year is the case that pays:</b> about 14,900 tons north of Point Conception in California, 7,900 of it at Monterey and 6,300 at San Francisco, and about 2,700 in Oregon. The dials give that kind of year about one chance in four.</li>
+    <li><b>The tonnage is small.</b> On the model’s sizes a wipe-out year lands about 4,500 tons in California. Spread like 1983–84, about 2,700 of that is north of Point Conception: 1,700 at Monterey and 1,000 at San Francisco. Oregon’s rule adds about 1,400. Spread like 1998, the north gets nothing and Oregon about 130.</li>
+    <li><b>A 2016-type year is the case that pays:</b> about 15,900 tons north of Point Conception in California, 8,400 of it at Monterey and 6,700 at San Francisco, and about 2,700 in Oregon. The dials give that kind of year about one chance in four.</li>
+    <li><b>Fort Bragg landed squid in 2026.</b> From Joe, 1 December 2026: about 400 tons, a first, and boats will now work as far north as Fort Bragg and Crescent City. The port record here holds 55 tons at Fort Bragg in 2020 and nothing else since 1981, and the state has not published 2026 by port. In the 2027 views the map now rings Fort Bragg with what it would take if it kept the share of California’s catch it took in 2026 by that count, about 3%. That is part of the north’s tons, not on top of them.</li>
     <li><b>Oregon has its own panel below.</b> Its figure is no longer a slider: it follows a rule read off the ten years Oregon has had a squid fishery, and the rule follows the dials.</li>
     <li><b>The water is the open question.</b> In 1983–84 and 2016 the north was the cooler water to move to. In November 2026 it is at record warmth all the way to Sonoma County, so the cooler water may be farther north again than Monterey.</li>
   </ul>
@@ -593,7 +600,7 @@
   <div class="table-wrap"><table id="t-hind"></table></div>
   <ul class="prose">
     <li><b>The wipe-outs and the 2016-type years fit.</b> 1998 and 1999, 1984, 1973 and 1974, 2016 and 2017 all land close to the rule.</li>
-    <li><b>2024 beat it.</b> The rule called about 43% of a good year and the fleet landed 60%. That gap is why the model holds its wipe-out chance for 2027 at 70% and not the rule’s near-100%.</li>
+    <li><b>2024 beat it.</b> The rule called about 43% of a good year and the fleet landed 57%. That gap is why the model holds its wipe-out chance for 2027 at 70% and not the rule’s near-100%.</li>
     <li><b>1992 went the other way.</b> The rule called a middling year and the fleet landed 20% of a good one. The fishery was growing fast then, so what counted as a good year is at its least certain.</li>
     <li><b>1988 and 2010 ran above a good year.</b> In both, the water off Peru was barely warm in the peak winter (+0.2 and +0.4 °C) and La Niña followed by summer.</li>
     <li><b>The ranges ran a little narrow.</b> Run on the past, the 8-in-10 range held the catch in 6 of 10 years after the peak and 8 of 10 second years. All but one of the misses were the fleet beating the rule after an El Niño that barely warmed the coast, which this one is not.</li>
@@ -601,7 +608,7 @@
   </ul>
   <h2>The years themselves</h2>
   <div class="table-wrap"><table id="t-events"></table></div>
-  <p class="cap">Share of a good year then = that year’s California catch against what the fleet of its day took in a good year (panel 06). Today’s tons puts that share on a 105,700-ton good year. Years before the 1950s are left out: the state’s own 1949 bulletin says the swings then followed markets, not squid.</p>
+  <p class="cap">Share of a good year then = that year’s California catch against what the fleet of its day took in a good year (panel 06). Today’s tons puts that share on a 111,900-ton good year. Years before the 1950s are left out: the state’s own 1949 bulletin says the swings then followed markets, not squid.</p>
 </div></section>
 
 <section class="panel"><div class="bar"><span class="plate"><b>06</b>Fleet and effort</span><span class="bar-note">putting every year on today’s fleet</span></div>
@@ -610,17 +617,28 @@
   <div class="two">
     <figure class="fig"><h3>Landed, and the same year with today’s fleet</h3><div id="c-eq" data-label="California squid landings 1981 to 2025 as landed and restated for today's fleet"></div>
     <div class="key"><span><i class="rampk"></i>landed, coloured by size</span><span><i class="tri"></i>year after a strong El Niño peaked</span><span><i class="tri e"></i>after one like this one</span><span><i style="background:var(--c-now);border-radius:50%"></i>with today’s fleet</span></div>
-    <figcaption>Each year’s catch as a share of a good year for its own era, put on today’s good year of 105,700 tons. The 1980s rise about four and a half times; from the late 1990s on almost nothing moves.</figcaption></figure>
+    <figcaption>Each year’s catch as a share of a good year for its own era, put on today’s good year of 111,900 tons. The 1980s rise about five times, the late 1990s by an eighth and 2005–2009 by six-tenths; from 2010 on nothing moves.</figcaption></figure>
     <figure class="fig"><h3>Same hatchling count, different catch</h3><div id="c-hatch" data-label="California landings against the share of tows with squid hatchlings, 1981 to 2015"></div>
     <figcaption>Each dot is a year, 1981–2015, coloured by its catch; a gold ring is the year after a strong El Niño peaked, and older years are dimmer. The 1980s sit lower at every hatchling count. Both scales are in multiples.</figcaption></figure>
   </div>
   <ul class="prose">
     <li><b>The 1980s fleet landed about 0.3 of what today’s would.</b> For the same share of tows holding hatchlings, landings in 1981–89 ran 0.29 times those of 2005–15. The years 1990–2004 ran 1.06 times: no different.</li>
-    <li><b>The catch itself says the same.</b> What the fleet took in a good year was about 22,900 tons in 1981–85, 74,200 in 1990–94, 98,900 in 1997–2001 and 105,700 across 2005–25. The last 20 years are treated as one fleet: a break at 2005 does not improve the fit of northern landings to the trawl survey (0.45 with it, 0.44 without).</li>
+    <li><b>The catch itself says the same.</b> What the fleet took in a good year was about 22,900 tons in 1981–85, 74,200 in 1990–94, 98,900 in 1997–2001, 69,700 in 2005–09 and 111,900 from 2010 on. The step at 2010 is new; it is set out under “The fleet since 2010” below.</li>
     <li><b>In the wipe-outs fewer boats fished, and those that did found little.</b> Counting only boats that hold or later held a squid permit, 17 and 21 landed squid in 1983–84 and 1984–85 against about 30 in the two seasons before, and 46 and 67 in 1997–98 and 1998–99 against 77. They took 23 to 44 tons a boat in 1983–85 against 250 to 370 before, and 140 to 220 in 1997–99 against more than 1,100 on either side.</li>
     <li><b>The state’s larger boat count is not the catching fleet.</b> It counts every boat with a landing receipt, which takes in light boats, brail boats and incidental landings under two tons. In the last four seasons 23 to 31 boats made three-quarters of the catch, and 14 of the 48 brail permits landed any squid in 2023.</li>
     <li><b>What the correction changes.</b> The wipe-out years barely move; they were tiny by any measure. The poor years and the recoveries get bigger in today’s tons. A 2016-type year is about 41,000 tons, not the 27,000 the first version of this page gave, because that version measured 2016 against the two record years before it.</li>
     <li><b>What it cannot do.</b> The young-squid trawl index explains about half the swing in northern landings and almost none of the statewide total (0.06). No survey turns into a statewide tonnage.</li>
+  </ul>
+  <h2>The fleet since 2010</h2>
+  <p class="prose"><b>From Joe, 1 December 2026</b>, who has been in the squid business since the 1980s: the fleet has modernized since 2010, and higher squid prices have brought more effort and better fishermen. Until then this page treated 2005 to 2025 as one fleet. The line now steps at 2010, and the estimate moved with it.</p>
+  <ul class="prose" id="fleet-step">
+    <li><b>A good year is now 111,900 tons, not 105,700.</b> That is the level four in five ordinary years since 2010 stayed under. The five ordinary years before 2010 ran from 42,000 to 102,600 tons, four of them under 62,000; by the same measure their good year was 69,700.</li>
+    <li><b>Years this fleet fished itself do not move.</b> 2016, 2017, 2024 and 2025 are smaller shares of a bigger good year and come to the same tons. What grows is what is measured from older fleets: a wipe-out, a poor year where the guides are 1958 and 1973, a rebound like 1999.</li>
+    <li><b>More of today’s boats keep fishing in a bad year.</b> In the wipe-out seasons 17 and then 21 permit boats landed squid where about 30 had (1983–85), and 46 and then 67 where 77 had (1997–99): six to nine in ten. In this fleet’s two poor seasons, 2020–21 and 2023–24, 66 and 72 landed where about 78 do in a good one: 85% and 93%. The mackerel and sardine the boats turned to in 1983 and 1998 are gone (panel 07), so there is nothing else to fish. The wipe-out dial now starts at 4% of a good year, not 3.4%. If today’s turn-out held in a wipe-out and the extra boats did as well as the rest it would be about 5%; if they found nothing, 3.4%.</li>
+    <li><b>What it did to the estimate.</b> The 2027 middle went from about 4,600 tons to about 5,800, and 2028 from about 84,600 to about 89,200. The chance of a wipe-out is unchanged at 70%.</li>
+    <li><b>The limit was filled faster each year.</b> The 118,000-ton season limit was first reached on 17 December 2010, then on 18 November 2011, 21 November 2012 and about a month earlier again in 2013, and the plants added packing capacity to keep up (<a href="https://www.independent.com/2010/12/13/commercial-market-squid-fishery-close-december-17/">2010 notice</a>; <a href="https://www.carsonnow.org/11/15/2011/commercial-market-squid-fishery-close-nov-18">2011</a>; <a href="https://www.sportfishingmag.com/news/california-commercial-squid-fishery-closed-november-21/">2012</a>; <a href="https://capitolweekly.net/?p=845">Capitol Weekly, 2013</a>). Those were also boom years for squid, so that is the fleet getting faster, the squid getting thicker, or both.</li>
+    <li><b>What the surveys can confirm.</b> The catch alone cannot tell a better fleet from more squid. The one count that does not depend on the fleet and spans the step is the hatchling survey: for the same share of tows holding hatchlings, 2010–15 landed 1.45 times what 2005–09 did, with a margin from 0.7 to 3.0. That leans Joe’s way and does not settle it. The trawl survey in the north says five times, with a margin from 0.8 to over 30: too loose to use.</li>
+    <li><b>What still pulls the other way.</b> Loads per landing halved after 2015 (below), and no year since 2014 has passed 87,100 tons. If that is thinner squid, a good year is 111,900 and a rebound can reach it. If it is the fleet, the first dial belongs lower.</li>
   </ul>
   <h2>Boats that made a season of it</h2>
   <div class="ofrow"><label>Count a boat only if it landed more than <input type="number" id="bt-min" class="edin" min="0" max="5000" step="10" value="80" style="width:5rem"> tons in the season</label><button id="bt-reset" hidden>Back to the estimates</button></div>
@@ -638,7 +656,7 @@
   <ul class="prose">
     <li><b>In the one poor year here, the fleet kept delivering.</b> 2016 has 2,513 records, two-thirds more than 2015’s 1,497, for the same catch: 40,900 tons against 40,600. The loads were small, 16 tons a record against 27.</li>
     <li><b>Loads stepped down in 2016 and stayed down.</b> Every year from 2005 to 2015 ran 20 to 33 tons a record. Every year from 2016 to 2021 ran 10 to 19.</li>
-    <li><b>What that asks of a good year.</b> At 2021’s 15 tons a record, the 105,700 tons this page calls a good year would take about 7,000 records. The most on file is 4,730, in 2011. Either loads come back when squid are thick, or a good year for today’s fleet is smaller than that. The first dial sets it.</li>
+    <li><b>What that asks of a good year.</b> At 2021’s 15 tons a record, the 111,900 tons this page calls a good year would take about 7,400 records. The most on file is 4,730, in 2011. Either loads come back when squid are thick, or a good year for today’s fleet is smaller than that. The first dial sets it.</li>
     <li><b>What the counts cannot say.</b> They stop at 2021, before the two best recent years, 2022 and 2025, so they do not show whether loads recovered. And a change in how receipts are written would look the same as a change in loads.</li>
   </ul>
   <ul class="prose">
@@ -741,19 +759,20 @@
 <section class="panel"><div class="bar"><span class="plate"><b>10</b>Data and method</span><span class="bar-note">what is measured, what is judgment</span></div>
 <div class="body prose">
   <ul>
-    <li><b>The estimate is a blend of outcomes.</b> 2027 is one of three kinds of year: a wipe-out, a poor year or an ordinary one. 2028 follows from the kind of year and from whether warm water lingers off California. Each outcome is a spread around a share of a good year for today’s fleet, set from the past years in panel 05 and each on a dial: wipe-out 3.4%, poor 40%, ordinary 60%; then rebound 100%, second lost year 3%, slow recovery 63%. Calendar-year catch is capped at the 118,000-ton season limit.</li>
+    <li><b>The estimate is a blend of outcomes.</b> 2027 is one of three kinds of year: a wipe-out, a poor year or an ordinary one. 2028 follows from the kind of year and from whether warm water lingers off California. Each outcome is a spread around a share of a good year for today’s fleet, set from the past years in panel 05 and each on a dial: wipe-out 4%, poor 40%, ordinary 57%; then rebound 100%, second lost year 3%, slow recovery 61%. Calendar-year catch is capped at the 118,000-ton season limit.</li>
     <li><b>Measured:</b> the catch record, the El Niño record, the counts of how past El Niños ended, the surveys, the boats. <b>Judgment:</b> the dials. If it is not a wipe-out, the model splits the rest five to one between a poor year and an ordinary one.</li>
     <li><b>Where it lands.</b> California’s total comes first. Each kind of year then takes the north’s share from a year that went that way: 61% after a wipe-out like 1983–84 or none like 1998 (a dial sets the odds between them, even to start), 35% in a poor year (2016) and 3% in an ordinary one (2024). For 2028 it is 87% in a second lost year (1984), 15% in a slow recovery (2017), 8% after an ordinary year (2025) and 12% otherwise (2021–25 taken together). Oregon is its rule on that share. In 1999 the north took a year longer than the south to come back, which the 2028 split does not allow for.</li>
     <li><b>Lingering warm water</b> is counted from the North Pacific pattern (PDO) in the winter after each strong El Niño: warm after 1 of 9 that turned to La Niña by summer, 3 of 6 that turned in fall or winter, and 3 of 5 that did not turn.</li>
-    <li><b>A good year for an era</b> is the catch that four in five years stayed under in the nine years around it, leaving out the years after strong El Niños. 2005–25 is treated as one fleet.</li>
-    <li><b>Not on dials:</b> this winter’s warmth off Peru and when La Niña arrives, which set where the model’s dials sit; 2028 after a poor year if the ocean cools (95% of a good year) and after an ordinary year (85%). North, south and Oregon take each kind of year’s split from one past year; only the wipe-out’s split is on a dial.</li>
+    <li><b>A good year for an era</b> is the catch that four in five years stayed under in the nine years around it, leaving out the years after strong El Niños. From 2005 the line is flat in two pieces that step at 2010, each measured on its own ordinary years: five before, thirteen after (panel 06).</li>
+    <li><b>Not on dials:</b> this winter’s warmth off Peru and when La Niña arrives, which set where the model’s dials sit; 2028 after a poor year if the ocean cools (95% of a good year) and after an ordinary year (78%). North, south and Oregon take each kind of year’s split from one past year; only the wipe-out’s split is on a dial.</li>
     <li><b>Older landings.</b> State records start in 1916: about 140 tons that year, about 2,100 a year from 1923 to 1932 when most was dried for China, a 5,500-ton peak in 1930, and 19,000 in 1946. Catch before the 1950s followed the export market and is not used.</li>
     <li><b>2026 is a count in progress.</b> CDFW’s in-season figure is 10,170 tons from 1 April to 25 November. January to March is worked out here as the 2025–26 season total less April to December 2025, about 3,900 tons, which makes about 14,000 for the year so far.</li>
     <li><b>2025 for the other fisheries</b> is CDFW’s final monthly table; 1981–2024 is PacFIN. The two agree for 2024 except rock crab (531 tons at CDFW, 474 in PacFIN).</li>
-    <li><b>The moon.</b> Squid fishing runs on the moon night to night, so the yearly record was tested against it three ways, 1955–2025. Where the moon stands on 1 October, which is how the lunar calendar falls against the solar year: it explains 3% of the swings in the catch, no more than shuffled years do. Seasons with five new moons between October and January against seasons with four: 85% of a good year against 69% in the middle case, but only ten seasons had five and chance gives a gap that size three times in ten. The 18.6-year swing in the moon’s tilt, which changes the tides: 8% of the swings, right at the one-in-twenty line, and it disappears when the three lost years are left out. Strong El Niños keep to neither lunar round. A <a href="https://swfsc-publications.fisheries.noaa.gov/publications/CR/2006/06Zei.pdf">2006 study of the 1981–2003 landings</a> found rhythms at one year and about four and a half years, the spacing of El Niños, and none at two weeks or a month. So the moon is left out of the estimate. Catch by night would be the place to look, and the state does not publish it.</li>
+    <li><b>The moon.</b> Squid fishing runs on the moon night to night, so the yearly record was tested against it three ways, 1955–2025. Where the moon stands on 1 October, which is how the lunar calendar falls against the solar year: it explains 3% of the swings in the catch, no more than shuffled years do. Seasons with five new moons between October and January against seasons with four: 90% of a good year against 69% in the middle case, but only ten seasons had five and chance gives a gap that size about one time in seven. The 18.6-year swing in the moon’s tilt, which changes the tides: 10% of the swings, which shuffled years match one time in forty; with the three lost years left out it is 6%, which they match one time in seven. Strong El Niños keep to neither lunar round. A <a href="https://swfsc-publications.fisheries.noaa.gov/publications/CR/2006/06Zei.pdf">2006 study of the 1981–2003 landings</a> found rhythms at one year and about four and a half years, the spacing of El Niños, and none at two weeks or a month. So the moon is left out of the estimate. Catch by night would be the place to look, and the state does not publish it.</li>
     <li><b>Two records of 2005.</b> CDFW’s data explorer puts California’s 2005 catch at 64,400 tons; PacFIN, which the long record on this page uses, has 61,400, with the difference all in the Santa Barbara area. From 2006 to 2021 the two agree to within 150 tons a year.</li>
     <li><b>Not in hand:</b> Oregon’s 2026 landings, boats by season for 2003–19, landing counts after 2021, any survey from this El Niño, and the years of the urchin rule changes.</li>
-    <li><b>What readers can change.</b> Through the Ask Claude button anyone on this page can add notes, charts and tables, bring three figures up to date (this season so far, landing counts after 2021, Oregon’s 2026 landings) and change the model’s settings for every reader. Each change shows at once, is marked where it sits, is listed in section 11, and can be taken back there. None of it is checked. The page’s own text, charts and formulas do not change this way.</li>
+    <li><b>What readers can change.</b> Through the Ask Claude button anyone on this page can add notes, charts and tables, bring three figures up to date (this season so far, landing counts after 2021, Oregon’s 2026 landings) and change the model’s settings for every reader. Each change shows at once, is marked where it sits with the name its author typed in the sidebar’s name box, is listed in section 11, and can be taken back there. None of it is checked, and a name is a label anyone can type. The page’s own text, charts and formulas do not change this way.</li>
+    <li><b>Built in from readers.</b> On 1 December 2026, from Joe: the fleet line steps at 2010 (panel 06), which raised a good year from 105,700 to 111,900 tons and the wipe-out share from 3.4% to 4%; Fort Bragg’s 2026 landings and this season’s lost fishing time are in the watch list and Up the coast. His words are in the notes he added; the working is this page’s.</li>
     <li><b>Changed since the first version:</b> outcomes are measured against a good year for the fleet of the day, not against the two years before each El Niño. That leaves the wipe-out numbers where they were and raises the poor years and the recoveries. Oregon is worked out, not set. Dock prices are off the page.</li>
   </ul>
   <h2>Sources</h2>
@@ -768,16 +787,17 @@
 </div></section>
 
 <section class="panel" id="added" hidden><div class="bar"><span class="plate"><b>11</b>Added through Ask Claude</span><span class="bar-note">notes, data and changes put here by readers</span></div>
-<div class="body"><p class="cap">Readers added these through the Ask Claude sidebar, and nobody has checked them. Anything pinned to another section shows there, marked the same way.</p><div id="added-notes" class="anotes"></div><div id="added-charts" class="pgrid"></div>
+<div class="body"><p class="cap">Readers added these through the Ask Claude sidebar, and nobody has checked them. Anything pinned to another section shows there, marked the same way. A name is what its author typed in the sidebar’s name box; it is a label, not a login.</p><div id="added-notes" class="anotes"></div><div id="added-charts" class="pgrid"></div>
 <h2 id="added-log-h" hidden>Every change, newest first</h2><ul id="added-log" class="prose alog"></ul></div></section>
 
 </div><!-- rest -->
 </div><!-- grid -->
-<p class="foot">A working model built with Claude from public sources for discussion inside the company. It is not a Del Mar Seafoods forecast or statement, and not advice. Tons are short tons (2,000 lb).</p>
+<p class="foot">A working model built with Claude from public sources, and from what people in the fishery have added to it, for discussion inside the company. It is not a Del Mar Seafoods forecast or statement, and not advice. Tons are short tons (2,000 lb).</p>
 </div>
 <button id="ask-open" hidden>Ask Claude</button>
 <aside id="ask" hidden aria-label="Ask Claude">
   <div class="ask-bar"><span class="plate"><b>AI</b>Ask Claude</span><button id="ask-new" class="quiet" type="button">New chat</button><button id="ask-close" class="quiet" type="button">Close</button></div>
+  <label id="ask-who-row"><span>Your name</span><input id="ask-who" type="text" maxlength="40" autocomplete="name" placeholder="shown with what you add to the page"></label>
   <div id="ask-log" aria-live="polite">
     <div id="ask-hint"><span>Ask about the estimate, a past year or the science. It can move the dials, draw a chart here and look things up. It can also change this page for everyone: add your notes and data, bring the season’s figures up to date, and change the model’s settings. Attach a CSV or text file with the + button. For example:</span>
       <button type="button">What happens to 2028 if the water stays warm?</button>

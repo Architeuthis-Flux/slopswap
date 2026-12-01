@@ -127,3 +127,20 @@ How it is kept safe: the chat server checks every publish against a fixed shape 
 Also new: the sidebar takes a CSV or text file with the + button (read in the browser and sent as part of the message; other file types are turned away).
 
 Reading the page's code: `renderAdded`, `applyModel`, `applyUpdates`, `tableCard`, `pinHost` in `ui.js`; `take`, `ask`, `run` in `ask.js`. The server side is not in this repository.
+
+## 1 December 2026, rev 19: two things from Joe built in, and a name box
+
+Joe, who has been in the squid business since the 1980s, added two notes through the sidebar. Both are now in the page itself.
+
+**The fleet since 2010.** He said the fleet has modernized since 2010, with more effort and better fishermen as prices rose. The page had treated 2005 to 2025 as one fleet.
+
+- The fleet line now steps at 2010 (`effort_other.py`): each side is the level four in five of its own ordinary years stayed under. 2005 to 2009 is 69,700 tons; 2010 on is 111,900. The single line was 105,700.
+- The model's good year is 112,000 (was 105,000). The years this fleet fished itself keep their tons: 2024 is 57% of the new good year (was 60%), 2017 is 61% (63%), 2025 is 78% (85%).
+- The wipe-out dial starts at 4% (was 3.4%). In the wipe-out seasons six to nine in ten permit boats landed squid; in this fleet's two poor seasons 85% and 93% did. 4% sits between 3.4% (the extra boats find nothing) and about 5% (they do as well as the rest). This is a judgment and the page says so.
+- The model's middle went from about 4,600 to about 5,800 tons for 2027, and from about 84,600 to about 89,200 for 2028.
+- What the surveys say (`night/fleet2010.py`, and the `fleet` block in `extra.json`): at the same hatchling count 2010 to 2015 landed 1.45 times what 2005 to 2009 did, with a margin of 0.7 to 3.0. It leans his way and does not settle it. The page says that too.
+- Every share of a good year on the page moved with the line, so the night scripts that use it were rerun (`pace.py`, `track.py`, `coast.py`, `moon.py`, `sstmaps.py`) and the text and checks restated. Examples: this season's pace is 9.1% of a good year (was 9.6%); the link between a season's pace and the next year is +0.38 (was +0.45); the winter-temperature link is -0.60 (was -0.55).
+
+**Fort Bragg and the weather.** About 400 tons were landed at Fort Bragg in 2026, a first; boats will work as far north as Fort Bragg and Crescent City; rough weather cost fishing time this season. The state has not published 2026 by port (its data explorer returns no 2026 data yet), so none of this is confirmed. It is in the watch list and in Up the coast, where the 2027 map rings Fort Bragg at the share of California's catch it took in 2026 by his count. The watch list also has a new reading: the north's share the year before a strong El Niño year has carried over each of four times.
+
+**Names.** The sidebar has a name box. The name is kept in the reader's browser and sent with each request; the server puts it, and the date, on whatever that reader adds or changes, and the page shows it beside the item and in the change log. An unchanged item keeps the name it had. It is a label anyone can type, not a login, and the page says so.

@@ -31,6 +31,8 @@ assert 0 <= SQ25[2] < 100000
 season25 = [s for s in d["seasons"] if s["y"] == 2025][0]["t"] * 1000
 janmar = season25 - sum(SQ25[3:]) / 2000
 assert 3000 < janmar < 5000, janmar
+# Joe, 1 Dec 2026, through Ask Claude: about 400 tons landed at Fort Bragg in 2026 (not yet in state data)
+d["joe"] = {"fb_tons": 400, "said": "1 December 2026"}
 d["sofar"] = {"season": 10170, "pct": 8.6, "through": "25 November 2026", "janmar": int(round(janmar, -2)),
               "year": int(round(10170 + janmar, -3)), "aprdec25": int(round(sum(SQ25[3:]) / 2000))}
 
