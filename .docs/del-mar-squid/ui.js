@@ -1144,18 +1144,22 @@ function pinHost(p){
 }
 /* who added a thing and when: the name is what its author typed in the sidebar's name box, the date is the server's */
 function byLine(x){if(!x||(!x.by&&!x.at))return null;var d=x.at?when(x.at):'';return elt('small','byl',(x.by?'Added by '+String(x.by).slice(0,40):'Added')+(d?(x.by?', ':' ')+d:''));}
-/* Two notes were added on 1 December 2026, before the sidebar had a name box, so the server holds no name for them. Kevin says
-   they are Joe's, and the page has since built both in. This applies only while a note is still as it was stored that morning
-   (same title, no name or date on it): once it is changed through the sidebar, the server's own name and date take over. */
+/* Two notes were added on 1 December 2026, before the sidebar had a name box, so the server holds no name for them and
+   their text still carries the sidebar's framing from before the page changed. Kevin says they are Joe's, and the page has
+   since built both in. So the page itself shows them with his name, in his own words, and says where each went.
+   This applies only while a note is still as it was stored that morning (same title, no name or date on it): once it is
+   changed through the sidebar, the server's own text, name and date take over. */
 var EARLY_AT='2026-12-01T18:30:47.755Z',EARLY={
-  'The fleet has not stood still since 2010':'Since built into the page: the fleet line now steps at 2010 and a wipe-out lands 4% of a good year. See “The fleet since 2010” in this section.',
-  'Fort Bragg landed squid in 2026':'Since built into the page: the watch list, and Fort Bragg on the map in Up the coast.'};
+  'The fleet has not stood still since 2010':{text:'The fleet has modernized since 2010, and higher squid prices have increased effort and drawn in better, more talented fishermen.',
+    since:'Built into the page on 1 December 2026: the fleet line now steps at 2010 and a wipe-out lands 4% of a good year. See “The fleet since 2010” in this section.'},
+  'Fort Bragg landed squid in 2026':{panel:'upcoast',text:'About 400 tons were landed at Fort Bragg this year, for the first time, and boats are now willing to work as far north as Fort Bragg and Crescent City. Rough weather has held effort down this season, so the low pace through November is partly lost fishing time and not only missing squid. Not yet confirmed from state data, which has no 2026 landings by port.',
+    since:'Built into the page on 1 December 2026: the watch list, and Fort Bragg on the map in this section.'}};
 function early(nt){return nt&&!nt.by&&!nt.at&&Object.prototype.hasOwnProperty.call(EARLY,nt.title)?EARLY[nt.title]:null;}
 function noteBox(nt){
-  var box=elt('div','callout anote');box.appendChild(elt('b','',String(nt.title||'')));box.appendChild(elt('p','',String(nt.text||'')));
+  var e=early(nt),box=elt('div','callout anote');box.appendChild(elt('b','',String(nt.title||'')));box.appendChild(elt('p','',e?e.text:String(nt.text||'')));
   var a=srcLink(nt.link);if(a)box.appendChild(a);
-  var since=early(nt),by=byLine(since?{by:'Joe',at:EARLY_AT}:nt);if(by)box.appendChild(by);
-  if(since)box.appendChild(elt('small','byl',since));
+  var by=byLine(e?{by:'Joe',at:EARLY_AT}:nt);if(by)box.appendChild(by);
+  if(e)box.appendChild(elt('small','byl',e.since));
   return box;
 }
 function fmtCell(v){return v==null?'–':typeof v==='number'?(Math.abs(v)>=100?Math.round(v).toLocaleString('en-US'):String(Math.round(v*100)/100)):String(v);}
@@ -1213,7 +1217,7 @@ function renderAdded(content){
   nh.textContent='';ch.textContent='';lg.textContent='';
   [].slice.call(document.querySelectorAll('.pinned')).forEach(function(e){e.remove();});
   [].slice.call(ph.querySelectorAll('.added')).forEach(function(e){e.remove();});
-  notes.forEach(function(nt){try{var host=pinHost(nt.panel);if(host)host.appendChild(noteBox(nt));else{nh.appendChild(noteBox(nt));here++;}}catch(e){}});
+  notes.forEach(function(nt){try{var e0=early(nt),host=pinHost(e0&&e0.panel?e0.panel:nt.panel);if(host)host.appendChild(noteBox(nt));else{nh.appendChild(noteBox(nt));here++;}}catch(e){}});
   var card=function(c,make){try{var k=make(c),by=byLine(c),host=pinHost(c.panel);if(by)k.el.appendChild(by);if(host)host.appendChild(k.el);else{ch.appendChild(k.el);here++;}addedDraw.push(k.draw);}catch(e){}};
   tables.forEach(function(t){card(t,tableCard);});charts.forEach(function(c){card(c,specCard);});
   if(presets.length){var gl=document.createElement('span');gl.className='pgl added';gl.textContent='Saved through Ask Claude';ph.appendChild(gl);
