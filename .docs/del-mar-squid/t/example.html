@@ -1,0 +1,11 @@
+<div id="ctl" class="row"></div><div id="m"></div><p class="cap">Landings by port area, short tons. From the page's coast part.</p>
+<script>
+Promise.all([squid.data('coast'), squid.map('#m', {maxWidth: 380})]).then(function(r){
+  var rows = r[0].by_year, m = r[1], dots = {};
+  m.order.forEach(function(k){ var p = m.ports[k]; dots[k] = squid.svg('circle', {cx: m.x(p.lon), cy: m.y(p.lat), r: 0}, m.over);
+    squid.tip(dots[k], function(){ return p.name + ': ' + squid.fmt(dots[k].tons) + ' tons'; }); });
+  squid.player('#ctl', {n: rows.length, start: rows.length - 1, label: function(i){ return String(rows[i].y); }, onFrame: function(i){
+    m.order.forEach(function(k){ var t = rows[i][k] || 0; dots[k].tons = t;
+      dots[k].setAttribute('r', t > 0 ? Math.max(2.5, Math.sqrt(t / 60000) * m.w * .11) : 0); dots[k].setAttribute('fill', squid.shade(t / 60000, 'h1')); }); }});
+});
+</script>

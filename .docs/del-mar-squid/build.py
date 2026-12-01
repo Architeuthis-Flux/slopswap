@@ -2,7 +2,7 @@
 index.src.html + model.js + ui.js + ../long/page_data.json + ../long/extra.json -> out/index.html
 The 2026 line uses NOAA's own ONI values (the reconstruction's last months are provisional)."""
 import json, os, csv
-W = "/home/claude/work"
+W = os.environ.get("SQUID_WORK", "/home/claude/work")   # the working tree; .docs/del-mar-squid/restore.sh in the slopswap repo rebuilds it
 d = json.load(open(f"{W}/long/page_data.json"))
 # NOAA CPC ONI, 2026: MAM .. ASO (centre months Apr .. Sep), as published in oni.ascii.txt
 oni = {}

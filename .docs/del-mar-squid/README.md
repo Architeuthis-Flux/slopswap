@@ -181,3 +181,24 @@ The three things Kevin asked the sidebar for, built in the sidebar's own format 
 - **Where the ocean suits market squid, month by month** (`squid-in-water`). NOAA SWFSC's species distribution model (GAM), October 1997 to June 2024: the chance a survey trawl would catch market squid. Layers: the month, the usual for that calendar month, and the month against usual. It is a map of suitable water, not of squid, and its level steps up in 2011 when the ocean model behind it changed, so "usual" is taken inside 1997-2010 or 2011-2024.
 - **How the state's explorer was read.** `mfde.wildlife.ca.gov/CustomQueries` (species "Squid, market"; fields Year, Month, Port Area; then Year, Month; then Year, Block Code), read in a browser on 1 December 2026 and typed into `long/*_raw.txt` in a compact form; `night/mfde.py` checks each against sums taken in the browser before using it.
 - New parts for the sidebar and for views: `coast_monthly` (now 1981-2025, with `statewide` and `withheld_tons`), `catch_by_block`. `check_model.mjs` has a block of checks for all of this.
+
+## Rebuilding from this folder (added 1 Dec 2026, for the handoff)
+
+This folder now holds everything the page is built from. `restore.sh` lays it out as the working tree the scripts expect (`/home/claude/work`, or `SQUID_WORK`):
+
+```
+sh .docs/del-mar-squid/restore.sh
+cd /home/claude/work/squid2
+python3 build.py                        # -> out/index.html, out/sst.js, out/sdm.js
+node check_model.mjs out/index.html     # must end "all checks pass"
+```
+
+A build from a fresh restore is byte-for-byte the page in `del-mar-squid/index.html` (checked on 1 Dec 2026).
+
+- `ui.js`, `ask.js`, `model.js`, `index.src.html`, `view_kit.js`, `view_kit.css`, `views/`: the page. `build.py` splices them with the data.
+- `page_data.json`, `extra.json`, `state_public_2005_2021.json`, `long/`, `v1/`, `sdm/boxes.json`, `dl2/oni.txt`, `data/enso_winter.csv`: the data `build.py` reads. `long/*_raw.txt` are the tables typed from the state's data explorer.
+- `scripts/`, `night/`, `sdm/*.py`: how the data files were made. Most need raw downloads that are not kept here (NOAA ERDDAP grids, PacFIN and CDFW tables); each script says where its input comes from.
+- `t/`: browser tests. `t/<name>.py` writes `out/test.html` and `out/phone.html`; `t/run.sh test|phone [width]` prints the report for `mk`, `ask`, `added`, `attach`, `fold`, `point`; `t/view.py` needs real time, so run it with `python3 t/pw.py report <width>` (Playwright with the installed Chrome). `t/try.py <view file> <width> <panel>` runs one view through the page's own trial. The tests expect `/home/claude/work/squid2`.
+- To publish: copy `out/index.html` (and `out/sst.js`, `out/sdm.js` if they changed) to `del-mar-squid/`, copy changed sources back here, add a section to this README, run the repo's `build.py`, commit, push, and check the live page with `check_model.mjs`.
+
+Not here, on purpose: the state's unmasked tables and anything worked out from them, and the running notes. Kevin has those.
