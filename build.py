@@ -28,6 +28,9 @@ RECENT = "recent.json"            # written per folder: newest pages first, read
 UNLISTED = ".unlisted"            # a folder holding this file is built as usual but left off the front page
 HEAD_BYTES = 8000                  # only the top of a file is scanned for <title> / stylesheet
 DR_LOCK = '<meta name="darkreader-lock">'   # tells the Dark Reader extension to leave a page alone
+NO_INDEX = '<meta name="robots" content="noindex">'   # asks search engines not to list a page (it stays public; links and previews still work)
+SEARCHABLE = False                 # False: every built page carries NO_INDEX and robots.txt closes the files that cannot. True: neither
+ROBOTS = "robots.txt"              # the site's own, copied as it is; it must leave pages open or the tag above is never read
 LATEST = 10                        # rows the front page's "recently updated" list shows before it is opened to all of them
 ARTICLE_BYTES = 20_000             # ponytail: an index.html bigger than this is an article, not a list of links,
                                    # and may appear under "recently updated"; add a <meta> marker if this misfires
@@ -225,6 +228,25 @@ def lock_dark_reader(folder: Path) -> int:
         if "darkreader-lock" in s or not draws_itself_dark(s):
             continue
         p.write_text(into_head(s, DR_LOCK))
+        n += 1
+    return n
+
+
+def no_index(folder: Path) -> int:
+    """Ask search engines not to list any built page: the site is public, but it is not for search.
+
+    Every page gets NO_INDEX. A page that already carries a robots tag keeps it if the tag says noindex (it may say
+    more, such as nofollow) and has it replaced if it does not, so no page can opt back in by accident. The tag only
+    works on a page a crawler may fetch, which is why robots.txt does not close pages (see check()).
+    """
+    n = 0
+    for p in folder.rglob("*.html"):
+        s = p.read_text(errors="replace")
+        own = re.search(r"<meta\b[^>]*\bname\s*=\s*[\"']robots[\"'][^>]*>", s, flags=re.I)
+        if own and re.search(r"\bnoindex\b|\bnone\b", own.group(0), flags=re.I):
+            n += 1
+            continue
+        p.write_text(s[:own.start()] + NO_INDEX + s[own.end():] if own else into_head(s, NO_INDEX))
         n += 1
     return n
 
@@ -509,6 +531,30 @@ def check() -> None:
     got = [role(n, page) for n in ("plate.jpg", "print.pdf", "data.json", "orphan.zip")]
     assert got == ["loaded", "linked", "loaded", ""], got
 
+    # out of search: every built page ends up with one robots tag that says noindex, after the charset; a page's own
+    # stricter tag is kept, a tag that would let it be listed is replaced. robots.txt must not close pages (a crawler
+    # that cannot fetch a page never reads its tag) and must close the documents that cannot carry one
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d); (d / "sub").mkdir()
+        (d / "a.html").write_text('<head><meta charset="utf-8"><title>A</title></head>')
+        (d / "b.html").write_text('<head><meta name="robots" content="noindex, nofollow"></head>')
+        (d / "sub" / "c.html").write_text("<head><META content='index, follow' NAME='robots'></head>")
+        (d / "e.html").write_text("<p>no head at all")
+        assert no_index(d) == 4
+        a, b, c, e = ((d / n).read_text() for n in ("a.html", "b.html", "sub/c.html", "e.html"))
+        assert a.count(NO_INDEX) == 1 and a.index("charset") < a.index(NO_INDEX) < a.index("<title>"), a
+        assert b == '<head><meta name="robots" content="noindex, nofollow"></head>', b
+        assert c == f"<head>{NO_INDEX}</head>", c
+        assert e.startswith(NO_INDEX), e
+        assert no_index(d) == 4 and (d / "a.html").read_text() == a          # a second pass changes nothing
+    rules = [ln.split("#")[0].strip() for ln in (ROOT / ROBOTS).read_text().splitlines()]
+    everyone = "\n".join(rules).split("User-agent: *", 1)[1].split("User-agent:", 1)[0]
+    closed = [ln.split(":", 1)[1].strip() for ln in everyone.splitlines() if ln.lower().startswith("disallow:")]
+    assert "/*.pdf$" in closed and "/*.zip$" in closed, closed
+    assert not any(c in ("/", "/*", "") or "html" in c or c.endswith("/") for c in closed), f"robots.txt closes pages: {closed}"
+    assert not any(re.search(r"\.(png|jpe?g|webp|gif|svg|mp4|css|js|json|woff2)\b", c) for c in closed), f"robots.txt closes what a page or its card needs: {closed}"
+    assert "Content-Signal: search=no" in everyone, everyone
+
     # social cards: a page with its own picture is left alone; any other gets the site's card, once
     url = SITE + "/misc/x.html"
     assert social_tags('<head><meta property="og:image" content="https://x/y.jpg"></head>', url, False) == ""
@@ -650,7 +696,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copytree(ROOT / "styles", OUT / "styles")
-    for name in ("CNAME", ".nojekyll"):
+    for name in ("CNAME", ".nojekyll") + (() if SEARCHABLE else (ROBOTS,)):
         if (ROOT / name).exists():
             shutil.copy(ROOT / name, OUT / name)
 
@@ -681,8 +727,10 @@ def main() -> None:
             p.write_text(with_seen(s, "../" * (len(p.relative_to(OUT).parts) - 1)))
     bust(OUT, version())
     locked = lock_dark_reader(OUT)
+    kept_out = 0 if SEARCHABLE else no_index(OUT)
     print(f"built {len(projects)} project folders into {OUT.relative_to(ROOT)}/ "
-          f"({len(projects) - len(listed)} unlisted, {carded} pages given the social card, {locked} locked against Dark Reader)")
+          f"({len(projects) - len(listed)} unlisted, {carded} pages given the social card, {locked} locked against Dark Reader, "
+          f"{kept_out} kept out of search)")
 
 
 if __name__ == "__main__":

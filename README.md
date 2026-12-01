@@ -1,6 +1,6 @@
 # slopswap.org
 
-Static hosting for documents Claude makes for Kevin, reachable where claude.ai is not (China). Everything here is public.
+Static hosting for documents Claude makes for Kevin, reachable where claude.ai is not (China). Everything here is public: anyone with an address can open it. None of it is offered to search (see "Not in search").
 
 **URL scheme:** `slopswap.org/<folder>/<file>.html`. Each top-level folder is a project; `misc/` is for one-offs, `V6/` is Jumperless V6, `del-mar-plate-freezer/` is the Del Mar project.
 
@@ -77,6 +77,16 @@ The Dark Reader browser extension re-colours a page by guessing what each CSS va
 
 - Light-only pages (the Del Mar theme, `data-theme="light"`) are not locked, so Dark Reader still darkens them. After changing colours on one, run `.tools/darkreader-audit.js` (usage at the top of the file): it loads every built page with Dark Reader's own engine and lists any colour that went grey. It should report 0 bad.
 - A page that follows the reader's system setting is locked too, so with Dark Reader on it shows its own dark palette in dark mode and its light one otherwise.
+
+## Not in search
+
+The site is public but asks search engines not to list it. Two things do that, and nothing is needed per page:
+
+- **Every built page carries `<meta name="robots" content="noindex">`.** `build.py` adds it (`no_index`), the front page and the folder lists included. A page's own robots tag is kept if it says `noindex` and replaced if it does not, so a page cannot opt back in by accident.
+- **`robots.txt`, at the top of the repo, is copied as it is.** It leaves pages open, on purpose: a crawler that may not fetch a page never reads the tag, and can go on listing the page from links elsewhere. It closes the files that cannot carry a tag (PDFs, Office files, archives, text) and turns away Google's picture and video crawlers. Pictures, scripts and styles stay open to everything else, so a pasted link still unfolds with its card. The build refuses a `robots.txt` that closes pages or the files a card needs.
+- To let the site be listed again, set `SEARCHABLE = True` in `build.py`: no tag is added and `robots.txt` is not copied.
+- What this does not cover: a PDF or picture that another site links to can still be listed by its bare address. The whole answer for those is an `X-Robots-Tag: noindex` response header, which GitHub Pages cannot send; Cloudflare can (a response-header rule on the zone). The repository itself is public on GitHub, and GitHub's pages for it are GitHub's to list.
+- A page already in a search index drops out when the engine next fetches it, which can take days or weeks.
 
 ## Splash
 

@@ -1,0 +1,29 @@
+# slopswap.org is public, but asks not to be listed in search.
+#
+# Every page says so itself: <meta name="robots" content="noindex">, put there by build.py.
+# Pages are left open to crawlers on purpose. A crawler that may not fetch a page never sees
+# that tag, and can go on listing the page from links it finds elsewhere.
+#
+# Files that cannot carry the tag (documents, archives) are closed here instead, and Google's
+# picture and video crawlers are turned away. Pictures stay open to everything else, so a
+# pasted link still unfolds with its card.
+
+User-agent: *
+Content-Signal: search=no
+Allow: /robots.txt
+Disallow: /*.pdf$
+Disallow: /*.doc$
+Disallow: /*.docx$
+Disallow: /*.xls$
+Disallow: /*.xlsx$
+Disallow: /*.ppt$
+Disallow: /*.pptx$
+Disallow: /*.csv$
+Disallow: /*.txt$
+Disallow: /*.kml$
+Disallow: /*.zip$
+Disallow: /*.kicad_pcb$
+
+User-agent: Googlebot-Image
+User-agent: Googlebot-Video
+Disallow: /
