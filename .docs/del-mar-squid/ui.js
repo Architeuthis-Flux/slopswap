@@ -1353,6 +1353,70 @@ function dialMarks(){(DIALFOLDS||[]).forEach(function(f){f.el.classList.toggle('
 /* the boxes that show every year */
 [].forEach.call(document.querySelectorAll('input[data-ally]'),function(b){var k=b.getAttribute('data-ally');b.checked=ALLY[k];
   b.addEventListener('change',function(){ALLY[k]=b.checked;if(k==='coast')drawCoast();else if(k==='track')drawTrack();else if(k==='dist')render();else drawSigns();});});
+/* ---------- pointing: what on the page a reader means. Given anything on the page, find the dial, chart, table, reading, point,
+   sub-section or section it belongs to, and say what that is in words the sidebar can pass on to Claude. */
+var CHART_PART={'c-coast':'water','c-track':'watch','c-hist':'landings','c-dist':'estimate','c-pace':'watch','c-pace2':'watch','c-resp':'regions','c-swing':'el_ninos','c-months':'el_ninos','c-pdo2':'el_ninos',
+  'c-up':'coast','c-ns-n':'regions','c-ns-s':'regions','c-m3-0':'regions','c-m3-1':'regions','c-m3-2':'regions','c-or':'regions','c-orfit':'regions','c-hind':'past_events','c-eq':'fleet','c-hatch':'fleet',
+  'c-recn':'fleet','c-rect':'fleet','c-other-line':'other_fisheries','c-rreas':'surveys','c-calcofi':'surveys','sm-ca':'sea_maps','sm-cb':'sea_maps','sm-cd':'sea_maps'};
+var PANEL_PART={watch:'watch',sidebyside:'estimate',seamaps:'sea_maps',upcoast:'coast',northsouth:'regions',oregon:'regions','01':'estimate','02':'estimate','03':'landings','04':'el_ninos','05':'past_events','06':'fleet','07':'other_fisheries','08':'surveys'};
+function clip(t,m){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>m?t.slice(0,m-1).trim()+'…':t;}
+/* the words of a thing, a space between its pieces, and a sentence that ends */
+function words(e){var o=[],w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)o.push(t);}return o.join(' ');}
+function dot(t){return !t||/[.!?…:;]$/.test(t)?t:t+'.';}
+/* the sub-heading a thing sits under, if any */
+function subHead(e,panel){var body=panel.querySelector('.body')||panel,c=e;while(c&&c.parentNode!==body)c=c.parentNode;if(!c)return '';
+  if(c.tagName==='H2')return c.textContent.trim();
+  if(c.tagName==='DETAILS'&&c.firstElementChild&&c.firstElementChild.querySelector('h2'))return c.firstElementChild.querySelector('h2').textContent.trim();
+  for(var p=c.previousElementSibling;p;p=p.previousElementSibling){if(p.tagName==='H2')return p.textContent.trim();if(p.tagName==='DETAILS'&&p.firstElementChild&&p.firstElementChild.querySelector('h2'))return '';}
+  return '';}
+function pointAt(n){
+  if(n&&n.nodeType!==1)n=n.parentNode;if(!n||!n.closest||n.closest('#ask,#ask-open,#pick-bar,#pick-box,#tip,.topbar'))return null;
+  var panel=n.closest('.panel');if(!panel)return null;
+  var pl=panel.querySelector('.plate'),num=pl&&pl.querySelector('b')?pl.querySelector('b').textContent.trim():'',sec=pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',sub=subHead(n,panel),ppart=PANEL_PART[panel.id]||PANEL_PART[num]||'',o,e,h;
+  if((e=n.closest('.dial'))){var k=e.querySelector('input[type=range]').id.slice(2),it=null;GROUPS.forEach(function(g){g.items.forEach(function(q){if(q.k===k)it=q;});});
+    o={el:e,kind:'dial',name:it.label,key:k,now:it.fmt(P[k]),model:it.fmt(M.DEF[k]),lowest:it.fmt(it.min),highest:it.fmt(it.max),about:clip(it.hint,320),part:'estimate'};
+    h=e.closest('details');sub=h?h.querySelector('h3').textContent.trim():((document.querySelector('#dials>h3')||{}).textContent||'').trim();}
+  else if((e=n.closest('#presets button'))){o={el:e,kind:'button',name:clip(e.textContent,60),about:clip(e.title,420),part:'estimate'};sub='';}
+  else if((e=n.closest('.card'))&&e.closest('.cards')){o={el:e,kind:'readout figure',name:clip((e.querySelector('.label')||e).textContent,40),text:clip(words(e),220),part:'estimate'};sub='';}
+  else if((e=n.closest('figure'))&&e.querySelector('[data-label],svg,canvas')){var host=e.querySelector('[data-label]')||e.querySelector('canvas'),h3=e.querySelector('h3,figcaption b'),cap=e.querySelector('figcaption'),id=host&&host.id||'';
+    var box=e.querySelector('input[data-ally]')||(e.previousElementSibling&&e.previousElementSibling.querySelector?e.previousElementSibling.querySelector('input[data-ally]'):null);
+    o={el:e,kind:e.closest('#papers')?'paper card':host&&host.tagName==='CANVAS'?'map':'chart',name:clip(h3?h3.textContent:sub||sec,100),shows:clip(host?(host.getAttribute('data-label')||host.getAttribute('aria-label')||''):'',280),
+      caption:cap&&!e.closest('#papers,.smt')?clip(cap.textContent,340):'',id:id,part:CHART_PART[id]||(e.closest('#papers')?'':ppart),every:!!(box&&box.checked)};
+    if(e.closest('#papers'))o.text=clip(e.textContent,420);}
+  else if((e=n.closest('.table-wrap'))){var ths=[].map.call(e.querySelectorAll('thead th'),function(t){return clip(t.textContent,30);}).slice(0,10),tr=n.closest('tbody tr');
+    o={el:tr||e,kind:tr?'table row':'table',name:clip(sub||sec,100),columns:ths,rows:e.querySelectorAll('tbody tr').length,row:tr?clip([].map.call(tr.cells,function(c){return c.textContent.trim();}).join(' | '),260):'',part:ppart};}
+  else if((e=n.closest('.anote'))){o={el:e,kind:'note added through Ask Claude',name:clip((e.querySelector('b')||e).textContent,100),text:clip((e.querySelector('p')||e).textContent,420)};}
+  else if((e=n.closest('li'))&&e.closest('.body')){
+    var w=e.closest('ol.watch>li');
+    if(w&&(w===e||!e.closest('ol.watch ul'))){o={el:w,kind:'watch-list reading',name:clip((w.querySelector('h3')||w).textContent,110),when:clip((w.querySelector('.when')||{}).textContent,60),part:'watch'};}
+    else{var b=e.querySelector('b');o={el:e,kind:'point',name:clip(b?b.textContent.replace(/[.:]$/,''):e.textContent,110),text:clip(e.textContent,460),part:ppart};if(w)sub=clip((w.querySelector('h3')||w).textContent,110);}}
+  else if((e=n.closest('ol.watch>li'))){o={el:e,kind:'watch-list reading',name:clip((e.querySelector('h3')||e).textContent,110),when:clip((e.querySelector('.when')||{}).textContent,60),part:'watch'};}
+  else if((e=n.closest('.callout,p.prose,p.say,p.cap,figcaption'))&&e.textContent.trim()){o={el:e,kind:'passage',name:clip(e.textContent,70),text:clip(e.textContent,460),part:ppart};}
+  else if((e=n.closest('h2'))||((e=n.closest('details.tuck'))&&e.firstElementChild.querySelector('h2'))){h=e.tagName==='H2'?e:e.firstElementChild.querySelector('h2');
+    o={el:e.tagName==='H2'&&e.parentNode.tagName==='SUMMARY'?e.parentNode.parentNode:e,kind:'sub-section',name:clip(h.textContent,110),part:ppart};sub='';}
+  else{var bn=panel.querySelector('.bar-note');o={el:panel,kind:'section',name:sec,about:bn?clip(bn.textContent,200):'',part:ppart};sub='';}
+  o.section=sec;o.under=sub&&sub!==o.name?sub:'';
+  var cap1=o.kind.charAt(0).toUpperCase()+o.kind.slice(1);o.label=cap1+' · '+clip(o.name,54);
+  var q=function(t){return '“'+t+'”';},t='[Pointing at '+(/^[aeiou]/.test(o.kind)?'an ':'a ')+o.kind+' on the page: '+q(o.name);
+  if(o.under)t+=', under '+q(o.under);if(o.kind!=='section'&&o.section)t+=', in the section '+q(o.section);t+='.';
+  if(o.kind==='dial')t+=' It reads '+o.now+' now; the model has it at '+o.model+'; it runs from '+o.lowest+' to '+o.highest+'. In set_dials it is '+o.key+'.';
+  if(o.when)t+=' When: '+o.when+'.';
+  if(o.shows)t+=' It shows: '+o.shows+'.';
+  if(o.columns&&o.columns.length)t+=' Columns: '+o.columns.join(', ')+'. Rows: '+o.rows+'.';
+  if(o.row)t+=' The row pointed at: '+o.row+'.';
+  if(o.text)t+=' It reads: '+dot(o.text);
+  if(o.about)t+=' About it: '+dot(o.about);
+  if(o.caption)t+=' Caption: '+dot(o.caption);
+  if(o.every)t+=' The box that shows every year is ticked.';
+  if(o.part)t+=' Its numbers are in get_page_data part '+o.part+'.';
+  o.say=t+' This note comes from the page’s Point button, not from the reader’s typing.]';
+  return o;}
+/* bring a thing into view and mark it for a moment: open whatever it is folded inside first */
+function flashAt(el){if(!el||!document.body.contains(el))return false;
+  for(var d=el.closest('details');d;d=d.parentNode&&d.parentNode.closest?d.parentNode.closest('details'):null)d.open=true;
+  if(el.tagName==='DETAILS')el.open=true;
+  try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){el.scrollIntoView();}
+  el.classList.remove('pointed');void el.offsetWidth;el.classList.add('pointed');setTimeout(function(){el.classList.remove('pointed');},2400);return true;}
 /* ---------- what the Ask Claude sidebar may use of this page */
 var RANGES={};GROUPS.forEach(function(gp){gp.items.forEach(function(it){RANGES[it.k]=[it.min,it.max];});});
 function estimate(){var R=M.run(P),RG=M.regions(P,D.areas.sub),o={},df={},rg={},k;for(k in M.DEF){o[k]=P[k];df[k]=M.DEF[k];}for(k in RANGES)rg[k]=RANGES[k];
@@ -1368,6 +1432,7 @@ function guide(){
   var secs=[].map.call(document.querySelectorAll('.panel'),function(p){var pl=p.querySelector('.plate'),bn=p.querySelector('.bar-note');
     return {panel:pl?pl.textContent.replace(/^(\d\d)/,'$1 ').trim():'',about:bn?bn.textContent.trim():'',sections:[].map.call(p.querySelectorAll('h2'),function(h){return h.textContent.trim();})};});
   return {note:'The page\'s panels in order, with their section headings, and the parts get_page_data can return. Read the part that holds a figure before quoting it.',
+    pointing:'The sidebar has a Point at something button. The reader presses it and then clicks a dial, chart, table, watch-list reading, point, sub-section or section. Their next message then starts with a note in square brackets saying what they pointed at, where it is, what it shows and which part of get_page_data holds its numbers. Read that part before answering about it.',
     folded:'Every chart is always in view. What folds is the context: the points under a chart sit behind a small handle that says how many there are and how the first one begins, and a sub-section with no chart in it (a list of points, a table) opens from its heading. The section menu on the top bar has Open every part and Close every part. The watch list\'s readings and the finer dial groups fold the same way. If you point a reader to something, name the section and the heading so they can open it. Several charts have a box that shows every year and not only the El Niño ones. The Pacific maps open on the two kinds of El Niño averaged, and have a Play button that steps through the months.',
     built_in_1_december_2026:'Two things from Joe, added through this sidebar, were built into the page. (1) The fleet modernized after 2010, so the fleet line steps at 2010: a good year is 111,900 tons (was 105,700), 2005-2009 are measured against 69,700, and the wipe-out dial starts at 4% (was 3.4%) because more of today\'s boats keep fishing in a bad year. Ordinary is 57%, slow recovery 61%, after an ordinary year 78%: the same tons as before for this fleet\'s own years. The model\'s middle went from about 4,600 to 5,800 tons for 2027 and from 84,600 to 89,200 for 2028. Every share of a good year on the page was restated. The fleet part has the figures and the checks. (2) About 400 tons landed at Fort Bragg in 2026 and rough weather held effort down; both are in the watch list and Up the coast, unconfirmed by state data.',
     changed_1_december_2026:'A name box in the sidebar puts the reader\'s name and the date on what they add; the page shows it. Ask Claude can now keep tables of data on the page, change the model\'s settings for every reader, update three running figures (this season so far, landing records after 2021, Oregon in 2026) and pin a note, chart or table to any section. Section 11 keeps a log of every change. In the estimate part, model_defaults is the model as it stands, model_as_built is the model before any change, and model_changed_through_ask_claude says what was changed and why. The text of the page was written for the model as built.',
@@ -1375,9 +1440,10 @@ function guide(){
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet, and landing records a year for 2005-2021',regions:'north and south of Point Conception and Oregon for 2027 and 2028 and how they are worked out, Oregon\'s rule and the years it was read from, landings north and south by season, the three very strong El Niños month by month, and the cross-check on every winter since 1952',
       water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share'},
-    built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call(document.querySelectorAll('#watch .body > ul.prose:first-of-type li'),function(li){return li.textContent.trim();})};
+    built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call((document.querySelector('#watch ul.prose')||{children:[]}).children,function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
+  at:pointAt,flash:flashAt,
   estimate:estimate,
   set:function(d,reset){if(reset)P=fresh();for(var k in d)if(RANGES[k]&&typeof d[k]==='number'&&isFinite(d[k]))P[k]=Math.max(RANGES[k][0],Math.min(RANGES[k][1],d[k]));sync();return estimate();},
   data:function(parts){var o={};(parts||[]).forEach(function(p){

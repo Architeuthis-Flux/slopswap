@@ -109,10 +109,35 @@ function who(){return whoBox?String(whoBox.value||'').replace(/[<>\u0000-\u001f]
 if(whoBox){try{whoBox.value=localStorage.getItem(WKEY)||'';}catch(e){}
   whoBox.addEventListener('change',function(){try{var w=who();if(w)localStorage.setItem(WKEY,w);else localStorage.removeItem(WKEY);}catch(e){}});}
 function whoLine(){var w=who();if(w===told)return '';told=w;return w?'[Name box: '+w+']\n':'[Name box: now empty]\n';}
+/* pointing: the reader presses Point at something, then clicks what they mean on the page. What it is goes with their next message. */
+var refs=[],picking=false,pbtn=$('#ask-point'),pbox=null,pbar=null,ptag=null,pnarrow=false,praf=0,root=document.documentElement;
+function narrow(){return !(window.matchMedia&&window.matchMedia('(min-width:64rem)').matches);}
+/* on a phone the sidebar covers the page, so it steps aside while the page shows the thing */
+function reveal(elx){if(narrow()&&!pane.hidden){pane.hidden=true;root.classList.remove('asking');opener.hidden=!version;}SP.flash(elx);}
+function pickUI(){if(pbox)return;pbox=el('div');pbox.id='pick-box';pbox.hidden=true;ptag=el('span');pbox.appendChild(ptag);document.body.appendChild(pbox);
+  pbar=el('div');pbar.id='pick-bar';pbar.hidden=true;pbar.setAttribute('role','status');pbar.appendChild(el('span','','Click what you mean: a section, a chart, a dial, a table or a point.'));
+  var c=el('button','','Cancel');c.type='button';c.addEventListener('click',function(){pickOff(true);});pbar.appendChild(c);document.body.appendChild(pbar);}
+function place(t){if(!t){pbox.hidden=true;return;}var r=t.el.getBoundingClientRect();pbox.hidden=false;pbox.style.left=Math.max(2,r.left-3)+'px';pbox.style.top=Math.max(2,r.top-3)+'px';
+  pbox.style.width=Math.min(window.innerWidth-4-Math.max(2,r.left-3),r.width+6)+'px';pbox.style.height=Math.min(window.innerHeight-4-Math.max(2,r.top-3),r.height+6+Math.min(0,r.top-3))+'px';ptag.textContent=t.label;}
+function pickOn(){if(picking)return;pickUI();picking=true;root.classList.add('picking');pbar.hidden=false;pbar.firstChild.textContent=(narrow()||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)?'Tap':'Click')+' what you mean: a section, a chart, a dial, a table or a point.';pbtn.textContent='Cancel pointing';pbtn.setAttribute('aria-pressed','true');
+  pnarrow=narrow();if(pnarrow){pane.hidden=true;root.classList.remove('asking');}}
+function pickOff(back){if(!picking)return;picking=false;root.classList.remove('picking');pbox.hidden=true;pbar.hidden=true;pbtn.textContent='Point at something';pbtn.setAttribute('aria-pressed','false');
+  if(pnarrow&&back!==false){pane.hidden=false;root.classList.add('asking');opener.hidden=true;}}
+if(pbtn){
+  pbtn.addEventListener('click',function(){if(picking)pickOff(true);else if(refs.length>=3)note('Three things at a time. Take one off to point at another.');else pickOn();});
+  document.addEventListener('mousemove',function(e){if(!picking||praf)return;praf=requestAnimationFrame(function(){praf=0;if(picking)place(SP.at(e.target));});},true);
+  document.addEventListener('scroll',function(){if(picking&&pbox)pbox.hidden=true;},true);
+  document.addEventListener('click',function(e){if(!picking||(e.target.closest&&e.target.closest('#ask,#pick-bar')))return;
+    e.preventDefault();e.stopPropagation();var t=SP.at(e.target);if(!t)return;
+    if(!refs.some(function(r){return r.el===t.el;}))refs.push(t);pickOff(true);drawChips();try{box.focus();}catch(x){}},true);
+  document.addEventListener('keydown',function(e){if(picking&&e.key==='Escape'){e.preventDefault();pickOff(true);}});
+}
 /* files a reader attaches: text and CSV only, read here and sent as part of their message. Nothing is uploaded anywhere else. */
 var files=[],held=0,fin=$('#ask-file'),chips=$('#ask-files'),FILE_MAX=150000,HELD_MAX=450000;
 function drawChips(){
-  chips.textContent='';chips.hidden=!files.length;
+  chips.textContent='';chips.hidden=!files.length&&!refs.length;
+  refs.forEach(function(r,i){var c=el('span','chip ref'),t=el('button','quiet reft'),x=el('button','quiet','×');t.appendChild(el('span','refk','⌖ '+r.kind.charAt(0).toUpperCase()+r.kind.slice(1)));t.appendChild(document.createTextNode(r.label.split(' · ').slice(1).join(' · ')));t.type='button';t.title='Show it on the page';x.type='button';x.setAttribute('aria-label','Stop pointing at '+r.label);
+    t.addEventListener('click',function(){reveal(r.el);});x.addEventListener('click',function(){refs.splice(i,1);drawChips();});c.appendChild(t);c.appendChild(x);chips.appendChild(c);});
   files.forEach(function(f,i){var c=el('span','chip',f.name+' '),x=el('button','quiet','×');x.type='button';x.setAttribute('aria-label','Remove '+f.name);
     x.addEventListener('click',function(){files.splice(i,1);drawChips();});c.appendChild(x);chips.appendChild(c);});
 }
@@ -131,15 +156,16 @@ function take(f){
 if(fin){$('#ask-attach').addEventListener('click',function(){fin.click();});
   fin.addEventListener('change',function(){[].slice.call(fin.files||[]).forEach(take);fin.value='';});}
 function ask(text){
-  text=String(text||'').trim();if((!text&&!files.length)||busy||!version)return;
+  text=String(text||'').trim();if((!text&&!files.length&&!refs.length)||busy||!version)return;
   var size=files.reduce(function(n,f){return n+f.text.length;},0);
   if(held+size>HELD_MAX){note('This chat is holding as many files as it can. Start a new chat to attach more.');return;}
-  var att=files;files=[];held+=size;drawChips();
-  if(!text)text=att.length>1?'Here are '+att.length+' files.':'Here is a file.';
+  var att=files,pts=refs;files=[];refs=[];held+=size;drawChips();
+  if(!text)text=att.length?(att.length>1?'Here are '+att.length+' files.':'Here is a file.'):pts.length>1?'Tell me about these.':'Tell me about this.';
   var hint=$('#ask-hint');if(hint)hint.hidden=true;
   say('you',text);att.forEach(function(f){note('Attached: '+f.name);});
+  pts.forEach(function(r){var nn=note('Pointed at: '+r.label+' '),b=el('button','quiet','Show');b.type='button';b.addEventListener('click',function(){reveal(r.el);});nn.appendChild(b);});
   var blocks=att.map(function(f){return {type:'text',text:'[File the reader attached: '+f.name+(f.cut?', its first '+FILE_MAX.toLocaleString('en-US')+' characters':'')+']\n'+f.text};});
-  var sent=whoLine()+text;
+  var sent=whoLine()+pts.map(function(r){return r.say+'\n';}).join('')+text;
   blocks.push({type:'text',text:sent});
   var last=messages[messages.length-1];
   if(last&&last.role==='user'){if(!Array.isArray(last.content))last.content=[{type:'text',text:last.content}];blocks.forEach(function(b){last.content.push(b);});}   /* an unanswered turn: add to it */
@@ -173,7 +199,7 @@ if(grip){
     if(d){e.preventDefault();setW(w+d,true);later();}else if(e.key==='Home'){e.preventDefault();setW(300,true);later();}else if(e.key==='End'){e.preventDefault();setW(9999,true);later();}});
   window.addEventListener('resize',function(){var cur=parseInt(document.documentElement.style.getPropertyValue('--ask-w'),10);if(cur)setW(cur,false);});
 }
-$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];told='';drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
+$('#ask-new').addEventListener('click',function(){if(busy)return;messages=[];held=0;files=[];refs=[];told='';drawChips();[].slice.call(log.querySelectorAll('.msg')).forEach(function(m){m.remove();});var h=$('#ask-hint');if(h)h.hidden=false;});
 $('#ask-form').addEventListener('submit',function(e){e.preventDefault();var t=box.value;box.value='';ask(t);});
 box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
 [].slice.call(document.querySelectorAll('#ask-hint button')).forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});

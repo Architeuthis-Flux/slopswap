@@ -287,6 +287,24 @@
   #ask-who{flex:1;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.3rem .5rem;font-size:1rem}
   .byl{display:block;margin-top:.4rem;font-size:.78rem;color:var(--dim)}figure .byl{margin-top:.25rem}
   .alog i.who{font-style:normal;color:var(--accent);margin-right:.6rem}
+  #ask-tools{display:flex;gap:.4rem;padding:.45rem .6rem 0;border-top:1px solid var(--line)}
+  #ask-tools+#ask-files+#ask-form,#ask-tools+#ask-files[hidden]+#ask-form{border-top:0}
+  #ask-point{min-height:0;padding:.35rem .65rem;font-size:.78rem;border:1px solid var(--line);border-radius:4px;clip-path:none;color:var(--head)}
+  #ask-point::before{content:"⌖";margin-right:.4rem;color:var(--accent);font-size:1rem;line-height:1}
+  #ask-point[aria-pressed="true"]{background:var(--accent);color:#14233f}#ask-point[aria-pressed="true"]::before{color:#14233f}
+  #ask-files .chip.ref{border-color:var(--accent)}#ask-files .chip .refk{margin-right:.5em;color:var(--accent)}#ask-files .chip .reft{min-height:0;padding:0;font-size:.8rem;text-transform:none;letter-spacing:0;font-family:inherit;text-align:left;color:var(--head);clip-path:none}
+  .msg.tool button.quiet{min-height:0;padding:0 .3rem;font-size:.74rem;text-decoration:underline;clip-path:none;color:var(--h2)}
+  /* pointing: the page waits for a click on the thing that is meant; its own controls stand still meanwhile */
+  html.picking .panel,html.picking .panel *{cursor:crosshair!important}
+  html.picking .panel input,html.picking .panel button,html.picking .panel select,html.picking .panel a,html.picking .panel summary,html.picking .panel label,html.picking .panel svg *,html.picking .panel canvas{pointer-events:none}
+  #pick-box{position:fixed;z-index:28;pointer-events:none;border:2px solid var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:0 0 0 9999px rgba(8,10,14,.28)}
+  #pick-box span{position:absolute;left:-2px;top:-2px;max-width:min(26rem,90vw);padding:.15rem .5rem;border-radius:6px 0 6px 0;background:var(--accent);color:#14233f;font:600 .76rem/1.35 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick-bar{position:fixed;left:1rem;bottom:1rem;z-index:35;display:flex;align-items:center;gap:.7rem;max-width:calc(100vw - 2rem);padding:.55rem .6rem .55rem .85rem;border:1px solid var(--accent);border-radius:8px;background:#0e1116;color:var(--head);font-size:.9rem;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+  #pick-bar[hidden],#pick-box[hidden]{display:none}
+  #pick-bar button{min-height:0;padding:.35rem .7rem;font-size:.78rem;flex:none}
+  .pointed{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px;animation:pointed 2.4s ease-out}
+  @keyframes pointed{0%,55%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+  @media (prefers-reduced-motion:reduce){.pointed{animation:none}}
   #ask-attach{align-self:stretch;min-width:2.6rem;padding:0 .5rem;font-size:1.5rem;line-height:1;font-family:var(--sans,inherit);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;clip-path:none}
   #ask-files{display:flex;flex-wrap:wrap;gap:.35rem;padding:.45rem .6rem 0}#ask-files[hidden]{display:none}
   #ask-files .chip{display:inline-flex;align-items:center;gap:.2rem;max-width:100%;padding:.1rem .15rem .1rem .5rem;border:1px solid var(--line);border-radius:3px;font-size:.8rem;overflow-wrap:anywhere}
@@ -841,11 +859,12 @@
   <div class="ask-bar"><span class="plate"><b>AI</b>Ask Claude</span><button id="ask-new" class="quiet" type="button">New chat</button><button id="ask-close" class="quiet" type="button">Close</button></div>
   <label id="ask-who-row"><span>Your name</span><input id="ask-who" type="text" maxlength="40" autocomplete="name" placeholder="shown with what you add to the page"></label>
   <div id="ask-log" aria-live="polite">
-    <div id="ask-hint"><span>Ask about the estimate, a past year or the science. It can move the dials, draw a chart here and look things up. It can also change this page for everyone: add your notes and data, bring the season’s figures up to date, and change the model’s settings. Attach a CSV or text file with the + button. For example:</span>
+    <div id="ask-hint"><span>Ask about the estimate, a past year or the science. It can move the dials, draw a chart here and look things up. It can also change this page for everyone: add your notes and data, bring the season’s figures up to date, and change the model’s settings. Attach a CSV or text file with the + button, or press Point at something and click a chart, dial or section to ask about it. For example:</span>
       <button type="button">What happens to 2028 if the water stays warm?</button>
       <button type="button">Chart squid against lobster since 2000</button>
       <button type="button">What is the latest on this season’s landings?</button></div>
   </div>
+  <div id="ask-tools"><button id="ask-point" class="quiet" type="button" aria-pressed="false" title="Then click a section, chart, dial, table or point on the page, and ask about it">Point at something</button></div>
   <div id="ask-files" hidden></div>
   <form id="ask-form"><button id="ask-attach" class="quiet" type="button" aria-label="Attach a CSV or text file" title="Attach a CSV or text file">+</button><input id="ask-file" type="file" accept=".csv,.tsv,.txt,.json,.md,text/*" multiple hidden><textarea id="ask-in" rows="2" aria-label="Your question" placeholder="Ask a question"></textarea><button id="ask-send">Send</button></form>
   <p class="ask-fine">Claude is an AI and can be wrong; check anything that matters. Anything it puts on the page is public and shows for every reader at once.</p>
