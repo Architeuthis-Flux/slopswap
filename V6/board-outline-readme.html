@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A12 2026-11-28. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13 2026-12-02. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 12.6 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -409,6 +409,76 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A13: the resin mockup</h2>
+<p>Asked for on 2026-12-02: "a generator that makes a 3d mockup of the board to be printed with a resin printer", with
+"outlines of flush parts like the screen" and "options for making the parts separate or held in the stack with
+standoffs". The design note is <code>docs/superpowers/specs/2026-12-02-v6-resin-mockup-design.md</code>.</p>
+<p><code>src/mockup.js</code> turns the resolved design into printable pieces. It runs in the page (Design, <strong>Print mockup</strong>) and in
+<code>node build.mjs</code>, which writes <code>out/&lt;variant&gt;/mockup/</code>: a binary STL a piece and <code>mockup.txt</code> (pieces, sizes, resin,
+whether each fits the plate, where the standoffs are, anything that could not be done). The settings are part of the
+design (<code>mockup</code> in the JSON; only what differs from the usual is kept), so both make the same print.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Choices (the first is the usual one)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boards</code></td>
+<td><code>stack</code>: one piece, the boards at their real spacing on standoffs. <code>pegs</code>: a piece a board; each has its posts with a pin on top, and the board above a blind socket for each. <code>loose</code>: plain boards.</td>
+</tr>
+<tr>
+<td><code>parts</code></td>
+<td><code>separate</code>: every part a loose dummy, every opening its real size, so a real part can take a dummy's place. <code>fused</code>: printed where it stands; one that touches no board is held on posts from the board under it (or hung from the one over it). <code>off</code>. <code>part: { id: ... }</code> sets single parts.</td>
+</tr>
+<tr>
+<td><code>breadboard</code></td>
+<td><code>auto</code>: in the stack when integrated, its own piece (with its own PCB) when removable. <code>separate</code>, <code>off</code>, <code>fused</code>. <code>holes</code>: <code>dimple</code> (as deep as the face board, the countersink as a step) or <code>none</code>. <code>hollow</code>: wall in mm, for a breadboard that is its own piece with nothing under it.</td>
+</tr>
+<tr>
+<td><code>extender</code>, <code>probe</code></td>
+<td>their own pieces (the probe is a plain rod), or <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>post</code>, <code>post_room</code>, <code>post_every</code></td>
+<td>standoff 3 mm across, 0.8 mm clear of parts and edges, one for every 450 mm2 of board and at least two for each island. Where a 3 mm post has no room and the nearest is more than 12 mm away, a 2 mm one.</td>
+</tr>
+<tr>
+<td><code>outline</code>, <code>groove_w</code>, <code>groove_d</code>, <code>flush</code></td>
+<td>a part printed in place whose top is within 0.15 mm of the surface round it gets its outline engraved, 0.4 wide and 0.3 deep. <code>outline_covered</code>: also what is hidden under the top board. <code>outline_places</code>: also where each loose dummy stands.</td>
+</tr>
+<tr>
+<td><code>min_gap</code></td>
+<td>0.4: within one piece, a gap narrower than this is closed (resin would bridge it), and a slot of the board's own that narrow is engraved instead.</td>
+</tr>
+<tr>
+<td><code>orient</code>, <code>plate</code></td>
+<td><code>edge</code> (files stand on the plan's bottom edge) or <code>flat</code>; plate 153.36 x 77.76 x 165, the Elegoo Mars 5 Ultra.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>What it found on the design as it stands: the unit is 87.04 x 83.82 mm and the plate is 77.76 mm on its short side, so
+the stack does not lie flat on it; on its edge it does (87 x 9 mm on the plate, 84 mm tall), and tilted from 29
+degrees. Twelve standoffs, six in each gap, all in the left and top-left: the right end of the band is taken up by
+the M.2 socket, the USB socket and the side socket, and the boards there are held by the breadboard, which the print
+joins them to. The strip of mid board above the M.2 socket (30 mm2, 1.2 mm wide) has no room for a standoff and is
+left out of a one-piece stack, and said so. 66 mL of resin in all, 48 of it the stack.</p>
+<p>How a piece is made: every shape in the design is flat with a bottom and a top height, so a piece is a list of such
+prisms, added or cut. The heights cut it into bands, each band's region is worked with Clipper, and bands, caps and
+walls are meshed into one closed surface. Outlines that all but coincide (two a micrometre or two apart) cannot always
+be told apart at the height where they meet; the bands are then cut there and written as closed shells that touch face
+to face, which a slicer joins. <code>mockup.txt</code> says how many shells a piece has; the stack as it stands has three.</p>
+<p>Checks: <code>node tools/mockcheck.mjs</code> (49 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
+in both variants closed and the right volume; standoffs inside both boards and clear of every part; the display's
+groove; plug-together pins and sockets; flipped, no extender, no parts, a part on posts, two and four boards).
+<code>python3 tools/verify_mockup.py</code> reads the STL files with trimesh and uses nothing of <code>src/mockup.js</code>: every file
+closed and wound one way with the listed volume, and cuts across the stack have the area <code>resolved.json</code> gives.</p>
+<p>Not done: the detailed part models (the dummies are the envelopes the checks use); cones (a countersink is a step);
+supports, which are the slicer's; a STEP of the same pieces.</p>
 <h2>Rev A12: humps that move, and the board flipped left to right</h2>
 <p>Asked for (2026-11-28): options to move the "humps" around (the one near the USB port and the one at the top left), and
 an option to flip the design left to right so the probe's holder is on the right, choosing which parts go with it: the
