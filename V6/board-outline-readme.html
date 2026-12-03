@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A15 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A16 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -409,6 +409,60 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A16: the probe is the strip</h2>
+<p>Kevin, 2026-12-03, with a pencil sketch of the outline (a pointed shape at the top of the left strip, inside the
+top-left block): "the probe is going to be all 3 pcb layers along the side strip, then maybe just the middle layer or
+top 2 where it sticks into the main board, which will be how we store / hold the probe. first model this in the outline
+editor and then allow us to print this as a mockup with the removable probe".</p>
+<p>Until now the probe was a 3.6 mm rod in a channel cut into the strip's mid board. Now <code>probe.kind</code> is <code>stack</code> as the
+design comes, and the strip beside the breadboard is not part of the frame at all: it is the probe.</p>
+<ul>
+<li><strong>Along the strip</strong> the probe is a board at each of the frame's heights (three as the stack stands): 4.93 mm wide,
+  53.26 long, 8.35 thick. None of the frame's boards is there any more. The main board loses 298 mm2, the top board
+  293.</li>
+<li><strong>Into the main board</strong> goes a tongue of fewer boards: <code>probe.stack.tongue</code> is <code>mid</code> (the middle board; as it
+  comes), <code>top2</code> (the top two), <code>bottom2</code>, <code>top</code>, <code>bottom</code> or <code>none</code>. It is <code>tongue_len</code> long (12), <code>tongue_w</code> wide (the
+  probe's own width if left out) and pointed over <code>point</code> mm (3; 0 is a square end), as drawn. The frame's boards of
+  those heights are opened for it with <code>gap</code> (0.15 mm) all round; the frame's other boards are whole there.</li>
+<li><strong>Where it starts</strong> (<code>split_y</code>): as it comes, the lower end of the block at the top of the strip, y 1.58.</li>
+<li><strong>It has to slide out.</strong> The strip's side by the breadboard followed the breadboard, into the waist that the
+  extender's first column needs (0.64 mm between y 13.45 and 41.92), which would key the probe in. That side is cut
+  back to <code>gap</code> clear of everything of the breadboard the probe passes on its way out: at each place along the strip,
+  as far as the breadboard's side comes out anywhere further down. The result is a straight side at x -0.15; the end
+  that meets the breadboard's corner chamfer has nothing below it and keeps its shape. <code>slides: false</code> leaves the side
+  as the strip had it, and the checks then say it is keyed in.</li>
+<li><strong>The magnet</strong> (<code>probe.magnet</code>) is in the tip, in the tongue's board: 1.5 mm from the point.</li>
+<li>Docked, probe and frame together have the outline the frame had.</li>
+</ul>
+<p>What the checks say:</p>
+<ul>
+<li>With <code>mid</code> the tongue lies between the frame's main and top boards, which keep it from being lifted out but are a
+  board space (1.775 mm) away above and below: they do not grip it. <strong>What keeps the probe from sliding back out is not
+  drawn.</strong> With <code>top2</code> it lies on the main board and lifts straight out.</li>
+<li>12 mm in clears the click wheel where it stands. The sketch's tip is about 17 mm; from 16 mm it runs into the
+  click wheel, which is reported as a clash (<code>probe</code> / <code>encoder</code>) and named in <code>checks.probe.in_the_way</code>.</li>
+<li><strong>Two magnetometers were on the strip</strong> (M11 and M12, on the main board at x -2.54). They have no board now and are
+  named in <code>checks.probe.sensors_on_strip</code>; they are still in <code>mag.list</code> where they were. Moving them is a decision
+  for the Magnetometers tab.</li>
+<li>Stored, the tip's magnet reads 0.15 mT at the nearest magnetometer (M7, 13.7 mm away).</li>
+</ul>
+<p>In the page: Design, <strong>Probe</strong> (the kind, which boards go in, how far, the width, the point, the room round it, where
+it starts, the magnet), a <strong>Probe out</strong> slider beside Explode that slides the probe out of the main board in the view
+(and in the print's preview), and a Probe block in the checks. The probe's boards are in Export files, and
+<code>node build.mjs</code> writes them beside the frame's: <code>P0_Probe_bottom_board</code>, <code>P1_Probe_mid_board</code>, <code>P2_Probe_top_board</code>,
+each as <code>.kicad_pcb</code> and <code>.dxf</code>.</p>
+<p><strong>The print.</strong> The probe is a piece of its own, <code>V6_mockup_probe.stl</code>: its boards joined by a core that stands
+<code>mockup.probe_core</code> (0.8 mm) in from their edges, so the boards' edges show; 2.0 mL. It slides out of the printed
+frame along the strip, with the design's own 0.15 mm round the tongue. Mock checkbox: "The probe: its own piece, which
+slides out of the frame".</p>
+<p><strong>A saved design.</strong> One saved before this revision whose rod and dock are as they were drawn takes the new probe and
+is told so; one whose rod was changed or switched off keeps its rod. <code>probe.kind: rod</code> is everything as before.</p>
+<p>Checks: <code>node tools/probecheck.mjs</code> (32 cases: which boards are where, by points on every board; 0.15 mm kept to the
+frame and to the breadboard; the outline unchanged; the point; every tongue choice; the click wheel; a 7.62 strip; no
+strip; removable and plugged breadboards; flipped left to right; saved designs; the KiCad files; and in the print, that
+the probe is one closed body of the worked-out volume and meets nothing when moved 2, 6, 13 and 40 mm out along the
+strip). <code>python3 tools/verify.py</code> reads the probe's three boards back from their DXF and KiCad files as it does the
+frame's. <code>tools/islandcheck.mjs</code> is about the frame's own strip and is run with the rod.</p>
 <h2>Rev A15: the breadboard as a unit, a real one in the print, and a hollow one</h2>
 <p>Kevin, 2026-12-03, on rev A14: "We don't want the board under it, we'd just plug in the whole barnacle board stackup
 as a unit. and an option for me to just fit right angle headers in the real board and plug it into the mockup.
@@ -1991,6 +2045,10 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 <td>an existing WigLEDmag on an upright header (rev A14, A15): pins under J2's holes by two sources, numbers and nets, heights, boards, the ledge, every way of plugging it in, the KiCad footprints</td>
 </tr>
 <tr>
+<td><code>tools/probecheck.mjs</code></td>
+<td>the probe that is the strip itself (rev A16): its boards and the frame's, the tongue, the room round it, sliding out, the print</td>
+</tr>
+<tr>
 <td><code>tools/verify_tray.py</code></td>
 <td>the hollow mockup (rev A15), read from its STL files with trimesh and shapely and compared with the solid one</td>
 </tr>
@@ -2066,6 +2124,12 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A16: the probe as the strip.</strong> Read from one photo of a pencil sketch: that the pointed shape at the top of the
+  strip is the probe's tip is my reading, and its size was taken off the photo (about 7 by 15 to 17 mm), not from
+  a dimension. Nothing holds the probe in yet. The probe's boards are outlines only: no parts, no cell, no contacts to
+  the main board. Whether three 1.6 mm boards 4.93 mm wide is a probe one wants to hold was not looked at. The print was
+  not sliced or printed, so whether 0.15 mm lets a resin tongue slide is not known. The STEP files (<code>step_export.py</code>)
+  were not written again and still show the rod.</li>
 <li><strong>Rev A15: the unit, the real breadboard in the print, the hollow one.</strong> Nothing has been printed or sliced. The
   header's figures are the sellers' (rev A14); the two socket heights are those of shorter parts, and a 2 x 35 of
   either was not looked up. A right-angle header's two rows are drawn centred in a 3.4 mm plastic, which is KiCad's
