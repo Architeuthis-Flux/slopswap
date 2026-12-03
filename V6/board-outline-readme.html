@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A18 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A19 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.4 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -409,6 +409,38 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A19: the probe's boards that stop short of the tip have their own outline, and a curved end</h2>
+<p>Kevin, 2026-12-03: "allow us to also edit the outlines of the parts that don't go the full length to the tip, right now
+it just cuts off flat, it should have its own curve".</p>
+<p>With the middle board as the tip, the probe's bottom and top boards stop where the main board begins. Until now they
+were the probe's outline cut straight across at that line (y 1.733). Now those boards have an outline of their own.</p>
+<ul>
+<li><strong>As it comes</strong> it is drawn from the probe's outline: the vertices of that which lie beside the breadboard, below
+  the line, and across the end three more: a corner at each side of the strip on the line, and between them a point
+  standing <code>probe.stack.nose</code> (2 mm) towards the tip, rounded with as much radius as its two flanks have room for (3 mm
+  at most). The boards then end in a rounded point 1.18 mm past the line (y 0.554), its middle on the middle of the
+  board (x -2.615). <code>nose: 0</code> is the flat end of before. The two corners on the line are left sharp: rounded, they
+  would leave a feather of frame beside them.</li>
+<li><strong><code>probe.stack.outline_short</code></strong>, once it is there, is used as it is, and <code>nose</code> is not. It goes through everything
+  the probe's own outline does: the breadboard's waist followed, kept 0.15 mm from the breadboard, the mirrored curve.</li>
+<li>Which boards these are follows <code>tongue</code>: with <code>mid</code> the bottom and top boards, with <code>top2</code> the bottom board, with
+  <code>none</code> all of them.</li>
+<li><strong>The frame is cut to it by itself</strong>, as to the rest of the probe: the frame's boards at those heights (main and top,
+  as it comes) are opened 0.15 mm round that end. They lose 4.1 mm2 each (6638.1 and 1279.9); the probe's two boards
+  gain 3.9 (293.1). The mid board and its opening are as they were.</li>
+<li>While those boards have no outline of their own they follow the probe's: a probe made narrower takes them with it.</li>
+</ul>
+<p>In the page: Design, <strong>Outline</strong>, "Outline of" has a fourth choice, <strong>its short boards</strong>; Design, <strong>Probe</strong> has "Boards
+that stop short end" (the 2 mm) and a button, "Edit the short boards' outline". As with the probe's outline, looking
+changes nothing; it becomes those boards' own when a vertex is moved, added or taken out, and "Back to a rounded point"
+undoes that. The checks and the report say how those boards end. Flipping the board takes an own outline over with the
+strip; a saved design keeps it.</p>
+<p>The point's vertex is rounded with a 3 mm radius, so dragging it moves the visible end by less than the drag; the
+vertex's Radius is in the same panel.</p>
+<p>Checks: <code>node tools/probecheck.mjs</code> is 73 cases; the thirteen new ones are the drawn outline, the rounded end and the
+frame opened round it, nose 0 and 4, written in unchanged, the point moved, nose ignored once own, following a narrower
+probe, top2, flipped, saved and reported, the KiCad outline, and the print. <code>python3 tools/verify.py</code> reads the short
+boards back from their DXF and KiCad files with the curve as arcs.</p>
 <h2>Rev A18: the probe follows the breadboard's curves, and how it comes out is worked out</h2>
 <p>Kevin, 2026-12-03: "the probe should by default match the curves on the breadboard side", and then: "make an option to
 copy a mirror of that same curve on the other side of the probe too".</p>
@@ -2153,7 +2185,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
-<td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
+<td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18), the outline of its boards that stop short (rev A19): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
 </tr>
 <tr>
 <td><code>tools/verify_tray.py</code></td>
@@ -2231,6 +2263,9 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A19: the short boards' outline.</strong> The rounded point is a guess at "its own curve": 2 mm of point under a 3 mm
+  radius, which shows as 1.18 mm. Nothing checks that the frame's boards keep enough material round that end other
+  than the 0.8 mm thin-rail count. Driven in headless Chrome only.</li>
 <li><strong>Rev A18: the probe's side follows the breadboard.</strong> How it comes out is worked out for rigid, flat shapes at the
   design's 0.15 mm: no flex, no tolerance, no friction, and nothing about how it feels in the hand. The search takes
   small steps and the least turn or shift that clears; it can miss a way out that needs a bigger move, so "no way out
