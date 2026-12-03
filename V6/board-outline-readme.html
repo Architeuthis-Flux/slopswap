@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13 2026-12-02. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13b 2026-12-02. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -451,6 +451,10 @@ design (<code>mockup</code> in the JSON; only what differs from the usual is kep
 <td>a part printed in place whose top is within 0.15 mm of the surface round it gets its outline engraved, 0.4 wide and 0.3 deep. <code>outline_covered</code>: also what is hidden under the top board. <code>outline_places</code>: also where each loose dummy stands.</td>
 </tr>
 <tr>
+<td><code>mate</code>, <code>fit</code>, <code>mate_wall</code></td>
+<td>Rev A13b. Connectors that plug into one another are made to: the socket gets a mouth where a header in another piece enters it, and that part of the header becomes a tongue, <code>fit</code> (0.15 mm) smaller all round; <code>mate_wall</code> (0.5 mm) of the socket is kept above, below and beside the mouth. What the design shows plugged in but is not printed (the M.2 card) gets a slot at its real size. <code>false</code> leaves the envelopes as blocks.</td>
+</tr>
+<tr>
 <td><code>min_gap</code></td>
 <td>0.4: within one piece, a gap narrower than this is closed (resin would bridge it), and a slot of the board's own that narrow is engraved instead.</td>
 </tr>
@@ -472,11 +476,19 @@ prisms, added or cut. The heights cut it into bands, each band's region is worke
 walls are meshed into one closed surface. Outlines that all but coincide (two a micrometre or two apart) cannot always
 be told apart at the height where they meet; the bands are then cut there and written as closed shells that touch face
 to face, which a slicer joins. <code>mockup.txt</code> says how many shells a piece has; the stack as it stands has three.</p>
-<p>Checks: <code>node tools/mockcheck.mjs</code> (49 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
+<p>Checks: <code>node tools/mockcheck.mjs</code> (59 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
 in both variants closed and the right volume; standoffs inside both boards and clear of every part; the display's
 groove; plug-together pins and sockets; flipped, no extender, no parts, a part on posts, two and four boards).
 <code>python3 tools/verify_mockup.py</code> reads the STL files with trimesh and uses nothing of <code>src/mockup.js</code>: every file
 closed and wound one way with the listed volume, and cuts across the stack have the area <code>resolved.json</code> gives.</p>
+<p><strong>Rev A13b, the same evening.</strong> Kevin: "make the connectors fit into one nother". As envelopes, a socket was a solid
+block and the header that goes into it another, overlapping it by the length of its pins, so the printed extender could
+not be pushed home (120.5 mm3 in the way at the side socket), nor a removable breadboard into the main board's socket
+(551 mm3). Now the side socket has a mouth 4.3 x 13.4 x 2.1 mm and the extender's header a tongue 4 x 13.1 x 1.8 mm; the
+breadboard's 2 x 35 header a tongue 44.45 x 4 x 1.8 mm; the M.2 socket a slot 22.2 x 4.25 x 1.1 mm for a real card. It
+works the same whether the socket is a loose dummy or printed in place. The generator now also looks for any two pieces
+that take up the same room where they stand and says so in <code>mockup.txt</code> and the page: none in the built-in design; in
+a flipped one, the two clashes the flip leaves (the click wheel on the M.2 and side sockets).</p>
 <p>Not done: the detailed part models (the dummies are the envelopes the checks use); cones (a countersink is a step);
 supports, which are the slicer's; a STEP of the same pieces.</p>
 <h2>Rev A12: humps that move, and the board flipped left to right</h2>
