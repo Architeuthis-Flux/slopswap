@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A16 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A17 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -409,6 +409,53 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A17: the probe's outline can be edited, and the frame is cut to it</h2>
+<p>Kevin, 2026-12-03: "make the outline editable like the main board and extender, and have it automatically cut into the
+main board".</p>
+<p>The probe now has an outline of its own kind: a list of vertices like <code>frame.outline</code> and the extender's, with the same
+corners (sharp, round, chamfers, the WigLEDmag corner).</p>
+<ul>
+<li><strong>As it comes</strong> the design draws it: the frame's own vertices along the strip below <code>split_y</code> (the corner that meets
+  the breadboard's chamfer, the bottom outer corner, the four of the bump), then the tip from <code>tongue_len</code>, <code>tongue_w</code>
+  and <code>point</code>: nine vertices. It follows the frame's outline and those settings, as in A16.</li>
+<li><strong><code>probe.stack.outline</code></strong>, once it is there, is used as it is, and <code>tongue_len</code>, <code>tongue_w</code> and <code>point</code> are not.
+  Which boards go into the main board (<code>tongue</code>), the room round it (<code>gap</code>), where the main board begins (<code>split_y</code>)
+  and <code>slides</code> still apply: above <code>split_y</code> only the tip's boards have the outline, the others end at <code>split_y + gap</code>.</li>
+<li><strong>The frame is cut to it by itself.</strong> Every board of the frame is opened <code>gap</code> (0.15 mm) round the part of the probe
+  that is at its height: all of them beside the breadboard, the tip's boards as far as the tip goes. Where the probe is
+  drawn narrower or shorter the frame keeps what is left, if it is still joined to the rest. A piece left joined to
+  nothing is taken away and counted (<code>probe.leftover</code>, mm2, and <code>leftover_on</code>, the boards); under 1 mm wide it goes
+  without a word. Frame left under 0.8 mm wide beside the probe is counted too (<code>probe.thin</code>, <code>thin_on</code>).</li>
+<li><strong>It is kept clear of the breadboard whatever is drawn</strong>: <code>gap</code> from the breadboard and its shell, and (unless
+  <code>slides</code> is false) from everything of the breadboard it would pass on the way out, as in A16. The piece of the corner
+  joint that was the strip's goes with the probe when its outline lies against it.</li>
+<li>Of several pieces an outline might leave, the probe is the biggest.</li>
+</ul>
+<p>One thing changed in the design as it comes: the main board, which runs on under the breadboard, now follows the
+probe's straight side 0.15 mm away, where in A16 it followed the breadboard's waist (0.64 mm further in between
+y 10.3 and 45). It is 20 mm2 bigger for it (6662.4). The mid and top boards and the probe's own are as they were to
+within 0.4 mm2.</p>
+<p>In the page:</p>
+<ul>
+<li>Design, <strong>Outline</strong>, "Outline of": the unit, the extender, <strong>the probe</strong>. The probe's dots are dragged, typed, added
+  and taken out like the unit's. Design, <strong>Probe</strong> has a button, "Edit the probe's outline", that goes there.</li>
+<li>Looking at it changes nothing: the list shown is a copy of the drawn one until a vertex is moved, added or taken
+  out. Only then is it written into the design as the probe's own, the three tip settings make way for a line saying
+  so, and "Back to the one drawn from the strip and the tip" undoes it.</li>
+<li>The checks say when the outline is the probe's own, what was taken away, what is too thin, and when the probe is
+  keyed in. The report (<code>out/&lt;variant&gt;/report.txt</code>) says the same.</li>
+<li>Flipping the board left to right takes an own outline over with the strip. A saved design keeps it. Changing the
+  strip's width (Grid) moves the frame's vertices but not an outline that is the probe's own.</li>
+</ul>
+<p>The print needs nothing new: it takes the probe's boards and the frame's as they are resolved, so an edited probe is
+its own piece in a stack cut for it.</p>
+<p>Checks: <code>node tools/probecheck.mjs</code> is 47 cases now. The fifteen new ones: the drawn outline's vertices; the frame
+0.15 mm from the probe on every board, no nearer and no further; written into the design unchanged it is the same
+probe; the tip moved (the mid board opened to it, the others whole); the tip pulled back (no hole left behind); 1.5 mm
+narrower (a rail kept on every board); 0.7 mm narrower (the 0.55 mm rail is said); ended at y 40 (the strip below
+taken away on the mid and top boards, kept on the main board); drawn across the breadboard (still 0.15 clear, still
+slides); the tip settings ignored; following the frame while it has none of its own; flipped; saved; the report; and
+the print of an edited probe sliding out of its stack.</p>
 <h2>Rev A16: the probe is the strip</h2>
 <p>Kevin, 2026-12-03, with a pencil sketch of the outline (a pointed shape at the top of the left strip, inside the
 top-left block): "the probe is going to be all 3 pcb layers along the side strip, then maybe just the middle layer or
@@ -2046,7 +2093,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
-<td>the probe that is the strip itself (rev A16): its boards and the frame's, the tongue, the room round it, sliding out, the print</td>
+<td>the probe that is the strip itself (rev A16) and its own outline (rev A17): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, sliding out, the print</td>
 </tr>
 <tr>
 <td><code>tools/verify_tray.py</code></td>
@@ -2124,6 +2171,11 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A17: the probe's own outline.</strong> The page was driven in headless Chrome with the software renderer: the tip
+  dragged with the mouse, vertices typed, added and taken out, undo, a reload, the print. Not tried in Safari or on a
+  touch screen. The thin-rail figure is a count of board under 0.8 mm wide beside the probe, not a fab rule check;
+  no minimum is checked for the width of the probe itself or of its tip. An own outline is not moved when the strip's
+  width is changed. STEP files are still not rewritten (they show the rod).</li>
 <li><strong>Rev A16: the probe as the strip.</strong> Read from one photo of a pencil sketch: that the pointed shape at the top of the
   strip is the probe's tip is my reading, and its size was taken off the photo (about 7 by 15 to 17 mm), not from
   a dimension. Nothing holds the probe in yet. The probe's boards are outlines only: no parts, no cell, no contacts to
