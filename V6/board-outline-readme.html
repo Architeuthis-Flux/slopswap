@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13c 2026-12-02. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13d 2026-12-02. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -478,7 +478,7 @@ changes with height. A band it passes through has two sections, at its bottom an
 rings run from one to the other, so they lean. Outlines that all but coincide (two a micrometre or two apart) cannot always
 be told apart at the height where they meet; the bands are then cut there and written as closed shells that touch face
 to face, which a slicer joins. <code>mockup.txt</code> says how many shells a piece has; the stack as it stands has three.</p>
-<p>Checks: <code>node tools/mockcheck.mjs</code> (75 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
+<p>Checks: <code>node tools/mockcheck.mjs</code> (86 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
 in both variants closed and the right volume; standoffs inside both boards and clear of every part; the display's
 groove; plug-together pins and sockets; flipped, no extender, no parts, a part on posts, two and four boards).
 <code>python3 tools/verify_mockup.py</code> reads the STL files with trimesh and uses nothing of <code>src/mockup.js</code>: every file
@@ -503,6 +503,29 @@ height and counted in <code>mockup.txt</code> (none in the built-in design). The
 Sixteen more cases in the check: a cone's volume against the formula, a cone cut in two by another height, one at an
 edge, two that overlap, the generator's count of leaning walls (32 triangles a hole at 45 degrees), the angle, the
 depth, removable, and the way the cones face in the file.</p>
+<p><strong>Rev A13d, the same night.</strong> Kevin: "make the stl preview gray instead of white. and make the view controls like
+extender away and explode still work". Both had one cause: the preview was put in the scene and the function returned
+before the steps every other drawing goes through, so its colours were taken as light instead of as screen colours
+(a mid grey came out near white) and Drawn as, Board opacity and the rest never reached it; Explode only lifted the
+loose dummies and Extender away did nothing. Now the preview is finished like the unit, and:</p>
+<ul>
+<li><strong>Grey.</strong> The stack is seen as a mid grey (about <code>#989ba1</code> on the screen from above), the loose dummies a shade
+  darker and the extender a shade lighter. The material is darker than what is seen, because the lighting roughly
+  doubles it; the two sets of greys (Real, and the plain lighting of Flat) were measured on the page.</li>
+<li><strong>Explode</strong> lifts each piece with the board it rides on, as the design view does: board 2 twice as far as board 1,
+  the display's dummy with the top board, the rest with the main board. A stack that prints as one piece is drawn taken
+  apart for this: <code>Mock.apart(piece)</code> shares the piece's own bands out among the prisms it was made from and gives what
+  rides on each board (the board, the standoffs that stand on it, parts printed on it) and the breadboard's shell with
+  its face board as closed meshes of their own. Nothing is added or lost (the volumes add up to the piece's), it is
+  worked out once (0.4 s) and only when a control needs it, and the print itself stays one piece.</li>
+<li><strong>Extender away</strong> moves the extender out sideways (or down, for one that presses in from the back), which is the way
+  to look at the mouth and tongue of rev A13b.</li>
+<li><strong>Hide shell</strong> leaves out the breadboard's shell and face board and the extender's. <strong>Board opacity</strong> fades the
+  boards and not the breadboard block or the dummies. <strong>Drawn as</strong> Real, Flat, X-ray and Lines all apply.</li>
+</ul>
+<p>Eleven more cases in <code>tools/mockcheck.mjs</code> (what each piece rides on; the stack, the extender and a removable
+breadboard taken apart, each part closed, the volumes adding up, the top board alone, the block with all its
+countersinks), and the page test reads one pixel of the breadboard's face to see that it is grey.</p>
 <p>Not done: the detailed part models (the dummies are the envelopes the checks use); supports, which are the slicer's;
 a STEP of the same pieces. Cones other than countersinks (a chamfered edge, a domed cap) are not made.</p>
 <h2>Rev A12: humps that move, and the board flipped left to right</h2>
