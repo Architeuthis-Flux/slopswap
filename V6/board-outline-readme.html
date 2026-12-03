@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13b 2026-12-02. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A13c 2026-12-02. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -436,7 +436,7 @@ design (<code>mockup</code> in the JSON; only what differs from the usual is kep
 </tr>
 <tr>
 <td><code>breadboard</code></td>
-<td><code>auto</code>: in the stack when integrated, its own piece (with its own PCB) when removable. <code>separate</code>, <code>off</code>, <code>fused</code>. <code>holes</code>: <code>dimple</code> (as deep as the face board, the countersink as a step) or <code>none</code>. <code>hollow</code>: wall in mm, for a breadboard that is its own piece with nothing under it.</td>
+<td><code>auto</code>: in the stack when integrated, its own piece (with its own PCB) when removable. <code>separate</code>, <code>off</code>, <code>fused</code>. <code>holes</code>: <code>countersunk</code> (rev A13c: each hole as deep as the face board with a cone above it, the cone's wall leaning at half of <code>hole_angle</code>, 90), <code>step</code> (the countersink as a 0.25 mm step, as before A13c) or <code>none</code>. <code>hole_depth</code>: how deep the holes go, mm; 0 is the face board's thickness, more goes on down into the breadboard and stops 0.6 mm short of its underside. <code>hollow</code>: wall in mm, for a breadboard that is its own piece with nothing under it.</td>
 </tr>
 <tr>
 <td><code>extender</code>, <code>probe</code></td>
@@ -473,10 +473,12 @@ joins them to. The strip of mid board above the M.2 socket (30 mm2, 1.2 mm wide)
 left out of a one-piece stack, and said so. 66 mL of resin in all, 48 of it the stack.</p>
 <p>How a piece is made: every shape in the design is flat with a bottom and a top height, so a piece is a list of such
 prisms, added or cut. The heights cut it into bands, each band's region is worked with Clipper, and bands, caps and
-walls are meshed into one closed surface. Outlines that all but coincide (two a micrometre or two apart) cannot always
+walls are meshed into one closed surface. The one shape that is not a prism is a countersink: a round cut whose radius
+changes with height. A band it passes through has two sections, at its bottom and at its top, and the walls of those
+rings run from one to the other, so they lean. Outlines that all but coincide (two a micrometre or two apart) cannot always
 be told apart at the height where they meet; the bands are then cut there and written as closed shells that touch face
 to face, which a slicer joins. <code>mockup.txt</code> says how many shells a piece has; the stack as it stands has three.</p>
-<p>Checks: <code>node tools/mockcheck.mjs</code> (59 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
+<p>Checks: <code>node tools/mockcheck.mjs</code> (75 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
 in both variants closed and the right volume; standoffs inside both boards and clear of every part; the display's
 groove; plug-together pins and sockets; flipped, no extender, no parts, a part on posts, two and four boards).
 <code>python3 tools/verify_mockup.py</code> reads the STL files with trimesh and uses nothing of <code>src/mockup.js</code>: every file
@@ -489,8 +491,20 @@ breadboard's 2 x 35 header a tongue 44.45 x 4 x 1.8 mm; the M.2 socket a slot 22
 works the same whether the socket is a loose dummy or printed in place. The generator now also looks for any two pieces
 that take up the same room where they stand and says so in <code>mockup.txt</code> and the page: none in the built-in design; in
 a flipped one, the two clashes the flip leaves (the click wheel on the M.2 and side sockets).</p>
-<p>Not done: the detailed part models (the dummies are the envelopes the checks use); cones (a countersink is a step);
-supports, which are the slicer's; a STEP of the same pieces.</p>
+<p><strong>Rev A13c, later that evening.</strong> Kevin, with a picture of the stepped dimples: "make the breadboard holes as dimples
+cut into the breadboard as countersunk angled holes". The mesher could only make upright walls, so a countersink was a
+wider, shallower hole on top of the hole. It now makes walls that lean. Each of the breadboard's 484 holes and the
+extender's 176 is a 1.2 mm hole to the bottom of the face board (0.71 mm) with a 90 degree cone above it, 0.416 mm deep
+and 2.032 mm across at the face: the sizes the face board's own holes have. Sixteen sides, the cone standing corner for
+corner on the hole. <code>hole_angle</code> (40 to 140) and <code>hole_depth</code> change them; a cone that would be deeper than its hole
+less 0.1 mm is made that deep and <code>mockup.txt</code> says what angle that came to. A cone can only lean where its ring stands
+clear inside the solid and clear of the next one (0.05 mm to spare); one that does not is cut straight up at that
+height and counted in <code>mockup.txt</code> (none in the built-in design). The stack is 47.8 mL, 0.06 mL more than with steps.
+Sixteen more cases in the check: a cone's volume against the formula, a cone cut in two by another height, one at an
+edge, two that overlap, the generator's count of leaning walls (32 triangles a hole at 45 degrees), the angle, the
+depth, removable, and the way the cones face in the file.</p>
+<p>Not done: the detailed part models (the dummies are the envelopes the checks use); supports, which are the slicer's;
+a STEP of the same pieces. Cones other than countersinks (a chamfered edge, a domed cap) are not made.</p>
 <h2>Rev A12: humps that move, and the board flipped left to right</h2>
 <p>Asked for (2026-11-28): options to move the "humps" around (the one near the USB port and the one at the top left), and
 an option to flip the design left to right so the probe's holder is on the right, choosing which parts go with it: the
