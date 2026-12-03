@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A17 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A18 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.3 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -409,6 +409,66 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A18: the probe follows the breadboard's curves, and how it comes out is worked out</h2>
+<p>Kevin, 2026-12-03: "the probe should by default match the curves on the breadboard side", and then: "make an option to
+copy a mirror of that same curve on the other side of the probe too".</p>
+<p>Since A16 the probe's side by the breadboard was cut straight (x -0.15) so that it slid out. Now, as the design comes,
+that side is the breadboard's own side, 0.15 mm (<code>gap</code>) away: into the waist (0.64 mm deep between y 13.45 and 41.92),
+round the start of the top corner's curve and round the bottom corner to the joint. On each board 53 mm of the
+breadboard's side is within 0.2 mm of the probe.</p>
+<ul>
+<li>The outline's vertices are as they were: its side by the breadboard lies on the breadboard's plane. Where the
+  breadboard's own side steps back from that plane for 5 mm or more beside such a stretch of outline, the probe goes in
+  after it (as the frame's strip did before A16), and all of it is then kept <code>gap</code> from the breadboard. A probe that
+  ends short takes only the part of the waist that runs beside it. A corner's chamfer is not taken this way.</li>
+<li>The tip is the strip's full 5.08 mm now (4.93 before): above the breadboard its side is on the breadboard's plane.
+  The point, and the magnet, are at x -2.54.</li>
+<li>The probe's boards are 289.2, 343.3 and 289.2 mm2 (269.1, 321.8, 269.1 with the straight side). The main board follows
+  the probe into the waist and ends at the breadboard's own edge there, as in A16: 6642.2 mm2.</li>
+<li><strong><code>probe.stack.slides: true</code></strong> is the straight side of A16 and A17. In the page: Design, Probe, "Side by the
+  breadboard": follows the breadboard's curves, or straight.</li>
+</ul>
+<p><strong>The same curve on the other side (<code>probe.stack.mirror</code>, off as it comes).</strong> Where the probe goes into the
+breadboard's waist, the same shape is put on its outer side, mirrored about the middle of the probe (x -2.615): between
+y 10.34 and 45.04 the outer side swells 0.635 mm past the strip's edge, by the same 20.1 mm2 as the inner side goes in.
+The frame's own small bump on that side (0.5 mm, y 28 to 44.3) lies inside it. Only that curve is copied: the two ends
+are as they were, so the probe is the same turned over between y 9.5 and 46 and not at its ends. The swell stands past
+the unit's grid plane, where a bare breadboard beside the unit has its own waist: the stacking check still finds that a
+breadboard fits on that side (overlap 0). The probe's boards are then 302.1, 356.2 and 302.1 mm2, and it comes out the
+same way. In the page: Design, Probe, "The same curve mirrored on its outer side too". With the straight side there is
+no curve to copy.</p>
+<p><strong>What that costs, and how it comes out.</strong> 0.49 mm of the probe now lies in the waist, behind the breadboard's lower
+end (<code>probe.keyed_by</code>), so it does not pull straight out. <code>probe.way</code> works out how it does come out: the probe is
+pulled along the strip as a rigid flat piece, half a millimetre at a time (a whole one after the first four), against
+the frame's boards at its own heights and the breadboard. Where the next step would meet something it may turn about
+its tip (steps of 0.0015 rad, up to 0.012 a step) and shift sideways (0.04 mm, up to 0.32): the least that clears.</p>
+<ul>
+<li>As the design comes: <strong>it comes out with its tail swung 0.87 mm away from the breadboard</strong>, turned 0.52 degrees in
+  the tip's opening. Nothing is on the outside of the strip to stop the tail. Nothing springs it back either: this is
+  not a catch. With the top two boards as the tip it also lifts straight out (<code>way.lifts</code>).</li>
+<li>A way found is a way out for rigid flat shapes. None found (<code>way.out</code> false, with <code>stuck_at</code>) is not proof that there
+  is none, only that there is no simple one.</li>
+<li>It found three things in outlines of the probe's own that A17 passed without a word: a probe made narrower, with
+  the frame's rail outside it, is shut in (the rail runs round its bump and under its cut corner); a probe ended short
+  cannot pass the main board below it; a tip drawn over the breadboard's top edge cannot be pulled past it.</li>
+<li><code>checks.probe</code> has <code>side</code>, <code>keyed_by</code> and <code>way</code> (without the path). The checks say "pulls straight out", "comes out
+  with a swing, not straight" (with the figures) or "no way out along the strip was found"; so do the report and the
+  print's notes.</li>
+<li><strong>Probe out</strong> in the view draws the probe along that way: turned and shifted as worked out, not pushed through the
+  breadboard's side.</li>
+<li><code>Geo.resolve(P, ref, { quick: true })</code> leaves the way out (<code>probe.way</code> null). The page asks for that while something
+  is dragged and works it out when it is dropped. Resolving takes about 70 ms with it, 40 without.</li>
+</ul>
+<p><strong>The print.</strong> The printed probe pulled straight 6 mm is 11 mm3 into the printed stack. Along the way worked out, taken
+a quarter millimetre at a time, it touches the stack by 0.001 mm3 at most. So the mockup's probe still comes out, with
+the same small swing.</p>
+<p><strong>A saved design.</strong> One saved at rev A16 or A17 takes the side that follows the breadboard and is told that Probe,
+Side by the breadboard: straight, is the side it had. One that set <code>slides: true</code> keeps it.</p>
+<p>Checks: <code>node tools/probecheck.mjs</code> is 60 cases. New or changed: the side follows the breadboard (points in and out of
+the waist, 0.15 mm kept, 53 mm of side followed); what it costs; the straight side; the way out as it comes (0.87 mm,
+0.52 degrees); quick; the main board at the waist; a rail outside shuts it in; ended short, it cannot pass; a tip over
+the breadboard's top edge; the printed probe along the way worked out; the note in the print; a design saved at A17; the mirrored curve (its size and place, the same shape turned over, the
+ends unchanged, a breadboard beside it, nothing to mirror on a straight side, the print).</p>
 <h2>Rev A17: the probe's outline can be edited, and the frame is cut to it</h2>
 <p>Kevin, 2026-12-03: "make the outline editable like the main board and extender, and have it automatically cut into the
 main board".</p>
@@ -2093,7 +2153,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
-<td>the probe that is the strip itself (rev A16) and its own outline (rev A17): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, sliding out, the print</td>
+<td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
 </tr>
 <tr>
 <td><code>tools/verify_tray.py</code></td>
@@ -2171,6 +2231,10 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A18: the probe's side follows the breadboard.</strong> How it comes out is worked out for rigid, flat shapes at the
+  design's 0.15 mm: no flex, no tolerance, no friction, and nothing about how it feels in the hand. The search takes
+  small steps and the least turn or shift that clears; it can miss a way out that needs a bigger move, so "no way out
+  found" is not proof. Nothing was printed. Nothing holds the probe in: the waist is not a catch.</li>
 <li><strong>Rev A17: the probe's own outline.</strong> The page was driven in headless Chrome with the software renderer: the tip
   dragged with the mouse, vertices typed, added and taken out, undo, a reload, the print. Not tried in Safari or on a
   touch screen. The thin-rail figure is a count of board under 0.8 mm wide beside the probe, not a fab rule check;
