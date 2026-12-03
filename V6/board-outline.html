@@ -9051,7 +9051,7 @@ window.V6_SKETCH = {"x0": -16, "y0": -34, "x1": 104, "y1": 64, "px_per_mm": 12, 
 
 </script>
 <script>
-window.V6_DEFAULTS = {"meta":{"name":"Jumperless V6 board outline","rev":"A14 2026-12-02","units":"mm","frame_of_reference":"x right, y DOWN (KiCad). x=0 is the wig's left edge, y=0 the wig body's top edge, so breadboard column k sits at x = 2.54*k. z=0 is the top face of the main board (= the wig PCB's top face), z up."},"grid":{"pitch":2.54,"cols":30,"dead_rows_left":2,"coupler":"none","_coupler":"an edge coupler between two units, for the check only: none, wingtat (HEE70LP03BK, boards about 6.4 apart), kiss (custom kiss slot V2, 9.2 between shoulders) or kiss_short (V3, 7.8)","_dead_rows_left":"width of the left strip in 2.54 mm rows: 0, 1, 2 or 3 (0 / 2.54 / 5.08 / 7.62). Unit pitch = (31 + this) * 2.54 and dead rows between two units = this + 1. The outline's strip edge is expected at x = -this * 2.54."},"wig":{"mode":"integrated","_mode":"integrated = breadboard area is part of the main board; removable = separate wig PCB (real WigLEDmag outline) on a right-angle 1.27 mm header pair","width":78.74,"height":54.991,"pcb_t":1.6,"plug":{"on":false,"kind":"ftsh"},"_plug":"rev A14, with mode integrated: on = the main board carries an upright 2 x 35, 1.27 mm header where the WigLEDmag's J2 is, and a WigLEDmag as it was made lies on it, the pins up through J2's holes. The breadboard is then the header's plastic and pcb_t higher. kind: ftsh (2.51 plastic, 3.05 pins), xkb_smd (1.0, 4.0), xkb_th (1.0, 3.0, through-hole) or custom with base, pin and mount.","shell":{"w":78.7,"h":54.6,"t":6.75},"_shell":"t: 6.75 is the injection-moulding target and the older print (Body95); the current Wiiig v7 print measures 7.1.","face":{"on":true,"t":0.71,"sits":"on","header_strip":false},"_face":"the wig's top board on the shell: the countersunk holes read from wiigtop.3mf into ref/wig_ref.json, on the breadboard body's outline, with no card edge. t = its thickness (0.71 as modelled). sits: on = it lies on the shell and adds t; inset = the shell is t shorter and the top stays at shell.t. header_strip: true puts back the 3.43 mm strip with the 2 x 35 holes that wiigtop.3mf has along the top; that card edge belongs to the wig's bottom board.","waist_r":1.02,"_waist_r":"Depth of the waist in the breadboard's right side, mm in from the right edge (rev A11d). The WigLEDmag's own waist is 0.635; 0 or anything shallower leaves the traced outline alone. 1.02 leaves the breadboard a 0.5 mm wall beside column 30 (channel 2.04 wide), which is what the extender's first column needs to stand on the grid plane with no hole position skipped. It is cut out of the breadboard's PCB, shell and top board.","fit_gap":0.1,"pcb_gap":0.2,"connector_side":"top"},"frame":{"side":"left","_side":"which side of the breadboard the strip (the probe's dock) is on: left as drawn, right after Flip left to right (rev A12). grid.dead_rows_left is then the right strip's width, the strip's plane is x = wig.width + that many rows, and the extender stands against the left side. Flip in the page mirrors the outline about x = wig.width / 2 and moves the parts by each part's on_flip: flip (the default: mirror image of its place, turned to face the mirrored way), corner (stays on its side, keeps its place from that side's top corner of the outline; the default for a USB socket and a click wheel) or stay (not moved).","_outline":"The frame (top band + left strip), clockwise as seen from above, traced from Kevin's notebook page (IMG a384f12f, rectified on the breadboard's four corners; read to about +-0.5 mm). Per vertex: nothing = sharp; r = round corner; c:[cx,cy] + r = rounded chamfer (a chamfer with both ends blended, cx along the more horizontal edge, cy along the more vertical); c:\"wig\" = the WigLEDmag corner itself, point for point. n is a note.","outline":[{"x":-8.3,"y":-27.129,"c":[8.8,7.7],"r":2,"n":"top-left rounded chamfer. Drawn with the top edge at -23.0; rev A9 raised the whole top edge 4.129 so the simplified outline is square (see band_drawn)"},{"x":44.2,"y":-27.129,"r":1.2,"n":"the top edge steps up here in the drawing: left part beside the display (drawn at -23.0) ..."},{"x":46.8,"y":-28.829,"r":1.2,"n":"... right part 1.7 higher (drawn at -24.7). Give both the same y to take the step out."},{"x":78.74,"y":-28.829,"c":[6.7,5.8],"r":2,"n":"top-right rounded chamfer. Drawn right edge is at 79.0-79.3; set on the grid plane 78.74."},{"x":78.74,"y":0,"c":"wig","n":"the band curves in to meet the breadboard's corner, as drawn"},{"x":0,"y":0,"c":"wig","n":"inside corner: follows the breadboard's own corner chamfer"},{"x":0,"y":54.991,"c":"meet","n":"the strip ends level with the breadboard's bottom edge; its end meets the breadboard's corner chamfer square, at the middle of the flat"},{"x":-5.08,"y":54.991,"c":"wig","n":"bottom-left rounded chamfer"},{"x":-5.08,"y":44.29,"r":2,"n":"the drawn bump on the strip's outer edge (-5.6 from y 28 to 43). Shaped here so it sits in the waist of a breadboard standing against this edge, 0.13 clear. ASSUMPTION about what it is for; delete these four vertices for a straight edge."},{"x":-5.58,"y":42.29,"r":2},{"x":-5.58,"y":30,"r":2},{"x":-5.08,"y":28,"r":2},{"x":-5.08,"y":1.583,"r":1,"n":"the top-left block slopes out from here, as drawn. The slope is the corner chamfer of a breadboard standing on the left (2.211 x 1.583 with r 1.0), carried on in a straight line ..."},{"x":-8.3,"y":-0.722,"r":2,"n":"... to the block's left edge, drawn at about -8.3 (3.2 mm past the strip). No flat under the block."}],"band_drawn":24.7,"_band_drawn":"the top band's height in the notebook drawing (breadboard top edge to the highest part of the top edge). The outline above stands 28.829 high instead: 83.82 - 54.991, so the simplified outline (strip plane to right plane, top edge to bottom edge) is 83.82 square, which is also 33 rows high. The Top band control moves the top edge; As drawn puts this back.","fill_notches":0,"_fill_notches":"integrated only: closes notches in the one-piece bottom board narrower than twice this (0 = leave the outline as drawn)","ring_wall":2,"_ring_wall":"wall width of a board whose kind is ring (a hollow spacer); none in the default stack"},"_stack":"Bottom to top. gap is the space under that board; parts live in the gaps. A board is opened only where a part passes through it, so the bottom and top boards stay whole unless something really goes through them. The gaps here make the top flush with the breadboard (6.75).","stack":[{"id":"L0","name":"Main board","t":1.6,"gap":0,"kind":"base"},{"id":"L1","name":"Mid board","t":1.6,"gap":1.775,"kind":"board"},{"id":"L2","name":"Top board","t":1.6,"gap":1.775,"kind":"board"}],"_parts":"display: the 2.2 inch bar with its picture (the active area) centred on the breadboard, x = 39.37; the module's centre is 1.375 further right because the dead border is wider at the FPC end (rev A10d; until then it sat at x 30 where the shaded box is in the drawing, with two cantilevered keys, key1 and key2, to its right at x 64.5 and 70.5, y -5). encoder: the click wheel without its cap, at the V5 offsets (5.83 mm from the left and top edges) from the new top-left corner; the top board covers it. usbc: the V5 corner position. port: the general expansion port, an M.2 socket on top of the bottom board with its mouth at the top edge (everything an expansion may want: data, power, buses, and routable lanes too). side: since rev A11c a part of its own, the 1.27 mm right-angle socket, 2 x 11, on top of the bottom board where the top band ends under the USB-C, turned 180 so its mouth is in the right edge (x = 78.74 - 5.82) and its pin 1 is the lowest; it carries routable lanes only, and the extender plugs into it (rev A11 and A11b had it in the port's place, with no port on the top edge). dims.n = positions per row.","_open":"Boards are opened for a part automatically where it passes through them (and, for buttons and the like, above it so it can be reached). A part can override that per board with \"open\": { \"L2\": true } to open one, or false to keep one whole. Input part types are in src/catalog.js: encoder_siq02, encoder_siq02_cap, nav_rkjxm, nav_skrh, nav_k1_1210, tact_ts1187, joy_joycon, custom_control (with \"dims\": { w, d, h, stem, top }).","parts":[{"id":"display","type":"display_tft220bar","x":40.745,"y":-9.9,"rot":90,"mount":{"flush":"top","offset":0}},{"id":"encoder","type":"encoder_siq02","x":-2.47,"y":-21.299,"rot":45,"mount":{"on":"L0","side":"top"}},{"id":"usbc","type":"usbc_16p","x":72.9,"y":-22.989,"rot":315,"mount":{"on":"L0","side":"top"}},{"id":"port","type":"m2_socket","x":56,"y":-19.329,"rot":0,"mount":{"on":"L0","side":"top"}},{"id":"side","type":"skt_ra_127","x":72.92,"y":-3.2,"rot":180,"mount":{"on":"L0","side":"top"},"dims":{"n":11}}],"_extender":"A narrow breadboard standing against the unit's right side, plugged into the socket in the side of the top band (the part of type skt_ra_127). Each of its rows goes to one pin of that socket, so it has no crossbar of its own. on: draw it and check it. cols: its columns (rows = 2 x cols). dead_rows: the 0.1 inch positions with no hole between this unit's last column and its first. 0 (rev A11d) = none: its first column stands on the unit's right grid plane, in the part of its edge that bows into the breadboard's waist (wig.waist_r has to be deep enough: 1.02), and its rails start rail_skip columns later (1 to 3), because the breadboard's corners leave no room there. 1 = the two boards touch with their usual 2.54 mm margins. head: how far its head stands above the breadboard's top edge, beside the top band (mm); it is the extender's one board there, with the header on it in the open. cover: true puts a second board over the head, level with the frame's top board (rev A11 drew one; off since A11b). key: its edge fills the 0.635 mm waist in the breadboard's side, less the fit gap. Rev A11c took the wire staples and the rail jumpers out (\"ties\": \"staple\" and \"jumpers\": true still draw them; nothing in the page sets them): the header pair and the key are what hold it.","extender":{"on":true,"cols":11,"dead_rows":0,"rail_skip":1,"head":18.5,"cover":false,"key":true},"probe":{"dia":3.6,"len":70,"magnet":{"dia":2,"len":1,"from_tip":1},"dock":{"enabled":true,"x":-2.54,"y_tip":1,"z":null,"clearance":0.2},"_dock":"the probe lies in the space between the bottom and top boards; z = height of its axis, null = centred in that space"},"_mag":"The probe tracker's magnetometers and how the layout is judged (src/magmodel.js). list: one entry per sensor. x, y = where it is; on = the board that carries it: \"wig\" is the board under the breadboard (the wig's PCB when removable, the main board when integrated), otherwise a board id from the stack; side = top or bottom face of that board; kind = mmc (MMC5603, the default) or tmag (TMAG5273). The default is six under the breadboard and six on the frame, on the undersides. magnet.use: bench (the bench probe, 1900 mT*mm^3 as measured), probe (the cylinder drawn in probe.magnet), n42_3x6, clip (16000), or other with strength in mT*mm^3. height = the magnet's centre above the breadboard's top, mm. lean = how far the probe leans, degrees (the error is the rms over upright and four leans). noise_uT, zero_uT, gain_pct = each reading's noise, how well its zero is known, and its gain error (the 2026-11-01 MMC bench: 0.4, 1, 1). ambient: zeroed = the zero takes the ambient field out; fitted = the fit solves for a uniform field too. hold_strength: the fit holds the magnet's strength (Testolomew does). map: error, shift (how far a 10 uT ambient change moves the fix) or used (sensors in range).","mag":{"list":[{"x":26,"y":24,"on":"wig","side":"bottom"},{"x":52,"y":24,"on":"wig","side":"bottom"},{"x":72,"y":14,"on":"wig","side":"bottom"},{"x":14,"y":46,"on":"wig","side":"bottom"},{"x":42,"y":46,"on":"wig","side":"bottom"},{"x":70,"y":44,"on":"wig","side":"bottom"},{"x":10,"y":-6,"on":"L0","side":"bottom"},{"x":32,"y":-6,"on":"L0","side":"bottom"},{"x":54,"y":-6,"on":"L0","side":"bottom"},{"x":76,"y":-6,"on":"L0","side":"bottom"},{"x":-2.54,"y":16,"on":"L0","side":"bottom"},{"x":-2.54,"y":38,"on":"L0","side":"bottom"}],"magnet":{"use":"bench","strength":1900},"height":2,"lean":25,"noise_uT":0.4,"zero_uT":1,"gain_pct":1,"ambient":"zeroed","hold_strength":true,"map":"error"},"room":{"min_gap":0.6},"_room":"a board face under another board counts as component room when the gap is at least this","features":[],"_features":"manual pockets or tabs: { \"op\": \"cut\" | \"add\", \"layers\": [\"L1\"], \"x\": 0, \"y\": 0, \"w\": 10, \"h\": 5, \"r\": 0.5, \"rot\": 0, \"note\": \"\" } with x, y the rectangle centre","show":{"neighbour":false,"header40":false,"header40_row":8,"header40_col":1,"sensors":true,"sensor_layout":"custom","_sensor_layout":"custom = the sensors of mag.list below (the Magnetometers tab edits them). The older fixed choices still read: wigledmag = the test board's 9 TMAG5273 + 8 MMC5603; plan18 / plan32 = an MMC5603 grid, 3 x 6 or 4 x 8, spread evenly over the 76 x 45 hole field","coupler":false,"plugged":true,"_plugged":"the M.2 card, mini PCIe card or SO-DIMM drawn in its socket; false hides it"},"look":{"mask":"black","silk":"white","finish":"enig","shell":"black","face_mask":"black","leds":"off","screen":true},"_look":"how the 3D view paints things; no effect on the geometry. mask / face_mask: black, white, green, purple, blue, red. finish: enig or hasl. shell: black, white, clear. leds: off, rainbow, rails, probe.","area_budget_mm2":9134,"_area_budget_mm2":"courtyard area of the fitted main-board parts, from docs/V6_area.json via the expansion-port doc"};
+window.V6_DEFAULTS = {"meta":{"name":"Jumperless V6 board outline","rev":"A15 2026-12-03","units":"mm","frame_of_reference":"x right, y DOWN (KiCad). x=0 is the wig's left edge, y=0 the wig body's top edge, so breadboard column k sits at x = 2.54*k. z=0 is the top face of the main board (= the wig PCB's top face), z up."},"grid":{"pitch":2.54,"cols":30,"dead_rows_left":2,"coupler":"none","_coupler":"an edge coupler between two units, for the check only: none, wingtat (HEE70LP03BK, boards about 6.4 apart), kiss (custom kiss slot V2, 9.2 between shoulders) or kiss_short (V3, 7.8)","_dead_rows_left":"width of the left strip in 2.54 mm rows: 0, 1, 2 or 3 (0 / 2.54 / 5.08 / 7.62). Unit pitch = (31 + this) * 2.54 and dead rows between two units = this + 1. The outline's strip edge is expected at x = -this * 2.54."},"wig":{"mode":"integrated","_mode":"integrated = breadboard area is part of the main board; removable = separate wig PCB (real WigLEDmag outline) on a right-angle 1.27 mm header pair","width":78.74,"height":54.991,"pcb_t":1.6,"plug":{"on":false},"_plug":"rev A15, with mode integrated: on = an existing WigLEDmag, with its shell and top board, plugs in as a unit on an upright 2 x 35, 1.27 mm header under its J2. way: up (header on the main board, pins up through J2 and soldered; the usual), socket (the same with a socket soldered under the WigLEDmag, so it comes off), down (socket on the main board, header soldered into J2 pointing down), hang (header under the board above, pins down through J2; the WigLEDmag level with the main board, the breadboard no higher than built in). under: ledge (the main board is the frame and reaches only ledge mm under the WigLEDmag for the header's lands; the usual; ledge 0 = what the lands need) or all (the main board under the whole breadboard, as rev A14; relief true opens it under what hangs from the WigLEDmag). kind: xkb_smd (1.0 plastic, 4.0 pins; the usual), xkb_th (1.0, 3.0, through-hole; the usual for down and hang), ftsh (2.51, 3.05) or custom with base, pin and mount. socket: 2.1, 4.3 or custom with socket_h (as it comes: the lower one that takes the whole pin).","shell":{"w":78.7,"h":54.6,"t":6.75},"_shell":"t: 6.75 is the injection-moulding target and the older print (Body95); the current Wiiig v7 print measures 7.1.","face":{"on":true,"t":0.71,"sits":"on","header_strip":false},"_face":"the wig's top board on the shell: the countersunk holes read from wiigtop.3mf into ref/wig_ref.json, on the breadboard body's outline, with no card edge. t = its thickness (0.71 as modelled). sits: on = it lies on the shell and adds t; inset = the shell is t shorter and the top stays at shell.t. header_strip: true puts back the 3.43 mm strip with the 2 x 35 holes that wiigtop.3mf has along the top; that card edge belongs to the wig's bottom board.","waist_r":1.02,"_waist_r":"Depth of the waist in the breadboard's right side, mm in from the right edge (rev A11d). The WigLEDmag's own waist is 0.635; 0 or anything shallower leaves the traced outline alone. 1.02 leaves the breadboard a 0.5 mm wall beside column 30 (channel 2.04 wide), which is what the extender's first column needs to stand on the grid plane with no hole position skipped. It is cut out of the breadboard's PCB, shell and top board.","fit_gap":0.1,"pcb_gap":0.2,"connector_side":"top"},"frame":{"side":"left","_side":"which side of the breadboard the strip (the probe's dock) is on: left as drawn, right after Flip left to right (rev A12). grid.dead_rows_left is then the right strip's width, the strip's plane is x = wig.width + that many rows, and the extender stands against the left side. Flip in the page mirrors the outline about x = wig.width / 2 and moves the parts by each part's on_flip: flip (the default: mirror image of its place, turned to face the mirrored way), corner (stays on its side, keeps its place from that side's top corner of the outline; the default for a USB socket and a click wheel) or stay (not moved).","_outline":"The frame (top band + left strip), clockwise as seen from above, traced from Kevin's notebook page (IMG a384f12f, rectified on the breadboard's four corners; read to about +-0.5 mm). Per vertex: nothing = sharp; r = round corner; c:[cx,cy] + r = rounded chamfer (a chamfer with both ends blended, cx along the more horizontal edge, cy along the more vertical); c:\"wig\" = the WigLEDmag corner itself, point for point. n is a note.","outline":[{"x":-8.3,"y":-27.129,"c":[8.8,7.7],"r":2,"n":"top-left rounded chamfer. Drawn with the top edge at -23.0; rev A9 raised the whole top edge 4.129 so the simplified outline is square (see band_drawn)"},{"x":44.2,"y":-27.129,"r":1.2,"n":"the top edge steps up here in the drawing: left part beside the display (drawn at -23.0) ..."},{"x":46.8,"y":-28.829,"r":1.2,"n":"... right part 1.7 higher (drawn at -24.7). Give both the same y to take the step out."},{"x":78.74,"y":-28.829,"c":[6.7,5.8],"r":2,"n":"top-right rounded chamfer. Drawn right edge is at 79.0-79.3; set on the grid plane 78.74."},{"x":78.74,"y":0,"c":"wig","n":"the band curves in to meet the breadboard's corner, as drawn"},{"x":0,"y":0,"c":"wig","n":"inside corner: follows the breadboard's own corner chamfer"},{"x":0,"y":54.991,"c":"meet","n":"the strip ends level with the breadboard's bottom edge; its end meets the breadboard's corner chamfer square, at the middle of the flat"},{"x":-5.08,"y":54.991,"c":"wig","n":"bottom-left rounded chamfer"},{"x":-5.08,"y":44.29,"r":2,"n":"the drawn bump on the strip's outer edge (-5.6 from y 28 to 43). Shaped here so it sits in the waist of a breadboard standing against this edge, 0.13 clear. ASSUMPTION about what it is for; delete these four vertices for a straight edge."},{"x":-5.58,"y":42.29,"r":2},{"x":-5.58,"y":30,"r":2},{"x":-5.08,"y":28,"r":2},{"x":-5.08,"y":1.583,"r":1,"n":"the top-left block slopes out from here, as drawn. The slope is the corner chamfer of a breadboard standing on the left (2.211 x 1.583 with r 1.0), carried on in a straight line ..."},{"x":-8.3,"y":-0.722,"r":2,"n":"... to the block's left edge, drawn at about -8.3 (3.2 mm past the strip). No flat under the block."}],"band_drawn":24.7,"_band_drawn":"the top band's height in the notebook drawing (breadboard top edge to the highest part of the top edge). The outline above stands 28.829 high instead: 83.82 - 54.991, so the simplified outline (strip plane to right plane, top edge to bottom edge) is 83.82 square, which is also 33 rows high. The Top band control moves the top edge; As drawn puts this back.","fill_notches":0,"_fill_notches":"integrated only: closes notches in the one-piece bottom board narrower than twice this (0 = leave the outline as drawn)","ring_wall":2,"_ring_wall":"wall width of a board whose kind is ring (a hollow spacer); none in the default stack"},"_stack":"Bottom to top. gap is the space under that board; parts live in the gaps. A board is opened only where a part passes through it, so the bottom and top boards stay whole unless something really goes through them. The gaps here make the top flush with the breadboard (6.75).","stack":[{"id":"L0","name":"Main board","t":1.6,"gap":0,"kind":"base"},{"id":"L1","name":"Mid board","t":1.6,"gap":1.775,"kind":"board"},{"id":"L2","name":"Top board","t":1.6,"gap":1.775,"kind":"board"}],"_parts":"display: the 2.2 inch bar with its picture (the active area) centred on the breadboard, x = 39.37; the module's centre is 1.375 further right because the dead border is wider at the FPC end (rev A10d; until then it sat at x 30 where the shaded box is in the drawing, with two cantilevered keys, key1 and key2, to its right at x 64.5 and 70.5, y -5). encoder: the click wheel without its cap, at the V5 offsets (5.83 mm from the left and top edges) from the new top-left corner; the top board covers it. usbc: the V5 corner position. port: the general expansion port, an M.2 socket on top of the bottom board with its mouth at the top edge (everything an expansion may want: data, power, buses, and routable lanes too). side: since rev A11c a part of its own, the 1.27 mm right-angle socket, 2 x 11, on top of the bottom board where the top band ends under the USB-C, turned 180 so its mouth is in the right edge (x = 78.74 - 5.82) and its pin 1 is the lowest; it carries routable lanes only, and the extender plugs into it (rev A11 and A11b had it in the port's place, with no port on the top edge). dims.n = positions per row.","_open":"Boards are opened for a part automatically where it passes through them (and, for buttons and the like, above it so it can be reached). A part can override that per board with \"open\": { \"L2\": true } to open one, or false to keep one whole. Input part types are in src/catalog.js: encoder_siq02, encoder_siq02_cap, nav_rkjxm, nav_skrh, nav_k1_1210, tact_ts1187, joy_joycon, custom_control (with \"dims\": { w, d, h, stem, top }).","parts":[{"id":"display","type":"display_tft220bar","x":40.745,"y":-9.9,"rot":90,"mount":{"flush":"top","offset":0}},{"id":"encoder","type":"encoder_siq02","x":-2.47,"y":-21.299,"rot":45,"mount":{"on":"L0","side":"top"}},{"id":"usbc","type":"usbc_16p","x":72.9,"y":-22.989,"rot":315,"mount":{"on":"L0","side":"top"}},{"id":"port","type":"m2_socket","x":56,"y":-19.329,"rot":0,"mount":{"on":"L0","side":"top"}},{"id":"side","type":"skt_ra_127","x":72.92,"y":-3.2,"rot":180,"mount":{"on":"L0","side":"top"},"dims":{"n":11}}],"_extender":"A narrow breadboard standing against the unit's right side, plugged into the socket in the side of the top band (the part of type skt_ra_127). Each of its rows goes to one pin of that socket, so it has no crossbar of its own. on: draw it and check it. cols: its columns (rows = 2 x cols). dead_rows: the 0.1 inch positions with no hole between this unit's last column and its first. 0 (rev A11d) = none: its first column stands on the unit's right grid plane, in the part of its edge that bows into the breadboard's waist (wig.waist_r has to be deep enough: 1.02), and its rails start rail_skip columns later (1 to 3), because the breadboard's corners leave no room there. 1 = the two boards touch with their usual 2.54 mm margins. head: how far its head stands above the breadboard's top edge, beside the top band (mm); it is the extender's one board there, with the header on it in the open. cover: true puts a second board over the head, level with the frame's top board (rev A11 drew one; off since A11b). key: its edge fills the 0.635 mm waist in the breadboard's side, less the fit gap. Rev A11c took the wire staples and the rail jumpers out (\"ties\": \"staple\" and \"jumpers\": true still draw them; nothing in the page sets them): the header pair and the key are what hold it.","extender":{"on":true,"cols":11,"dead_rows":0,"rail_skip":1,"head":18.5,"cover":false,"key":true},"probe":{"dia":3.6,"len":70,"magnet":{"dia":2,"len":1,"from_tip":1},"dock":{"enabled":true,"x":-2.54,"y_tip":1,"z":null,"clearance":0.2},"_dock":"the probe lies in the space between the bottom and top boards; z = height of its axis, null = centred in that space"},"_mag":"The probe tracker's magnetometers and how the layout is judged (src/magmodel.js). list: one entry per sensor. x, y = where it is; on = the board that carries it: \"wig\" is the board under the breadboard (the wig's PCB when removable, the main board when integrated), otherwise a board id from the stack; side = top or bottom face of that board; kind = mmc (MMC5603, the default) or tmag (TMAG5273). The default is six under the breadboard and six on the frame, on the undersides. magnet.use: bench (the bench probe, 1900 mT*mm^3 as measured), probe (the cylinder drawn in probe.magnet), n42_3x6, clip (16000), or other with strength in mT*mm^3. height = the magnet's centre above the breadboard's top, mm. lean = how far the probe leans, degrees (the error is the rms over upright and four leans). noise_uT, zero_uT, gain_pct = each reading's noise, how well its zero is known, and its gain error (the 2026-11-01 MMC bench: 0.4, 1, 1). ambient: zeroed = the zero takes the ambient field out; fitted = the fit solves for a uniform field too. hold_strength: the fit holds the magnet's strength (Testolomew does). map: error, shift (how far a 10 uT ambient change moves the fix) or used (sensors in range).","mag":{"list":[{"x":26,"y":24,"on":"wig","side":"bottom"},{"x":52,"y":24,"on":"wig","side":"bottom"},{"x":72,"y":14,"on":"wig","side":"bottom"},{"x":14,"y":46,"on":"wig","side":"bottom"},{"x":42,"y":46,"on":"wig","side":"bottom"},{"x":70,"y":44,"on":"wig","side":"bottom"},{"x":10,"y":-6,"on":"L0","side":"bottom"},{"x":32,"y":-6,"on":"L0","side":"bottom"},{"x":54,"y":-6,"on":"L0","side":"bottom"},{"x":76,"y":-6,"on":"L0","side":"bottom"},{"x":-2.54,"y":16,"on":"L0","side":"bottom"},{"x":-2.54,"y":38,"on":"L0","side":"bottom"}],"magnet":{"use":"bench","strength":1900},"height":2,"lean":25,"noise_uT":0.4,"zero_uT":1,"gain_pct":1,"ambient":"zeroed","hold_strength":true,"map":"error"},"room":{"min_gap":0.6},"_room":"a board face under another board counts as component room when the gap is at least this","features":[],"_features":"manual pockets or tabs: { \"op\": \"cut\" | \"add\", \"layers\": [\"L1\"], \"x\": 0, \"y\": 0, \"w\": 10, \"h\": 5, \"r\": 0.5, \"rot\": 0, \"note\": \"\" } with x, y the rectangle centre","show":{"neighbour":false,"header40":false,"header40_row":8,"header40_col":1,"sensors":true,"sensor_layout":"custom","_sensor_layout":"custom = the sensors of mag.list below (the Magnetometers tab edits them). The older fixed choices still read: wigledmag = the test board's 9 TMAG5273 + 8 MMC5603; plan18 / plan32 = an MMC5603 grid, 3 x 6 or 4 x 8, spread evenly over the 76 x 45 hole field","coupler":false,"plugged":true,"_plugged":"the M.2 card, mini PCIe card or SO-DIMM drawn in its socket; false hides it"},"look":{"mask":"black","silk":"white","finish":"enig","shell":"black","face_mask":"black","leds":"off","screen":true},"_look":"how the 3D view paints things; no effect on the geometry. mask / face_mask: black, white, green, purple, blue, red. finish: enig or hasl. shell: black, white, clear. leds: off, rainbow, rails, probe.","area_budget_mm2":9134,"_area_budget_mm2":"courtyard area of the fitted main-board parts, from docs/V6_area.json via the expansion-port doc"};
 window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","datum":{"x0":115.841532,"y0":28.304321,"note":"x0 = wig left edge, y0 = wig body top edge (corner flats)"},"outline":[[69.85,54.991],[76.1812,54.9912],[76.2265,54.9907],[76.3166,54.9827],[76.4057,54.9668],[76.493,54.943],[76.5779,54.9117],[76.6597,54.873],[76.7378,54.8272],[76.7749,54.8013],[77.0118,54.6454],[78.2967,53.7257],[78.3335,53.6998],[78.4029,53.6425],[78.467,53.5793],[78.5253,53.5106],[78.5773,53.4372],[78.6227,53.3594],[78.6611,53.278],[78.6921,53.1935],[78.7156,53.1066],[78.7314,53.0179],[78.7393,52.9283],[78.7398,52.8832],[78.7398,45.2008],[78.7362,45.0538],[78.7255,44.9072],[78.7075,44.7614],[78.6824,44.6165],[78.6503,44.4731],[78.1944,42.6497],[78.1623,42.5063],[78.1372,42.3615],[78.1192,42.2156],[78.1084,42.069],[78.1048,41.9221],[78.1048,13.4507],[78.1084,13.3038],[78.1192,13.1572],[78.1372,13.0114],[78.1623,12.8666],[78.1944,12.7231],[78.6503,10.8997],[78.6824,10.7563],[78.7075,10.6115],[78.7255,10.4656],[78.7362,10.3191],[78.7398,10.1721],[78.74,2.1082],[78.7395,2.0632],[78.7316,1.9735],[78.7158,1.8849],[78.6923,1.798],[78.6613,1.7135],[78.6229,1.632],[78.5775,1.5543],[78.5255,1.4808],[78.4672,1.4122],[78.4031,1.349],[78.3337,1.2917],[78.2968,1.2658],[77.0021,0.339],[76.775,0.1895],[76.7378,0.1637],[76.6598,0.1179],[76.578,0.0792],[76.4931,0.0479],[76.4058,0.0241],[76.3167,0.0082],[76.2273,0.0003],[76.2,0],[71.2353,0],[71.0884,-0.0036],[70.9418,-0.0144],[70.7959,-0.0324],[70.6511,-0.0574],[70.5077,-0.0896],[65.3796,-1.3716],[65.2702,-1.3784],[65.1656,-1.3455],[65.0798,-1.2771],[64.8195,-0.9436],[64.7833,-0.8826],[64.7707,-0.8128],[64.7691,0.5367],[64.7423,0.6367],[64.6691,0.7098],[64.5668,0.7366],[62.43,0.7366],[62.33,0.7098],[62.2568,0.6366],[62.23,0.532],[62.23,-2.8268],[62.212,-2.9427],[62.1595,-3.0476],[62.0776,-3.1316],[61.7474,-3.3274],[61.646,-3.3861],[61.534,-3.4206],[61.4171,-3.429],[39.37,-3.429],[17.3229,-3.429],[17.206,-3.4206],[17.094,-3.3861],[16.9926,-3.3274],[16.6624,-3.1316],[16.5805,-3.0476],[16.528,-2.9427],[16.51,-2.827],[16.51,0.5366],[16.4832,0.6366],[16.41,0.7098],[16.31,0.7366],[14.1709,0.7366],[14.0709,0.7099],[13.9977,0.6367],[13.9709,0.5367],[13.9693,-0.8128],[13.9567,-0.8826],[13.9205,-0.9436],[13.6602,-1.2771],[13.5744,-1.3455],[13.4698,-1.3784],[13.3604,-1.3716],[8.2323,-0.0896],[8.0889,-0.0574],[7.9441,-0.0323],[7.7982,-0.0144],[7.6516,-0.0036],[7.5047,0],[2.5127,0.0003],[2.5127,0.0003],[2.4233,0.0082],[2.3342,0.0241],[2.2469,0.0479],[2.162,0.0792],[2.0802,0.1179],[2.0022,0.1637],[1.965,0.1895],[1.7379,0.339],[0.4432,1.2658],[0.4063,1.2917],[0.3369,1.349],[0.2728,1.4122],[0.2145,1.4808],[0.1625,1.5543],[0.1171,1.632],[0.0787,1.7135],[0.0477,1.798],[0.0242,1.8849],[0.0084,1.9735],[0.0005,2.0632],[0,2.1082],[0.0002,10.1721],[0.0038,10.3191],[0.0145,10.4656],[0.0325,10.6115],[0.0576,10.7563],[0.0897,10.8997],[0.5456,12.7231],[0.5777,12.8666],[0.6028,13.0114],[0.6208,13.1572],[0.6316,13.3038],[0.6352,13.4507],[0.6352,41.9221],[0.6316,42.069],[0.6208,42.2156],[0.6028,42.3615],[0.5777,42.5063],[0.5456,42.6497],[0.0897,44.4731],[0.0576,44.6165],[0.0325,44.7614],[0.0146,44.9072],[0.0038,45.0538],[0.0002,45.2008],[0.0002,52.8832],[0.0007,52.9283],[0.0086,53.0179],[0.0244,53.1066],[0.0479,53.1935],[0.0789,53.278],[0.1173,53.3594],[0.1627,53.4372],[0.2147,53.5106],[0.273,53.5793],[0.3371,53.6425],[0.4065,53.6998],[0.4433,53.7257],[1.7282,54.6454],[1.9651,54.8013],[2.0022,54.8272],[2.0803,54.873],[2.1621,54.9117],[2.247,54.943],[2.3343,54.9668],[2.4234,54.9827],[2.5135,54.9907],[2.5588,54.9912],[8.89,54.9908]],"cols":[2.5405,5.0805,7.6205,10.1605,12.7005,15.2405,17.7805,20.3205,22.8605,25.4005,27.9405,30.4805,33.0205,35.5605,38.1005,40.6405,43.1805,45.7205,48.2605,50.8005,53.3405,55.8805,58.4205,60.9605,63.5005,66.0405,68.5805,71.1205,73.6605,76.2005],"rows":[3.5557,6.0957,13.7157,16.2557,18.7957,21.3357,23.8757,26.4157,28.9557,31.4957,34.0357,36.5757,39.1157,41.6557,49.2757,51.8157],"mmc":[{"ref":"U9","x":71.12,"y":8.636,"side":"F"},{"ref":"U5","x":24.13,"y":8.636,"side":"F"},{"ref":"U8","x":54.61,"y":46.736,"side":"F"},{"ref":"U2","x":7.62,"y":8.636,"side":"F"},{"ref":"U7","x":54.61,"y":8.636,"side":"F"},{"ref":"U6","x":24.13,"y":46.736,"side":"F"},{"ref":"U10","x":71.12,"y":46.736,"side":"F"},{"ref":"U4","x":7.62,"y":46.736,"side":"F"}],"tmag":[{"ref":"M54","x":39.37,"y":4.826,"side":"B"},{"ref":"M55","x":8.89,"y":50.546,"side":"B"},{"ref":"M59","x":69.85,"y":50.546,"side":"B"},{"ref":"M58","x":2.54,"y":27.686,"side":"B"},{"ref":"M56","x":69.85,"y":4.826,"side":"B"},{"ref":"M53","x":76.2,"y":27.686,"side":"B"},{"ref":"M57","x":39.37,"y":50.546,"side":"B"},{"ref":"M51","x":39.37,"y":27.706,"side":"B"},{"ref":"M52","x":8.89,"y":4.826,"side":"B"}],"footprints":[{"name":"PinHeader_2x35_P1.27_wiig_card","ref":"J2","x":17.78,"y":-0.254,"rot":90,"side":"F","pads_local":[[1.27,2.54],[1.27,3.81],[1.27,5.08],[1.27,6.35],[1.27,7.62],[1.27,8.89],[1.27,10.16],[1.27,11.43],[1.27,12.7],[1.27,13.97],[1.27,15.24],[1.27,16.51],[1.27,17.78],[1.27,19.05],[1.27,20.32],[1.27,22.86],[1.27,24.13],[1.27,25.4],[1.27,26.67],[1.27,27.94],[1.27,29.21],[1.27,30.48],[1.27,31.75],[1.27,33.02],[1.27,34.29],[1.27,35.56],[1.27,36.83],[1.27,38.1],[1.27,39.37],[1.27,40.64],[0,2.54],[0,3.81],[0,5.08],[0,6.35],[0,7.62],[0,8.89],[0,10.16],[0,11.43],[0,12.7],[0,13.97],[0,15.24],[0,16.51],[0,17.78],[0,19.05],[0,20.32],[0,22.86],[0,24.13],[0,25.4],[0,26.67],[0,27.94],[0,29.21],[0,30.48],[0,31.75],[0,33.02],[0,34.29],[0,35.56],[0,36.83],[0,38.1],[0,39.37],[0,40.64],[1.27,41.91],[1.27,43.18],[0,1.27],[0,0],[0,21.59],[0,41.91],[0,43.18],[-2.286,21.59],[1.27,21.59],[1.27,0],[1.27,1.27]],"pads":[["1",1.27,2.54,0.65],["2",1.27,3.81,0.65],["3",1.27,5.08,0.65],["4",1.27,6.35,0.65],["5",1.27,7.62,0.65],["6",1.27,8.89,0.65],["7",1.27,10.16,0.65],["8",1.27,11.43,0.65],["9",1.27,12.7,0.65],["10",1.27,13.97,0.65],["11",1.27,15.24,0.65],["12",1.27,16.51,0.65],["13",1.27,17.78,0.65],["14",1.27,19.05,0.65],["15",1.27,20.32,0.65],["16",1.27,22.86,0.65],["17",1.27,24.13,0.65],["18",1.27,25.4,0.65],["19",1.27,26.67,0.65],["20",1.27,27.94,0.65],["21",1.27,29.21,0.65],["22",1.27,30.48,0.65],["23",1.27,31.75,0.65],["24",1.27,33.02,0.65],["25",1.27,34.29,0.65],["26",1.27,35.56,0.65],["27",1.27,36.83,0.65],["28",1.27,38.1,0.65],["29",1.27,39.37,0.65],["30",1.27,40.64,0.65],["31",0,2.54,0.65],["32",0,3.81,0.65],["33",0,5.08,0.65],["34",0,6.35,0.65],["35",0,7.62,0.65],["36",0,8.89,0.65],["37",0,10.16,0.65],["38",0,11.43,0.65],["39",0,12.7,0.65],["40",0,13.97,0.65],["41",0,15.24,0.65],["42",0,16.51,0.65],["43",0,17.78,0.65],["44",0,19.05,0.65],["45",0,20.32,0.65],["46",0,22.86,0.65],["47",0,24.13,0.65],["48",0,25.4,0.65],["49",0,26.67,0.65],["50",0,27.94,0.65],["51",0,29.21,0.65],["52",0,30.48,0.65],["53",0,31.75,0.65],["54",0,33.02,0.65],["55",0,34.29,0.65],["56",0,35.56,0.65],["57",0,36.83,0.65],["58",0,38.1,0.65],["59",0,39.37,0.65],["60",0,40.64,0.65],["61",1.27,41.91,0.65],["62",1.27,43.18,0.65],["63",0,1.27,0.65],["64",0,0,0.65],["65",0,21.59,0.65],["66",0,41.91,0.65],["67",0,43.18,0.65],["68",1.27,21.59,0.65],["69",1.27,0,0.65],["70",1.27,1.27,0.65]],"nets":{"1":"Row1","2":"Net-(J2-Pin_2)","3":"Net-(J2-Pin_3)","4":"Net-(J2-Pin_4)","5":"Net-(J2-Pin_5)","6":"Net-(J2-Pin_6)","7":"Net-(J2-Pin_7)","8":"Net-(J2-Pin_8)","9":"Net-(J2-Pin_9)","10":"Net-(J2-Pin_10)","11":"Net-(J2-Pin_11)","12":"Net-(J2-Pin_12)","13":"Net-(J2-Pin_13)","14":"Net-(J2-Pin_14)","15":"Net-(J2-Pin_15)","16":"Net-(J2-Pin_16)","17":"Net-(J2-Pin_17)","18":"Net-(J2-Pin_18)","19":"Net-(J2-Pin_19)","20":"Net-(J2-Pin_20)","21":"Net-(J2-Pin_21)","22":"Net-(J2-Pin_22)","23":"Net-(J2-Pin_23)","24":"Net-(J2-Pin_24)","25":"Net-(J2-Pin_25)","26":"Net-(J2-Pin_26)","27":"Net-(J2-Pin_27)","28":"Net-(J2-Pin_28)","29":"Net-(J11-Pin_29)","30":"Row30","31":"Net-(J11-Pin_31)","32":"Net-(J11-Pin_0)","33":"Net-(J2-Pin_33)","34":"Net-(J2-Pin_34)","35":"Net-(J2-Pin_35)","36":"Net-(J2-Pin_36)","37":"Net-(J2-Pin_37)","38":"Net-(J2-Pin_38)","39":"Net-(J2-Pin_39)","40":"Net-(J2-Pin_40)","41":"Net-(J2-Pin_41)","42":"Net-(J2-Pin_42)","43":"Net-(J2-Pin_43)","44":"Net-(J2-Pin_44)","45":"Net-(J2-Pin_45)","46":"Net-(J2-Pin_46)","47":"Net-(J2-Pin_47)","48":"Net-(J2-Pin_48)","49":"Net-(J2-Pin_49)","50":"Net-(J2-Pin_50)","51":"Net-(J2-Pin_51)","52":"Net-(J2-Pin_52)","53":"Net-(J2-Pin_53)","54":"Net-(J2-Pin_54)","55":"Net-(J2-Pin_55)","56":"Net-(J2-Pin_56)","57":"Net-(J2-Pin_57)","58":"Net-(J2-Pin_58)","59":"Net-(J2-Pin_59)","60":"Net-(J2-Pin_60)","61":"TOP_POS","62":"TOP_NEG","63":"BOT_POS","64":"BOT_NEG","65":"LED_DATA_BBout","66":"SENSE_60","67":"SENSE_1","68":"LED_DATA_BBin","69":"LED_GND","70":"LED_5V"},"drill":0.65},{"name":"Breadboard_6NonHoles","ref":"J11","x":39.37,"y":27.686,"rot":0,"side":"F","pads_local":null},{"name":"SideConnect_sparserrr_Bottom_tighter","ref":"J3","x":39.37,"y":54.991,"rot":0,"side":"F","pads_local":null},{"name":"fulledge_gap","ref":"J13","x":78.105,"y":27.686,"rot":0,"side":"F","pads_local":null},{"name":"fulledge_gap","ref":"J12","x":0.635,"y":27.686,"rot":180,"side":"B","pads_local":null}],"face":{"source":"V6pile/Wig/Wiig/wiigtop.3mf (Fusion export, 2026-08-19)","w":78.74,"h":58.42,"t":0.71,"csk_depth":0.416,"y0":-3.429,"y1":54.991,"outline":[[0.273,1.412],[0.337,1.349],[0.406,1.292],[0.443,1.266],[1.738,0.339],[1.965,0.19],[2.002,0.164],[2.08,0.118],[2.162,0.079],[2.247,0.048],[2.334,0.024],[2.423,0.008],[2.513,0],[2.54,0],[7.505,0],[7.749,-0.01],[7.992,-0.04],[8.232,-0.089],[13.36,-1.371],[13.407,-1.379],[13.454,-1.38],[13.501,-1.373],[13.546,-1.359],[13.588,-1.338],[13.627,-1.31],[13.66,-1.277],[13.92,-0.943],[13.938,-0.921],[13.951,-0.896],[13.961,-0.869],[13.967,-0.841],[13.969,-0.813],[13.971,1.172],[13.974,1.207],[13.983,1.24],[13.998,1.272],[14.018,1.3],[14.042,1.325],[14.071,1.345],[14.102,1.36],[14.136,1.369],[14.171,1.372],[16.31,1.372],[16.345,1.369],[16.378,1.36],[16.41,1.345],[16.439,1.325],[16.463,1.3],[16.483,1.272],[16.498,1.24],[16.507,1.206],[16.51,1.172],[16.51,-2.827],[16.515,-2.885],[16.528,-2.943],[16.55,-2.997],[16.58,-3.047],[16.618,-3.093],[16.662,-3.131],[16.993,-3.327],[17.067,-3.373],[17.149,-3.406],[17.235,-3.425],[17.323,-3.429],[39.37,-3.429],[61.417,-3.429],[61.505,-3.425],[61.591,-3.406],[61.673,-3.373],[61.747,-3.327],[62.078,-3.131],[62.122,-3.093],[62.159,-3.048],[62.19,-2.997],[62.212,-2.943],[62.225,-2.886],[62.23,-2.827],[62.23,1.172],[62.232,1.203],[62.24,1.234],[62.252,1.263],[62.268,1.289],[62.289,1.313],[62.312,1.334],[62.339,1.35],[62.368,1.362],[62.399,1.369],[62.43,1.372],[64.569,1.372],[64.604,1.369],[64.638,1.36],[64.669,1.345],[64.698,1.325],[64.722,1.3],[64.742,1.272],[64.757,1.24],[64.766,1.207],[64.769,1.172],[64.771,-0.813],[64.773,-0.841],[64.779,-0.869],[64.789,-0.896],[64.802,-0.921],[64.82,-0.943],[65.08,-1.277],[65.113,-1.31],[65.152,-1.338],[65.194,-1.359],[65.239,-1.373],[65.286,-1.38],[65.333,-1.379],[65.38,-1.371],[70.508,-0.089],[70.748,-0.04],[70.991,-0.01],[71.235,0],[76.2,0],[76.227,0],[76.317,0.008],[76.406,0.024],[76.493,0.048],[76.578,0.079],[76.66,0.118],[76.738,0.164],[76.775,0.19],[77.002,0.339],[78.297,1.266],[78.334,1.292],[78.403,1.349],[78.467,1.412],[78.525,1.481],[78.578,1.554],[78.623,1.632],[78.661,1.714],[78.692,1.798],[78.716,1.885],[78.732,1.974],[78.739,2.063],[78.74,2.108],[78.74,10.172],[78.73,10.417],[78.7,10.66],[78.65,10.9],[78.194,12.723],[78.145,12.963],[78.115,13.206],[78.105,13.451],[78.105,41.922],[78.115,42.167],[78.145,42.41],[78.194,42.65],[78.65,44.473],[78.7,44.713],[78.73,44.956],[78.74,45.201],[78.74,52.883],[78.739,52.928],[78.731,53.018],[78.716,53.107],[78.692,53.194],[78.661,53.278],[78.623,53.36],[78.577,53.437],[78.525,53.511],[78.467,53.579],[78.403,53.643],[78.333,53.7],[78.297,53.726],[77.012,54.646],[76.775,54.801],[76.738,54.827],[76.66,54.873],[76.578,54.912],[76.493,54.943],[76.406,54.967],[76.317,54.983],[76.226,54.991],[76.181,54.991],[64.751,54.991],[39.37,54.991],[13.989,54.991],[2.559,54.991],[2.514,54.991],[2.423,54.983],[2.334,54.967],[2.247,54.943],[2.162,54.912],[2.08,54.873],[2.002,54.827],[1.965,54.801],[1.728,54.646],[0.443,53.726],[0.407,53.7],[0.337,53.643],[0.273,53.579],[0.215,53.511],[0.163,53.437],[0.117,53.36],[0.079,53.278],[0.048,53.194],[0.024,53.107],[0.009,53.018],[0.001,52.928],[0,52.883],[0,45.201],[0.01,44.956],[0.04,44.713],[0.09,44.473],[0.546,42.65],[0.595,42.41],[0.625,42.167],[0.635,41.922],[0.635,13.451],[0.625,13.206],[0.595,12.963],[0.546,12.723],[0.09,10.9],[0.04,10.66],[0.01,10.417],[0,10.172],[0,2.108],[0.001,2.063],[0.008,1.974],[0.024,1.885],[0.048,1.798],[0.079,1.714],[0.117,1.632],[0.162,1.554],[0.215,1.481]],"holes":[[17.78,-1.524,0.65,0.65],[19.05,-1.524,0.65,0.65],[20.32,-1.524,0.65,0.65],[21.59,-1.524,0.65,0.65],[22.86,-1.524,0.65,0.65],[24.13,-1.524,0.65,0.65],[25.4,-1.524,0.65,0.65],[26.67,-1.524,0.65,0.65],[27.94,-1.524,0.65,0.65],[29.21,-1.524,0.65,0.65],[30.48,-1.524,0.65,0.65],[31.75,-1.524,0.65,0.65],[33.02,-1.524,0.65,0.65],[34.29,-1.524,0.65,0.65],[35.56,-1.524,0.65,0.65],[36.83,-1.524,0.65,0.65],[38.1,-1.524,0.65,0.65],[39.37,-1.524,0.65,0.65],[40.64,-1.524,0.65,0.65],[41.91,-1.524,0.65,0.65],[43.18,-1.524,0.65,0.65],[44.45,-1.524,0.65,0.65],[45.72,-1.524,0.65,0.65],[46.99,-1.524,0.65,0.65],[48.26,-1.524,0.65,0.65],[49.53,-1.524,0.65,0.65],[50.8,-1.524,0.65,0.65],[52.07,-1.524,0.65,0.65],[53.34,-1.524,0.65,0.65],[54.61,-1.524,0.65,0.65],[55.88,-1.524,0.65,0.65],[57.15,-1.524,0.65,0.65],[58.42,-1.524,0.65,0.65],[59.69,-1.524,0.65,0.65],[60.96,-1.524,0.65,0.65],[17.78,-0.254,0.65,0.65],[19.05,-0.254,0.65,0.65],[20.32,-0.254,0.65,0.65],[21.59,-0.254,0.65,0.65],[22.86,-0.254,0.65,0.65],[24.13,-0.254,0.65,0.65],[25.4,-0.254,0.65,0.65],[26.67,-0.254,0.65,0.65],[27.94,-0.254,0.65,0.65],[29.21,-0.254,0.65,0.65],[30.48,-0.254,0.65,0.65],[31.75,-0.254,0.65,0.65],[33.02,-0.254,0.65,0.65],[34.29,-0.254,0.65,0.65],[35.56,-0.254,0.65,0.65],[36.83,-0.254,0.65,0.65],[38.1,-0.254,0.65,0.65],[39.37,-0.254,0.65,0.65],[40.64,-0.254,0.65,0.65],[41.91,-0.254,0.65,0.65],[43.18,-0.254,0.65,0.65],[44.45,-0.254,0.65,0.65],[45.72,-0.254,0.65,0.65],[46.99,-0.254,0.65,0.65],[48.26,-0.254,0.65,0.65],[49.53,-0.254,0.65,0.65],[50.8,-0.254,0.65,0.65],[52.07,-0.254,0.65,0.65],[53.34,-0.254,0.65,0.65],[54.61,-0.254,0.65,0.65],[55.88,-0.254,0.65,0.65],[57.15,-0.254,0.65,0.65],[58.42,-0.254,0.65,0.65],[59.69,-0.254,0.65,0.65],[60.96,-0.254,0.65,0.65],[2.54,3.556,2.032,1.2],[5.08,3.556,2.032,1.2],[7.62,3.556,2.032,1.2],[10.16,3.556,2.032,1.2],[12.7,3.556,2.032,1.2],[15.24,3.556,2.032,1.2],[17.78,3.556,2.032,1.2],[20.32,3.556,2.032,1.2],[22.86,3.556,2.032,1.2],[25.4,3.556,2.032,1.2],[27.94,3.556,2.032,1.2],[30.48,3.556,2.032,1.2],[33.02,3.556,2.032,1.2],[35.56,3.556,2.032,1.2],[38.1,3.556,2.032,1.2],[40.64,3.556,2.032,1.2],[43.18,3.556,2.032,1.2],[45.72,3.556,2.032,1.2],[48.26,3.556,2.032,1.2],[50.8,3.556,2.032,1.2],[53.34,3.556,2.032,1.2],[55.88,3.556,2.032,1.2],[58.42,3.556,2.032,1.2],[60.96,3.556,2.032,1.2],[63.5,3.556,2.032,1.2],[66.04,3.556,2.032,1.2],[68.58,3.556,2.032,1.2],[71.12,3.556,2.032,1.2],[73.66,3.556,2.032,1.2],[76.2,3.556,2.032,1.2],[2.54,6.096,2.032,1.2],[5.08,6.096,2.032,1.2],[7.62,6.096,2.032,1.2],[10.16,6.096,2.032,1.2],[12.7,6.096,2.032,1.2],[15.24,6.096,2.032,1.2],[17.78,6.096,2.032,1.2],[20.32,6.096,2.032,1.2],[22.86,6.096,2.032,1.2],[25.4,6.096,2.032,1.2],[27.94,6.096,2.032,1.2],[30.48,6.096,2.032,1.2],[33.02,6.096,2.032,1.2],[35.56,6.096,2.032,1.2],[38.1,6.096,2.032,1.2],[40.64,6.096,2.032,1.2],[43.18,6.096,2.032,1.2],[45.72,6.096,2.032,1.2],[48.26,6.096,2.032,1.2],[50.8,6.096,2.032,1.2],[53.34,6.096,2.032,1.2],[55.88,6.096,2.032,1.2],[58.42,6.096,2.032,1.2],[60.96,6.096,2.032,1.2],[63.5,6.096,2.032,1.2],[66.04,6.096,2.032,1.2],[68.58,6.096,2.032,1.2],[71.12,6.096,2.032,1.2],[73.66,6.096,2.032,1.2],[76.2,6.096,2.032,1.2],[2.54,8.636,2.032,1.2],[76.2,8.636,2.032,1.2],[2.54,13.716,2.032,1.2],[5.08,13.716,2.032,1.2],[7.62,13.716,2.032,1.2],[10.16,13.716,2.032,1.2],[12.7,13.716,2.032,1.2],[15.24,13.716,2.032,1.2],[17.78,13.716,2.032,1.2],[20.32,13.716,2.032,1.2],[22.86,13.716,2.032,1.2],[25.4,13.716,2.032,1.2],[27.94,13.716,2.032,1.2],[30.48,13.716,2.032,1.2],[33.02,13.716,2.032,1.2],[35.56,13.716,2.032,1.2],[38.1,13.716,2.032,1.2],[40.64,13.716,2.032,1.2],[43.18,13.716,2.032,1.2],[45.72,13.716,2.032,1.2],[48.26,13.716,2.032,1.2],[50.8,13.716,2.032,1.2],[53.34,13.716,2.032,1.2],[55.88,13.716,2.032,1.2],[58.42,13.716,2.032,1.2],[60.96,13.716,2.032,1.2],[63.5,13.716,2.032,1.2],[66.04,13.716,2.032,1.2],[68.58,13.716,2.032,1.2],[71.12,13.716,2.032,1.2],[73.66,13.716,2.032,1.2],[76.2,13.716,2.032,1.2],[2.54,16.256,2.032,1.2],[5.08,16.256,2.032,1.2],[7.62,16.256,2.032,1.2],[10.16,16.256,2.032,1.2],[12.7,16.256,2.032,1.2],[15.24,16.256,2.032,1.2],[17.78,16.256,2.032,1.2],[20.32,16.256,2.032,1.2],[22.86,16.256,2.032,1.2],[25.4,16.256,2.032,1.2],[27.94,16.256,2.032,1.2],[30.48,16.256,2.032,1.2],[33.02,16.256,2.032,1.2],[35.56,16.256,2.032,1.2],[38.1,16.256,2.032,1.2],[40.64,16.256,2.032,1.2],[43.18,16.256,2.032,1.2],[45.72,16.256,2.032,1.2],[48.26,16.256,2.032,1.2],[50.8,16.256,2.032,1.2],[53.34,16.256,2.032,1.2],[55.88,16.256,2.032,1.2],[58.42,16.256,2.032,1.2],[60.96,16.256,2.032,1.2],[63.5,16.256,2.032,1.2],[66.04,16.256,2.032,1.2],[68.58,16.256,2.032,1.2],[71.12,16.256,2.032,1.2],[73.66,16.256,2.032,1.2],[76.2,16.256,2.032,1.2],[2.54,18.796,2.032,1.2],[5.08,18.796,2.032,1.2],[7.62,18.796,2.032,1.2],[10.16,18.796,2.032,1.2],[12.7,18.796,2.032,1.2],[15.24,18.796,2.032,1.2],[17.78,18.796,2.032,1.2],[20.32,18.796,2.032,1.2],[22.86,18.796,2.032,1.2],[25.4,18.796,2.032,1.2],[27.94,18.796,2.032,1.2],[30.48,18.796,2.032,1.2],[33.02,18.796,2.032,1.2],[35.56,18.796,2.032,1.2],[38.1,18.796,2.032,1.2],[40.64,18.796,2.032,1.2],[43.18,18.796,2.032,1.2],[45.72,18.796,2.032,1.2],[48.26,18.796,2.032,1.2],[50.8,18.796,2.032,1.2],[53.34,18.796,2.032,1.2],[55.88,18.796,2.032,1.2],[58.42,18.796,2.032,1.2],[60.96,18.796,2.032,1.2],[63.5,18.796,2.032,1.2],[66.04,18.796,2.032,1.2],[68.58,18.796,2.032,1.2],[71.12,18.796,2.032,1.2],[73.66,18.796,2.032,1.2],[76.2,18.796,2.032,1.2],[2.54,21.336,2.032,1.2],[5.08,21.336,2.032,1.2],[7.62,21.336,2.032,1.2],[10.16,21.336,2.032,1.2],[12.7,21.336,2.032,1.2],[15.24,21.336,2.032,1.2],[17.78,21.336,2.032,1.2],[20.32,21.336,2.032,1.2],[22.86,21.336,2.032,1.2],[25.4,21.336,2.032,1.2],[27.94,21.336,2.032,1.2],[30.48,21.336,2.032,1.2],[33.02,21.336,2.032,1.2],[35.56,21.336,2.032,1.2],[38.1,21.336,2.032,1.2],[40.64,21.336,2.032,1.2],[43.18,21.336,2.032,1.2],[45.72,21.336,2.032,1.2],[48.26,21.336,2.032,1.2],[50.8,21.336,2.032,1.2],[53.34,21.336,2.032,1.2],[55.88,21.336,2.032,1.2],[58.42,21.336,2.032,1.2],[60.96,21.336,2.032,1.2],[63.5,21.336,2.032,1.2],[66.04,21.336,2.032,1.2],[68.58,21.336,2.032,1.2],[71.12,21.336,2.032,1.2],[73.66,21.336,2.032,1.2],[76.2,21.336,2.032,1.2],[2.54,23.876,2.032,1.2],[5.08,23.876,2.032,1.2],[7.62,23.876,2.032,1.2],[10.16,23.876,2.032,1.2],[12.7,23.876,2.032,1.2],[15.24,23.876,2.032,1.2],[17.78,23.876,2.032,1.2],[20.32,23.876,2.032,1.2],[22.86,23.876,2.032,1.2],[25.4,23.876,2.032,1.2],[27.94,23.876,2.032,1.2],[30.48,23.876,2.032,1.2],[33.02,23.876,2.032,1.2],[35.56,23.876,2.032,1.2],[38.1,23.876,2.032,1.2],[40.64,23.876,2.032,1.2],[43.18,23.876,2.032,1.2],[45.72,23.876,2.032,1.2],[48.26,23.876,2.032,1.2],[50.8,23.876,2.032,1.2],[53.34,23.876,2.032,1.2],[55.88,23.876,2.032,1.2],[58.42,23.876,2.032,1.2],[60.96,23.876,2.032,1.2],[63.5,23.876,2.032,1.2],[66.04,23.876,2.032,1.2],[68.58,23.876,2.032,1.2],[71.12,23.876,2.032,1.2],[73.66,23.876,2.032,1.2],[76.2,23.876,2.032,1.2],[2.54,26.416,2.032,1.2],[5.08,26.416,2.032,1.2],[7.62,26.416,2.032,1.2],[10.16,26.416,2.032,1.2],[12.7,26.416,2.032,1.2],[15.24,26.416,2.032,1.2],[17.78,26.416,2.032,1.2],[20.32,26.416,2.032,1.2],[22.86,26.416,2.032,1.2],[25.4,26.416,2.032,1.2],[27.94,26.416,2.032,1.2],[30.48,26.416,2.032,1.2],[33.02,26.416,2.032,1.2],[35.56,26.416,2.032,1.2],[38.1,26.416,2.032,1.2],[40.64,26.416,2.032,1.2],[43.18,26.416,2.032,1.2],[45.72,26.416,2.032,1.2],[48.26,26.416,2.032,1.2],[50.8,26.416,2.032,1.2],[53.34,26.416,2.032,1.2],[55.88,26.416,2.032,1.2],[58.42,26.416,2.032,1.2],[60.96,26.416,2.032,1.2],[63.5,26.416,2.032,1.2],[66.04,26.416,2.032,1.2],[68.58,26.416,2.032,1.2],[71.12,26.416,2.032,1.2],[73.66,26.416,2.032,1.2],[76.2,26.416,2.032,1.2],[2.54,28.986,2.032,1.2],[5.08,28.986,2.032,1.2],[7.62,28.986,2.032,1.2],[10.16,28.986,2.032,1.2],[12.7,28.986,2.032,1.2],[15.24,28.986,2.032,1.2],[17.78,28.986,2.032,1.2],[20.32,28.986,2.032,1.2],[22.86,28.986,2.032,1.2],[25.4,28.986,2.032,1.2],[27.94,28.986,2.032,1.2],[30.48,28.986,2.032,1.2],[33.02,28.986,2.032,1.2],[35.56,28.986,2.032,1.2],[38.1,28.986,2.032,1.2],[40.64,28.986,2.032,1.2],[43.18,28.986,2.032,1.2],[45.72,28.986,2.032,1.2],[48.26,28.986,2.032,1.2],[50.8,28.986,2.032,1.2],[53.34,28.986,2.032,1.2],[55.88,28.986,2.032,1.2],[58.42,28.986,2.032,1.2],[60.96,28.986,2.032,1.2],[63.5,28.986,2.032,1.2],[66.04,28.986,2.032,1.2],[68.58,28.986,2.032,1.2],[71.12,28.986,2.032,1.2],[73.66,28.986,2.032,1.2],[76.2,28.986,2.032,1.2],[2.54,31.526,2.032,1.2],[5.08,31.526,2.032,1.2],[7.62,31.526,2.032,1.2],[10.16,31.526,2.032,1.2],[12.7,31.526,2.032,1.2],[15.24,31.526,2.032,1.2],[17.78,31.526,2.032,1.2],[20.32,31.526,2.032,1.2],[22.86,31.526,2.032,1.2],[25.4,31.526,2.032,1.2],[27.94,31.526,2.032,1.2],[30.48,31.526,2.032,1.2],[33.02,31.526,2.032,1.2],[35.56,31.526,2.032,1.2],[38.1,31.526,2.032,1.2],[40.64,31.526,2.032,1.2],[43.18,31.526,2.032,1.2],[45.72,31.526,2.032,1.2],[48.26,31.526,2.032,1.2],[50.8,31.526,2.032,1.2],[53.34,31.526,2.032,1.2],[55.88,31.526,2.032,1.2],[58.42,31.526,2.032,1.2],[60.96,31.526,2.032,1.2],[63.5,31.526,2.032,1.2],[66.04,31.526,2.032,1.2],[68.58,31.526,2.032,1.2],[71.12,31.526,2.032,1.2],[73.66,31.526,2.032,1.2],[76.2,31.526,2.032,1.2],[2.54,34.066,2.032,1.2],[5.08,34.066,2.032,1.2],[7.62,34.066,2.032,1.2],[10.16,34.066,2.032,1.2],[12.7,34.066,2.032,1.2],[15.24,34.066,2.032,1.2],[17.78,34.066,2.032,1.2],[20.32,34.066,2.032,1.2],[22.86,34.066,2.032,1.2],[25.4,34.066,2.032,1.2],[27.94,34.066,2.032,1.2],[30.48,34.066,2.032,1.2],[33.02,34.066,2.032,1.2],[35.56,34.066,2.032,1.2],[38.1,34.066,2.032,1.2],[40.64,34.066,2.032,1.2],[43.18,34.066,2.032,1.2],[45.72,34.066,2.032,1.2],[48.26,34.066,2.032,1.2],[50.8,34.066,2.032,1.2],[53.34,34.066,2.032,1.2],[55.88,34.066,2.032,1.2],[58.42,34.066,2.032,1.2],[60.96,34.066,2.032,1.2],[63.5,34.066,2.032,1.2],[66.04,34.066,2.032,1.2],[68.58,34.066,2.032,1.2],[71.12,34.066,2.032,1.2],[73.66,34.066,2.032,1.2],[76.2,34.066,2.032,1.2],[2.54,36.606,2.032,1.2],[5.08,36.606,2.032,1.2],[7.62,36.606,2.032,1.2],[10.16,36.606,2.032,1.2],[12.7,36.606,2.032,1.2],[15.24,36.606,2.032,1.2],[17.78,36.606,2.032,1.2],[20.32,36.606,2.032,1.2],[22.86,36.606,2.032,1.2],[25.4,36.606,2.032,1.2],[27.94,36.606,2.032,1.2],[30.48,36.606,2.032,1.2],[33.02,36.606,2.032,1.2],[35.56,36.606,2.032,1.2],[38.1,36.606,2.032,1.2],[40.64,36.606,2.032,1.2],[43.18,36.606,2.032,1.2],[45.72,36.606,2.032,1.2],[48.26,36.606,2.032,1.2],[50.8,36.606,2.032,1.2],[53.34,36.606,2.032,1.2],[55.88,36.606,2.032,1.2],[58.42,36.606,2.032,1.2],[60.96,36.606,2.032,1.2],[63.5,36.606,2.032,1.2],[66.04,36.606,2.032,1.2],[68.58,36.606,2.032,1.2],[71.12,36.606,2.032,1.2],[73.66,36.606,2.032,1.2],[76.2,36.606,2.032,1.2],[2.54,39.146,2.032,1.2],[5.08,39.146,2.032,1.2],[7.62,39.146,2.032,1.2],[10.16,39.146,2.032,1.2],[12.7,39.146,2.032,1.2],[15.24,39.146,2.032,1.2],[17.78,39.146,2.032,1.2],[20.32,39.146,2.032,1.2],[22.86,39.146,2.032,1.2],[25.4,39.146,2.032,1.2],[27.94,39.146,2.032,1.2],[30.48,39.146,2.032,1.2],[33.02,39.146,2.032,1.2],[35.56,39.146,2.032,1.2],[38.1,39.146,2.032,1.2],[40.64,39.146,2.032,1.2],[43.18,39.146,2.032,1.2],[45.72,39.146,2.032,1.2],[48.26,39.146,2.032,1.2],[50.8,39.146,2.032,1.2],[53.34,39.146,2.032,1.2],[55.88,39.146,2.032,1.2],[58.42,39.146,2.032,1.2],[60.96,39.146,2.032,1.2],[63.5,39.146,2.032,1.2],[66.04,39.146,2.032,1.2],[68.58,39.146,2.032,1.2],[71.12,39.146,2.032,1.2],[73.66,39.146,2.032,1.2],[76.2,39.146,2.032,1.2],[2.54,41.686,2.032,1.2],[5.08,41.686,2.032,1.2],[7.62,41.686,2.032,1.2],[10.16,41.686,2.032,1.2],[12.7,41.686,2.032,1.2],[15.24,41.686,2.032,1.2],[17.78,41.686,2.032,1.2],[20.32,41.686,2.032,1.2],[22.86,41.686,2.032,1.2],[25.4,41.686,2.032,1.2],[27.94,41.686,2.032,1.2],[30.48,41.686,2.032,1.2],[33.02,41.686,2.032,1.2],[35.56,41.686,2.032,1.2],[38.1,41.686,2.032,1.2],[40.64,41.686,2.032,1.2],[43.18,41.686,2.032,1.2],[45.72,41.686,2.032,1.2],[48.26,41.686,2.032,1.2],[50.8,41.686,2.032,1.2],[53.34,41.686,2.032,1.2],[55.88,41.686,2.032,1.2],[58.42,41.686,2.032,1.2],[60.96,41.686,2.032,1.2],[63.5,41.686,2.032,1.2],[66.04,41.686,2.032,1.2],[68.58,41.686,2.032,1.2],[71.12,41.686,2.032,1.2],[73.66,41.686,2.032,1.2],[76.2,41.686,2.032,1.2],[2.54,46.736,2.032,1.2],[76.201,46.736,2.032,1.2],[2.54,49.276,2.032,1.2],[5.08,49.276,2.032,1.2],[7.62,49.276,2.032,1.2],[10.16,49.276,2.032,1.2],[12.7,49.276,2.032,1.2],[15.24,49.276,2.032,1.2],[17.78,49.276,2.032,1.2],[20.32,49.276,2.032,1.2],[22.86,49.276,2.032,1.2],[25.4,49.276,2.032,1.2],[27.94,49.276,2.032,1.2],[30.48,49.276,2.032,1.2],[33.02,49.276,2.032,1.2],[35.56,49.276,2.032,1.2],[38.1,49.276,2.032,1.2],[40.64,49.276,2.032,1.2],[43.18,49.276,2.032,1.2],[45.72,49.276,2.032,1.2],[48.26,49.276,2.032,1.2],[50.8,49.276,2.032,1.2],[53.34,49.276,2.032,1.2],[55.88,49.276,2.032,1.2],[58.42,49.276,2.032,1.2],[60.96,49.276,2.032,1.2],[63.5,49.276,2.032,1.2],[66.04,49.276,2.032,1.2],[68.58,49.276,2.032,1.2],[71.12,49.276,2.032,1.2],[73.66,49.276,2.032,1.2],[76.2,49.276,2.032,1.2],[2.54,51.816,2.032,1.2],[5.08,51.816,2.032,1.2],[7.62,51.816,2.032,1.2],[10.16,51.816,2.032,1.2],[12.7,51.816,2.032,1.2],[15.24,51.816,2.032,1.2],[17.78,51.816,2.032,1.2],[20.32,51.816,2.032,1.2],[22.86,51.816,2.032,1.2],[25.4,51.816,2.032,1.2],[27.94,51.816,2.032,1.2],[30.48,51.816,2.032,1.2],[33.02,51.816,2.032,1.2],[35.56,51.816,2.032,1.2],[38.1,51.816,2.032,1.2],[40.64,51.816,2.032,1.2],[43.18,51.816,2.032,1.2],[45.72,51.816,2.032,1.2],[48.26,51.816,2.032,1.2],[50.8,51.816,2.032,1.2],[53.34,51.816,2.032,1.2],[55.88,51.816,2.032,1.2],[58.42,51.816,2.032,1.2],[60.96,51.816,2.032,1.2],[63.5,51.816,2.032,1.2],[66.04,51.816,2.032,1.2],[68.58,51.816,2.032,1.2],[71.12,51.816,2.032,1.2],[73.66,51.816,2.032,1.2],[76.2,51.816,2.032,1.2]]},"board":{"thickness":1.4,"copper_layers":4},"back":[["C15","C_0402_1005Metric",12.192,4.826],["C16","C_0402_1005Metric",42.164,4.826],["C17","C_0402_1005Metric",67.627,4.699],["C18","C_0402_1005Metric",5.08,27.686],["C19","C_0402_1005Metric",42.164,27.686],["C20","C_0402_1005Metric",73.977,27.686],["C21","C_0402_1005Metric",12.065,50.546],["C22","C_0402_1005Metric",41.91,49.911],["C23","C_0402_1005Metric",67.627,50.546],["M51","SOT-23-6_TMAG5273",39.37,27.706],["M52","SOT-23-6_TMAG5273",8.89,4.826],["M53","SOT-23-6_TMAG5273",76.2,27.686],["M54","SOT-23-6_TMAG5273",39.37,4.826],["M55","SOT-23-6_TMAG5273",8.89,50.546],["M56","SOT-23-6_TMAG5273",69.85,4.826],["M57","SOT-23-6_TMAG5273",39.37,50.546],["M58","SOT-23-6_TMAG5273",2.54,27.686],["M59","SOT-23-6_TMAG5273",69.85,50.546],["R1","R_0603_1608Metric",12.573,24.028],["R2","R_0603_1608Metric",10.998,24.028],["TP19","TestPoint_Pad_D1.0mm",76.644,1.206],["U1","VQFN-24-1EP_4x4mm_P0.5mm_EP2.45x2.45mm",21.082,27.686],["U3","SOT-23",35.56,4.826]]};
 </script>
 <script>
@@ -9392,6 +9392,20 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       price: 'from $0.58 at LCSC, 129 in stock', source: 'XKB Connection X1321WV-2x35J-C30D23 (LCSC C2881817): insulation height 1 mm, mating pin 3 mm, solder tail 2.3 mm, 1 A, through-hole.' },
     custom: { label: 'another one: its plastic height and pin length typed in', base: 2.0, pin: 3.0, mount: 'smd', lcsc: null, price: null, source: 'Typed in.' }
   };
+  // rev A15: the upright socket the header goes into where the unit is to come off again (wig.plug.way 'socket' and 'down').
+  // These are the two heights Kevin picked on 2026-11-28, priced there for shorter ones; a 2 x 35 of either was not looked up.
+  var PLUG_SOCKETS = {
+    '2.1': { label: '2.1 high (Yxcon F321 kind)', high: 2.1, price: 'Yxcon F321: $0.70 for a 2 x 14 at LCSC; a 2 x 35 was not looked up', source: 'Yxcon F321-1214A4CMUB2 (LCSC C7494846), 2.1 mm high, 1 A, read 2026-11-28 for the 2 x 14.' },
+    '4.3': { label: '4.3 high (Hong Cheng HC-PM127 kind)', high: 4.3, price: 'Hong Cheng HC-PM127-4.3H: $0.13 to $0.14 for a 2 x 13 or 2 x 16 at LCSC; a 2 x 35 was not looked up', source: 'Hong Cheng HC-PM127-4.3H (LCSC C22436133, C41376131), 4.3 mm high, 1 A, read 2026-11-28 for the 2 x 13 and 2 x 16.' },
+    custom: { label: 'another height, typed in', high: 3.0, price: null, source: 'Typed in.' }
+  };
+  // What is soldered to the back of a WigLEDmag, by footprint: how far it hangs down and how much plan it takes (square,
+  // because its turn is not in the reference). ASSUMPTION, all of it: usual package figures, none read from a drawing; U1 on
+  // Kevin's boards is a hand bodge and is certainly taller than a VQFN.
+  var WIG_BACK = [
+    { re: /TMAG|SOT-23-6/i, h: 1.45, s: 3.2, name: 'TMAG5273 (SOT-23-6)' }, { re: /SOT-23/i, h: 1.12, s: 3.0, name: 'SOT-23' }, { re: /QFN/i, h: 1.0, s: 4.4, name: 'VQFN-24' },
+    { re: /C_0402/i, h: 0.55, s: 1.4, name: '0402 capacitor' }, { re: /R_0603/i, h: 0.55, s: 2.2, name: '0603 resistor' }, { re: /TestPoint/i, h: 0, s: 1.0, name: 'test point' }
+  ];
   var VERT_KINDS = { '2.1': { label: '2.1 high (Yxcon F321)', price: 'Yxcon F321-1214A4CMUB2, $0.70 for a 2 x 14 at LCSC' }, '4.3': { label: '4.3 high (Hong Cheng HC-PM127)', price: 'Hong Cheng HC-PM127-4.3H, $0.13 for a 2 x 13 and $0.14 for a 2 x 16 at LCSC' } };
   var SIDE_KINDS = {
     skt_ra_127: { label: '1.27 mm right-angle, through-hole, 3.1 high', pitch: 1.27, depth: 5.82, end: 0.81, high: 3.1, hdr: 'hdr_ra_127', pin: 4.0, takes: null, n: 11, price: 'XKB X1321FR-2xNN-C43D24 at LCSC: $0.24 for a 2 x 5, $0.30 for a 2 x 7, $0.38 for a 2 x 10' },
@@ -9531,7 +9545,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     return o;
   }
 
-  return { parts: catalog, footprints: LIB.footprints, tongue: TONGUE, tongueShape: tongueShape, window: WINDOW, windowShape: windowShape, portTypes: portTypes, controls: controls, couplers: couplers, extender: EXTENDER, extTies: extTies, ra127: ra127, sideKinds: SIDE_KINDS, plugKinds: PLUG_KINDS, vertKinds: VERT_KINDS, side: SIDE, displays: Object.keys(catalog).filter(function (k) { return catalog[k].group === 'display'; }), get: get };
+  return { parts: catalog, footprints: LIB.footprints, tongue: TONGUE, tongueShape: tongueShape, window: WINDOW, windowShape: windowShape, portTypes: portTypes, controls: controls, couplers: couplers, extender: EXTENDER, extTies: extTies, ra127: ra127, sideKinds: SIDE_KINDS, plugKinds: PLUG_KINDS, plugSockets: PLUG_SOCKETS, wigBack: WIG_BACK, vertKinds: VERT_KINDS, side: SIDE, displays: Object.keys(catalog).filter(function (k) { return catalog[k].group === 'display'; }), get: get };
 });
 
 </script>
@@ -9609,7 +9623,9 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
   // the face a sensor sits on: z of the face, which way the part stands off it, and the die's z
   function faceOf(R, s) {
     var k = KINDS[s.kind] || KINDS.mmc, top = s.side !== 'bottom', L = s.on === 'wig' ? null : layerOf(R, s.on);
-    var z1 = L ? L.z1 : 0, z0 = L ? L.z0 : -(R.removable ? R.wig.pcb_t : R.layers[0].t);
+    // rev A15: a breadboard that is a unit of its own (removable, or a WigLEDmag on a header) carries its sensors on its own board
+    var uz = (R.removable || R.own_unit) ? ((R.wig && R.wig.unit_z) || [-R.wig.pcb_t, 0]) : null;
+    var z1 = L ? L.z1 : uz ? uz[1] : 0, z0 = L ? L.z0 : uz ? uz[0] : -R.layers[0].t;
     return { z: top ? z1 : z0, dir: top ? 1 : -1, zDie: round(top ? z1 + k.die : z0 - k.die), layer: L };
   }
   // every sensor of the list with its z and what is wrong with where it sits
@@ -9617,9 +9633,9 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     return (list || []).map(function (s, i) {
       var k = KINDS[s.kind] || KINDS.mmc, f = faceOf(R, s), o = { i: i, ref: s.ref || ((s.kind === 'tmag' ? 'T' : 'M') + (i + 1)), x: +s.x, y: +s.y, z: f.zDie, kind: KINDS[s.kind] ? s.kind : 'mmc', on: s.on, side: s.side === 'bottom' ? 'bottom' : 'top' };
       o.bb = inWig(R, o.x, o.y);                             // under the breadboard, whichever board carries it
-      o.board = s.on === 'wig' ? (R.removable ? 'wig PCB' : R.layers[0].id + ' ' + R.layers[0].name + ', under the breadboard') : (f.layer ? f.layer.id + ' ' + f.layer.name : 'no such board');
+      o.board = s.on === 'wig' ? ((R.removable || R.own_unit) ? 'wig PCB' : R.layers[0].id + ' ' + R.layers[0].name + ', under the breadboard') : (f.layer ? f.layer.id + ' ' + f.layer.name : 'no such board');
       var e = k.w / 2 + 0.2, pts = [[o.x - e, o.y - e], [o.x + e, o.y - e], [o.x + e, o.y + e], [o.x - e, o.y + e], [o.x, o.y]];
-      var on = s.on === 'wig' ? function (q) { return inWig(R, q[0], q[1]) && (R.removable || inShape(R.layers[0].shape, q[0], q[1])); } : function (q) { return !!f.layer && inShape(f.layer.shape, q[0], q[1]); };
+      var on = s.on === 'wig' ? function (q) { return inWig(R, q[0], q[1]) && (R.removable || R.own_unit || inShape(R.layers[0].shape, q[0], q[1])); } : function (q) { return !!f.layer && inShape(f.layer.shape, q[0], q[1]); };
       o.off = !pts.every(on);
       o.under = null;                                        // a part that stands on the same face over the same spot
       var a = Math.min(f.z, f.z + f.dir * k.h), b = Math.max(f.z, f.z + f.dir * k.h);
@@ -10037,18 +10053,33 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     // 'on': it lies on the shell and adds its thickness. 'inset': the shell is that much shorter and the top stays at shell.t.
     var faceP = w.face && w.face.on ? w.face : (w.face_pcb_t > 0 ? { on: true, t: w.face_pcb_t, sits: 'on', plain: true } : null);
     var faceT = faceP ? Math.max(0.2, +faceP.t || 0.71) : 0, faceInset = !!(faceP && faceP.sits === 'inset');
-    // rev A14, wig.plug: an existing WigLEDmag plugged onto an upright header that stands on the main board. The WigLEDmag
-    // then lies on the header's plastic, and the shell and its top board on the WigLEDmag, so the whole breadboard is
-    // wigZ higher: the plastic's height and the WigLEDmag's own thickness. Only with the integrated main board, which
-    // is what runs under the breadboard; a removable breadboard is already its own board on the right-angle pair.
-    var plugOn = !!(w.plug && w.plug.on), plugP = plugOn && !removable ? w.plug : null, plugKind = null, plugBase = 0, plugPin = 0;
+    // wig.plug (rev A14, reworked A15): an existing WigLEDmag, with its shell and top board, as a unit on a 1.27 mm header
+    // that stands upright under its J2. way: 'up' = the header on the main board, pins up through J2 and soldered on top;
+    // 'socket' = the same header, and a socket soldered under the WigLEDmag, so the unit comes off again; 'down' = a socket
+    // on the main board and the header soldered in J2 pointing down; 'hang' = the header under the board above the main one,
+    // pins down through J2, the WigLEDmag level with the main board as a removable breadboard's own board is: the unit comes
+    // up from below and the breadboard is no higher than it was. under: 'ledge' = the main board is the frame and only
+    // reaches under the WigLEDmag as far as the header's lands need (Kevin, 2026-12-03: "We don't want the board under it,
+    // we'd just plug in the whole barnacle board stackup as a unit"); 'all' = the integrated main board under the whole
+    // breadboard, as rev A14 had it. The unit then stands plugGap above the main board: the header's plastic, and the
+    // socket where there is one. Not used with the right-angle pair (mode removable), which is its own way of plugging in.
+    var plugOn = !!(w.plug && w.plug.on), plugP = plugOn && !removable ? w.plug : null, plugKind = null, plugBase = 0, plugPin = 0, plugWay = null, plugUnder = null, plugSkt = null, plugSktH = 0;
     if (plugOn && removable) notes.push('wig.plug is not used with the removable breadboard: that one is its own board on the right-angle header pair already. Set the breadboard to integrated for the plug.');
     if (plugP) {
-      var PK = Catalog.plugKinds || {}; plugKind = PK[plugP.kind] ? plugP.kind : 'ftsh';
-      var pk0 = PK[plugKind] || { base: 2.51, pin: 3.05, mount: 'smd' }, own = plugKind === 'custom';
+      plugWay = ['up', 'socket', 'down', 'hang'].indexOf(plugP.way) >= 0 ? plugP.way : 'up';
+      if (plugWay === 'hang' && (P.stack || []).length < 2) { plugWay = 'up'; notes.push('wig.plug.way hang wants a board above the main one to carry the header; there is none in the stack, so the header stands on the main board.'); }
+      // as it comes: the 1.0 mm XKB header, which a board that is not under the breadboard has room for; through-hole where it is soldered into J2
+      var PK = Catalog.plugKinds || {}; plugKind = PK[plugP.kind] ? plugP.kind : (plugWay === 'down' || plugWay === 'hang' ? 'xkb_th' : 'xkb_smd');
+      var pk0 = PK[plugKind] || { base: 1.0, pin: 4.0, mount: 'smd' }, own = plugKind === 'custom';
       plugBase = Math.max(0.3, Math.min(8, own && plugP.base > 0 ? +plugP.base : pk0.base)); plugPin = Math.max(0.5, Math.min(12, own && plugP.pin > 0 ? +plugP.pin : pk0.pin));
+      plugUnder = plugWay === 'hang' ? 'none' : plugP.under === 'all' ? 'all' : 'ledge';
+      // the socket as it comes: the lower one if it takes the whole pin, the taller one otherwise
+      if (plugWay === 'socket' || plugWay === 'down') { var PS = Catalog.plugSockets || {}; plugSkt = PS[plugP.socket] ? String(plugP.socket) : (plugPin <= 2.1 ? '2.1' : '4.3'); plugSktH = Math.max(0.5, Math.min(10, plugSkt === 'custom' && plugP.socket_h > 0 ? +plugP.socket_h : (PS[plugSkt] || { high: 2.1 }).high)); }
     }
-    var wigZ = plugP ? round(plugBase + w.pcb_t) : 0;
+    var plugGap = plugP && plugWay !== 'hang' ? round(plugBase + plugSktH) : 0;
+    var ownUnit = removable || (!!plugP && plugUnder !== 'all');          // the breadboard is a unit of its own and the main board is the frame
+    var wigZ = plugP && plugWay !== 'hang' ? round(plugGap + w.pcb_t) : 0;
+    var unitZ = !ownUnit ? null : plugP && plugWay !== 'hang' ? [plugGap, round(plugGap + w.pcb_t)] : [-w.pcb_t, 0];           // the unit's own board, from the main board's top
     var shellH = faceInset ? Math.max(1, w.shell.t - faceT) : w.shell.t;
     var shellTop = wigZ + shellH;
     var bbTop = shellTop + faceT;
@@ -10158,7 +10189,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     //     WigLEDmag's own (9 TMAG5273 + 8 MMC5603), or a planned MMC5603 grid over the 76 x 45 mm hole field (3 x 6, 4 x 8) ---
     var sensLayout = (P.show && P.show.sensor_layout) || (P.mag && P.mag.list ? 'custom' : 'wigledmag'), sensorSet = { layout: sensLayout, mmc: ref.mmc || [], tmag: ref.tmag || [] };
     if (sensLayout === 'custom') {
-      var mini = { layers: layers, removable: removable, wig: { pcb_t: w.pcb_t } };
+      var mini = { layers: layers, removable: removable, own_unit: ownUnit, wig: { pcb_t: w.pcb_t, unit_z: unitZ } };
       sensorSet = { layout: 'custom', mmc: [], tmag: [] };
       ((P.mag && P.mag.list) || []).forEach(function (s, i) {
         var fc = Mag.faceOf(mini, s), tm = s.kind === 'tmag';
@@ -10491,7 +10522,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     var shellPts = shellShape.length ? shellShape[0].outer : rectPts(sx0, sy0, sx0 + w.shell.w, sy0 + w.shell.h);
     addPart({ id: 'shell', type: 'bb_shell', label: 'Breadboard shell', x: 0, y: 0, rot: 0, plane: { z: wigZ, dir: 1 }, system: true, movable: false, color: 0x161616,
       clearance: w.fit_gap, bodies: [{ shape: { poly: shellPts }, z0: 0, z1: shellH, name: 'shell' }],
-      noClash: ['face', 'wig_pcb', 'wig_hdr', 'wig_plug'], source: 'claude_V6_breadboard_shell_DFM.md: 78.7 x 54.6 envelope, 6.75 tall (redesign target; the current print is 7.1), rail blocks 0.6 past the body.' });
+      noClash: ['face', 'wig_pcb', 'wig_hdr'].concat(plugWay === 'hang' ? [] : ['wig_plug']), source: 'claude_V6_breadboard_shell_DFM.md: 78.7 x 54.6 envelope, 6.75 tall (redesign target; the current print is 7.1), rail blocks 0.6 past the body.' });
     var facePts = null;
     if (faceP) {
       // The wig's top board (ref.face, read from wiigtop.3mf): the countersunk holes on the body's outline. The file's outline also
@@ -10527,33 +10558,91 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
         noClash: ['wig_hdr', 'wig_pcb'], source: S.source });
     }
 
-    // rev A14: the WigLEDmag as it was made, on an upright header. The header stands on the main board with its pin 64 (J2's
-    // own origin) at J2's place and is turned as J2 is, so each pin is under the hole J2 has there; the pins go up through
-    // the WigLEDmag and are soldered on its top. plug.pads gives every pin its place and J2's number and net for it.
-    var plug = null;
+    // The header stands with its pin 64 (J2's own origin) at J2's place and is turned as J2 is, so each pin is under the hole
+    // J2 has there. plug.pads gives every pin its place and J2's number and net for it. baseReg is the main board's plan
+    // before parts cut it: the whole outline (integrated), the frame (a unit of its own), and for the plug the frame with a
+    // ledge under the WigLEDmag's top edge, or the whole outline less openings under what hangs from the WigLEDmag.
+    var plug = null, baseReg = ownUnit ? frameL : fullOutline;
     if (plugP) (function () {
-      var PKK = (Catalog.plugKinds || {})[plugKind] || {}, th = (plugKind === 'custom' ? plugP.mount === 'th' : PKK.mount === 'th'), tail = th ? Math.max(0, +(plugKind === 'custom' ? plugP.tail : PKK.tail) || 2.3) : 0;
-      var HV = Catalog.get({ type: 'hdr_v_127', dims: { n: 35, pin: plugPin, base: plugBase } }), z0 = layers[0].z1, tipZ = round(z0 + plugBase + plugPin);
-      // the pins open whatever board they come up through; the tails of a through-hole one are only drawn (their drills are in the footprint)
-      var bodies = HV.bodies.map(function (b) { var c = {}; for (var k in b) c[k] = b[k]; if (b.name === 'pins') { c.cut = true; c.clearance = 0.3; } return c; });
-      if (th && tail > 0) bodies.push({ shape: { rect: [-0.2, -0.2, 1.47, 34 * 1.27 + 0.2] }, z0: -tail, z1: 0, name: 'tails', cut: false, clearance: 0 });
-      addPart({ id: 'wig_pcb', type: 'wig_pcb', label: 'WigLEDmag (the board as it was made, on the header)', x: 0, y: 0, rot: 0, plane: { z: z0 + plugBase, dir: 1 }, system: true, movable: false, color: 0x101010,
-        clearance: w.pcb_gap, bodies: [{ shape: { poly: wigPts }, z0: 0, z1: w.pcb_t, name: 'wig PCB' }], noClash: ['shell', 'face', 'wig_plug'],
+      var PKK = (Catalog.plugKinds || {})[plugKind] || {}, PSK = plugSkt ? (Catalog.plugSockets || {})[plugSkt] || {} : null;
+      var th = (plugKind === 'custom' ? plugP.mount === 'th' : PKK.mount === 'th'), tail = th ? Math.max(0, +(plugKind === 'custom' ? plugP.tail : PKK.tail) || 2.3) : 0;
+      var z0 = layers[0].z1, L35 = 34 * 1.27, said = [], hang = plugWay === 'hang', HL = hang ? layers[1] : layers[0];
+      var onBoard = plugWay === 'down' ? 'socket' : 'header';           // which half is soldered to a V6 board
+      // the ledge: how far the main board reaches past the breadboard's top edge (y 0), under the WigLEDmag. As it comes, what
+      // the lands of the part on the main board need: 2.4 x 0.74 lands 1.315 out from the pins for a surface-mount header,
+      // 2.1 x 0.75 lands 1.165 out for a surface-mount socket (KiCad's own for both), a 1.0 pad for a through-hole part.
+      var need = onBoard === 'socket' ? hy + 1.165 + 1.05 + 0.35 : th ? hy + 0.5 + 0.55 : hy + 1.315 + 1.2 + 0.35;
+      var ledge = plugP.ledge > 0 ? Math.min(20, +plugP.ledge) : round(Math.ceil(need * 10) / 10);
+      if (plugUnder === 'ledge') {
+        baseReg = union(frameL, region([rectPts(hx - 0.8 - 1.5, -1, hx + L35 + 0.8 + 1.5, ledge)]));
+        if (ledge < need - 0.36) said.push('The ledge is ' + ledge + ' mm deep; the lands of the part on it reach ' + round(need - 0.35) + ' mm.');
+      }
+      // what hangs under the WigLEDmag, and which of it is over the main board
+      var WB = Catalog.wigBack || [], back = (ref.back || []).map(function (b) { var c = null; WB.forEach(function (k) { if (!c && k.re.test(b[1])) c = k; }); c = c || { h: 0.6, s: 2, name: b[1] }; return { ref: b[0], x: b[2], y: b[3], h: c.h, s: c.s, name: c.name }; });
+      var relief = [], gapHere = plugGap;
+      if (plugUnder === 'all' && plugP.relief) back.forEach(function (b) { if (b.h > gapHere - 0.15) relief = union(relief, region([rectPts(b.x - b.s / 2 - 0.5, b.y - b.s / 2 - 0.5, b.x + b.s / 2 + 0.5, b.y + b.s / 2 + 0.5)])); });
+      if (relief.length) baseReg = diff(baseReg, relief);
+      var over = hang ? [] : back.filter(function (b) { return b.h > 0 && area(inter(region([rectPts(b.x - b.s / 2, b.y - b.s / 2, b.x + b.s / 2, b.y + b.s / 2)]), baseReg)) > 0.01; });
+      var tall = 0, tallName = ''; over.forEach(function (b) { if (b.h > tall) { tall = b.h; tallName = b.name; } });
+
+      // the parts. The header's pins open whatever board they pass through; tails are only drawn (their drills are in the footprint).
+      var HV = Catalog.get({ type: 'hdr_v_127', dims: { n: 35, pin: plugPin, base: plugBase } });
+      function rectBody(r, a, b, name, more) { var o = { shape: { rect: r }, z0: a, z1: b, name: name }; for (var k in (more || {})) o[k] = more[k]; return o; }
+      var plasticR = [-0.92, -0.8, 2.19, L35 + 0.8], pinsR = [-0.2, -0.2, 1.47, L35 + 0.2], sktR = [-1.92, -0.635, 3.19, L35 + 0.635];       // the socket: KiCad's 5.11 wide body about the two rows
+      var wigAt = hang ? round(z0 - w.pcb_t) : round(z0 + plugGap), pinsZ, hdrBodies, hdrPlane, sktBodies = null, sktPlane = null, tipZ, above = null, below = null, air = null, through = 0, pinOk = true, pinSaid = '';
+      var hdrX = hx, hdrRot = 90;
+      if (hang) {
+        // the header upside down under the board above: plastic against that board, pins down through J2, soldered under the WigLEDmag
+        air = round(HL.z0 - z0 - plugBase); pinsZ = [round(HL.z0 - plugBase - plugPin), round(HL.z0 - plugBase)]; tipZ = pinsZ[0]; below = round(wigAt - tipZ);
+        hdrPlane = { z: HL.z0, dir: -1, bottom: true }; hdrX = hx + L35; hdrRot = 270;
+        hdrBodies = [rectBody(plasticR, 0, plugBase, 'plastic'), rectBody(pinsR, plugBase, plugBase + plugPin, 'pins', { cut: false, clearance: 0 })];
+        if (th && tail > 0) hdrBodies.push(rectBody(pinsR, -Math.max(tail, HL.t + 0.5), 0, 'tails', { cut: false, clearance: 0 }));
+        // above the WigLEDmag is where the shell is: J2's near row is 0.25 mm from the breadboard's top edge, and a header's plastic is wider than that
+        var into = round(hy + 0.92);
+        if (into > 0.05) said.push('The header\'s plastic (3.11 wide) reaches ' + into + ' mm past the breadboard\'s top edge, into the shell as it is drawn: the shell wants a relief there, ' + round(into + 0.1) + ' deep and up to ' + round(HL.z0 - z0) + ' above the WigLEDmag, or a header with a narrower body.');
+        if (air < -0.001) { pinOk = false; pinSaid = 'The plastic is ' + round(plugBase) + ' mm high and there is ' + round(HL.z0 - z0) + ' mm between the main board and ' + HL.name + ': a lower header, or more space there.'; }
+        else if (below < 0.3) { pinOk = false; pinSaid = 'The pins do not come far enough out of the underside of the WigLEDmag to solder.'; }
+        else if (below > 1.5) said.push('The pins end ' + below + ' mm below the WigLEDmag, which is the underside of the whole thing: shorter pins, or trim them.');
+      } else if (plugWay === 'down') {
+        // socket on the main board, header hanging from the WigLEDmag: plastic against its underside, pins down into the socket
+        var top = round(z0 + plugSktH), reach = Math.min(plugPin, plugSktH + layers[0].t + 3);
+        pinsZ = [round(top - reach), top]; through = round(Math.max(0, plugPin - plugSktH)); tipZ = pinsZ[0];
+        hdrPlane = { z: top, dir: 1 }; hdrBodies = [rectBody(plasticR, 0, plugBase, 'plastic'), rectBody(pinsR, -reach, 0, 'pins', { cut: through > 0, clearance: 0.3 })];
+        hdrBodies.push(rectBody(pinsR, plugBase, plugBase + w.pcb_t + Math.max(0.3, (tail || 2.3) - w.pcb_t), 'tails', { cut: false, clearance: 0 }));
+        sktPlane = { z: z0, dir: 1 }; sktBodies = [rectBody(sktR, 0, plugSktH, 'socket')];
+        if (through > 0) { pinOk = false; pinSaid = 'The pins are ' + through + ' mm longer than the socket is high: they come through the main board, which wants a socket open at the bottom and a slot or holes in the board (drawn), or shorter pins.'; }
+        if (!th) said.push('A header that hangs from the WigLEDmag is soldered into J2, so it wants a through-hole one; this kind is surface mount.');
+      } else {
+        pinsZ = [round(z0 + plugBase), round(z0 + plugBase + plugPin)]; tipZ = pinsZ[1];
+        hdrPlane = { z: z0, dir: 1 }; hdrBodies = HV.bodies.map(function (b) { var c = {}; for (var k in b) c[k] = b[k]; if (b.name === 'pins') { c.cut = true; c.clearance = 0.3; } return c; });
+        if (th && tail > 0) hdrBodies.push(rectBody(pinsR, -tail, 0, 'tails', { cut: false, clearance: 0 }));
+        if (plugWay === 'socket') {
+          sktPlane = { z: z0 + plugBase, dir: 1 }; sktBodies = [rectBody(sktR, 0, plugSktH, 'socket'), rectBody(pinsR, plugSktH, plugSktH + w.pcb_t + 0.7, 'tails', { cut: false, clearance: 0 })];
+          if (plugPin > plugSktH + 0.001) { pinOk = false; pinSaid = 'The pins are ' + round(plugPin - plugSktH) + ' mm longer than the socket is high: they would meet the WigLEDmag. A taller socket or shorter pins.'; }
+        } else { above = round(plugPin - w.pcb_t); pinOk = above > 0.3; if (!pinOk) pinSaid = 'The pins do not come far enough out of the top of the WigLEDmag to solder.'; }
+      }
+      var hung = back.reduce(function (m, b) { return Math.max(m, b.h); }, 0);
+      addPart({ id: 'wig_pcb', type: 'wig_pcb', label: 'WigLEDmag (the board as it was made)', x: 0, y: 0, rot: 0, plane: { z: wigAt, dir: 1 }, system: true, movable: false, color: 0x101010,
+        clearance: w.pcb_gap, bodies: [{ shape: { poly: wigPts }, z0: 0, z1: w.pcb_t, name: 'wig PCB' }], noClash: ['shell', 'face', 'wig_plug', 'wig_socket'],
         source: 'Edge.Cuts of Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb.' });
-      addPart({ id: 'wig_plug', type: 'hdr_v_127', label: '2 x 35 upright header for the WigLEDmag\'s J2' + (PKK.label ? ' (' + PKK.label.split(':')[0] + ')' : ''), x: hx, y: hy, rot: 90,
-        plane: { z: z0, dir: 1 }, mountLayer: layers[0].id, system: true, movable: false, color: HV.color, bodies: bodies, clearance: HV.clearance,
-        noClash: ['wig_pcb', 'shell', 'face'], source: PKK.source || HV.source, lcsc: PKK.lcsc || null });
+      addPart({ id: 'wig_plug', type: 'hdr_v_127', label: '2 x 35 upright header for the WigLEDmag\'s J2' + (PKK.label ? ' (' + PKK.label.split(':')[0] + ')' : '') + (plugWay === 'down' ? ', hanging from the WigLEDmag' : hang ? ', under ' + HL.name : ''), x: hdrX, y: hy, rot: hdrRot,
+        plane: hdrPlane, mountLayer: plugWay === 'down' ? null : HL.id, system: true, movable: false, color: HV.color, bodies: hdrBodies, clearance: HV.clearance,
+        noClash: hang ? ['wig_pcb', 'wig_socket'] : ['wig_pcb', 'shell', 'face', 'wig_socket'], source: PKK.source || HV.source, lcsc: PKK.lcsc || null });
+      if (sktBodies) addPart({ id: 'wig_socket', type: 'skt_v_127', label: '2 x 35 upright socket, ' + plugSktH + ' high, ' + (plugWay === 'down' ? 'on the main board' : 'soldered under the WigLEDmag'), x: hx, y: hy, rot: 90,
+        plane: sktPlane, mountLayer: plugWay === 'down' ? layers[0].id : null, system: true, movable: false, color: 0x111111, bodies: sktBodies, clearance: 0.25,
+        noClash: ['wig_pcb', 'wig_plug', 'shell', 'face'], source: (PSK && PSK.source) || '' });
       var pads = ((hdrRef && hdrRef.pads) || []).map(function (q) { return { n: String(q[0]), x: round(hx + q[2]), y: round(hy - q[1]), net: (hdrRef.nets && hdrRef.nets[q[0]]) || '' }; });
       if (!pads.length) for (var pi = 0; pi < 70; pi++) pads.push({ n: String(pi + 1), x: round(hx + (pi >> 1) * 1.27), y: round(hy - (pi & 1) * 1.27), net: '' });        // no pad table in the reference: plain numbering
-      // What hangs under the WigLEDmag: everything soldered to its back. The tallest is a TMAG5273 in SOT-23-6, taken as
-      // 1.45 mm, the usual most for that outline (ASSUMPTION: not read from TI's drawing; a measured one may be nearer 1.1).
-      var backN = (ref.back || []).length, tmagN = (ref.back || []).filter(function (b) { return /TMAG/i.test(b[1]); }).length, need = backN ? 1.45 : 0;
-      var hole = (hdrRef && hdrRef.drill) || 0.65, pinW = 0.4, above = round(plugPin - w.pcb_t);
-      plug = { kind: plugKind, label: PKK.label || HV.label, base: round(plugBase), pin: round(plugPin), mount: th ? 'th' : 'smd', tail: tail, lcsc: PKK.lcsc || null, price: PKK.price || null, source: PKK.source || '',
-        x: hx, y: hy, rot: 90, layer: layers[0].id, pads: pads, hole: hole, pin_w: pinW, slack: round((hole - pinW * Math.SQRT2) / 2), pin_ok: above > 0.3,
+      var hole = (hdrRef && hdrRef.drill) || 0.65, pinW = 0.4;
+      plug = { kind: plugKind, way: plugWay, main: plugUnder, label: PKK.label || HV.label, base: round(plugBase), pin: round(plugPin), mount: th ? 'th' : 'smd', tail: tail, lcsc: PKK.lcsc || null, price: PKK.price || null, source: PKK.source || '',
+        socket: plugSkt ? { kind: plugSkt, high: round(plugSktH), label: PSK.label || '', price: PSK.price || null } : null, on_board: onBoard, board_mount: onBoard === 'socket' ? 'smd' : (th ? 'th' : 'smd'),
+        gap: plugGap, air: air, side: hang ? 'back' : 'front', board: HL.name, ledge: plugUnder === 'ledge' ? ledge : null, ledge_need: round(need - 0.35), relief: relief.length ? expolys(relief).length : 0,
+        x: hx, y: hy, rot: 90, layer: HL.id, pads: pads, hole: hole, pin_w: pinW, slack: round((hole - pinW * Math.SQRT2) / 2), pin_ok: pinOk, pin_said: pinSaid, said: said,
         pcb_t: w.pcb_t, pcb_t_file: (ref.board && ref.board.thickness) || null, rise: wigZ,
-        z: { base: [z0, round(z0 + plugBase)], pcb: [round(z0 + plugBase), round(z0 + plugBase + w.pcb_t)], tip: tipZ, above: above, tail_out: th ? round(tail - layers[0].t) : 0 },
-        under: { n: backN, tmag: tmagN, need: need, room: round(plugBase - need), ok: plugBase >= need + 0.05, what: tmagN + ' TMAG5273 in SOT-23-6 and ' + (backN - tmagN) + ' smaller parts' },
+        z: { base: hang ? [round(HL.z0 - plugBase), HL.z0] : [z0, round(z0 + (plugWay === 'down' ? plugSktH : plugBase))], pcb: [wigAt, round(wigAt + w.pcb_t)], pins: pinsZ, tip: tipZ, above: above, below: below, through: through, tail_out: th && plugWay !== 'down' ? round(tail - HL.t) : 0 },
+        hangs: hang ? round(hung) : null,
+        under: { n: over.length, all: back.length, tmag: over.filter(function (b) { return /TMAG/.test(b.name); }).length, need: tall, tallest: tallName, room: round(plugGap - tall), ok: !over.length || plugGap >= tall + 0.05,
+          what: hang ? 'the WigLEDmag is level with the main board, so what is soldered under it (up to ' + round(hung) + ' mm) hangs below the underside of the main board, as it does on a removable breadboard' : over.length ? over.length + ' of the ' + back.length + ' parts soldered under the WigLEDmag are over the main board, the tallest a ' + tallName : 'none of the ' + back.length + ' parts soldered under the WigLEDmag is over the main board' },
         ext_drop: null };
     })();
 
@@ -10595,7 +10684,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     // --- board shapes: the outline, manual features, then every part that passes through a board cuts its opening ---
     function zOverlap(a0, a1, b0, b1) { return Math.min(a1, b1) - Math.max(a0, b0); }
     layers.forEach(function (L) {
-      var a = (L.kind === 'base' && !removable) ? fullOutline : frameL;
+      var a = L.kind === 'base' ? baseReg : frameL;
       L.gross = round(area(a), 1);
       if (L.kind === 'ring') { var inner = offset(a, -Math.max(0.3, f.ring_wall || 2)); a = diff(a, inner); }
       (P.features || []).forEach(function (ft) {
@@ -10673,7 +10762,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     function partPlan(p) { var polys = []; p.bodies.forEach(function (b) { if (!b.slot) polys.push(b.pts); }); return region(polys); }
     var boardsPlan = [];
     layers.forEach(function (L) { boardsPlan = boardsPlan.concat(L.region); });
-    boardsPlan = union(boardsPlan, removable ? wigRegion : []);
+    boardsPlan = union(boardsPlan, ownUnit ? wigRegion : []);
     var unitPlan = boardsPlan;
     parts.forEach(function (p) { unitPlan = unitPlan.concat(partPlan(p)); });
     unitPlan = union(unitPlan);
@@ -10729,7 +10818,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     checks.overhang = [];
     parts.forEach(function (p) {
       var L = p.mountLayer && !p.system ? layerById(p.mountLayer) : null; if (!L) return;
-      var edge = (L.kind === 'base' && !removable) ? fullOutline : frameL, o = diff(partPlan(p), edge), ar = area(o);
+      var edge = L.kind === 'base' ? baseReg : frameL, o = diff(partPlan(p), edge), ar = area(o);
       if (ar > 0.05) { var b = bbox(o); checks.overhang.push({ id: p.id, label: p.label, layer: L.id, mm2: round(ar, 1), x: [round(b.x0, 2), round(b.x1, 2)], y: [round(b.y0, 2), round(b.y1, 2)] }); }
     });
 
@@ -10824,7 +10913,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
           face.open = true; face.height = 'open';
           var fr0 = diff(L.region, occ0);
           face.free = round(area(fr0), 0); face.free_open = 0;
-          if (L.kind === 'base' && !removable) face.under_bb = round(area(inter(fr0, wigRegion)), 0);
+          if (L.kind === 'base' && !ownUnit) face.under_bb = round(area(inter(fr0, wigRegion)), 0);
           face.counts = !(dir > 0);                 // the top of the top board is the user's face, not component room
         } else {
           var gap = round(dir > 0 ? n1.z0 - L.z1 : L.z0 - n1.z1, 3), reach = Math.max(gap, 1.0);
@@ -10832,7 +10921,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
           var under = inter(L.region, n1.region), clear = diff(L.region, n1.region);
           face.height = gap;
           face.free = gap >= minGap ? round(area(diff(under, occ)), 0) : 0;
-          if (L.kind === 'base' && !removable) face.under_bb = round(area(inter(diff(L.region, occ), wigRegion)), 0);
+          if (L.kind === 'base' && !ownUnit) face.under_bb = round(area(inter(diff(L.region, occ), wigRegion)), 0);
           face.free_open = round(area(diff(clear, occ)), 0);
           face.counts = true;
         }
@@ -10873,12 +10962,12 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     var cols = []; for (var k = 1; k <= g.cols; k++) cols.push(round(k * pitch));
 
     var out = {
-      params: P, removable: removable,
+      params: P, removable: removable, own_unit: ownUnit,
       planes: { xl: round(xl), xr: round(xr), yt: yt, yb: yb, pitch: round(unitPitch), dead: dead, x0: round(Math.min(fb.x0, xl)), x1: round(Math.max(fb.x1, xr)), side: mir ? 'right' : 'left', w: round(W0) },
       z: { top: round(zTop), bottom: round(zBot), bbTop: round(bbTop), shellTop: round(shellTop) },
       outline: { verts: verts.map(function (v, i) { return { x: v.x, y: v.y, from: built.spans[i].from, count: built.spans[i].count }; }), pts: built.pts },
       layers: layers, parts: parts, probe: probe, checks: checks, extender: ext,
-      wig: { x0: 0, y0: 0, w: w.width, h: w.height, pcb_t: w.pcb_t, waist: waist, shell: { x0: sx0, y0: sy0, w: w.shell.w, h: w.shell.h, t: round(shellH), z0: wigZ }, plug: plug, face_t: faceT, face: faceP ? { t: faceT, z0: round(shellTop), z1: round(bbTop), inset: faceInset, real: !!(ref.face && !faceP.plain), strip: faceP.header_strip === true, pts: facePts, y0: round(bbox(region([facePts])).y0), holes: ref.face && !faceP.plain ? ref.face.holes.filter(function (q) { return faceP.header_strip === true || q[1] >= 0; }) : null } : null,
+      wig: { x0: 0, y0: 0, w: w.width, h: w.height, pcb_t: w.pcb_t, waist: waist, shell: { x0: sx0, y0: sy0, w: w.shell.w, h: w.shell.h, t: round(shellH), z0: wigZ }, plug: plug, unit_z: unitZ, face_t: faceT, face: faceP ? { t: faceT, z0: round(shellTop), z1: round(bbTop), inset: faceInset, real: !!(ref.face && !faceP.plain), strip: faceP.header_strip === true, pts: facePts, y0: round(bbox(region([facePts])).y0), holes: ref.face && !faceP.plain ? ref.face.holes.filter(function (q) { return faceP.header_strip === true || q[1] >= 0; }) : null } : null,
         outline: wigPts, rows: rows, cols: cols,
         card_holes: ref.face ? ref.face.holes.filter(function (q) { return q[1] < 0; }) : [],
         sensors: sensorSet }
@@ -11461,18 +11550,24 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
   // header (2.4 x 0.74, their middles 1.95 from the centre line, which is 1.315 out from each pin). Through-hole: 1.0 pads
   // drilled 0.65, as KiCad's PinHeader_2x35_P1.27mm_Vertical and J2 itself have.
   function plugFootprint(plug) {
-    var th = plug.mount === 'th', name = 'WigLEDmag_J2_plug_2x35_P1.27mm_' + (th ? 'THT' : 'SMD'), ys = plug.pads.map(function (p) { return p.y; }), yNear = Math.max.apply(0, ys);
+    // rev A15: what is soldered to the V6 board is the header (ways up, socket, hang) or an upright socket (way down), and
+    // for the hanging header it is on the board's underside. The lands are KiCad's own: 2.4 x 0.74, 1.315 out from the
+    // pins, for the header; 2.1 x 0.75, 1.165 out, for the socket. A footprint on the underside is written mirrored,
+    // as footprintText turns it over, so that each land is still under (over) the pin of its number.
+    var skt = plug.on_board === 'socket', th = !skt && plug.mount === 'th', back = plug.side === 'back', sx = back ? -1 : 1;
+    var name = 'WigLEDmag_J2_' + (skt ? 'socket' : 'plug') + '_2x35_P1.27mm_' + (th ? 'THT' : 'SMD'), ys = plug.pads.map(function (p) { return p.y; }), yNear = Math.max.apply(0, ys);
+    var out = skt ? 1.165 : 1.315, pw = skt ? 0.75 : 0.74, ph = skt ? 2.1 : 2.4, half = skt ? 2.555 : 1.555;
     var pads = plug.pads.map(function (p) {
-      var dx = +(p.x - plug.x).toFixed(4), dy = +(p.y - plug.y).toFixed(4), far = p.y < yNear - 0.5;
+      var dx = +(sx * (p.x - plug.x)).toFixed(4), dy = +(p.y - plug.y).toFixed(4), far = p.y < yNear - 0.5;
       if (th) return { n: p.n, t: 'thru_hole', s: p.n === '1' ? 'rect' : 'oval', x: dx, y: dy, w: 1, h: 1, a: 0, d: [plug.hole || 0.65], l: ['*.Cu', '*.Mask'] };
-      return { n: p.n, t: 'smd', s: 'rect', x: dx, y: +(dy + (far ? -1.315 : 1.315)).toFixed(4), w: 0.74, h: 2.4, a: 0, l: ['F.Cu', 'F.Mask', 'F.Paste'] };
+      return { n: p.n, t: 'smd', s: 'rect', x: dx, y: +(dy + (far ? -out : out)).toFixed(4), w: pw, h: ph, a: 0, l: ['F.Cu', 'F.Mask', 'F.Paste'] };
     });
-    var xs = pads.map(function (p) { return p.x; }), x0 = Math.min.apply(0, xs) - 0.8, x1 = Math.max.apply(0, xs) + 0.8, body = [[x0, -1.27 - 0.92], [x1, -1.27 - 0.92], [x1, 0.92], [x0, 0.92]];
-    var cy0 = th ? -1.27 - 1.2 : -1.27 - 1.315 - 1.45, cy1 = th ? 1.2 : 1.315 + 1.45;
+    var xs = pads.map(function (p) { return p.x; }), x0 = Math.min.apply(0, xs) - 0.8, x1 = Math.max.apply(0, xs) + 0.8, b0 = -0.635 - half, b1 = -0.635 + half, body = [[x0, b0], [x1, b0], [x1, b1], [x0, b1]];
+    var cy0 = th ? -1.27 - 1.2 : -1.27 - out - ph / 2 - 0.25, cy1 = th ? 1.2 : out + ph / 2 + 0.25; if (skt) { cy0 = Math.min(cy0, b0 - 0.25); cy1 = Math.max(cy1, b1 + 0.25); }
     return { name: name, attr: th ? 'through_hole' : 'smd', pads: pads, gfx: [
       { k: 'poly', l: 'F.Fab', w: 0.1, p: body },
       { k: 'poly', l: 'F.CrtYd', w: 0.05, p: [[x0 - 0.25, cy0], [x1 + 0.25, cy0], [x1 + 0.25, cy1], [x0 - 0.25, cy1]] },
-      { k: 'poly', l: 'F.SilkS', w: 0.12, p: [[x0 - 0.1, -1.27 - 1.02], [x1 + 0.1, -1.27 - 1.02], [x1 + 0.1, 1.02], [x0 - 0.1, 1.02]] }] };
+      { k: 'poly', l: 'F.SilkS', w: 0.12, p: [[x0 - 0.1, b0 - 0.1], [x1 + 0.1, b0 - 0.1], [x1 + 0.1, b1 + 0.1], [x0 - 0.1, b1 + 0.1]] }] };
   }
   function kicadMods(R) {
     var lib = fpLib(), o = {};
@@ -11540,8 +11635,9 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     });
     if (R.wig && R.wig.plug && R.wig.plug.layer === L.id) {          // rev A14: the header for the WigLEDmag, as a real footprint
       var plug = R.wig.plug;
-      o.push(footprintText(plugFootprint(plug), { x: plug.x, y: plug.y, rot: 0, bottom: false, ref: 'J2', value: 'Barnacle_Connector_70pin (to the WigLEDmag)', lcsc: plug.lcsc, seed: L.id + ':fp:wig_plug',
-        descr: 'v6mech: upright 2 x 35, 1.27 mm header under J2 of an existing WigLEDmag; pads numbered as J2 numbers the hole above each. ' + plug.label + '. Check it against the part\'s drawing.' }));
+      var sktOn = plug.on_board === 'socket';
+      o.push(footprintText(plugFootprint(plug), { x: plug.x, y: plug.y, rot: 0, bottom: plug.side === 'back', ref: 'J2', value: 'Barnacle_Connector_70pin (to the WigLEDmag)', lcsc: sktOn ? null : plug.lcsc, seed: L.id + ':fp:wig_plug',
+        descr: 'v6mech: upright 2 x 35, 1.27 mm ' + (sktOn ? 'socket' : 'header') + (plug.side === 'back' ? ' on the underside, over' : ' under') + ' J2 of an existing WigLEDmag; pads numbered as J2 numbers the hole ' + (plug.side === 'back' ? 'below' : 'above') + ' each. ' + (sktOn ? plug.socket.label : plug.label) + '. Check it against the part\'s drawing.' }));
     }
     loops(L).forEach(function (lp) { edge(fitLoop(lp)); });
     // parts that sit on or pass through this layer, as reference outlines
@@ -11659,10 +11755,15 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     o.push('STACK  top board z = ' + c.flush.frame_top + ', ' + (R.wig.face ? 'shell top z = ' + c.flush.shell_top + ' (' + (c.flush.delta_shell >= 0 ? '+' : '') + c.flush.delta_shell + '), ' : '') + 'breadboard top z = ' + c.flush.bb_top + ' (' + (c.flush.delta >= 0 ? '+' : '') + c.flush.delta + '), boards ' + c.flush.total + ' mm thick in all' + (R.wig.face ? ', ' + (Math.max(c.flush.frame_top, c.flush.bb_top) - R.z.bottom).toFixed(2) + ' to the top of the wig top board' : '') + '; gaps ' + c.flush.gaps.map(function (q) { return q.gap + ' under ' + q.below; }).join(', '));
     if (c.plug) {            // rev A14
       var kq = c.plug;
-      o.push('PLUG   an existing WigLEDmag on an upright header: ' + kq.label + (kq.price ? ' (' + kq.price + ')' : ''));
+      var wayText = { up: 'the header on ' + kq.board + ', its pins up through J2 and soldered on top', socket: 'the header on ' + kq.board + ', a socket soldered under the WigLEDmag: the unit comes off', down: 'a socket on ' + kq.board + ', the header soldered in J2 pointing down: the unit comes off', hang: 'the header under ' + kq.board + ', its pins down through J2: the unit comes up from below and is no higher than built in' }[kq.way];
+      o.push('PLUG   an existing WigLEDmag, with its shell and top board, as a unit on an upright header: ' + kq.label + (kq.price ? ' (' + kq.price + ')' : ''));
+      o.push('   ..  ' + wayText + (kq.socket ? '; socket ' + kq.socket.label + (kq.socket.price ? ' (' + kq.socket.price + ')' : '') : ''));
+      o.push('   ..  the main board ' + (kq.main === 'ledge' ? 'is the frame, with a ledge ' + kq.ledge + ' mm under the WigLEDmag\'s top edge for the lands (they reach ' + kq.ledge_need + ')' : kq.main === 'all' ? 'runs under the whole breadboard' + (kq.relief ? ', opened in ' + kq.relief + ' places for what hangs under the WigLEDmag' : '') : 'is the frame; the WigLEDmag lies level with it'));
+      if (!kq.pin_ok) o.push('   !!  ' + kq.pin_said);
+      (kq.said || []).forEach(function (s) { o.push('   !!  ' + s); });
       o.push('   ..  70 pins under J2\'s holes, numbered as J2 numbers them; pin 64 at x ' + kq.x + ', y ' + kq.y + '; a ' + kq.pin_w + ' mm pin in a ' + kq.hole + ' mm hole');
-      o.push('   ..  the WigLEDmag z ' + kq.z.pcb[0] + ' to ' + kq.z.pcb[1] + ' (' + kq.pcb_t + ' thick' + (kq.pcb_t_file && Math.abs(kq.pcb_t_file - kq.pcb_t) > 0.01 ? '; its KiCad file says ' + kq.pcb_t_file : '') + '), the breadboard ' + kq.rise + ' higher than built in; pin tips z ' + kq.z.tip + ', ' + kq.z.above + ' above the WigLEDmag');
-      o.push('   ..  under the WigLEDmag: ' + kq.under.what + ', the tallest taken as ' + kq.under.need + ' (not read from a drawing): ' + (kq.under.ok ? kq.under.room + ' mm to spare' : 'SHORT by ' + (-kq.under.room) + ' mm') + (kq.ext_drop ? '; the extender\'s face is ' + kq.ext_drop + ' below this breadboard\'s' : ''));
+      o.push('   ..  the WigLEDmag z ' + kq.z.pcb[0] + ' to ' + kq.z.pcb[1] + ' (' + kq.pcb_t + ' thick' + (kq.pcb_t_file && Math.abs(kq.pcb_t_file - kq.pcb_t) > 0.01 ? '; its KiCad file says ' + kq.pcb_t_file : '') + '), the breadboard ' + kq.rise + ' higher than built in; pin tips z ' + kq.z.tip + (kq.z.above != null ? ', ' + kq.z.above + ' above the WigLEDmag' : kq.z.below != null ? ', ' + kq.z.below + ' below the WigLEDmag' : kq.z.through ? ', ' + kq.z.through + ' through the main board' : ', inside the socket'));
+      o.push('   ..  under the WigLEDmag: ' + kq.under.what + (kq.under.n ? ', taken as ' + kq.under.need + ' high (not read from a drawing): ' + (kq.under.ok ? kq.under.room + ' mm to spare' : 'SHORT by ' + (-kq.under.room) + ' mm') : '') + (kq.ext_drop ? '; the extender\'s face is ' + kq.ext_drop + ' below this breadboard\'s' : ''));
     }
     R.layers.forEach(function (L) { o.push('       ' + L.id + ' ' + (L.name + '              ').slice(0, 14) + ' ' + L.kind + (L.kind.length < 5 ? ' ' : '') + ' t ' + L.t + '  z ' + L.z0 + ' .. ' + L.z1 + '   net ' + L.area + ' mm2 (openings ' + L.pocketArea + ')' + (L.islands !== 1 ? '  !! in ' + L.islands + ' pieces' : '') + (L.cutBy.length ? '   opened for ' + L.cutBy.join(', ') : '   whole')); });
     o.push('');
@@ -12161,8 +12262,24 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
   // mate: connectors that plug into one another are made to (a mouth in the socket, a tongue on the header, fit mm between)
   // holes: 'countersunk' (a hole under a cone, as the face board's are drilled) | 'step' (the countersink as a 0.25 mm step) | 'none'
   // hole_angle: the countersink's angle from wall to wall, degrees. hole_depth: how deep the holes go, mm; 0 = the face board's thickness
+  // breadboard: 'auto' | 'fused' | 'separate' | 'off' | 'real' (rev A15: the real breadboard, with a real header soldered into
+  //   its J2, is to be plugged into the print: it is not printed, and the printed socket it goes into is opened for real pins)
+  // real_pins: how that socket is opened: 'mouth' (one opening for both rows) | 'rows' (a slot a row) | 'holes' (a hole a pin)
+  // real_fit: the room round a real 0.4 mm pin, mm. real_depth: how deep the opening goes, mm; 0 = the pin's length and 0.5
+  // real_row: how far the rows are from where they are drawn, mm, along the socket's height (a right-angle header's rows are
+  //   drawn centred in its plastic, which no drawing was read for). coupon: the socket alone as one more small piece, to try
+  //   the real pins in before the whole thing is printed
+  // face: 'print' | 'real' (rev A15: the breadboard's top board is left off the print, for a real one to be laid there;
+  //   Kevin, 2026-12-03). ext_face: the same for the extender's, which is printed as it comes. face_pegs: that many pegs
+  //   stand in holes of the real board to keep it where it lies (0 = none)
+  // hollow: the breadboard is a border this wide round an empty middle, mm (0 = solid). hollow_open: 'top' (a tray: only
+  //   where its top board is not printed, the real one being the lid) | 'bottom' (a roof hollow thick under the top, and
+  //   whatever board is under the breadboard in the same piece opened too, since a closed room would hold liquid resin) |
+  //   'auto' (top where the top board is left off, bottom otherwise). hollow_through: with the top open, the board under it
+  //   is opened too. hollow_rib: a rib across the middle every so many mm (0 = none). hollow_ext: the extender as well
   function defaults() {
-    return { boards: 'stack', parts: 'separate', part: {}, breadboard: 'auto', holes: 'countersunk', hole_angle: 90, hole_depth: 0, hollow: 0, extender: true, probe: true,
+    return { boards: 'stack', parts: 'separate', part: {}, breadboard: 'auto', real_pins: 'mouth', real_fit: 0.25, real_depth: 0, real_row: 0, coupon: false,
+      face: 'print', ext_face: 'print', face_pegs: 0, hollow_open: 'auto', hollow_through: false, hollow_rib: 20, hollow_ext: true, holes: 'countersunk', hole_angle: 90, hole_depth: 0, hollow: 0, extender: true, probe: true,
       post: 3, post_room: 0.8, post_every: 450, peg: 1.6, peg_len: 1.2, fit: 0.15, mate: true, mate_wall: 0.5,
       outline: true, outline_covered: false, outline_places: true, groove_w: 0.4, groove_d: 0.3, flush: 0.15, min_gap: 0.4,
       orient: 'edge', plate: PLATE.slice() };
@@ -12214,13 +12331,16 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     var one = o.boards === 'stack', top = Ls.length - 1;
     function bodiesOf(p) { return (p.bodies || []).filter(function (b) { return !b.slot && b.name !== 'tails' && b.pts && b.pts.length > 2 && b.z1 > b.z0; }).map(function (b) { return { name: b.name, z0: b.z0, z1: b.z1, reg: fine(U.region([b.pts])) }; }); }
     function regAt(bodies, z, up) { var a = []; bodies.forEach(function (b) { if (Math.abs((up ? b.z1 : b.z0) - z) < 0.06) a.push(b.reg); }); return a.length ? U.union(concat(a), []) : []; }
-    var comps = [], bb = [], bbShell = null, bbFace = null, hasWigPcb = false, blockers = [];
+    var comps = [], bb = [], bbShell = null, bbFace = null, hasWigPcb = false, blockers = [], plugWay = R.wig && R.wig.plug ? R.wig.plug.way : null;
     (R.parts || []).forEach(function (p) {
       var bs = bodiesOf(p); if (!bs.length) return;
       if (p.type === 'probe') { bs.forEach(function (b) { blockers.push(b); }); return; }
-      if (p.type === 'bb_shell' || p.type === 'bb_face' || p.type === 'wig_pcb' || p.id === 'wig_hdr') {
+      // rev A15: of an upright pair, the half soldered to the WigLEDmag is part of the breadboard: the header that hangs from it
+      // (way down), the socket under it (way socket)
+      var unitHalf = (p.id === 'wig_plug' && plugWay === 'down') || (p.id === 'wig_socket' && plugWay === 'socket');
+      if (p.type === 'bb_shell' || p.type === 'bb_face' || p.type === 'wig_pcb' || p.id === 'wig_hdr' || unitHalf) {
         if (p.type === 'bb_shell') bbShell = bs[0]; if (p.type === 'bb_face') bbFace = bs[0]; if (p.type === 'wig_pcb') hasWigPcb = true;
-        bs.forEach(function (b) { b.anchor = p.id !== 'wig_hdr'; b.pid = p.id; b.ptype = p.type; b.plabel = p.label || p.id; bb.push(b); blockers.push(b); }); return;
+        bs.forEach(function (b) { b.anchor = p.id !== 'wig_hdr' && !unitHalf; b.pid = p.id; b.ptype = p.type; b.plabel = p.label || p.id; bb.push(b); blockers.push(b); }); return;
       }
       var z0 = 1e9, z1 = -1e9; bs.forEach(function (b) { z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); blockers.push(b); });
       var mode = o.part[p.id] || o.parts; if (['separate', 'fused', 'off'].indexOf(mode) < 0) mode = o.parts;
@@ -12232,10 +12352,16 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     // rev A14: a WigLEDmag on an upright header (R.wig.plug) stands clear of the main board, so its breadboard is its own piece too
     var plugged = !!(R.wig && R.wig.plug);
     var bbMode = o.breadboard === 'auto' ? (integrated && !plugged ? 'fused' : 'separate') : o.breadboard;
-    if (!bbShell || ['fused', 'separate', 'off'].indexOf(bbMode) < 0) bbMode = bbShell ? 'separate' : 'off';
+    if (!bbShell || ['fused', 'separate', 'off', 'real'].indexOf(bbMode) < 0) bbMode = bbShell ? 'separate' : 'off';
+    if (bbMode === 'real' && integrated && !plugged) { bbMode = 'fused'; info.push('A real breadboard can be plugged in where the design has it as a unit of its own (removable, or a WigLEDmag on a header). Here it is built in, so it is printed in the stack.'); }
+    var unitSays = !plugged ? '' : plugWay === 'hang' ? 'The breadboard, with the WigLEDmag\'s board under it, comes up from below onto the header that hangs under the ' + R.wig.plug.board + ', level with the main board' : 'The breadboard, with the WigLEDmag\'s board under it, stands ' + R.wig.plug.gap + ' mm clear of the main board on the header' + (R.wig.plug.socket ? ' and its socket' : '');
     if (bbMode === 'fused' && !integrated) { bbMode = 'separate'; info.push('The breadboard is removable in this design, so it is printed as its own piece.'); }
-    if (bbMode === 'fused' && plugged) { bbMode = 'separate'; info.push('The breadboard stands on the header, ' + R.wig.plug.base + ' mm clear of the main board, so it is printed as its own piece.'); }
-    else if (plugged && bbMode === 'separate') info.push('The breadboard, with the WigLEDmag\'s board under it, stands on the header ' + R.wig.plug.base + ' mm clear of the main board: its own piece.');
+    if (bbMode === 'fused' && plugged) { bbMode = 'separate'; info.push(unitSays + ', so it is printed as its own piece.'); }
+    else if (plugged && bbMode === 'separate') info.push(unitSays + ': its own piece.');
+    // a real breadboard on pins that stand on the frame: printed pins will not go into its holes, so the header is left out
+    // of the print for a real one to be put there
+    if (bbMode === 'real' && plugged && plugWay !== 'down') comps.forEach(function (c) { if (c.id === 'wig_plug' && c.mode !== 'off') { c.mode = 'off'; c.place = true;
+      info.push('The real WigLEDmag wants real pins: the header is left out of the print. ' + (plugWay === 'hang' ? 'Fit a real one under the ' + R.wig.plug.board + '.' : 'Stand a real one where its outline is engraved' + (R.wig.plug.mount === 'th' ? '' : ' (a surface-mount one lies flat there: a drop of glue)') + '.') + ' For a real board that plugs straight into the print, use a header soldered into J2: the right-angle pair (the removable breadboard) or the upright one pointing down.'); } });
 
     // --- connectors that plug into one another (rev A13b)
     // As envelopes, a socket is a solid block and the header that goes into it is another, overlapping it by the length of its
@@ -12251,7 +12377,10 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       var over = S.bodies.filter(function (sb) { return sb.z0 < b.z1 - 0.05 && sb.z1 > b.z0 + 0.05 && U.area(U.inter(sb.reg, b.reg)) > 0.3; }); if (!over.length) return;
       var foot = U.union(concat(over.map(function (sb) { return sb.reg; })), []), O = U.inter(b.reg, foot), s0 = 1e9, s1 = -1e9;
       over.forEach(function (sb) { s0 = Math.min(s0, sb.z0); s1 = Math.max(s1, sb.z1); });
-      var f = o.fit, wall = plug ? o.mate_wall : 0, c0 = Math.max(b.z0 - f, s0 + (plug ? wall : 0.3)), c1 = Math.min(b.z1 + f, s1 - wall);
+      // rev A15: an upright pair goes together along z. Its plug is inside the socket's plan and comes in through the top
+      // (or the bottom) face, so the mouth is open at that face and the tongue is whole there; the wall is kept at the sides.
+      var upright = !!plug && U.area(U.diff(b.reg, foot)) < 0.05, fromTop = upright && b.z1 > s1 - 0.05, fromBelow = upright && !fromTop && b.z0 < s0 + 0.05;
+      var f = o.fit, wall = plug ? o.mate_wall : 0, c0 = fromBelow ? s0 : Math.max(b.z0 - f, s0 + (plug ? wall : 0.3)), c1 = fromTop ? s1 : Math.min(b.z1 + f, s1 - wall);
       if (c1 - c0 < 2 * f + 0.4) { notes.push(S.label + ' is too low to take ' + name + ' with ' + wall + ' mm of it left above and below: they are left as they are, and will not go together.'); return; }
       var cav = off(O, f);
       if (plug) { var beyond = U.diff(U.union(concat(plug.map(function (pb) { return pb.reg; })), []), foot); cav = U.inter(cav, U.union(off(foot, -wall), beyond.length ? off(beyond, wall + f + 0.05) : [])); }
@@ -12262,16 +12391,18 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
         var tongue = U.inter(O, off(cav, -f)), rest = U.diff(b.reg, foot), i = plug.indexOf(b), tb = regBox(tongue);
         plug.splice(i, 1);
         if (U.area(rest) > 0.05) plug.push({ name: b.name, z0: b.z0, z1: b.z1, reg: rest, anchor: b.anchor });
-        plug.push({ name: b.name + ' (tongue)', z0: Math.max(b.z0, c0 + f), z1: Math.min(b.z1, c1 - f), reg: tongue });
-        m.tongue = [r2(tb[2] - tb[0]), r2(tb[3] - tb[1]), r2(Math.min(b.z1, c1 - f) - Math.max(b.z0, c0 + f))];
+        var t0 = fromBelow ? b.z0 : Math.max(b.z0, c0 + f), t1 = fromTop ? b.z1 : Math.min(b.z1, c1 - f);
+        plug.push({ name: b.name + ' (tongue)', z0: t0, z1: t1, reg: tongue, pid: b.pid, ptype: b.ptype, plabel: b.plabel });
+        m.tongue = [r2(tb[2] - tb[0]), r2(tb[3] - tb[1]), r2(t1 - t0)]; if (upright) m.upright = fromTop ? 'top' : fromBelow ? 'bottom' : 'inside';
       }
       mates.push(m);
     }
     // rev A14: the upright header under a WigLEDmag. Its pins go up through the board, so the printed board gets a slot right
     // through it, fit bigger all round than the bar the pins print as; the bar itself is left as it is.
-    if (plugged && bbMode !== 'off') (function () {
+    if (plugged && bbMode !== 'off' && bbMode !== 'real') (function () {
       var hc = null, wb = null; comps.forEach(function (c) { if (c.id === 'wig_plug' && c.mode !== 'off') hc = c; }); bb.forEach(function (b) { if (b.pid === 'wig_pcb') wb = b; });
       var pins = hc && hc.bodies.filter(function (b) { return b.name === 'pins'; })[0]; if (!pins || !wb) return;
+      if (!(pins.z1 > wb.z0 + 0.05 && pins.z0 < wb.z1 - 0.05)) return;          // into a socket under the board, not through it
       if (o.mate) {
         var slot = off(pins.reg, o.fit), sb = regBox(slot), pbx = regBox(pins.reg);
         bbCuts.push({ reg: slot, z0: wb.z0 - 0.01, z1: wb.z1 + 0.01, cut: true });
@@ -12282,7 +12413,11 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     if (o.mate) {
       var ents = [];
       comps.forEach(function (c) { if (c.mode !== 'off') ents.push({ own: c.mode === 'separate' ? 'u:' + c.id : 'u:*', type: c.type, label: c.label, bodies: c.bodies, cuts: c.cuts, ghosts: c.ghosts }); });
-      if (bbMode !== 'off') bb.forEach(function (b) { if (b.pid === 'wig_hdr') ents.push({ own: bbMode === 'fused' ? 'u:*' : 'bb', type: b.ptype, label: b.plabel, bodies: bb, only: b, cuts: bbCuts, ghosts: [] }); });
+      if (bbMode !== 'off' && bbMode !== 'real') {
+        bb.forEach(function (b) { if (b.pid === 'wig_hdr' || b.pid === 'wig_plug') ents.push({ own: bbMode === 'fused' ? 'u:*' : 'bb', type: b.ptype, label: b.plabel, bodies: bb, only: b, cuts: bbCuts, ghosts: [] }); });
+        var usk = bb.filter(function (b) { return b.pid === 'wig_socket'; });          // the socket under the WigLEDmag: it takes the frame's header
+        if (usk.length) ents.push({ own: 'bb', type: usk[0].ptype, label: usk[0].plabel, bodies: usk, cuts: bbCuts, ghosts: [] });
+      }
       extParts.forEach(function (p) { ents.push({ own: 'ext', type: p.type, label: p.label, bodies: p.bodies, cuts: extCuts, ghosts: p.ghosts }); });
       ents.forEach(function (S) {
         if (S.only) return;
@@ -12294,6 +12429,41 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       });
     }
 
+    // rev A15: the real breadboard's own pins. They are 0.4 mm square on 1.27; the printed socket is opened for them from the
+    // face they enter by, real_fit clear all round, as one mouth, a slot a row, or a hole a pin.
+    var realCuts = null, realSocket = null;
+    if (bbMode === 'real') (function () {
+      var sc = null; comps.forEach(function (c) { if ((c.id === 'wig_skt' || c.id === 'wig_socket') && c.mode !== 'off') sc = c; });
+      var hb = bb.filter(function (b) { return b.pid === 'wig_hdr' || (b.pid === 'wig_plug' && b.name === 'pins'); })[0];
+      if (!sc || !hb) { if (!plugged || plugWay === 'down') info.push('The real breadboard has nothing printed to plug into: the socket is switched off.'); return; }
+      var f = Math.max(0.05, +o.real_fit || 0), hw = 0.2 + f, style = ['mouth', 'rows', 'holes'].indexOf(o.real_pins) >= 0 ? o.real_pins : 'mouth', cuts = [];
+      var sb = regBox(sc.foot), s0 = 1e9, s1 = -1e9; sc.bodies.forEach(function (b) { s0 = Math.min(s0, b.z0); s1 = Math.max(s1, b.z1); });
+      var hbx = regBox(hb.reg), xs = [], i, wall = r2(1.27 - 2 * hw), size, n = 0;
+      function rect(x0, y0, x1, y1) { return U.region([[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]); }
+      if (hb.pid === 'wig_hdr') {
+        // a right-angle header: the pins lie along y, in two rows one above the other, and end 4.0 from the plastic
+        for (i = 0; i < 35; i++) xs.push(hbx[0] + 0.635 + i * 1.27);
+        var toward = (sb[1] + sb[3]) / 2 < (hbx[1] + hbx[3]) / 2 ? -1 : 1, tip = toward < 0 ? hbx[1] : hbx[3], face = toward < 0 ? sb[3] : sb[1], deep = o.real_depth > 0 ? +o.real_depth : Math.abs(tip - face) + 0.5;
+        var y0 = toward < 0 ? face - deep : face - 0.01, y1 = toward < 0 ? face + 0.01 : face + deep, zm = (hb.z0 + hb.z1) / 2 + (+o.real_row || 0), rows = [zm - 0.635, zm + 0.635];
+        if (style === 'mouth') cuts.push({ reg: rect(xs[0] - hw, y0, xs[34] + hw, y1), z0: rows[0] - hw, z1: rows[1] + hw, cut: true });
+        else rows.forEach(function (rz) { cuts.push({ reg: style === 'rows' ? rect(xs[0] - hw, y0, xs[34] + hw, y1) : U.region(xs.map(function (x) { return [[x - hw, y0], [x + hw, y0], [x + hw, y1], [x - hw, y1]]; })), z0: rz - hw, z1: rz + hw, cut: true }); });
+        size = [r2(style === 'holes' ? 2 * hw : xs[34] - xs[0] + 2 * hw), r2(deep), r2(style === 'mouth' ? 1.27 + 2 * hw : 2 * hw)]; n = style === 'mouth' ? 1 : style === 'rows' ? 2 : 70;
+        info.push('The real header\'s two rows are taken as ' + r2(rows[0] - Math.min(hb.z0, hb.z1) ) + ' and ' + r2(rows[1] - Math.min(hb.z0, hb.z1)) + ' mm from the face of the WigLEDmag it is soldered to (centred in a 3.4 mm plastic; no drawing was read): measure yours, and move the rows if they are not (real_row).');
+      } else {
+        // an upright header hanging from the WigLEDmag: the pins stand at J2's holes and go down into the socket from its top
+        var pads = R.wig.plug.pads, ys = pads.map(function (p) { return p.y; }), px = pads.map(function (p) { return p.x; }), ya = Math.min.apply(0, ys), yb = Math.max.apply(0, ys), xa = Math.min.apply(0, px), xb = Math.max.apply(0, px);
+        var dp = o.real_depth > 0 ? +o.real_depth : (hb.z1 - hb.z0) + 0.5, z0 = Math.max(s1 - dp, R.wig.plug.z.through > 0 ? -1e9 : s0 + 0.4), z1 = s1;
+        if (R.wig.plug.z.through > 0) z0 = Math.min(z0, hb.z0 - 0.3);
+        if (style === 'mouth') cuts.push({ reg: rect(xa - hw, ya - hw, xb + hw, yb + hw), z0: z0, z1: z1, cut: true });
+        else if (style === 'rows') cuts.push({ reg: U.union(rect(xa - hw, ya - hw, xb + hw, ya + hw), rect(xa - hw, yb - hw, xb + hw, yb + hw)), z0: z0, z1: z1, cut: true });
+        else cuts.push({ reg: U.region(pads.map(function (p) { return [[p.x - hw, p.y - hw], [p.x + hw, p.y - hw], [p.x + hw, p.y + hw], [p.x - hw, p.y + hw]]; })), z0: z0, z1: z1, cut: true });
+        size = [r2(style === 'holes' ? 2 * hw : xb - xa + 2 * hw), r2(style === 'mouth' ? yb - ya + 2 * hw : 2 * hw), r2(z1 - z0)]; n = style === 'mouth' ? 1 : style === 'rows' ? 2 : 70;
+      }
+      cuts.forEach(function (c) { sc.cuts.push(c); }); realCuts = cuts; realSocket = sc;
+      mates.push({ socket: sc.label, takes: 'the real header\'s 70 pins', mouth: size, printed: false, real: true, style: style, openings: n, fit: f, wall: style === 'holes' ? wall : null });
+      if (style === 'holes' && wall < 0.4) notes.push('A hole a pin with ' + f + ' mm round each leaves ' + wall + ' mm between holes, which may not print: less room, or a slot a row.');
+      info.push('The breadboard is the real one and is not printed. What is soldered under a WigLEDmag (up to ' + ((R.wig.plug && R.wig.plug.hangs) || 1.45) + ' mm) keeps it that far off the table.');
+    })();
     function mk(id, name, kind) { var pc = { id: id, name: name, kind: kind, prisms: [] }; pieces.push(pc); return pc; }
     var boardPieces = one ? [mk('stack', 'The stack', 'stack')] : Ls.map(function (L) { return mk(L.id, L.name, 'board'); });
     function pieceFor(i) { return one ? boardPieces[0] : boardPieces[i]; }
@@ -12409,15 +12579,64 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       else info.push(where + ': ' + plain.length + ' plain holes ' + r2(deep) + ' mm deep.');
       return pr;
     }
-    function bbPrisms(own) {
-      var pr = bb.map(function (b) { return { reg: b.reg, z0: b.z0, z1: b.z1, anchor: b.anchor, ride: 0, shell: b.ptype === 'bb_shell' || b.ptype === 'bb_face' }; }).concat(bbCuts);
-      var zt = bbFace ? bbFace.z1 : bbShell.z1, zb = bbFace ? bbFace.z0 : bbShell.z1 - 0.7;
-      pr = pr.concat(holePrisms(R.wig && R.wig.face && R.wig.face.holes, zb, zt, bbShell ? bbShell.z0 : zb - 0.6, 'Breadboard'));
-      if (o.hollow > 0) {
-        if (own && !hasWigPcb) pr.push({ reg: off(bbShell.reg, -o.hollow), z0: bbShell.z0, z1: bbShell.z1 - o.hollow, cut: true });
-        else notes.push('The breadboard is printed solid: it can only be hollow as its own piece with nothing closing it underneath.');
+    // rev A15: a block made hollow. sh: its shell { reg, z0, z1 }. faceOff: its top board is not printed. under: the z of the
+    // underside of whatever lies under the shell in the same piece (a board), or the shell's own. keep: regions the middle
+    // must leave alone (parts standing in it). Returns the cuts, and says what it did.
+    function hollowCuts(sh, hasFace, faceOff, under, keep, what, posts) {
+      var wall = +o.hollow; if (!(wall > 0) || !sh) return [];
+      var open = o.hollow_open === 'top' || o.hollow_open === 'bottom' ? o.hollow_open : (faceOff || !hasFace ? 'top' : 'bottom');
+      if (open === 'top' && hasFace && !faceOff) { open = 'bottom'; info.push(what + ': with its top board printed it cannot be open at the top (the board would hang in the air), so it is hollowed from below.'); }
+      if (o.hollow_open === 'auto' && !hasFace) open = 'bottom';            // a plain shell with its holes in it: keep the top
+      var cav = off(sh.reg, -wall); if (keep && keep.length) cav = U.diff(cav, off(keep, wall));
+      var bx = regBox(cav), W = bx[2] - bx[0], ribs = 0, rw = Math.min(wall, 1.2);
+      if (o.hollow_rib > 0 && W > o.hollow_rib + rw) {
+        ribs = Math.ceil(W / o.hollow_rib) - 1; var rr = [];
+        for (var i = 1; i <= ribs; i++) { var x = bx[0] + i * W / (ribs + 1); rr.push([[x - rw / 2, bx[1] - 1], [x + rw / 2, bx[1] - 1], [x + rw / 2, bx[3] + 1], [x - rw / 2, bx[3] + 1]]); }
+        cav = U.diff(cav, U.region(rr));
       }
-      return pr;
+      if (posts && posts.length) cav = U.diff(cav, posts);
+      cav = tidy(cav); if (U.area(cav) < 4) { info.push(what + ': too small to hollow with a ' + wall + ' mm border.'); return []; }
+      var z0, z1, through = false;
+      if (open === 'top') { z1 = sh.z1; through = !!o.hollow_through && under < sh.z0 - 0.05; z0 = through ? under : sh.z0; }
+      else { z1 = sh.z1 - wall; z0 = under; through = under < sh.z0 - 0.05; if (z1 - sh.z0 < 0.5) { info.push(what + ': too low to hollow from below with a ' + wall + ' mm roof.'); return []; } }
+      info.push(what + ': hollow, a ' + wall + ' mm border' + (ribs ? ' and ' + ribs + ' rib' + (ribs > 1 ? 's' : '') + ' ' + r2(rw) + ' mm thick' : '') + ', open at the ' + open + (open === 'top' ? (through ? ', the board under it opened too' : under < sh.z0 - 0.05 ? ', the board under it as its floor' : ', nothing under it') : ', a ' + wall + ' mm roof' + (through ? '; the board under it is opened too, so that no resin is shut in' : '')) + '. ' + r2(U.area(cav) * (z1 - z0) / 1000) + ' ml less.');
+      return [{ reg: cav, z0: z0, z1: z1, cut: true, hollow: true }];
+    }
+    function pegHoles(H, n) {                      // the holes furthest from one another
+      var c = (H || []).slice(), got = [], i, j; n = Math.min(Math.round(n), c.length);
+      while (got.length < n) { var best = -1, bd = -1; for (i = 0; i < c.length; i++) { var d = 1e9; if (!got.length) d = -(c[i][0] + c[i][1]) + 1e6; else for (j = 0; j < got.length; j++) d = Math.min(d, Math.hypot(c[i][0] - got[j][0], c[i][1] - got[j][1])); if (d > bd) { bd = d; best = i; } } got.push(c[best]); c.splice(best, 1); }
+      return got;
+    }
+    // a post under each peg, 2.6 mm across, and a web 1.2 mm thick from it to the nearest side, so that it is held whether or
+    // not there is a floor
+    function pegPosts(at, bx) {
+      var a = [];
+      at.forEach(function (h) {
+        var d = [h[0] - bx[0], bx[2] - h[0], h[1] - bx[1], bx[3] - h[1]], k = d.indexOf(Math.min.apply(0, d));
+        a.push(circle(h[0], h[1], 1.3, 16));
+        a.push(k === 0 ? [[bx[0], h[1] - 0.6], [h[0], h[1] - 0.6], [h[0], h[1] + 0.6], [bx[0], h[1] + 0.6]] : k === 1 ? [[h[0], h[1] - 0.6], [bx[2], h[1] - 0.6], [bx[2], h[1] + 0.6], [h[0], h[1] + 0.6]] : k === 2 ? [[h[0] - 0.6, bx[1]], [h[0] + 0.6, bx[1]], [h[0] + 0.6, h[1]], [h[0] - 0.6, h[1]]] : [[h[0] - 0.6, h[1]], [h[0] + 0.6, h[1]], [h[0] + 0.6, bx[3]], [h[0] - 0.6, bx[3]]]);
+      });
+      return U.union(U.region(a), []);
+    }
+    var faceOff = o.face === 'real' && !!bbFace;
+    function bbPrisms(own) {
+      var pr = bb.filter(function (b) { return !(faceOff && b.ptype === 'bb_face'); }).map(function (b) { return { reg: b.reg, z0: b.z0, z1: b.z1, anchor: b.anchor, ride: 0, shell: b.ptype === 'bb_shell' || b.ptype === 'bb_face' }; }).concat(bbCuts);
+      var zt = bbFace ? bbFace.z1 : bbShell.z1, zb = bbFace ? bbFace.z0 : bbShell.z1 - 0.7;
+      // what lies under the shell in this piece: the unit's own board, or in the stack the main board
+      var under = bbShell.z0; bb.forEach(function (b) { if (b.ptype === 'wig_pcb' && b.z1 <= bbShell.z0 + 0.06) under = Math.min(under, b.z0); });
+      if (!own) Ls.forEach(function (L) { if (L.z1 <= bbShell.z0 + 0.06 && L.z1 >= under - 0.06 && U.area(U.inter(L.reg, bbShell.reg)) > 0.5 * U.area(bbShell.reg)) under = Math.min(under, L.z0); });
+      var inIt = []; comps.forEach(function (c) { if (c.mode !== 'off' && c.z1 > under + 0.05 && c.z0 < bbShell.z1 - 0.05 && U.area(U.inter(c.foot, bbShell.reg)) > 0.05) inIt.push(c.foot); });
+      // pegs for a real top board: each stands on a post 2.6 mm across that the hollow leaves, so it has something under it
+      var pegAt = faceOff && o.face_pegs > 0 ? pegHoles(R.wig && R.wig.face && R.wig.face.holes, o.face_pegs) : [];
+      var hc = hollowCuts(bbShell, !!bbFace, faceOff, under, inIt.length ? U.union(concat(inIt), []) : null, 'Breadboard', pegAt.length ? pegPosts(pegAt, regBox(bbShell.reg)) : null);
+      var topOpen = hc.length && hc[0].z1 >= bbShell.z1 - 1e-6;
+      if (faceOff) {
+        info.push('Breadboard: its top board is not printed. A real one, ' + r2(bbFace.z1 - bbFace.z0) + ' mm thick, lies on the shell' + (topOpen ? '\'s border' : '') + ' and comes to z ' + r2(bbFace.z1) + '.');
+        if (pegAt.length) { var ft = bbFace.z1 - bbFace.z0;
+          pegAt.forEach(function (h) { pr.push({ reg: U.region([circle(h[0], h[1], Math.max(0.3, (h[3] || h[2]) / 2 - 0.1), 12)]), z0: bbShell.z1, z1: bbShell.z1 + Math.max(0.3, ft - 0.1), ride: 0, shell: true }); });
+          info.push('Breadboard: ' + pegAt.length + ' peg' + (pegAt.length === 1 ? '' : 's') + ', ' + r2(Math.max(0.6, (pegAt[0][3] || pegAt[0][2]) - 0.2)) + ' mm across and ' + r2(Math.max(0.3, ft - 0.1)) + ' high, stand' + (pegAt.length === 1 ? 's' : '') + ' in holes of the real top board' + (topOpen ? ', each on a post the hollow leaves' : '') + '.'); }
+      } else if (!topOpen) pr = pr.concat(holePrisms(R.wig && R.wig.face && R.wig.face.holes, zb, zt, bbShell ? bbShell.z0 : zb - 0.6, 'Breadboard'));
+      return pr.concat(hc);
     }
     if (bbMode === 'fused') bbPrisms(false).forEach(function (pr) { pieceFor(0).prisms.push(pr); });
     else if (bbMode === 'separate') mk('breadboard', 'Breadboard', 'breadboard').prisms = bbPrisms(true);
@@ -12442,7 +12661,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
         var zt = Math.max(L.z1, c.z1); pc.prisms.push({ reg: ring(regAt(c.bodies, c.z1, true)), z0: zt - o.groove_d, z1: zt, cut: true }); counts.grooves.push(c.label);
       });
       if (o.outline_places) comps.forEach(function (c) {          // where a loose dummy stands on this board
-        if (c.mode !== 'separate' || Math.abs(c.z0 - L.z1) > 0.06) return;
+        if ((c.mode !== 'separate' && !c.place) || Math.abs(c.z0 - L.z1) > 0.06) return;
         var low = regAt(c.bodies, c.z0, false); if (U.area(U.inter(low, L.reg)) < 0.2) return;
         pc.prisms.push({ reg: ring(low), z0: L.z1 - o.groove_d, z1: L.z1, cut: true }); counts.places++;
       });
@@ -12463,12 +12682,37 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       var ep = [];
       var er = {}; ['board', 'shell', 'face', 'cover'].forEach(function (k) { var sh = E.shapes[k], z = E.z && E.z[k]; if (sh && sh.length && z && z[1] > z[0]) er[k] = shapeReg(sh); });
       if (er.shell && er.face) er.shell = U.inter(er.shell, off(er.face, -0.05));          // as for the unit's own shell
-      ['board', 'shell', 'face', 'cover'].forEach(function (k) { if (er[k]) ep.push({ reg: er[k], z0: E.z[k][0], z1: E.z[k][1], anchor: true, ride: k === 'cover' ? Math.max(0, Ls.length - 1) : 0, shell: k === 'shell' || k === 'face' }); });
+      var eFaceOff = o.ext_face === 'real' && !!er.face;
+      ['board', 'shell', 'face', 'cover'].forEach(function (k) { if (er[k] && !(eFaceOff && k === 'face')) ep.push({ reg: er[k], z0: E.z[k][0], z1: E.z[k][1], anchor: true, ride: k === 'cover' ? Math.max(0, Ls.length - 1) : 0, shell: k === 'shell' || k === 'face' }); });
       extParts.forEach(function (p) { p.bodies.forEach(function (b) { ep.push({ reg: b.reg, z0: b.z0, z1: b.z1, ride: 0 }); }); });
       ep = ep.concat(extCuts);
-      if (E.z && (E.z.face || E.z.shell)) { var ez = E.z.face || [E.z.shell[1] - 0.7, E.z.shell[1]]; ep = ep.concat(holePrisms(E.holes, ez[0], ez[1], er.shell ? E.z.shell[0] : ez[0] - 0.6, 'Extender')); }
+      var ehc = [];
+      if (o.hollow > 0 && o.hollow_ext && er.shell) {
+        var esh = { reg: er.shell, z0: E.z.shell[0], z1: E.z.shell[1] }, eun = er.board && E.z.board[1] <= esh.z0 + 0.06 ? E.z.board[0] : esh.z0, ekeep = [];
+        extParts.forEach(function (p) { p.bodies.forEach(function (b) { if (b.z1 > eun + 0.05 && b.z0 < esh.z1 - 0.05 && U.area(U.inter(b.reg, er.shell)) > 0.05) ekeep.push(b.reg); }); });
+        ehc = hollowCuts(esh, !!er.face, eFaceOff, eun, ekeep.length ? U.union(concat(ekeep), []) : null, 'Extender');
+      }
+      var eTopOpen = ehc.length && ehc[0].z1 >= E.z.shell[1] - 1e-6;
+      if (eFaceOff) info.push('Extender: its top board is not printed.');
+      else if (!eTopOpen && E.z && (E.z.face || E.z.shell)) { var ez = E.z.face || [E.z.shell[1] - 0.7, E.z.shell[1]]; ep = ep.concat(holePrisms(E.holes, ez[0], ez[1], er.shell ? E.z.shell[0] : ez[0] - 0.6, 'Extender')); }
+      ep = ep.concat(ehc);
       if (ep.length) mk('extender', 'Extender', 'extender').prisms = ep;
     }
+    // rev A15: the fit coupon. The printed socket that takes the real pins, on the strip of board it stands on, as a small
+    // piece of its own, set down 20 mm below the design so that it shows beside it: a quarter of an hour's print to find the
+    // right real_fit before the whole frame is printed.
+    if (o.coupon && realSocket) (function () {
+      var sc = realSocket, L = Ls[sc.mount >= 0 ? sc.mount : 0], bx = regBox(sc.foot), box = U.region([[[bx[0] - 3, bx[1] - 3], [bx[2] + 3, bx[1] - 3], [bx[2] + 3, bx[3] + 3], [bx[0] - 3, bx[3] + 3]]]);
+      var all = [1e9, -1e9]; Ls.forEach(function (l) { var b = regBox(l.reg); all[0] = Math.min(all[0], b[1]); all[1] = Math.max(all[1], b[3]); }); bb.forEach(function (b) { var q = regBox(b.reg); all[1] = Math.max(all[1], q[3]); });
+      var dy = Math.round(all[1] + 20 - (bx[1] - 3));
+      function sh(reg) { return reg.map(function (p) { return p.map(function (q) { return { X: q.X, Y: q.Y + Math.round(dy * SC) }; }); }); }
+      var pc = mk('coupon', 'Fit coupon (the socket alone, to try the real pins in)', 'coupon'); pc.own_origin = true;
+      if (L) pc.prisms.push({ reg: sh(U.inter(L.reg, box)), z0: L.z0, z1: L.z1 });
+      sc.bodies.forEach(function (b) { pc.prisms.push({ reg: sh(b.reg), z0: b.z0, z1: b.z1 }); });
+      realCuts.forEach(function (c) { pc.prisms.push({ reg: sh(c.reg), z0: c.z0, z1: c.z1, cut: true }); });
+      info.push('The fit coupon is the socket on ' + r2(bx[2] - bx[0] + 6) + ' x ' + r2(bx[3] - bx[1] + 6) + ' mm of the ' + (L ? L.name : 'board') + ', drawn 20 mm below the design. Print it first.');
+    })();
+    else if (o.coupon) info.push('A fit coupon is made where a real breadboard plugs into a printed socket (Breadboard: the real one).');
     var rod = null;
     if (R.probe && o.probe && R.probe.dia > 0 && R.probe.y1 > R.probe.y0) rod = { id: 'probe', name: 'Probe (a plain rod)', kind: 'probe' };
 
@@ -12484,7 +12728,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       var m = mesh(bs); if (!m.t.length) return;
       var upr = 0; bs.forEach(function (b) { if (b.upright > upr) upr = b.upright; });
       if (upr) info.push(pc.name + ': ' + upr + ' countersink' + (upr > 1 ? 's meet' : ' meets') + ' an edge, a groove or another hole, and ' + (upr > 1 ? 'are' : 'is') + ' cut straight there.');
-      out.push({ id: pc.id, name: pc.name, kind: pc.kind, mesh: m, bands: bs, ride: pc.ride || 0, riders: pc.prisms.filter(function (q) { return q && !q.cut && q.reg && q.reg.length && q.z1 > q.z0; }) });
+      out.push({ id: pc.id, name: pc.name, kind: pc.kind, own_origin: !!pc.own_origin, mesh: m, bands: bs, ride: pc.ride || 0, riders: pc.prisms.filter(function (q) { return q && !q.cut && q.reg && q.reg.length && q.z1 > q.z0; }) });
     });
     if (rod) {
       var pb = R.probe, rm = mesh(bands([{ reg: U.region([circle(0, 0, pb.dia / 2, 32)]), z0: 0, z1: pb.y1 - pb.y0 }])), rv = [];
@@ -12501,15 +12745,15 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       var tA = tiltOf(s[0], s[1], s[2]), tB = tiltOf(s[1], s[0], s[2]);
       pc.fit = { flat: on(s[0], s[1], s[2]), edge: on(s[0], s[2], s[1]), tilt: tA == null ? tB : tB == null ? tA : Math.min(tA, tB) };
       pc.fits = o.orient === 'edge' ? pc.fit.edge : pc.fit.flat; total += pc.mm3;
-      for (var k = 0; k < 3; k++) lo3[k] = Math.min(lo3[k], be.lo[k]);
+      if (!pc.own_origin) for (var k = 0; k < 3; k++) lo3[k] = Math.min(lo3[k], be.lo[k]);
       if (!pc.closed) notes.push(pc.name + ': the surface did not come out closed (' + c.open + ' edges without a partner). The slicer may repair it; it should not have to.');
       if (pc.kind === 'board' && pc.bodies > 1) info.push('The ' + pc.name + ' is ' + pc.bodies + ' separate bits, as it is in the design.');
       if (!pc.fits) notes.push(pc.name + ' (' + pc.size.join(' x ') + ' mm) does not fit the plate ' + (o.orient === 'edge' ? 'on its edge' : 'flat') + (pc.fit.edge && o.orient !== 'edge' ? '; on its edge it does' : pc.fit.flat && o.orient === 'edge' ? '; flat it does' : pc.fit.tilt != null ? '; tilted ' + pc.fit.tilt + ' degrees or more it does' : '; it does not fit this plate any way round') + '.');
     });
     // what would not go together: two pieces that take up the same room where they stand
     var clashes = [];
-    out.forEach(function (A, ai) { if (!A.bands) return; out.forEach(function (B, bi) {
-      if (bi <= ai || !B.bands) return;
+    out.forEach(function (A, ai) { if (!A.bands || A.own_origin) return; out.forEach(function (B, bi) {
+      if (bi <= ai || !B.bands || B.own_origin) return;
       var vol = 0, at = null;
       A.bands.forEach(function (a) { B.bands.forEach(function (b) {
         var z0 = Math.max(a.z0, b.z0), z1 = Math.min(a.z1, b.z1); if (z1 - z0 < 1e-6 || !a.reg.length || !b.reg.length) return;
@@ -12563,7 +12807,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
   }
   function report(M) {
     var o = M.options, L = [], B = { stack: 'one piece, boards joined by standoffs', pegs: 'loose boards that plug together on their standoffs', loose: 'loose boards' }, Pm = { separate: 'loose dummies', fused: 'printed in place', off: 'left out' };
-    L.push('Jumperless V6 resin mockup', '', 'Boards: ' + B[o.boards] + '. Parts: ' + Pm[o.parts] + '. Breadboard: ' + ({ fused: 'in the stack', separate: 'its own piece', off: 'left out' })[M.breadboard] + '.');
+    L.push('Jumperless V6 resin mockup', '', 'Boards: ' + B[o.boards] + '. Parts: ' + Pm[o.parts] + '. Breadboard: ' + ({ fused: 'in the stack', separate: 'its own piece', off: 'left out', real: 'the real one, not printed' })[M.breadboard] + '.');
     L.push('Files stand ' + (o.orient === 'edge' ? 'on the bottom edge of the plan (the plan\'s y is the height)' : 'flat, as designed') + '; mm; plate ' + o.plate.join(' x ') + '.', '');
     M.pieces.forEach(function (p) { L.push((p.fits ? 'ok  ' : '!!  ') + p.file + '  ' + p.name + ': ' + p.size.join(' x ') + ' mm, ' + (p.mm3 / 1000).toFixed(2) + ' mL, ' + p.triangles + ' triangles' + (p.bodies > 1 ? ', ' + p.bodies + ' bodies' : '') + (p.shells > 1 ? ', written as ' + p.shells + ' closed shells that touch' : '') + '. Fits flat: ' + (p.fit.flat ? 'yes' : 'no') + ', on edge: ' + (p.fit.edge ? 'yes' : 'no') + (p.fit.flat ? '' : ', tilted: ' + (p.fit.tilt == null ? 'no' : 'from ' + p.fit.tilt + ' degrees')) + '.'); });
     L.push('', 'Resin in all: ' + M.ml.toFixed(1) + ' mL, before supports.');
@@ -12572,7 +12816,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     if (M.counts.places) L.push('Places of loose dummies engraved: ' + M.counts.places + '.');
     if (M.counts.slots) L.push('Slots too narrow to print (under ' + o.min_gap + ' mm), closed and engraved instead: ' + M.counts.slots + '.');
     if (M.counts.held.length) L.push('Held on posts: ' + M.counts.held.join(', ') + '.');
-    (M.mates || []).forEach(function (m) { L.push('Made to fit: ' + m.socket + ' takes ' + m.takes + (m.through ? ': a slot ' + m.mouth.join(' x ') + ' mm right through it for the pins (a bar ' + m.tongue.join(' x ') + ' mm), ' + M.options.fit + ' mm clear all round.' : m.printed ? ': a tongue ' + m.tongue.join(' x ') + ' mm in a mouth ' + m.mouth.join(' x ') + ' mm, ' + M.options.fit + ' mm clear all round.' : ': a slot ' + m.mouth.join(' x ') + ' mm for the real thing.')); });
+    (M.mates || []).forEach(function (m) { L.push('Made to fit: ' + m.socket + ' takes ' + m.takes + (m.real ? ': ' + (m.style === 'mouth' ? 'one opening ' : m.style === 'rows' ? 'a slot a row, each ' : 'a hole a pin, each ') + m.mouth.join(' x ') + ' mm, ' + m.fit + ' mm clear round a 0.4 mm pin' + (m.wall != null ? ', ' + m.wall + ' mm between holes' : '') + '.' : m.through ? ': a slot ' + m.mouth.join(' x ') + ' mm right through it for the pins (a bar ' + m.tongue.join(' x ') + ' mm), ' + M.options.fit + ' mm clear all round.' : m.printed ? ': a tongue ' + m.tongue.join(' x ') + ' mm in a mouth ' + m.mouth.join(' x ') + ' mm, ' + M.options.fit + ' mm clear all round.' : ': a slot ' + m.mouth.join(' x ') + ' mm for the real thing.')); });
     (M.info || []).forEach(function (n) { L.push(n); });
     if (M.notes.length) { L.push(''); M.notes.forEach(function (n) { L.push('!! ' + n); }); }
     return L.join('\n') + '\n';
@@ -12581,7 +12825,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
   // the files of a mockup: [{ name, bytes }]; M is what make() gave, left out it is worked here
   function files(R, P, M) {
     M = M || make(R, P);
-    var fs = M.pieces.map(function (p) { return { name: p.file, bytes: stl(p.mesh, M.options.orient, M.origin) }; });
+    var fs = M.pieces.map(function (p) { return { name: p.file, bytes: stl(p.mesh, M.options.orient, p.own_origin ? null : M.origin) }; });
     fs.push({ name: 'mockup.txt', bytes: text(report(M)) });
     return fs;
   }
@@ -13812,7 +14056,7 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     } else if (p.id === 'wig_plug' && R.wig.plug) {              // rev A14: the upright header for a WigLEDmag: its plastic, and every pin on its own
       var pg = R.wig.plug, pl = p.bodies.filter(function (b) { return b.name === 'plastic'; }), pn = p.bodies.filter(function (b) { return b.name === 'pins'; })[0], tl = p.bodies.filter(function (b) { return b.name === 'tails'; })[0];
       bodies(real ? Rn.part(mode, 0x111111) : mat(0x111111, { rough: 0.6 }), pl);
-      var gold = real ? Rn.part(mode, 0xd9b441, { metal: 0.9, rough: 0.3 }) : mat(0xd9b441, { metal: 0.6, rough: 0.3 }), pz0 = tl ? tl.z0 : pn.z0, ph = pn.z1 - pz0, pgeo = new T.BoxGeometry(pg.pin_w, ph, pg.pin_w);
+      var gold = real ? Rn.part(mode, 0xd9b441, { metal: 0.9, rough: 0.3 }) : mat(0xd9b441, { metal: 0.6, rough: 0.3 }), pz0 = tl ? Math.min(tl.z0, pn.z0) : pn.z0, ph = (tl ? Math.max(tl.z1, pn.z1) : pn.z1) - pz0, pgeo = new T.BoxGeometry(pg.pin_w, ph, pg.pin_w);
       pg.pads.forEach(function (q) { var pm = new T.Mesh(pgeo, gold); pm.position.set(q.x, pz0 + ph / 2, q.y); pm.userData.lineColor = 0xd9b441; grp.add(pm); });
       if (selected) bodies(new T.MeshBasicMaterial({ color: 0xffb300, wireframe: true, transparent: true, opacity: 0.6 }));
     } else if (p.type === 'probe') {
@@ -14201,8 +14445,36 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       if (/^(bb_shell|bb_face|probe|wig_pcb)$/.test(p.type) || p.id === 'wig_hdr' || !p.bodies || !p.bodies.length) return;
       c.appendChild(row(p.label || p.id, sel([['', 'as above'], ['separate', 'loose dummy'], ['fused', 'in place'], ['off', 'left out']], o.part[p.id] || '', function (v) { var pm = {}, k; for (k in o.part) pm[k] = o.part[k]; if (v) pm[p.id] = v; else delete pm[p.id]; set('part', pm); }, 'c-mock-p-' + p.id), '', 'c-mock-p-' + p.id));
     });
-    c.appendChild(row('Breadboard', sel([['auto', P.wig.mode === 'removable' ? 'its own piece (it is removable)' : R.wig.plug ? 'its own piece (it stands on the header)' : 'in the stack'], ['separate', 'its own piece'], ['off', 'left out']].concat(P.wig.mode === 'removable' || R.wig.plug ? [] : [['fused', 'in the stack']]), o.breadboard, function (v) { set('breadboard', v); }, 'c-mock-bb'), '', 'c-mock-bb'));
-    c.appendChild(row('Breadboard holes', sel([['countersunk', 'countersunk dimples'], ['step', 'stepped dimples'], ['none', 'none']], o.holes, function (v) { set('holes', v); }, 'c-mock-holes'), null, 'c-mock-holes'));
+    c.appendChild(row('Breadboard', sel([['auto', P.wig.mode === 'removable' ? 'its own piece (it is removable)' : R.wig.plug ? 'its own piece (a unit on its header)' : 'in the stack'], ['separate', 'its own piece'], ['off', 'left out']].concat(P.wig.mode === 'removable' || R.wig.plug ? [['real', 'the real one: not printed, the print takes its pins']] : [['fused', 'in the stack']]), o.breadboard, function (v) { set('breadboard', v); }, 'c-mock-bb'), '', 'c-mock-bb'));
+    // rev A15: the real breadboard, a real header soldered into its J2, plugged into the print
+    if (o.breadboard === 'real' && (P.wig.mode === 'removable' || R.wig.plug)) {
+      var realHow = P.wig.mode === 'removable' ? 'A real right-angle 2 x 35 header goes into J2 of the real WigLEDmag, and its pins into the printed socket.' : R.wig.plug.way === 'down' ? 'A real upright 2 x 35 header goes into J2 of the real WigLEDmag pointing down, and its pins into the printed socket.' : 'Here the pins stand on the frame, and printed pins will not go into a real board: the header is left out for a real one. For a real board that plugs straight in, take the removable breadboard (right-angle pair) or the way with the header down from J2.';
+      c.appendChild(el('div', { class: 'hint', id: 'c-mock-real-said', text: realHow }));
+      if (P.wig.mode === 'removable' || R.wig.plug.way === 'down') {
+        c.appendChild(row('Opened for the pins as', sel([['mouth', 'one opening for both rows'], ['rows', 'a slot a row'], ['holes', 'a hole a pin (70)']], o.real_pins, function (v) { set('real_pins', v); }, 'c-mock-rp'), '', 'c-mock-rp'));
+        c.appendChild(row('Room round a pin', num(o.real_fit, 0.05, function (v) { set('real_fit', v); }, { min: 0.05, max: 1, id: 'c-mock-rf' }), 'mm (a pin is 0.4 square)', 'c-mock-rf'));
+        c.appendChild(row('Depth', num(o.real_depth, 0.5, function (v) { set('real_depth', v); }, { min: 0, max: 12, id: 'c-mock-rd' }), 'mm (0: the pin and 0.5)', 'c-mock-rd'));
+        if (P.wig.mode === 'removable') c.appendChild(row('Rows higher by', num(o.real_row, 0.05, function (v) { set('real_row', v); }, { min: -1.5, max: 1.5, id: 'c-mock-rr' }), 'mm (drawn 1.07 and 2.34 from the WigLEDmag)', 'c-mock-rr'));
+        c.appendChild(check('c-mock-coupon', 'A fit coupon: the socket alone, to try the pins in first', !!o.coupon, function (v) { set('coupon', v); }));
+      }
+    }
+    // rev A15: the breadboard's top board left off for a real one; the breadboard as a border round an empty middle
+    var bbPrinted = o.breadboard !== 'off' && !(o.breadboard === 'real' && (P.wig.mode === 'removable' || R.wig.plug));
+    if (bbPrinted && R.wig.face) {
+      c.appendChild(row('Breadboard top board', sel([['print', 'printed, with its holes'], ['real', 'left off: a real one lies there']], o.face, function (v) { set('face', v); }, 'c-mock-face'), '', 'c-mock-face'));
+      if (o.face === 'real') c.appendChild(row('Pegs for it', num(o.face_pegs, 1, function (v) { set('face_pegs', Math.max(0, Math.round(v))); }, { min: 0, max: 12, id: 'c-mock-pegs' }), 'stand in its holes (0: none)', 'c-mock-pegs'));
+    }
+    if (R.extender && o.extender && R.extender.z && R.extender.z.face) c.appendChild(row('Extender top board', sel([['print', 'printed, with its holes'], ['real', 'left off']], o.ext_face, function (v) { set('ext_face', v); }, 'c-mock-eface'), '', 'c-mock-eface'));
+    if (bbPrinted || (R.extender && o.extender)) {
+      c.appendChild(row('Hollow breadboard', num(o.hollow, 0.5, function (v) { set('hollow', Math.max(0, v)); }, { min: 0, max: 10, id: 'c-mock-hollow' }), 'mm of border (0: solid)', 'c-mock-hollow'));
+      if (o.hollow > 0) {
+        c.appendChild(row('Open at the', sel([['auto', o.face === 'real' ? 'top (the real top board is the lid)' : 'bottom (the top board is printed)'], ['top', 'top: a tray'], ['bottom', 'bottom: a roof, and the board under it opened']], o.hollow_open, function (v) { set('hollow_open', v); }, 'c-mock-hopen'), '', 'c-mock-hopen'));
+        c.appendChild(row('Ribs every', num(o.hollow_rib, 5, function (v) { set('hollow_rib', Math.max(0, v)); }, { min: 0, max: 80, id: 'c-mock-hrib' }), 'mm (0: none)', 'c-mock-hrib'));
+        c.appendChild(check('c-mock-hthru', 'Open at the top: take the board under it out too', !!o.hollow_through, function (v) { set('hollow_through', v); }));
+        if (R.extender && o.extender) c.appendChild(check('c-mock-hext', 'The extender too', !!o.hollow_ext, function (v) { set('hollow_ext', v); }));
+      }
+    }
+    if (!(o.face === 'real' && o.ext_face === 'real')) c.appendChild(row('Breadboard holes', sel([['countersunk', 'countersunk dimples'], ['step', 'stepped dimples'], ['none', 'none']], o.holes, function (v) { set('holes', v); }, 'c-mock-holes'), null, 'c-mock-holes'));
     if (o.holes !== 'none') {
       if (o.holes === 'countersunk') c.appendChild(row('Countersink', num(o.hole_angle, 5, function (v) { set('hole_angle', v); }, { min: 40, max: 140, id: 'c-mock-ha' }), '° wall to wall', 'c-mock-ha'));
       c.appendChild(row('Hole depth', num(o.hole_depth, 0.1, function (v) { set('hole_depth', v); }, { min: 0, max: 10, id: 'c-mock-hd' }), 'mm (0: the face board)', 'c-mock-hd'));
@@ -14233,10 +14505,10 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
       M.pieces.forEach(function (pc) {
         var fit = pc.fits ? 'fits' : pc.fit.edge ? 'fits on its edge only' : pc.fit.flat ? 'fits flat only' : pc.fit.tilt != null ? 'fits tilted ' + pc.fit.tilt + '° or more' : 'does not fit';
         box.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint' + (pc.fits && pc.closed ? '' : ' bad'), text: pc.name + ': ' + pc.size.join(' × ') + ' mm, ' + (pc.mm3 / 1000).toFixed(1) + ' mL, ' + fit }),
-          el('button', { type: 'button', class: 'quiet', text: '.stl', title: pc.file, onclick: function () { mockSave(Mock.stl(pc.mesh, M.options.orient, M.origin), pc.file, 'model/stl'); } })]));
+          el('button', { type: 'button', class: 'quiet', text: '.stl', title: pc.file, onclick: function () { mockSave(Mock.stl(pc.mesh, M.options.orient, pc.own_origin ? null : M.origin), pc.file, 'model/stl'); } })]));
       });
       box.appendChild(el('div', { class: 'hint', id: 'c-mock-said', text: M.pieces.length + ' pieces, ' + M.ml.toFixed(1) + ' mL of resin before supports' + (M.standoffs.length ? ', ' + M.standoffs.length + ' standoffs' : '') + (M.counts.grooves.length ? '. Engraved: ' + M.counts.grooves.join(', ') : '') + '.' }));
-      (M.mates || []).forEach(function (m) { box.appendChild(el('div', { class: 'hint', text: 'Made to fit: ' + m.socket + ' takes ' + m.takes + (m.through ? ' (a slot ' + m.mouth.join(' \u00d7 ') + ' mm right through it for the pins).' : m.printed ? ' (tongue ' + m.tongue.join(' \u00d7 ') + ' mm).' : ' (a slot for the real one).') })); });
+      (M.mates || []).forEach(function (m) { box.appendChild(el('div', { class: 'hint', text: 'Made to fit: ' + m.socket + ' takes ' + m.takes + (m.real ? ' (' + (m.style === 'mouth' ? 'one opening ' : m.style === 'rows' ? 'a slot a row, each ' : 'a hole a pin, each ') + m.mouth.join(' \u00d7 ') + ' mm, ' + m.fit + ' mm clear round a 0.4 mm pin' + (m.wall != null ? ', ' + m.wall + ' mm between holes' : '') + ').' : m.through ? ' (a slot ' + m.mouth.join(' \u00d7 ') + ' mm right through it for the pins).' : m.printed ? ' (tongue ' + m.tongue.join(' \u00d7 ') + ' mm).' : ' (a slot for the real one).') })); });
       (M.info || []).concat(M.notes).forEach(function (n, i) { box.appendChild(el('div', { class: 'hint' + (i >= (M.info || []).length ? ' bad' : ''), text: n })); });
       box.appendChild(el('div', { class: 'row' }, [el('span', { class: 'hint', text: 'Downloads work from disk and on slopswap; inside Claude the frame may refuse them.' }),
         el('button', { type: 'button', id: 'c-mock-zip', text: 'All as a .zip', onclick: function () { mockSave(Mock.zip(Mock.files(R, P, M)), 'V6_mockup_' + (P.wig.mode === 'removable' ? 'removable' : R.wig.plug ? 'wigledmag' : 'integrated') + '.zip', 'application/zip'); } })]));
@@ -14495,25 +14767,41 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     c.appendChild(row('Wig', seg([['integrated', 'Integrated'], ['removable', 'Removable']], w.mode, function (v) { w.mode = v; })));
     if (w.mode === 'removable') c.appendChild(row('1.27 mm header pair', seg([['top', 'Top side'], ['bottom', 'Bottom side']], w.connector_side, function (v) { w.connector_side = v; })));
     if (w.mode === 'integrated') c.appendChild(row('Fill notches in the one board', num(f.fill_notches || 0, 0.25, function (v) { f.fill_notches = v; }, { min: 0, max: 6, id: 'c-fn' }), 'mm', 'c-fn'));
-    // rev A14: an existing WigLEDmag on an upright header. A change here moves the breadboard up or down, so if the frame's top
-    // board was level with the shell (or with the face) it is levelled again to where the shell (or face) now is.
+    if (w.mode === 'removable') c.appendChild(el('div', { class: 'hint', id: 'c-wrem-said', text: 'This is also how an existing WigLEDmag goes in with a right-angle 2 x 35 header soldered into its J2: the whole breadboard slides into the socket on the main board. To try a real one in a print, set the mockup\'s Breadboard to "the real one".' }));
+    // rev A14, reworked A15: an existing WigLEDmag, as a unit, on an upright header. A change here can move the breadboard up
+    // or down, so if the frame's top board was level with the shell (or with the face) it is levelled again to where that now is.
     if (w.mode === 'integrated') {
-      var pg = w.plug || { on: false }, PKs = Cat.plugKinds || {}, kq = R.wig.plug;          // nothing is written into the design until something here is changed
+      var pg = w.plug || { on: false }, PKs = Cat.plugKinds || {}, PSs = Cat.plugSockets || {}, kq = R.wig.plug;          // nothing is written into the design until something here is changed
       var plugSet = function (fn) { return function (v) {
         var fl0 = R.checks.flush, keep = Math.abs(fl0.delta_shell) < 0.011 ? 'shellTop' : Math.abs(fl0.delta) < 0.011 ? 'bbTop' : null;
         w.plug = pg; fn(v); if (keep) Geo.ops.level(P, Geo.resolve(P, REF).z[keep]);
       }; };
-      c.appendChild(check('c-wplug', 'An existing WigLEDmag on top, on a header (pins up through its J2)', !!pg.on, plugSet(function (v) { pg.on = v; })));
-      if (pg.on) {
-        c.appendChild(row('Header', sel(Object.keys(PKs).map(function (k) { return [k, PKs[k].label]; }), PKs[pg.kind] ? pg.kind : 'ftsh', plugSet(function (v) { pg.kind = v; if (v === 'custom') { if (!(pg.base > 0)) pg.base = PKs.custom.base; if (!(pg.pin > 0)) pg.pin = PKs.custom.pin; } }), 'c-wplug-kind'), '', 'c-wplug-kind'));
-        if (pg.kind === 'custom') {
-          c.appendChild(row('Plastic height', num(pg.base, 0.1, plugSet(function (v) { pg.base = v; }), { min: 0.3, max: 8, id: 'c-wplug-base' }), 'mm (the space under the WigLEDmag)', 'c-wplug-base'));
-          c.appendChild(row('Pin above the plastic', num(pg.pin, 0.1, plugSet(function (v) { pg.pin = v; }), { min: 0.5, max: 12, id: 'c-wplug-pin' }), 'mm', 'c-wplug-pin'));
+      c.appendChild(check('c-wplug', 'An existing WigLEDmag, with its shell and top board, plugged in as a unit on an upright header', !!pg.on, plugSet(function (v) { pg.on = v; })));
+      if (pg.on && kq) {
+        c.appendChild(row('Which way', sel([['up', 'header on the main board, pins up through J2 and soldered'], ['socket', 'the same, and a socket under the WigLEDmag: it comes off'], ['down', 'socket on the main board, header down from J2: it comes off'], ['hang', 'header under the board above, pins down through J2: no higher']], kq.way, plugSet(function (v) { pg.way = v; delete pg.kind; delete pg.socket; }), 'c-wplug-way'), '', 'c-wplug-way'));
+        if (kq.way !== 'hang') {
+          c.appendChild(row('Main board', sel([['ledge', 'the frame, and a ledge for the header'], ['all', 'under the whole breadboard']], kq.main, plugSet(function (v) { pg.under = v; }), 'c-wplug-under'), '', 'c-wplug-under'));
+          if (kq.main === 'ledge') c.appendChild(row('Ledge', num(pg.ledge > 0 ? pg.ledge : 0, 0.1, plugSet(function (v) { pg.ledge = v; }), { min: 0, max: 20, id: 'c-wplug-ledge' }), 'mm under the WigLEDmag (0 = what the lands need, ' + kq.ledge + ')', 'c-wplug-ledge'));
+          else c.appendChild(check('c-wplug-relief', 'Open the main board under what hangs from the WigLEDmag', !!pg.relief, plugSet(function (v) { pg.relief = v; })));
+        }
+        c.appendChild(row('Header', sel(Object.keys(PKs).map(function (k) { return [k, PKs[k].label]; }), kq.kind, plugSet(function (v) { pg.kind = v; if (v === 'custom') { if (!(pg.base > 0)) pg.base = PKs.custom.base; if (!(pg.pin > 0)) pg.pin = PKs.custom.pin; } }), 'c-wplug-kind'), '', 'c-wplug-kind'));
+        if (kq.kind === 'custom') {
+          c.appendChild(row('Plastic height', num(pg.base, 0.1, plugSet(function (v) { pg.base = v; }), { min: 0.3, max: 8, id: 'c-wplug-base' }), 'mm', 'c-wplug-base'));
+          c.appendChild(row('Pin beyond the plastic', num(pg.pin, 0.1, plugSet(function (v) { pg.pin = v; }), { min: 0.5, max: 12, id: 'c-wplug-pin' }), 'mm', 'c-wplug-pin'));
           c.appendChild(row('Mounted', seg([['smd', 'surface'], ['th', 'through-hole']], pg.mount === 'th' ? 'th' : 'smd', plugSet(function (v) { pg.mount = v; }))));
         }
+        if (kq.socket) {
+          c.appendChild(row('Socket', sel(Object.keys(PSs).map(function (k) { return [k, PSs[k].label]; }), kq.socket.kind, plugSet(function (v) { pg.socket = v; if (v === 'custom' && !(pg.socket_h > 0)) pg.socket_h = PSs.custom.high; }), 'c-wplug-skt'), '', 'c-wplug-skt'));
+          if (kq.socket.kind === 'custom') c.appendChild(row('Socket height', num(pg.socket_h, 0.1, plugSet(function (v) { pg.socket_h = v; }), { min: 0.5, max: 10, id: 'c-wplug-skth' }), 'mm', 'c-wplug-skth'));
+        }
         c.appendChild(row('WigLEDmag thickness', el('span', {}, [num(w.pcb_t, 0.1, plugSet(function (v) { w.pcb_t = v; }), { min: 0.4, max: 3.2, id: 'c-wplug-t' }), ' ', seg([[1.4, '1.4'], [1.6, '1.6']], w.pcb_t, plugSet(function (v) { w.pcb_t = v; }))]), 'mm', 'c-wplug-t'));
-        if (kq) c.appendChild(el('div', { class: 'hint', id: 'c-wplug-said', text: 'The main board carries a 2 x 35, 1.27 mm upright header where the WigLEDmag\'s J2 is, each pad numbered as J2 numbers the hole over it. The WigLEDmag lies on the header\'s plastic, ' + kq.base + ' mm above the main board, so the breadboard is ' + kq.rise + ' mm higher than built in. '
-          + (kq.price ? kq.label.split(':')[0] + ': ' + kq.price + '. ' : '') + (kq.pcb_t_file && Math.abs(kq.pcb_t_file - kq.pcb_t) > 0.01 ? 'Its KiCad file\'s layers add up to ' + kq.pcb_t_file + ' mm, not ' + kq.pcb_t + ': measure one.' : '') }));
+        var wayTx = { up: 'A 2 x 35, 1.27 mm header stands on the ' + kq.board + ' under the WigLEDmag\'s J2, each pad numbered as J2 numbers the hole over it; the pins go up through J2 and are soldered on top.',
+          socket: 'A 2 x 35, 1.27 mm header stands on the ' + kq.board + ' under J2, and a socket is soldered under the WigLEDmag (its tails up through J2), so the unit lifts off.',
+          down: 'A 2 x 35 socket is on the ' + kq.board + ' under J2, and the header is soldered into J2 pointing down, so the unit lifts off.',
+          hang: 'The header is under the ' + kq.board + ', upside down over J2; the WigLEDmag lies level with the main board, as a removable breadboard\'s board does, and comes up from below onto the pins, which are soldered underneath.' }[kq.way];
+        var mainTx = kq.main === 'ledge' ? ' The main board is the frame; it reaches ' + kq.ledge + ' mm under the WigLEDmag\'s top edge and no further.' : kq.main === 'all' ? ' The main board runs under the whole breadboard' + (kq.relief ? ', opened in ' + kq.relief + ' places.' : '.') : '';
+        c.appendChild(el('div', { class: 'hint', id: 'c-wplug-said', text: wayTx + mainTx + (kq.rise > 0 ? ' The breadboard is ' + kq.rise + ' mm higher than built in (face at ' + R.z.bbTop + ').' : ' The breadboard is no higher than built in.')
+          + (kq.pin_ok ? '' : ' ' + kq.pin_said) + (kq.said.length ? ' ' + kq.said.join(' ') : '') + (kq.price ? ' ' + kq.label.split(':')[0] + ': ' + kq.price + '.' : '') + (kq.pcb_t_file && Math.abs(kq.pcb_t_file - kq.pcb_t) > 0.01 ? ' The WigLEDmag\'s KiCad file\'s layers add up to ' + kq.pcb_t_file + ' mm, not ' + kq.pcb_t + ': measure one.' : '') }));
       }
     }
     c.appendChild(row('Shell height', el('span', {}, [num(w.shell.t, 0.05, function (v) { w.shell.t = v; }, { min: 1, max: 20, id: 'c-shell' }), ' ', seg([[6.75, '6.75'], [7.1, '7.1']], w.shell.t, function (v) { w.shell.t = v; })]), 'mm', 'c-shell'));
@@ -15011,12 +15299,17 @@ window.V6_REF = {"source":"Testolomew/Hardware/WigLEDmag/WigLEDmag.kicad_pcb","d
     box.appendChild(el('h2', { text: 'Stack height' }));
     var kq = c.plug;
     if (kq) {                    // rev A14: an existing WigLEDmag on its header
-      box.appendChild(el('h2', { text: 'WigLEDmag on a header' }));
+      box.appendChild(el('h2', { text: 'WigLEDmag on a header', id: 'k-wplug' }));
       box.appendChild(line('ok', '70 pins', 'Each pin is under a hole of J2, with J2\'s number', 'Pin 64 (J2\'s own origin) at x ' + kq.x + ', y ' + kq.y + '; the row of 31 to 60 by the breadboard, the row of 1 to 30 1.27 further up. A ' + kq.pin_w + ' mm square pin in a ' + kq.hole + ' mm hole has ' + kq.slack + ' mm at its corners.'));
-      box.appendChild(line('warn', '+' + kq.rise + ' mm', 'The breadboard is that much higher than built in', 'The WigLEDmag lies on the header\'s plastic: ' + kq.z.pcb[0] + ' to ' + kq.z.pcb[1] + ' above the main board (' + kq.base + ' of plastic, ' + kq.pcb_t + ' of board). Shell top ' + c.flush.shell_top + ', face ' + c.flush.bb_top + ', the unit ' + (+(Math.max(c.flush.bb_top, c.flush.frame_top) - R.z.bottom).toFixed(2)) + ' thick.'));
-      box.appendChild(line(kq.under.ok ? 'ok' : 'bad', (kq.under.room >= 0 ? '+' : '') + kq.under.room + ' mm', kq.under.ok ? 'What is soldered under the WigLEDmag clears the main board' : 'What is soldered under the WigLEDmag does not clear the main board',
-        kq.under.what + ' hang under it. The tallest is taken as ' + kq.under.need + ' mm (the most a SOT-23-6 is usually drawn at; not read from TI\'s drawing, and a bodged U1 may be taller), against ' + kq.base + ' mm of space.' + (kq.under.ok ? '' : ' A header with taller plastic, or openings in the main board under those parts.')));
-      box.appendChild(line(kq.pin_ok ? 'ok' : 'bad', (kq.z.above >= 0 ? '+' : '') + kq.z.above + ' mm', kq.pin_ok ? 'The pins come out of the top of the WigLEDmag, to be soldered there' : 'The pins do not come far enough out of the top of the WigLEDmag to solder', 'Tips ' + kq.z.tip + ' above the main board.' + (kq.mount === 'th' ? ' Through-hole: the tails come ' + kq.z.tail_out + ' mm out of the main board\'s underside.' : '')));
+      var wayHead = { up: 'Header on the ' + kq.board + ', pins up through J2', socket: 'Header on the ' + kq.board + ', socket under the WigLEDmag', down: 'Socket on the ' + kq.board + ', header down from J2', hang: 'Header under the ' + kq.board + ', pins down through J2' }[kq.way];
+      box.appendChild(line(kq.rise > 0 ? 'warn' : 'ok', '+' + kq.rise + ' mm', kq.rise > 0 ? wayHead + ': the breadboard is that much higher than built in' : wayHead + ': the breadboard is no higher than built in', 'The WigLEDmag is ' + kq.z.pcb[0] + ' to ' + kq.z.pcb[1] + ' from the main board\'s top (' + (kq.way === 'hang' ? 'level with it' : kq.base + ' of plastic' + (kq.socket ? ', ' + kq.socket.high + ' of socket' : '')) + '; ' + kq.pcb_t + ' of board). Shell top ' + c.flush.shell_top + ', face ' + c.flush.bb_top + ', the unit ' + (+(Math.max(c.flush.bb_top, c.flush.frame_top) - R.z.bottom).toFixed(2)) + ' thick.'));
+      if (kq.main === 'ledge') box.appendChild(line(kq.ledge >= kq.ledge_need ? 'ok' : 'bad', kq.ledge + ' mm', 'The main board is the frame, with a ledge under the WigLEDmag\'s top edge', 'The lands of what is soldered there reach ' + kq.ledge_need + ' mm. ' + kq.under.what + '.'));
+      else if (kq.main === 'all') box.appendChild(line(kq.under.ok ? 'ok' : 'bad', (kq.under.room >= 0 ? '+' : '') + kq.under.room + ' mm', kq.under.ok ? 'What is soldered under the WigLEDmag clears the main board' : 'What is soldered under the WigLEDmag does not clear the main board',
+        kq.under.what + (kq.under.n ? ', taken as ' + kq.under.need + ' mm high (usual package figures, not read from a drawing; a bodged U1 may be taller), against ' + kq.gap + ' mm of space.' : '.') + (kq.relief ? ' The board is opened in ' + kq.relief + ' places.' : '') + (kq.under.ok ? '' : ' Taller plastic, openings in the main board under those parts, or a main board that is only the frame.')));
+      else box.appendChild(line('warn', kq.hangs + ' mm', 'What is soldered under the WigLEDmag hangs below the main board\'s underside', 'The WigLEDmag is level with the main board. Feet, or a cover, that much high.'));
+      var pinV = kq.z.above != null ? kq.z.above : kq.z.below != null ? kq.z.below : kq.z.through;
+      box.appendChild(line(kq.pin_ok ? 'ok' : 'bad', (pinV >= 0 ? '+' : '') + pinV + ' mm', kq.pin_ok ? (kq.z.above != null ? 'The pins come out of the top of the WigLEDmag, to be soldered there' : kq.z.below != null ? 'The pins come out of the underside of the WigLEDmag, to be soldered there' : 'The pins end inside the socket') : kq.pin_said, 'Tips ' + kq.z.tip + ' from the main board\'s top.' + (kq.mount === 'th' && kq.z.tail_out > 0 ? ' Through-hole: the tails come ' + kq.z.tail_out + ' mm out of the far side of the ' + kq.board + '.' : '')));
+      (kq.said || []).forEach(function (s) { box.appendChild(line('warn', '!', s.split(':')[0], s)); });
       if (kq.ext_drop) box.appendChild(line('warn', '-' + kq.ext_drop + ' mm', 'The extender\'s face is lower than this breadboard\'s', 'The extender is its own breadboard on its own board and stays where it was.'));
     }
     var hasFace = !!R.wig.face, d = hasFace ? c.flush.delta_shell : c.flush.delta, fk = Math.abs(d) <= 0.1 ? 'ok' : Math.abs(d) <= 0.5 ? 'warn' : 'bad';

@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A14 2026-12-02. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A15 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 14.9 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -409,7 +409,210 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A15: the breadboard as a unit, a real one in the print, and a hollow one</h2>
+<p>Kevin, 2026-12-03, on rev A14: "We don't want the board under it, we'd just plug in the whole barnacle board stackup
+as a unit. and an option for me to just fit right angle headers in the real board and plug it into the mockup.
+Generally just give me a bunch more options". And half an hour later: "also let us remove the top board on the
+breadboard area, so I can put just the wiiig board in place (still print the top of the extender, I don't have those.
+and we should be able to hollow out the breadboard area with a border so we don't waste resin".</p>
+<p><strong>The unit.</strong> <code>wig.plug</code> now means: an existing WigLEDmag with its shell and top board, as one unit, on an upright
+2 x 35, 1.27 mm header under its J2. What rev A14 built is still there as a choice; what is new:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><code>wig.plug.</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>under</code></td>
+<td><code>ledge</code> (as it comes): the main board is the frame, and reaches under the WigLEDmag only as far as the lands of what is soldered there need: 2.7 mm past the breadboard's top edge for the surface-mount header (lands 2.4 x 0.74, 1.315 out from the pins, end at 2.26), 2.4 for a surface-mount socket, 0.8 for a through-hole part. <code>ledge</code>: another depth, mm. <code>all</code>: the main board under the whole breadboard, as rev A14; with <code>relief: true</code> it is opened under whatever hangs from the WigLEDmag and is too tall for the space.</td>
+</tr>
+<tr>
+<td><code>way</code></td>
+<td><code>up</code> (as it comes): header on the main board, pins up through J2, soldered on top. <code>socket</code>: the same, and an upright socket soldered under the WigLEDmag, so the unit lifts off. <code>down</code>: the socket on the main board, the header soldered into J2 pointing down; lifts off too. <code>hang</code>: the header upside down under the board above the main one, pins down through J2; the WigLEDmag lies level with the main board, as a removable breadboard's own board does, and the unit comes up from below.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>The header. As it comes now the 1.0 mm XKB ones: <code>xkb_smd</code> (4.0 pins) for <code>up</code> and <code>socket</code>, <code>xkb_th</code> (3.0 pins, through-hole) for <code>down</code> and <code>hang</code>. With no board under the breadboard nothing hangs over the main board (<code>under.n</code> is 0), so the 2.51 mm FTSH is no longer needed for room.</td>
+</tr>
+<tr>
+<td><code>socket</code>, <code>socket_h</code></td>
+<td><code>2.1</code> or <code>4.3</code> high (the two heights of the upright sockets picked on 2026-11-28; a 2 x 35 of either was not looked up), or <code>custom</code>. As it comes the lower one that takes the whole pin.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>How high the breadboard ends up, with the frame levelled to it (<code>Geo.ops.level</code>, which the page does when any of
+this is changed):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>way</th>
+<th>header</th>
+<th>breadboard face</th>
+<th>higher than built in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>up</code></td>
+<td>xkb_smd, 1.0 + 4.0</td>
+<td>10.06</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td><code>up</code></td>
+<td>ftsh, 2.51 + 3.05</td>
+<td>11.57</td>
+<td>4.11</td>
+</tr>
+<tr>
+<td><code>socket</code>, <code>down</code></td>
+<td>1.0 + a 4.3 socket</td>
+<td>14.36</td>
+<td>6.9</td>
+</tr>
+<tr>
+<td><code>socket</code></td>
+<td>1.0 + a 2.1 socket (wants pins of 2.1 or less)</td>
+<td>12.16</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td><code>hang</code></td>
+<td>xkb_th, 1.0 + 3.0</td>
+<td>7.46</td>
+<td>0</td>
+</tr>
+<tr>
+<td>right-angle pair (<code>wig.mode: removable</code>)</td>
+<td></td>
+<td>7.46</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>What the checks say that is worth knowing before choosing:</p>
+<ul>
+<li><code>hang</code> keeps the height, but above the WigLEDmag is where the shell is. J2's near row is 0.254 mm from the
+  breadboard's top edge and a header's plastic is 3.11 wide, so it reaches 0.67 mm into the shell as the shell is
+  drawn. This is reported as a clash (<code>shell</code> / <code>wig_plug</code>) and said in <code>plug.said</code>: the shell wants a relief there, or
+  a narrower header. The pins end 0.63 mm below the WigLEDmag, which is the underside of the whole thing.</li>
+<li><code>socket</code> and <code>down</code> with the 4.3 mm socket lift the breadboard 6.9 mm; the extender is its own breadboard and stays
+  where it was, and at that height the print of the two overlaps by 1 mm3 at the seam (<code>mockup.txt</code> says so).</li>
+<li>With <code>under: all</code> the 1.0 mm header is 0.45 mm short of clearing a TMAG5273 (taken as 1.45 high), as rev A14 said.</li>
+<li>The heights of what is soldered to the back of a WigLEDmag are package figures typed into <code>Catalog.wigBack</code>, not read
+  from drawings, and U1 on the boards as bodged is certainly taller than a VQFN.</li>
+</ul>
+<p><code>plug</code> in the resolved design gains <code>way</code>, <code>main</code> (<code>ledge</code>, <code>all</code> or <code>none</code>), <code>ledge</code>, <code>ledge_need</code>, <code>relief</code>, <code>gap</code>
+(main board to WigLEDmag), <code>socket</code>, <code>on_board</code> (which half is soldered to a V6 board), <code>side</code> and <code>board</code> (the
+hanging header is on the mid board's underside), <code>z.below</code>, <code>z.through</code>, <code>hangs</code>, <code>pin_said</code> and <code>said</code>.
+<code>R.own_unit</code> is true wherever the breadboard is a unit of its own, and the magnetometers "under the breadboard" are
+then on the unit's board (<code>R.wig.unit_z</code>), as they are for a removable one.</p>
+<p><strong>KiCad.</strong> For <code>up</code> and <code>socket</code> the main board's file has the header's footprint as before. For <code>down</code> it has the
+socket's (<code>WigLEDmag_J2_socket_2x35_P1.27mm_SMD</code>: 70 lands of 0.75 x 2.1, 1.165 out from the pins, KiCad's own pattern)
+and for <code>hang</code> the mid board's file has the header's on B.Cu, written mirrored so that each pad is over the hole of its
+number. Always numbered as J2 numbers its holes.</p>
+<p><strong>The right-angle pair</strong> is the removable breadboard, which the tool has had since rev A5: a right-angle 2 x 35 header
+in J2 and a right-angle socket on the main board, both on the top faces (or both underneath, <code>wig.connector_side</code>).
+Nothing in the design changed there; the page now says under Removable that this is how an existing WigLEDmag goes in.</p>
+<p><strong>The real breadboard in the print</strong> (<code>mockup.breadboard: 'real'</code>). The breadboard is not printed. The printed socket
+it plugs into is opened for the pins of a real header soldered into the real WigLEDmag's J2:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><code>mockup.</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>real_pins</code></td>
+<td><code>mouth</code> (as it comes): one opening for both rows. <code>rows</code>: a slot a row. <code>holes</code>: a hole a pin, 70 of them.</td>
+</tr>
+<tr>
+<td><code>real_fit</code></td>
+<td>The room round a 0.4 mm square pin, mm; 0.25 as it comes. A hole a pin with 0.25 leaves 0.37 mm between holes, which is said; 0.15 leaves 0.57.</td>
+</tr>
+<tr>
+<td><code>real_depth</code></td>
+<td>How deep the opening goes; 0 = the pin's length and 0.5.</td>
+</tr>
+<tr>
+<td><code>real_row</code></td>
+<td>Moves both rows of a right-angle header up or down. They are drawn 1.07 and 2.34 mm from the WigLEDmag, centred in a 3.4 mm plastic, which is KiCad's model and was not checked against a part.</td>
+</tr>
+<tr>
+<td><code>coupon</code></td>
+<td>One more small piece: the socket alone on a 50.8 x 11.9 mm strip of the main board, drawn 20 mm below the design. A few minutes' print to find the fit before the frame is printed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>This works where the real unit carries the pins: the right-angle pair (removable), and the upright header pointing down
+(<code>way: down</code>). Where the pins stand on the frame (<code>up</code>, <code>socket</code>, <code>hang</code>) printed pins will not go into a real board's
+0.65 mm holes, so the header is left out of the print, its place is engraved, and <code>mockup.txt</code> says to stand a real one
+there. An upright pair that is printed (not real) now goes together along z: the socket's mouth is open at the face the
+pins come in by, and the half soldered to the WigLEDmag prints with the breadboard.</p>
+<p><strong>The top board left off</strong> (<code>mockup.face: 'real'</code>). The breadboard's top board (the wiiig board, 0.71 mm) is not
+printed and neither are its holes; the print ends at the shell's top, 6.75, and a real one laid there comes to 7.46.
+The extender keeps its printed top and holes (<code>ext_face: 'real'</code> leaves that off too). <code>face_pegs</code>: that many pegs,
+1.0 mm across and 0.61 high, stand in the holes of the real board that are furthest apart, to keep it from sliding.</p>
+<p><strong>Hollow</strong> (<code>mockup.hollow</code>: mm of border; 0 = solid, as it comes).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><code>mockup.</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hollow_open</code></td>
+<td><code>auto</code>: at the top where the top board is left off (a tray, the real board its lid, the board under the breadboard its floor), at the bottom otherwise. <code>top</code>, <code>bottom</code>. Asked to be open at the top with the top board printed, it is hollowed from below and says why: the board would hang in the air.</td>
+</tr>
+<tr>
+<td>open at the bottom</td>
+<td>A roof <code>hollow</code> thick is left under the top, and whatever board lies under the breadboard in the same piece (the main board in the stack, the unit's own board) is opened as well, because a closed room would hold liquid resin.</td>
+</tr>
+<tr>
+<td><code>hollow_through</code></td>
+<td>Open at the top: the board under it is opened too, and the border is all that is left.</td>
+</tr>
+<tr>
+<td><code>hollow_rib</code></td>
+<td>A rib 1.2 mm thick across the middle every so many mm (20 as it comes; 0 = none): something for the top edge to bridge to when the piece is printed on its edge, and for the real board to lie on.</td>
+</tr>
+<tr>
+<td><code>hollow_ext</code></td>
+<td>The extender too (as it comes). Its top is printed, so it is hollowed from below.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Parts that stand in the breadboard keep <code>hollow</code> of material round them, and a peg over the hollow stands on a post
+2.6 mm across with a web to the nearest side. The integrated design printed solid is 66.3 mL; as a tray with the top
+board left off and the extender hollow it is 33.0 mL. A removable breadboard goes from 38.8 to 16.4 mL.</p>
+<p><code>node build.mjs</code> writes <code>out/integrated/mockup_tray/</code> as well (face: real, hollow: 2), and <code>out/wigledmag/</code> is now the
+unit on the low header with the main board as frame and ledge.</p>
+<p>Checks: <code>node tools/plugcheck.mjs</code> (65 cases), <code>node tools/mockcheck.mjs</code> (128 cases; 34 of them these),
+<code>python3 tools/verify_plug.py &lt;WigLEDmag.kicad_pcb&gt;</code> (now also: all four corners of every land are inside the main
+board's Edge.Cuts; none of the 22 parts that stand off the WigLEDmag's back, read from its own board file, is over the
+main board; none of 580 points over the breadboard below the ledge is on it), and <code>python3 tools/verify_tray.py</code>, which
+uses nothing of <code>src/mockup.js</code>: every STL of the tray closed and of the listed volume, and cuts through the stack at
+three heights that are 3516 mm2 smaller than the same cuts through the solid print, against 3544 mm2 for the shell's
+outline drawn in by 2 mm less three ribs, worked out with shapely; the floor whole; the extender's top and roof whole
+and its board open.</p>
 <h2>Rev A14: a header that an existing WigLEDmag plugs onto</h2>
+<p>Rev A15 changed what this comes as (the low header, and the main board not under the breadboard) and added other
+ways of plugging the unit in: see above. What is written here is <code>wig.plug</code> with <code>kind: ftsh</code> and <code>under: all</code>.</p>
 <p>Kevin, 2026-12-02: "let's make an option to make a connector that plugs into an existing wigledmag board (so a 1.27mm
 header plug that connects to the existing pcb i have)". Asked where it should live and which way the header goes, he
 chose: in the design, and pins standing on the V6 main board, straight up through the WigLEDmag's J2 holes.</p>
@@ -469,7 +672,7 @@ in order along the rows (69, 70, 1 ... 15, 68, 16 ... 30, 61, 62 on the far row;
   under the breadboard are in fact the WigLEDmag's own, 4.11 mm higher.</li>
 </ul>
 <p><code>node build.mjs</code> writes a third folder, <code>out/wigledmag/</code>: the integrated design with the plug on and the frame levelled.
-Checks: <code>node tools/plugcheck.mjs</code> (39 cases: every pin under a hole by two sources, J2's pads and the 70 holes of the
+Checks: <code>node tools/plugcheck.mjs</code> (39 cases then: every pin under a hole by two sources, J2's pads and the 70 holes of the
 top board's Fusion model; the numbers and nets; the heights; the boards; the KiCad footprint; off is exactly as before),
 eight more cases in <code>tools/mockcheck.mjs</code>, and <code>python3 tools/verify_plug.py &lt;WigLEDmag.kicad_pcb&gt;</code>, which uses nothing
 of <code>src/</code> and lays the written main board file against the WigLEDmag's own: all 70 lands under the pad of their number,
@@ -543,7 +746,7 @@ changes with height. A band it passes through has two sections, at its bottom an
 rings run from one to the other, so they lean. Outlines that all but coincide (two a micrometre or two apart) cannot always
 be told apart at the height where they meet; the bands are then cut there and written as closed shells that touch face
 to face, which a slicer joins. <code>mockup.txt</code> says how many shells a piece has; the stack as it stands has three.</p>
-<p>Checks: <code>node tools/mockcheck.mjs</code> (94 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
+<p>Checks: <code>node tools/mockcheck.mjs</code> (128 cases: the kernel on boxes, steps, holes and grooves; every board and part mode
 in both variants closed and the right volume; standoffs inside both boards and clear of every part; the display's
 groove; plug-together pins and sockets; flipped, no extender, no parts, a part on posts, two and four boards).
 <code>python3 tools/verify_mockup.py</code> reads the STL files with trimesh and uses nothing of <code>src/mockup.js</code>: every file
@@ -1785,7 +1988,11 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/plugcheck.mjs</code></td>
-<td>an existing WigLEDmag on an upright header (rev A14): pins under J2's holes by two sources, numbers and nets, heights, boards, the KiCad footprint</td>
+<td>an existing WigLEDmag on an upright header (rev A14, A15): pins under J2's holes by two sources, numbers and nets, heights, boards, the ledge, every way of plugging it in, the KiCad footprints</td>
+</tr>
+<tr>
+<td><code>tools/verify_tray.py</code></td>
+<td>the hollow mockup (rev A15), read from its STL files with trimesh and shapely and compared with the solid one</td>
 </tr>
 <tr>
 <td><code>tools/prep_j2.py</code>, <code>tools/verify_plug.py</code></td>
@@ -1859,6 +2066,15 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A15: the unit, the real breadboard in the print, the hollow one.</strong> Nothing has been printed or sliced. The
+  header's figures are the sellers' (rev A14); the two socket heights are those of shorter parts, and a 2 x 35 of
+  either was not looked up. A right-angle header's two rows are drawn centred in a 3.4 mm plastic, which is KiCad's
+  model and was not held against a part: the fit coupon is there to find that out. What is soldered to the back of a
+  WigLEDmag is taken at usual package heights. Whether a real shell has room above J2 for a header's plastic (way
+  <code>hang</code>) is not known; as the shell is drawn it has not, and the tool says so. The 2 mm border and the ribs every
+  20 mm are a guess at what prints on its edge without sagging; no slicer was asked. The new KiCad footprints (the
+  socket's, and the header on the mid board's underside) are checked against J2's pads by the tool's own tests only;
+  <code>verify_plug.py</code> reads the main board of <code>out/wigledmag</code> and no other.</li>
 <li><strong>The long-travel switches (rev A8c).</strong> The land patterns and outline boxes are the makers' drawings, and
   <code>V6pile/switches/src/verify.py</code> re-reads every file. Four models are drawn from the drawings, not from
   maker CAD, with details assumed where the drawing gives none (corner cuts, the shape of the stem's foot):
