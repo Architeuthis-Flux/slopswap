@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A19 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A20 2026-12-03. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.4 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -409,6 +409,55 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A20: the probe made of any of the boards, each board with its own outline, mirror pairs, and dots and lines sized on the screen</h2>
+<p>Kevin, 2026-12-03: "allow the probe to include any layers (so it can just consist of the top 2 and the bottom stays
+attached to the main board) and make the small dots smaller and the board outlines adjustable to be thicker", then "make
+a symmetry thing where I can set pairs of points to be symmetrical along the center line of the probe. and give me an
+adjustment for each layer of the probe independently".</p>
+<ul>
+<li><strong>Any layers.</strong> <code>probe.stack.layers</code> lists the frame's layers the probe has a board at (<code>["L1", "L2"]</code> is the top
+  two). Left out, it is all three, as before. At a height not listed the strip stays part of the frame's board: with
+  the top two, the main board keeps its strip (6940.4 mm2 against 6638.4), the probe is 4.975 mm thick from z 1.775, and
+  the two magnetometers on the strip have their board back. Which boards carry the tip is still <code>tongue</code>; a board asked
+  for the tip but not in the list is simply not there. Boards that are not next to each other (bottom and top without
+  the middle) are allowed, said in the checks, and printed as two separate boards with no core through the frame.</li>
+<li><strong>Each board on its own.</strong> <code>probe.stack.by_layer.&lt;layer&gt;.outline</code> is that one board's outline, in the same form as
+  the probe's. The board is then made from it alone (waist followed, 0.15 mm kept, joint, mirror), and only the frame's
+  board at that height gives way. The other boards go on following the shared outlines. With every short board on its
+  own, the shared short outline has nothing left to draw and is not offered.</li>
+<li><strong>One centre line.</strong> The probe's own width is the strip less the gap: 4.93 mm, from x -5.08 to -0.15, centre
+  -2.615 (<code>R.probe.centre</code>). The drawn outline now has its inner side on that line (x -0.15) instead of on the
+  breadboard's plane, so the tip is 4.93 wide (5.08 in A18 and A19, with its point 0.075 off the middle of the board)
+  and the tip, the short boards' ends and both sides share the one centre line. The mid board is 341.6 mm2 (343.3),
+  the short boards 292.9 (293.1) with their end 1.14 mm past the line (1.18). An outline saved from A17 to A19, with
+  its side at x 0, still resolves to the shape it had.</li>
+<li><strong>Mirror pairs</strong> are kept by the page, on the vertices: two vertices with the same <code>pair</code> number are mirror images of
+  each other about the centre line, and a vertex with <code>mid</code> stays on it. Moving one of a pair, by dragging or by
+  typing, moves the other; only positions are mirrored, a corner's radius or kind is not. The geometry ignores both
+  marks.</li>
+<li><strong>Dots and lines keep their size on the screen.</strong> Vertex dots are 2, 3.2, 5.5 or 9 px (tiny, small, medium, large).
+  Until now they were sized in mm, so they grew as the view was zoomed in; tiny is new. "Line width" sets
+  the edited outline's line in px, 1 to 12, default 2; the other outlines shown with it are drawn at 0.6 of that.</li>
+</ul>
+<p>In the page: Design, <strong>Probe</strong>, "Board by board": a tick per layer for whether the probe has a board there, what that
+board does (goes into the main board, stops short, or stays on the frame), <strong>Edit</strong> for that board alone and <strong>Shared
+again</strong> to drop its own outline. Design, <strong>Outline</strong>: "Outline of" has <strong>One board of the probe</strong>; under the vertex
+list, Dot size and Line width, then Symmetry: with two vertices selected (shift-click the second), "Pair 7 and 9 as
+mirror images"; with one, "Keep 8 on the centre line"; "Pair every point with its mirror image" pairs those already
+within 0.6 mm of being mirror images; "Unpair all". While a probe outline is being edited the editor draws every
+probe board's outline in its own colour (bottom green, mid blue, top amber) and the centre line.</p>
+<p>The print: cores are put only between boards that are next to each other; a one-board probe has none. The STEP files
+still show the probe as the rod.</p>
+<p><strong>The mesher</strong> (<code>src/mockup.js</code>). The new shapes sent the default stack's mesh round in circles: a thin triangle of
+the top face had a neighbour's corner 0.05 mm from one of its own, inside the 2 um tolerance of its long edge without
+being on it, and cutting there gave back a triangle that had been cut before. Making the print took 23 s in the check
+run (1.5 s now). A cut that would give back a triangle already cut is no longer made. <code>Mock.make</code> reports <code>circles</code>,
+how many meshes were given up on that way: 0 for the default print, 2 without the fix.</p>
+<p>Checks: <code>node tools/probecheck.mjs</code> is 85 cases; the twelve new ones are the layers as they come and the one centre
+line, the top two, one board, boards apart and a list naming no layer, a board's own outline (short and tip), both
+short boards on their own, flipped and saved, an outline on the old plane, pair and mid ignored, the report, and the
+two prints. <code>node tools/mockcheck.mjs</code> is 129 (the circles), <code>node tools/migratecheck.mjs</code> 17 (a design saved at
+A18 or A19 with the probe as it came is told its tip moved). Six older expectations follow the 4.93 mm tip.</p>
 <h2>Rev A19: the probe's boards that stop short of the tip have their own outline, and a curved end</h2>
 <p>Kevin, 2026-12-03: "allow us to also edit the outlines of the parts that don't go the full length to the tip, right now
 it just cuts off flat, it should have its own curve".</p>
@@ -2185,7 +2234,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
-<td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18), the outline of its boards that stop short (rev A19): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
+<td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18), the outline of its boards that stop short (rev A19), any layers and a board's own outline (rev A20): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
 </tr>
 <tr>
 <td><code>tools/verify_tray.py</code></td>
@@ -2263,6 +2312,13 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A20: any layers, a board's own outline, mirror pairs.</strong> Driven in headless Chrome only: the ticks, a board
+  edited by dragging, pairs made, moved and kept after a reload, the dots and lines measured in px at two zooms. The
+  bottom board left on the frame is geometry only: nothing says whether a probe 4.975 mm thick sitting on a fixed
+  board is good to hold or to get out, and the way-out search still treats it as a flat shape (it does not know the
+  board under it stops it going down). Mirroring does not look at corner radii, so a pair can be mirror images in
+  position and still round differently. The mesher's fix stops the one way of going round in circles that was found;
+  the stack is still made of three closed shells, as before.</li>
 <li><strong>Rev A19: the short boards' outline.</strong> The rounded point is a guess at "its own curve": 2 mm of point under a 3 mm
   radius, which shows as 1.18 mm. Nothing checks that the frame's boards keep enough material round that end other
   than the 0.8 mm thin-rail count. Driven in headless Chrome only.</li>
