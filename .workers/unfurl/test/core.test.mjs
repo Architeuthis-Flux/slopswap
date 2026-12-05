@@ -125,7 +125,8 @@ const levels = (head, media = {}, extra = {}) => LP.checks(page(head), media, ex
 assert.ok(levels(og('title', 'T')).some((k) => k.level === 'warn' && /og:image/.test(k.text)));
 assert.ok(levels(og('title', 'T') + og('image', IMG), { [IMG]: { ...big[IMG], bytes: 700000 } }).some((k) => k.level === 'bad' && k.who.includes('whatsapp')));
 assert.ok(levels(og('title', 'T') + og('image', IMG), { [IMG]: { ...big[IMG], bytes: 6e6 } }).some((k) => k.level === 'bad' && k.who.includes('x')));
-assert.ok(levels(og('title', 'T') + og('image', 'http://ex.org/i.png')).some((k) => k.level === 'bad' && /https/.test(k.text)));
+// an http picture: Discord takes it (seen in its Embed Debugger), so it is one to look at for the other eleven, not wrong
+assert.deepEqual(levels(og('title', 'T') + og('image', 'http://ex.org/i.png')).filter((k) => /not https/.test(k.text)).map((k) => [k.level, k.who.includes('discord'), k.who.length]), [['warn', false, 11]]);
 assert.ok(levels(og('title', 'T') + og('image', IMG), { [IMG]: { ...big[IMG], status: 404 } }).some((k) => k.level === 'bad' && /404/.test(k.text)));
 assert.ok(levels(og('title', 'T') + og('image', IMG) + og('video', 'https://ex.org/v.mp4'), { ...big, 'https://ex.org/v.mp4': { type: 'video/mp4', bytes: 11e6, status: 200 } })
   .some((k) => k.level === 'bad' && k.who.includes('imessage') && /10 MB/.test(k.text)));

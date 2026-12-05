@@ -348,7 +348,8 @@
     if (!raw) say('warn', all, 'No og:image: the link unfolds as words only' + (page.icons.length ? ' (Messages uses the site icon).' : '.'));
     else {
       if (!/^https?:\/\//i.test(raw)) say(raw[0] === '/' ? 'warn' : 'bad', all, 'og:image "' + cut(raw, 80) + '" is not a whole address; ' + (raw[0] === '/' ? 'Discord accepts one starting with /, most others do not.' : 'platforms cannot fetch it.'));
-      else if (/^http:/i.test(raw)) say('bad', all, 'og:image is http, not https: most platforms refuse it.');
+      // observed: Discord's Embed Debugger drew http pictures as they were (2026-12-05); what the others do is not known here
+      else if (/^http:/i.test(raw)) say('warn', all.filter((p) => p !== 'discord'), 'og:image is http, not https. Discord takes it as it is; some of the others may not, so an https address is the safe one.');
       if (m) {
         if (m.status && (m.status < 200 || m.status > 299)) say('bad', all, 'og:image answers ' + m.status + ': no platform can show it.');
         else {
