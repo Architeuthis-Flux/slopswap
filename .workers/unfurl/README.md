@@ -2,16 +2,16 @@
 
 `misc/link-preview.html` shows how a pasted link unfolds on each platform. A page cannot read another site's HTML (the
 browser forbids it), so this Worker reads it and hands back text. It answers on the page's own hostname:
-`https://slopswap.org/api/unfurl` (Worker `slopswap-unfurl`; not deployed yet as of 2026-11-27).
+`https://slopswap.org/api/unfurl` (Worker `slopswap-unfurl`, deployed 2026-12-05).
 
-Until it is deployed the tester still works for slopswap's own pages, which it can read by itself, and for page source
+When it is not answering, the tester still works for slopswap's own pages, which it can read by itself, and for page source
 pasted in by hand.
 
 ## What it answers
 
 | Call | Answer |
 |---|---|
-| `GET /api/unfurl?url=<address>&as=<crawler>` | `{ url, final, status, hops, type, html, bytes, cut, ms, as }`: the top of the document, to `</head>` or 400 kB, asked for as that crawler asks |
+| `GET /api/unfurl?url=<address>&as=<crawler>` | `{ url, final, status, hops, type, html, bytes, cut, ms, as }`: the first 400 kB of the document, asked for as that crawler asks; `cut` says whether there was more. It is not stopped at `</head>`, because Discord reads the tags after it too |
 | `GET /api/unfurl?probe=<address>&as=<crawler>` | `{ url, final, status, type, bytes, format, width, height, animated, ms }`: what a picture or video is, from its first 256 kB |
 | `GET /api/unfurl?text=<address>` | `{ url, final, status, type, text }`: a small text file (oEmbed, a linked Discord layout), at most 64 kB |
 

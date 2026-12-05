@@ -7,6 +7,7 @@ import LP from '../../../misc/link-preview.js';
 const U = 'https://ex.org/a/b.html';
 const page = (head) => LP.read('<!doctype html><html><head>' + head + '</head><body><meta property="og:title" content="in the body"></body></html>', U);
 const card = (id, head, media = {}, extra = {}) => LP.resolve(id, page(head), media, extra);
+const bare = (head) => LP.read('<!doctype html><html><head>' + head + '</head><body></body></html>', U);      // nothing after the head, for what Discord does without og text
 const og = (k, v) => `<meta property="og:${k}" content="${v}">`;
 const tw = (k, v) => `<meta name="twitter:${k}" content="${v}">`;
 const IMG = 'https://ex.org/i.png', big = { [IMG]: { type: 'image/png', bytes: 90000, width: 1200, height: 630, animated: false, status: 200 } };
@@ -36,6 +37,25 @@ p = page('<!--' + 'é'.repeat(160000) + '-->' + og('title', 'late') + og('image'
 assert.ok(p.metas[0].at > 320000, String(p.metas[0].at));
 assert.ok(LP.checks(p, big, {}).some((c) => c.level === 'bad' && c.who.includes('whatsapp') && /300 kB/.test(c.text)));
 
+// ---- tags after the head: Discord reads the whole page, the other eleven are drawn from the head alone ----
+{
+  const whole = (head, body) => LP.read('<!doctype html><html><head>' + head + '</head><body>' + body + '</body></html>', U);
+  const BODY = 'https://ex.org/body.png';
+  const w = whole(og('title', 'Head') + og('image', IMG) + '<link rel="canonical" href="https://ex.org/canon"><title>T</title>',
+    `<svg><title>drawn</title></svg><!-- ${og('image', 'https://ex.org/c.png')} --><script>'${og('image', 'https://ex.org/s.png')}'</script>
+     <p>${og('title', 'Body')}${og('image', BODY)}<link rel="canonical" href="https://else.org/"><link rel="icon" href="b.ico"><base href="https://else.org/"></p>`);
+  assert.deepEqual(w.after.map((m) => [m.key, m.value]), [['og:title', 'Body'], ['og:image', BODY]]);        // metas, and not what sits in a comment or a script
+  assert.ok(w.after[0].at > w.headEnd, String(w.after[0].at));
+  assert.deepEqual([w.title, w.canonical, w.icons.length, w.base, w.metas.length], ['T', 'https://ex.org/canon', 0, U, 2]);   // nothing else down there counts
+  const d = LP.resolve('discord', w, {}, {});
+  assert.deepEqual([d.title, d.layout, d.images], ['Head', 'gallery', [IMG, BODY]]);                          // one list in document order: the head's title, both pictures
+  for (const pf of LP.PLATFORMS) if (pf.id !== 'discord') assert.deepEqual(LP.resolve(pf.id, w, {}, {}).images, [IMG], pf.id);
+  const told = (pg) => LP.checks(pg, {}, {}).filter((k) => /after the head/.test(k.text));
+  assert.deepEqual(told(w).map((k) => [k.level, k.who.join()]), [['warn', 'discord']]); assert.match(told(w)[0].text, /og:title, og:image/);
+  assert.deepEqual(told(whole(og('title', 'Head'), '<p>plain</p><meta name="viewport" content="x">')), []);    // a page with none that a preview reads is not told off
+  assert.equal(LP.resolve('discord', whole('<title>T</title><meta name="description" content="D">', og('title', 'Body')), {}, {}).title, 'Body');   // a title down there beats <title>
+}
+
 // ---- Discord, by its own documentation ----
 let c = card('discord', tw('title', '') + tw('title', 'Tw') + og('title', 'Og'));
 assert.equal(c.title, 'Tw');                                              // the first tag that is not empty, of either name
@@ -53,9 +73,9 @@ c = card('discord', og('title', 't') + og('image', IMG) + og('video', 'https://e
 assert.deepEqual([c.layout, c.video, c.description], ['video', 'https://ex.org/v.mp4', '']);
 c = card('discord', og('title', 't') + og('video', 'https://ex.org/v.mp4') + tw('card', 'player'));
 assert.equal(c.layout, 'text');                                           // and not without a picture to stand as its first frame
-c = card('discord', '<title>T</title><meta name="description" content="D">');
+c = LP.resolve('discord', bare('<title>T</title><meta name="description" content="D">'), {}, {});
 assert.deepEqual([c.layout, c.title, c.description], ['text', 'T', 'D']); // <title> and description: only as a pair,
-c = card('discord', '<title>T</title><meta name="description" content="D">' + og('description', 'OD'));
+c = LP.resolve('discord', bare('<title>T</title><meta name="description" content="D">' + og('description', 'OD')), {}, {});
 assert.deepEqual([c.title, c.description], ['', 'OD']);                   // and only when there is no og or twitter text at all
 c = card('discord', og('title', 'é'.repeat(50)) + og('description', 'x'.repeat(400)));
 assert.ok(Buffer.byteLength(c.title) <= 70 && !c.title.includes('�') && c.title.startsWith('ééé'), c.title);
@@ -94,8 +114,8 @@ assert.deepEqual([c.layout, c.author], ['large', '@kev@example.social']);
 c = card('teams', og('title', 'T') + og('image', IMG), big); assert.equal(c.layout, 'small');
 for (const { id, name, source } of LP.PLATFORMS) {                        // every platform draws something for a bare page and for none
   assert.ok(name && ['docs', 'observed'].includes(source), id);
-  assert.equal(card(id, '<title>Bare</title>').title, 'Bare', id);
-  assert.ok(['text', 'none'].includes(card(id, '').layout), id);
+  assert.equal(LP.resolve(id, bare('<title>Bare</title>'), {}, {}).title, 'Bare', id);
+  assert.ok(['text', 'none'].includes(LP.resolve(id, bare(''), {}, {}).layout), id);
 }
 assert.deepEqual(LP.PLATFORMS.map((x) => x.id), ['discord', 'imessage', 'slack', 'x', 'whatsapp', 'facebook', 'linkedin', 'telegram', 'signal', 'mastodon', 'bluesky', 'teams']);
 assert.match(LP.CRAWLERS.discord.ua, /Discordbot\/2\.0/);

@@ -244,10 +244,8 @@ body { padding-top: 3px; }
     if (!ours(u)) return Object.assign(await worker('url=' + encodeURIComponent(u) + '&as=' + encodeURIComponent(as)), { via: 'worker' });
     const r = await fetch(u, { cache: 'no-store' }), type = r.headers.get('content-type') || '';
     if (!/html|xml/i.test(type)) return { final: r.url, status: r.status, type: type, html: '', hops: [], via: 'direct' };
-    let html = new TextDecoder().decode(await first(r, 400 * 1024));
-    const end = html.search(/<\/head\s*>/i);
-    if (end >= 0) html = html.slice(0, end) + '</head>';
-    return { final: r.url, status: r.status, type: type, html: html, hops: [], via: 'direct' };
+    const bytes = await first(r, 400 * 1024);               // the same 400 kB the Worker reads, and like it not stopped at </head>
+    return { final: r.url, status: r.status, type: type, html: new TextDecoder().decode(bytes), bytes: bytes.length, cut: bytes.length >= 400 * 1024, hops: [], via: 'direct' };
   }
   function measure(u) {                                      // with no Worker the browser can still say how large a picture is
     return new Promise(function (done) {
@@ -307,7 +305,8 @@ body { padding-top: 3px; }
       const how = got.via === 'direct' ? 'read directly (this site)' : got.via === 'pasted' ? 'from pasted source' : 'fetched as ' + LP.CRAWLERS[as].name + ' in ' + got.ms + ' ms';
       const hops = got.hops && got.hops.length ? ', after ' + got.hops.length + ' redirect' + (got.hops.length > 1 ? 's' : '') + ' to ' + got.final : '';
       if (got.status < 200 || got.status > 299) say('The page answers ' + got.status + ': Discord, and most others, show no preview for anything but a 2xx. Drawn anyway, ' + how + '.', 'bad');
-      else say(u + ': ' + how + hops + (state.worker === false && got.via !== 'direct' ? '. File sizes are unknown without the fetch Worker.' : '.'));
+      else say(u + ': ' + how + hops + (got.cut ? '. Only its first ' + LP.kB(got.bytes) + ' were read: tags further down the page, which Discord would read, are not seen' : '')
+        + (state.worker === false && got.via !== 'direct' ? '. File sizes are unknown without the fetch Worker.' : '.'));
     } catch (e) {
       if (run !== state.run) return;
       if (e.message === 'NOWORKER') { say('This page reads slopswap’s own pages by itself. For any other site it needs its fetch Worker, which is not answering (deploy it: cd .workers/unfurl && wrangler deploy). Until then, paste the page’s source below.', 'warn'); openSource(true); $('base').value = u; }
@@ -406,12 +405,13 @@ body { padding-top: 3px; }
     const body = el('tbody'), row = function (k, v, w) { const tr = el('tr'); tr.append(el('td', '', k), el('td', 'v', v.length > 160 ? v.slice(0, 160) + '…' : v), el('td', 'w', w)); tr.title = v; body.append(tr); };
     if (p.title) row('<title>', p.title, 'fallback for all');
     p.metas.forEach((m) => row(m.key, m.value, who(READERS[m.key]) || (/^(og|twitter|article|fb):/.test(m.key) ? 'none of these' : '')));
+    p.after.forEach((m) => row(m.key, m.value, 'after the head: Discord only'));
     p.icons.forEach((i) => row('icon', i.href + (i.sizes ? ' (' + i.sizes + ')' : ''), 'Messages, Slack'));
     if (p.oembed) row('oEmbed', p.oembed, 'Discord, Slack');
     if (p.embed.inline != null || p.embed.href) row('component embed', p.embed.href || (state.extra.component ? state.extra.component.bytes + ' bytes, in the page' : 'in the page'), 'Discord');
     if (p.canonical) row('canonical', p.canonical, '');
     const t = $('tags'); t.textContent = ''; t.append(body);
-    $('note3').textContent = p.metas.length + ' tags in ' + LP.kB(p.headEnd) + ' of head';
+    $('note3').textContent = p.metas.length + ' tags in ' + LP.kB(p.headEnd) + ' of head' + (p.after.length ? ', ' + p.after.length + ' after it' : '');
     $('note1').textContent = LP.domain(p.url);
   }
 

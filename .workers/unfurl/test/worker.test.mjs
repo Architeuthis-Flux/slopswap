@@ -34,12 +34,12 @@ const ask = async (query, { env = LOCAL, method = 'GET', headers = { 'sec-fetch-
 };
 const q = (name, address, more = '') => name + '=' + encodeURIComponent(address) + more;
 
-// a page: its head and no more, asked for as the crawler named
+// a page: all of it up to the limit, not cut at the head (Discord reads the tags after it too), asked for as the crawler named
 let r = await ask(q('url', T + '/page', '&as=slack'));
 assert.equal(r.status, 200); assert.equal(r.cache, 'no-store'); assert.match(r.type, /json/);
 assert.equal(r.body.status, 200); assert.equal(r.body.final, T + '/page'); assert.match(r.body.type, /text\/html/);
-assert.ok(r.body.html.endsWith('</head>') && r.body.html.includes('og:title') && !r.body.html.includes('xxxx'), r.body.html.slice(-40));
-assert.equal(r.body.cut, true); assert.equal(r.body.as, 'slack'); assert.deepEqual(r.body.hops, []);
+assert.ok(r.body.html.includes('og:title') && r.body.html.includes('xxxx') && r.body.html.endsWith('</html>'), r.body.html.slice(-40));
+assert.equal(r.body.cut, false); assert.equal(r.body.as, 'slack'); assert.deepEqual(r.body.hops, []);          // cut: the page was longer than what was read
 assert.match(seen.at(-1).ua, /^Slackbot-LinkExpanding/);
 r = await ask(q('url', T + '/page')); assert.match(seen.at(-1).ua, /Discordbot/);             // Discord's, when none is named
 r = await ask(q('url', T + '/page', '&as=nobody')); assert.equal(r.status, 400);

@@ -3,7 +3,8 @@
 // (misc/link-preview.html) and the fetch Worker (.workers/unfurl) both use this one file.
 //
 // A crawler does not run a page: it reads the tags in its head. read() does the same with a scanner (no DOM), keeping
-// each tag in the order and at the byte it was found. resolve() then applies one platform's rules and returns what
+// each tag in the order and at the byte it was found. Discord reads on past the head, so the metas after it are kept
+// too, apart (page.after), and only Discord's card is drawn from them. resolve() then applies one platform's rules and returns what
 // that platform would draw. Rules marked 'docs' follow the platform's own documentation (Discord's link preview
 // pages, Apple's Messages talk, Meta's WhatsApp page, Slack's unfurling notes, X's card docs); rules marked
 // 'observed' are how those cards look today and may drift. Nothing read from a page is ever run, and everything that
@@ -100,13 +101,15 @@
     let end = lower.indexOf('</head'); if (end < 0) end = lower.indexOf('<body'); if (end < 0) end = html.length;
     const blank = (m) => ' '.repeat(m.length), embed = { inline: null, href: null };
     // comments and the text of scripts, styles and templates are not tags: blanked, with every offset kept
-    let head = html.slice(0, end).replace(/<!--[\s\S]*?(?:-->|$)/g, blank);
-    head = head.replace(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)(?:<\/script\s*>|$)/gi, function (m, attrs, body) {
-      if (attrsOf(attrs).id === 'discord:component-embed' && embed.inline === null) embed.inline = body.trim();
-      return blank(m);
-    });
-    head = head.replace(/<(style|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, blank);
-    const page = { url: base, base: base, metas: [], title: '', description: '', icons: [], oembed: '', canonical: '', embed: embed, headEnd: blen(html.slice(0, end)) };
+    const tagsOf = (text, script) => text.replace(/<!--[\s\S]*?(?:-->|$)/g, blank)
+      .replace(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)(?:<\/script\s*>|$)/gi, function (m, attrs, body) { if (script) script(attrs, body); return blank(m); })
+      .replace(/<(style|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, blank);
+    const head = tagsOf(html.slice(0, end), function (attrs, body) { if (attrsOf(attrs).id === 'discord:component-embed' && embed.inline === null) embed.inline = body.trim(); });
+    const keep = function (list, a, at) {
+      const key = a.name ? a.name : a.property;             // Discord: name if present, otherwise property
+      if (key) list.push({ key: key, value: a.content !== undefined ? a.content : a.value || '', at: at });
+    };
+    const page = { url: base, base: base, metas: [], after: [], title: '', description: '', icons: [], oembed: '', canonical: '', embed: embed, headEnd: blen(html.slice(0, end)) };
     const t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(head);
     if (t) page.title = unent(t[1]).replace(/\s+/g, ' ').trim();
     const re = /<(meta|link|base)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
@@ -115,17 +118,19 @@
       bytes += blen(html.slice(seen, m.index)); seen = m.index;
       const tag = m[1].toLowerCase(), a = attrsOf(m[2]);
       if (tag === 'base') { if (a.href) page.base = abs(a.href, base) || page.base; continue; }
-      if (tag === 'meta') {
-        const key = a.name ? a.name : a.property;           // Discord: name if present, otherwise property
-        if (key) page.metas.push({ key: key, value: a.content !== undefined ? a.content : a.value || '', at: bytes });
-        continue;
-      }
+      if (tag === 'meta') { keep(page.metas, a, bytes); continue; }
       const rel = (a.rel || '').toLowerCase().split(/\s+/), href = abs(a.href, page.base);
       if (!href) continue;
       if (rel.includes('icon') || rel.includes('apple-touch-icon') || rel.includes('apple-touch-icon-precomposed')) page.icons.push({ href: href, sizes: a.sizes || '', rel: rel.join(' ') });
       if ((a.type || '').toLowerCase() === 'application/json+oembed' && !page.oembed) page.oembed = href;
       if (rel.includes('canonical') && !page.canonical) page.canonical = href;
       if (rel.includes('discord:component-embed') && !embed.href) embed.href = href;
+    }
+    // after the head only metas count: a <title> down there is a drawing's, and a link or a base is not the page's
+    const rest = tagsOf(html.slice(end)), later = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+    for (seen = end, bytes = page.headEnd; (m = later.exec(rest));) {
+      bytes += blen(html.slice(seen, end + m.index)); seen = end + m.index;
+      keep(page.after, attrsOf(m[1]), bytes);
     }
     page.description = pick(page, ['description']);
     return page;
@@ -229,6 +234,8 @@
   // ---- one platform's card ----
   function resolve(id, page, media, extra) {
     media = media || {}; extra = extra || {};
+    // Discord reads the whole page: the head's tags and the ones after it, as one list in the order they are written
+    if (id === 'discord' && page.after.length) page = Object.assign({}, page, { metas: page.metas.concat(page.after) });
     const A = (u) => abs(u, page.base || page.url), M = (u) => media[u] || null;
     const c = { layout: 'text', site: '', title: '', description: '', domain: domain(page.url), images: [], video: '', color: '', author: '', date: '', fields: [], animates: false, notes: [] };
     const card = pick(page, ['twitter:card'], 'last').toLowerCase(), type = pick(page, ['og:type'], 'last').toLowerCase();
@@ -358,6 +365,8 @@
       else if (m && m.width && (+pick(page, ['og:image:width']) !== m.width || +pick(page, ['og:image:height']) !== m.height)) say('warn', all, 'og:image:width/height say ' + pick(page, ['og:image:width']) + '×' + pick(page, ['og:image:height']) + ' but the picture is ' + m.width + '×' + m.height + '.');
       if (!card) say('warn', ['discord', 'slack', 'x', 'telegram'], 'No twitter:card: Discord, Slack, X and Telegram draw the picture small, beside the words. summary_large_image makes it large.');
     }
+    const below = Array.from(new Set(page.after.map((x) => x.key).filter((k) => /^(og|twitter):|^theme-color$/.test(k))));
+    if (below.length) say('warn', ['discord'], below.join(', ') + (below.length > 1 ? ' are' : ' is') + ' also written after the head. Discord reads the whole page, so ' + (below.length > 1 ? 'they' : 'it') + ' can change its card, or break it: a picture named there that Discord cannot fetch leaves the card with none. The other platforms are drawn from the head alone.');
     const late = ['og:title', 'og:description', 'og:url', 'og:image'].filter((k) => at(page, k) > 300000);
     if (late.length) say('bad', ['whatsapp'], late.join(', ') + ' sit' + (late.length > 1 ? '' : 's') + ' past the first 300 kB of the page: WhatsApp never reads that far.');
     if (blen(pick(page, ['og:title', 'twitter:title'])) > 70) say('warn', ['discord'], 'The title is over 70 bytes: Discord trims it.');

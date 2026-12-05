@@ -2,7 +2,8 @@
 // it for misc/link-preview.html and hands back text. It answers on the page's own hostname, to that site's pages only.
 //
 //   GET /api/unfurl?url=<address>&as=<crawler>    -> { url, final, status, hops, type, html, bytes, cut, ms, as }
-//        the top of a document, to </head> or 400 kB, asked for as that crawler asks (misc/link-preview.js, CRAWLERS)
+//        the first 400 kB of a document, asked for as that crawler asks (misc/link-preview.js, CRAWLERS); cut says
+//        whether there was more. Not stopped at </head>: Discord reads the tags after it too.
 //   GET /api/unfurl?probe=<address>&as=<crawler>  -> { url, final, status, type, bytes, format, width, height, animated, ms }
 //        what a picture or video is, from its first 256 kB
 //   GET /api/unfurl?text=<address>                -> { url, final, status, type, text }
@@ -18,7 +19,7 @@
 // ponytail: UNFURL_ALLOW_LOCAL=yes (tests and dev.mjs only, never in wrangler.jsonc) lets it reach 127.0.0.1.
 import LP from '../../../misc/link-preview.js';
 
-const HEAD_MOST = 400 * 1024, PROBE_MOST = 256 * 1024, TEXT_MOST = 64 * 1024, HOPS = 5, PATIENCE_MS = 8000;
+const PAGE_MOST = 400 * 1024, PROBE_MOST = 256 * 1024, TEXT_MOST = 64 * 1024, HOPS = 5, PATIENCE_MS = 8000;
 
 const answer = (status, body) => new Response(JSON.stringify(body),
     { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -127,12 +128,10 @@ export default {
                 if (r.body) await r.body.cancel();
                 return answer(200, { ...base, hops, html: '', bytes: 0, cut: false, ms: Date.now() - began, as });
             }
-            const { bytes, more } = await start(r, HEAD_MOST);
-            let html = words(bytes, type);
-            const end = html.search(/<\/head\s*>/i);
-            const cut = more || end >= 0;
-            if (end >= 0) html = html.slice(0, end) + '</head>';
-            return answer(200, { ...base, hops, html, bytes: bytes.length, cut, ms: Date.now() - began, as });
+            // ponytail: 400 kB of a page, where Discord reads to 50 MB; `cut` says when there was more. A larger
+            // limit would loosen "only the start of a file" (the top of this file), so it is its own decision.
+            const { bytes, more } = await start(r, PAGE_MOST);
+            return answer(200, { ...base, hops, html: words(bytes, type), bytes: bytes.length, cut: more, ms: Date.now() - began, as });
         } catch (e) {
             if (e instanceof Refusal) return refuse(e.status, e.message);
             if (stop.signal.aborted) return refuse(504, 'no answer within ' + Math.round((+env.UNFURL_TIMEOUT_MS || PATIENCE_MS) / 1000) + ' s');
