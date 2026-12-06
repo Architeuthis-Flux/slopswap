@@ -19,7 +19,7 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A21 2026-12-06. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A22 2026-12-06. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
   <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
@@ -55,7 +55,8 @@ jumpers across the seam); rev A11d the same day (no row skipped between the brea
 into a deeper waist; three sockets to choose from for the side); rev A11e (the extender pressed in from the back: an upright socket on the mid
 board, cutouts through the top and the bottom board, a tab in a knob-shaped cutout; thin outer boards as a switch).
 Rev A12 to A20 are in their own sections below; rev A21 on 2026-12-06 (the probe can be a part of its own, on a USB-C port
-along the bottom edge, with the strip left on the frame).</p>
+along the bottom edge, with the strip left on the frame); rev A22 the same day (that probe is dragged to move it, to any
+edge of the unit; its port is dragged along the edge and along the probe; its plan is an outline to edit).</p>
 <h2>Use it</h2>
 <ol>
 <li>Open <code>V6_outline_viewer.html</code> (double-click; it needs no server and no network).</li>
@@ -411,6 +412,42 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A22: the probe on its USB-C port is moved, its port is moved, and its shape is edited</h2>
+<p>Kevin, 2026-12-06, on rev A21: "we should be able to move it around, move the ports, and edit the shape".</p>
+<p>Read as: the probe that is a part of its own (<code>probe.kind: "usbc"</code>), the port it plugs into and the plug on it, and
+the probe's plan. The strip probe is as it was.</p>
+<ul>
+<li><strong>Move it around.</strong> Drag the probe in the view. Its port goes along the edge with it, so it stays plugged in, and it
+  goes to whichever edge of the unit the pointer is dragged past: bottom, top, left or right (<code>probe.usbc.side</code>; Design,
+  <strong>Probe</strong>, "Docked along"). Over the unit itself it keeps the edge it has. The port stays within the edge's length.
+  Shift moves on the 1.27 grid.</li>
+<li><strong>Move the ports.</strong> The port is a gold dot on the edge, drawn over everything because the port itself is under the
+  board. Drag it and the port slides along the edge and the plug along the probe by as much, so the probe stays where it
+  lies (<code>port_x</code> or, on a side edge, <code>port_y</code>, with <code>plug_at</code>). The port itself can be dragged where it shows (from
+  underneath). The numbers are in the panel as before, and "under the main board" or "let into its edge" is still a choice.</li>
+<li><strong>Edit the shape.</strong> Design, Probe, "Edit the probe's shape", or Outline, "Outline of: the probe": the probe's plan is an
+  outline like the unit's. Drag its dots, add and take out vertices, make a corner sharp, round or chamfered. Until a
+  vertex is changed the plan follows the length, width, point and tail radius; once one is, it is the probe's own
+  (<code>probe.usbc.outline</code>) and length and width are read from it. "Back to a shape set by length, width and point" drops it.</li>
+</ul>
+<p>How it is kept: the probe is worked out in a frame of its own, x from its tail to its tip and y from the side that
+faces the board outwards, and put on the unit by the port's place. So an outline of its own goes with the probe to
+another edge, is not touched by Flip, and a chamfer's long leg stays along the probe on a side edge. The page keeps the
+tail at x = 0, moving the plug's place by as much when the tail's dots are dragged, so nothing moves on the screen.</p>
+<p>What the checks say now:</p>
+<ul>
+<li>Which edge, and what it reaches past: left and right along the bottom and top edges, top and bottom along a side edge.</li>
+<li>On the left edge as it comes (port at the middle of the edge's height) the port clashes with the click wheel and only
+  56 % of it is over the main board; on the top edge 77 % (the edge is not straight there); on the right edge the probe
+  lies where the extender is (1118.9 mm2 of it), which is said as "the extender" in its way. These are the defaults'
+  places, not findings about the edges: drag the port along.</li>
+<li>"The plug does not stand on the probe's side" when the outline's side by the board has been drawn away from its line
+  at the plug.</li>
+<li>The print, the KiCad and DXF outline (<code>P0_Probe_body</code>) and the report follow the edge and the outline.</li>
+</ul>
+<p><code>node tools/usbcheck.mjs</code> has 17 cases more for this (47). The dragging itself was tried in headless Chrome: along the
+edge, to the top and the left edge and back, the port's dot, a vertex dragged, one added and rounded, the reshaped probe
+moved to another edge, a reload.</p>
 <h2>Rev A21: the probe as a part of its own, on a USB-C port along the bottom edge</h2>
 <p>Kevin, 2026-12-06: "let's allow the probe to be a separate part that isn't necessarily taking the place of the side strip.
 I'm considering keeping the side strip then putting a USB c port on the bottom that we plug the probe into and have it sit
@@ -2303,7 +2340,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/usbcheck.mjs</code></td>
-<td>the probe that is a part of its own, on a USB-C port along the bottom edge (rev A21): <code>node tools/usbcheck.mjs</code>, 30 cases</td>
+<td>the probe that is a part of its own, on a USB-C port along the bottom edge (rev A21), on any edge and with a plan of its own (rev A22): <code>node tools/usbcheck.mjs</code>, 47 cases</td>
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
@@ -2385,6 +2422,11 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A22: the probe moved and reshaped.</strong> Tried in headless Chrome only, with a mouse; touch was not tried. The
+  left, right and top edges are taken as straight lines at the unit's outermost extent, which the real outline is not
+  everywhere (the click wheel's corner, the top edge): the port's place there is checked only by how much of it is over
+  the main board. An undo steps back through a drag in pieces, as it does for any dragged part. The Probe page of the
+  notebook does not follow the outline tool's shape: it has its own length and width.</li>
 <li><strong>Rev A21: the probe on a USB-C port.</strong> Driven in headless Chrome only (the kind chosen, the panel's fields and
   buttons, the checks, Probe out, top and underside views). The receptacle and the plug are envelopes, not parts: no
   receptacle is chosen, and a mid-mount one (<code>sunk</code>) differs from part to part in how far it stands above the board,
