@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A22 2026-12-06. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A23 2026-12-06. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 16.0 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -56,7 +56,8 @@ into a deeper waist; three sockets to choose from for the side); rev A11e (the e
 board, cutouts through the top and the bottom board, a tab in a knob-shaped cutout; thin outer boards as a switch).
 Rev A12 to A20 are in their own sections below; rev A21 on 2026-12-06 (the probe can be a part of its own, on a USB-C port
 along the bottom edge, with the strip left on the frame); rev A22 the same day (that probe is dragged to move it, to any
-edge of the unit; its port is dragged along the edge and along the probe; its plan is an outline to edit).</p>
+edge of the unit; its port is dragged along the edge and along the probe; its plan is an outline to edit); rev A23 the
+same day (seven real USB-C sockets and plugs in the parts list, and as the probe's port and plug in the 3D view).</p>
 <h2>Use it</h2>
 <ol>
 <li>Open <code>V6_outline_viewer.html</code> (double-click; it needs no server and no network).</li>
@@ -412,6 +413,98 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A23: real USB-C sockets and plugs, in the parts list and as the probe's port and plug</h2>
+<p>Kevin, 2026-12-06, with six LCSC links (C48982594, C309373, C42453853, C3148220, C2982483, C381480) and, twelve minutes
+later, an Alibaba listing for a JK mid-mount socket: "let's add these 3d models to both the 3d viewer and make kicad
+footprints and symbols".</p>
+<p>Read as: the parts are candidates for the port and the plug of the probe that is a part of its own (revs A21 and A22);
+"the 3d viewer" is this tool's 3D view; the footprints and symbols are a KiCad library.</p>
+<p><strong>The KiCad library</strong> is <code>JumperlessV6/USBC/</code> (<code>Jumperless_USBC.kicad_sym</code>, <code>.pretty</code>, <code>.3dshapes</code>, previews, and the
+generator in <code>src/</code>). Its README says which footprints and models are EasyEDA's and which are drawn from a datasheet,
+and what was read off a picture. It is a library of its own; nothing in <code>v6gen/</code> or the three projects was changed.</p>
+<p><strong>In this tool:</strong></p>
+<ul>
+<li><code>tools/prep_parts.py</code> has a second table, <code>LOCAL</code>: seven parts read from that library (its footprints, its VRML
+  models, which are in the footprint's frame, and <code>parts.json</code>). They are in the parts list under Ports, with their
+  footprint and model, like any library part: <code>port_usbc_307</code>, <code>port_usbc_310cb</code>, <code>port_usbc_tyc325</code>, <code>port_usbc_jk</code>,
+  <code>plug_usbc_hx24p</code>, <code>plug_usbc_ucam001</code>, <code>plug_usbc_8012a</code>. Each carries a <code>usb</code> record (role, mount, mouth, board
+  edge, notch, axis height, shell) that <code>src/catalog.js</code> passes on.</li>
+<li>The same script now keeps a part as <code>src/partlib.js</code> and <code>src/partmodels.js</code> hold it when its EasyEDA download is not
+  in <code>ref/ez/</code> and cannot be fetched. Until today nothing was kept in <code>ref/ez/</code>, so a run on a machine without
+  easyeda2kicad would have dropped all 34 parts.</li>
+<li><code>probe.usbc.port_part</code> and <code>probe.usbc.plug_part</code> name the socket and the plug (Design, Probe: "The port is" and
+  "The plug is"). <code>box</code> is the assumed envelope of rev A21. Left out, they are the USB-307 (the TYC-325 when
+  <code>probe.usbc.port</code> is <code>sunk</code>) and the hanxia plug; the design as it comes names those two.</li>
+<li>A socket is drawn on the main board's <strong>underside</strong>, turned over, with its mouth where its own drawing puts it past
+  the board edge: on the edge for the USB-307 and the USB-310CB, 1.12 mm past it for the TYC-325, 1.86 for the JK. The
+  USB-307 stands under the board and cuts nothing; the other three are let into a notch in the edge (their shell cuts
+  the main board 0.15 mm round it; their tails lie behind the notch on the underside). With a real socket
+  <code>probe.usbc.port</code> is not read.</li>
+<li>The gap is between the socket's <strong>mouth</strong> and the probe, so the probe lies further off the edge by the mouth's
+  overhang and the plug is as far in as in any other socket (6.15 of 6.65 mm at a 0.5 mm gap).</li>
+<li>The plug is drawn as its model, on the port's axis, with its tip where the 6.65 mm of shell ends; the rest of it is
+  inside the probe. The 3D print of the probe is as before: the body with 6.65 mm of plug shell.</li>
+<li>Checks and the report name the socket and the plug, give the mouth's overhang, and say when a socket is made for a
+  thinner board than the main board is (the three mid-mount sockets want 0.8 mm).</li>
+</ul>
+<p>Numbers on the design as it comes with <code>probe.kind</code> set to <code>usbc</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Socket</th>
+<th>Mounted</th>
+<th>Size w x d x h</th>
+<th>Axis z</th>
+<th>Below the board</th>
+<th>Above a 1.6 mm board</th>
+<th>Mouth past the edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USB-307-O-SU</td>
+<td>under</td>
+<td>8.94 x 8.35 x 3.16</td>
+<td>-3.28</td>
+<td>3.16</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>USB-310CB</td>
+<td>notch</td>
+<td>8.94 x 7.66 x 3.16</td>
+<td>-1.08</td>
+<td>1.06</td>
+<td>0.5 (into the breadboard)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>TYC-325-CB08</td>
+<td>notch</td>
+<td>8.94 x 8.35 x 3.16</td>
+<td>-2.38</td>
+<td>2.36</td>
+<td>0 (0.8 short of the top face)</td>
+<td>1.12</td>
+</tr>
+<tr>
+<td>JK TYPE-C10324DSW</td>
+<td>notch</td>
+<td>8.75 x 10.61 x 3.16</td>
+<td>-1.20</td>
+<td>1.18</td>
+<td>0.38 (into the breadboard)</td>
+<td>1.86</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>tools/usbcheck.mjs</code> has 12 new cases (59 in all). The 47 cases of revs A21 and A22 are as they were and run on the
+assumed envelope (<code>port_part</code> and <code>plug_part</code> <code>box</code>).</p>
+<p>Choices made here that Kevin has not seen: sockets on the underside; the gap measured from the mouth; the USB-307 and
+the hanxia plug as the design's own parts; the plug's 6.65 mm of shell left outside the probe for every plug.</p>
 <h2>Rev A22: the probe on its USB-C port is moved, its port is moved, and its shape is edited</h2>
 <p>Kevin, 2026-12-06, on rev A21: "we should be able to move it around, move the ports, and edit the shape".</p>
 <p>Read as: the probe that is a part of its own (<code>probe.kind: "usbc"</code>), the port it plugs into and the plug on it, and
@@ -2340,7 +2433,7 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 </tr>
 <tr>
 <td><code>tools/usbcheck.mjs</code></td>
-<td>the probe that is a part of its own, on a USB-C port along the bottom edge (rev A21), on any edge and with a plan of its own (rev A22): <code>node tools/usbcheck.mjs</code>, 47 cases</td>
+<td>the probe that is a part of its own, on a USB-C port along the bottom edge (rev A21), on any edge and with a plan of its own (rev A22), with real sockets and plugs (rev A23): <code>node tools/usbcheck.mjs</code>, 59 cases</td>
 </tr>
 <tr>
 <td><code>tools/probecheck.mjs</code></td>
@@ -2422,6 +2515,13 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A23: the USB-C sockets and plugs.</strong> Nothing was measured on a part. The USB-307's pad rows and several of the
+  JK socket's numbers are read off pictures (the library's README lists them), and the Alibaba listing's title and model
+  number may not be the part its drawing shows. Five footprints are EasyEDA's, spot-checked only. A mid-mount socket is
+  drawn on a 1.6 mm board as it would sit on the 0.8 mm board it is made for, so its legs and its height in the notch
+  are not as its drawing has them. How far a plug's shell stands out of the probe (6.65 mm) and how far it goes into a
+  socket are assumptions; whether a given plug seats in a given socket was not checked beyond their shells' sizes. What
+  the plug's own board in the probe is (the three plugs want 0.8 mm) is not drawn. Seen in headless Chrome only.</li>
 <li><strong>Rev A22: the probe moved and reshaped.</strong> Tried in headless Chrome only, with a mouse; touch was not tried. The
   left, right and top edges are taken as straight lines at the unit's outermost extent, which the real outline is not
   everywhere (the click wheel's corner, the top edge): the port's place there is checked only by how much of it is over
