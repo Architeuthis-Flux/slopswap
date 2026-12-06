@@ -19,10 +19,10 @@
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">V6</a></p>
 <h1>V6 board outline and stack</h1>
-<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A20 2026-12-03. Kevin Cappuccio with Claude.</p>
+<p class="muted">The readme of <code>JumperlessV6/v6mech</code>, rev A21 2026-12-06. Kevin Cappuccio with Claude.</p>
 <ul class="get cycle">
   <li><a href="board-outline.html"><b>Open the 3D viewer</b></a></li>
-  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.4 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
+  <li><a href="board-outline-v6mech.zip" download><b>Download the folder</b> (.zip, 15.2 MB): parameters, source, KiCad and DXF outlines, STEP</a></li>
 </ul>
 <figure><a href="board-outline-on-sketch.png"><img src="board-outline-on-sketch.png" alt="The outline (pink) laid over the notebook page it was traced from"></a><figcaption>The outline (pink) laid over the notebook page it was traced from: the viewer's sketch underlay, seen from above.</figcaption></figure>
 <figure><a href="board-outline-inputs.png"><img src="board-outline-inputs.png" alt="From the top edge"></a><figcaption>From the top edge: the click wheel under the top board at the corner, a nav switch through it, two button holes. Left, the pickers and the per-board tick boxes of the selected part.</figcaption></figure>
@@ -53,7 +53,9 @@ rev A11 the same day (the expansion port in the unit's right side, and the exten
 expansion port back on the top edge and a plain header socket in the right side for the extender; no staples or rail
 jumpers across the seam); rev A11d the same day (no row skipped between the breadboard and the extender, whose edge bows
 into a deeper waist; three sockets to choose from for the side); rev A11e (the extender pressed in from the back: an upright socket on the mid
-board, cutouts through the top and the bottom board, a tab in a knob-shaped cutout; thin outer boards as a switch).</p>
+board, cutouts through the top and the bottom board, a tab in a knob-shaped cutout; thin outer boards as a switch).
+Rev A12 to A20 are in their own sections below; rev A21 on 2026-12-06 (the probe can be a part of its own, on a USB-C port
+along the bottom edge, with the strip left on the frame).</p>
 <h2>Use it</h2>
 <ol>
 <li>Open <code>V6_outline_viewer.html</code> (double-click; it needs no server and no network).</li>
@@ -409,6 +411,73 @@ JumperlessFootprints; the RKJXM has no footprint yet (B25 says so too).</p>
 </div>
 <p><code>node build.mjs --check</code> exits 1 if two parts clash, a part runs into a board kept whole, or a bare
 breadboard no longer fits beside the unit.</p>
+<h2>Rev A21: the probe as a part of its own, on a USB-C port along the bottom edge</h2>
+<p>Kevin, 2026-12-06: "let's allow the probe to be a separate part that isn't necessarily taking the place of the side strip.
+I'm considering keeping the side strip then putting a USB c port on the bottom that we plug the probe into and have it sit
+along the bottom of the board. The idea is to be able to make a larger probe but still have it connect to the main board".</p>
+<p><code>probe.kind</code> has a third choice, <code>usbc</code>. The design as it comes is still the strip (<code>stack</code>); this one is chosen in the
+page (Design, <strong>Probe</strong>, "The probe is: a part of its own, on a USB-C port along the bottom") or by setting the kind.</p>
+<ul>
+<li><strong>The strip stays.</strong> With <code>usbc</code> the strip beside the breadboard is the frame's on every board, as it is with no probe at
+  all: the main board is 6940.4 mm2 (6638.4 with the strip as the probe), the top board 1576.9 (1280.2). The two
+  magnetometers on the strip (M11, M12) have their board again. Nothing of the frame is cut for the probe.</li>
+<li><strong>The probe</strong> is one body lying along the unit's bottom edge, <code>gap</code> (0.5 mm) off it: <code>len</code> long from tail to tip, <code>w</code> wide,
+  <code>t</code> thick, the tail's corners rounded (<code>r</code>, 2 mm), the tip pointed over <code>point</code> (14 mm) to a 1.2 mm end. As it comes it is
+  126.4 x 15.24 mm, the V5 probe's own outline (<code>JumperlessV5/Jumperless23V50/Probe/V5probe/V5probe.kicad_pcb</code>, 126.37 x
+  15.24), and 8.35 thick, which is this unit's own three boards. That thickness is an ASSUMPTION: the V5 probe's was not
+  measured. The magnet is in the tip, 1.5 mm from the point, lying along the probe.</li>
+<li><strong>The port</strong> is a USB-C receptacle on the main board at the bottom edge, its mouth on the edge, at <code>port_x</code> (39.37, the
+  middle of the breadboard). The plug is in the probe's long side, <code>plug_at</code> mm from its tail; 44.45 puts the tail on the
+  strip's outer plane, so the probe lies from x -5.08 to 121.32: 42.58 mm past the unit's right side, 14.64 past the
+  extender. 6.15 of the plug's 6.65 mm are in the port. Receptacle (8.94 x 7.35 x 3.26, the catalogue's <code>usbc_16p</code> envelope)
+  and plug shell (8.25 x 2.4 x 6.65) are ASSUMPTIONS; no part is chosen.</li>
+<li><strong>Where the port is in height</strong> (<code>probe.usbc.port</code>), two ways:</li>
+<li><code>under</code> (as it comes): on the underside of the main board. Nothing of the breadboard is touched. The port hangs 3.26 mm
+    below the board, so the unit stands on feet at least that high. With the plug's axis 0.8 mm above the probe's
+    underside (<code>plug_z</code>; a plug that straddles a 1.6 mm bottom board) the probe is z -4.03 to 4.32: 2.43 mm below the main
+    board's underside, 3.14 below the breadboard's top.</li>
+<li><code>sunk</code>: let into a notch in the main board's edge (cut by itself, 0.15 mm round the receptacle), the port's axis at the
+    board's mid-height. The probe then lies level with the unit: z -1.6 to 6.75, the main board's underside to the shell's
+    top. But the receptacle stands 0.83 mm up into the breadboard, over a 8.94 x 7.35 mm patch at the bottom edge: the
+    shell needs a pocket there, and the checks count it as a clash until something gives.</li>
+<li><strong>Which way it points</strong> is <code>tip</code>, <code>left</code> or <code>right</code>. In the page, changing it turns the probe end for end where it lies.
+  Flip left to right mirrors <code>port_x</code> and swaps <code>tip</code>.</li>
+<li><strong>What holds it is the plug and nothing else.</strong> With the plug 44.45 mm from the tail the tip is 81.95 mm from it, so a
+  knock at the tip levers on the port. A magnet pair or a ledge along the edge would take that; none is drawn, and the
+  checks say so.</li>
+</ul>
+<p>In the page: Design, <strong>Probe</strong>: the kind; length, width, thickness, with two sizes to start from (the V5 probe; as long as
+the unit is wide); the point; which way the tip points; where the port is (under, or let into the edge); the port's place
+along the edge; where the plug is along the probe, with two buttons (tail at the unit's edge; centred under the unit); the
+plug's height in the probe; the gap; the magnet. <strong>Probe out</strong> under the view pulls the probe off its port, straight away
+from the edge. The Probe block in the checks says its size, how far it reaches past the unit and the extender, where the
+port is and what it asks (feet, or a pocket), that nothing but the plug holds it, anything in its way, and the docked
+magnet's field at the nearest magnetometer (0.005 mT at M6, 53.4 mm away, as it comes).</p>
+<p>Things that follow from it:</p>
+<ul>
+<li><strong>A second whole unit beside this one</strong> now overlaps by more (631 mm2 against 84): a probe longer than the unit is wide
+  runs under the neighbour and into its probe. The bare-breadboard stacking check is as it was.</li>
+<li><strong>With the breadboard on a PCB of its own</strong> (<code>wig.mode: removable</code>, or a WigLEDmag plugged in on its header) the main
+  board is not at the bottom edge, so the port has no board. The checks say "The main board is not there for the port".</li>
+<li><strong>Files.</strong> The probe's outline is in Export files and is written by <code>node build.mjs</code> beside the frame's boards when
+  the kind is <code>usbc</code>: <code>P0_Probe_body</code> as <code>.kicad_pcb</code> and <code>.dxf</code>. It is the body's plan, not a board with a plug
+  footprint. The port is a system part: it is drawn and checked, and is not placed as a footprint in the KiCad files.</li>
+<li><strong>The print.</strong> The probe is its own piece, <code>V6_mockup_probe.stl</code>: the body with the plug's shell standing out of its
+  side, 126.4 x 21.89 x 8.75 mm, something to hold. The port is not printed, so the print has nothing for the plug to go
+  into; the printed stack is the one a design with no probe prints.</li>
+<li><strong>A saved design</strong> keeps the probe it had. One saved at rev A16 to A20 with the strip as its probe is told where the new
+  one is.</li>
+<li><strong>The Magnetometers tab</strong> draws the unit only, so the probe below the bottom edge is not on its plan; its docked magnet
+  is still counted (the field is worked out along the probe's own axis, which lies along x here).</li>
+</ul>
+<p>Checks: <code>node tools/usbcheck.mjs</code> is 30 cases: the strip kept on all three boards and the two sensors back on theirs; the
+body's size, place and plan; nothing cut, nothing clashing; the port and the plug by their coordinates; the heights and
+the feet; the reach past the unit and the extender; a probe as long as the unit; let into the edge (the notch, level with
+the unit, the 0.83 mm into the breadboard); turned end for end; the port moved, and past the end of the edge; a removable
+breadboard; the magnet's place, its field worked out by hand, and a nearer one; flipped once and twice; a design saved at
+A20 and one from A12; no settings and nonsense settings; the report; the KiCad and DXF files; and the print (one closed
+body; the stack unchanged). The other checks are as they were: <code>probecheck</code> 85, <code>mockcheck</code> 129, <code>migratecheck</code> 17,
+<code>flipcheck</code> 88, <code>extcheck</code> 135, <code>islandcheck</code> 14, <code>plugcheck</code> 65, <code>tonguecheck</code> 14.</p>
 <h2>Rev A20: the probe made of any of the boards, each board with its own outline, mirror pairs, and dots and lines sized on the screen</h2>
 <p>Kevin, 2026-12-03: "allow the probe to include any layers (so it can just consist of the top 2 and the bottom stays
 attached to the main board) and make the small dots smaller and the board outlines adjustable to be thicker", then "make
@@ -2233,6 +2302,10 @@ percentile / worst hole, and how far a 10 µT ambient change moves the fix (medi
 <td>an existing WigLEDmag on an upright header (rev A14, A15): pins under J2's holes by two sources, numbers and nets, heights, boards, the ledge, every way of plugging it in, the KiCad footprints</td>
 </tr>
 <tr>
+<td><code>tools/usbcheck.mjs</code></td>
+<td>the probe that is a part of its own, on a USB-C port along the bottom edge (rev A21): <code>node tools/usbcheck.mjs</code>, 30 cases</td>
+</tr>
+<tr>
 <td><code>tools/probecheck.mjs</code></td>
 <td>the probe that is the strip itself (rev A16), its own outline (rev A17), its side following the breadboard and the way it comes out (rev A18), the outline of its boards that stop short (rev A19), any layers and a board's own outline (rev A20): its boards and the frame's, the tongue, the room round it, the frame cut to an edited outline, coming out, the print</td>
 </tr>
@@ -2312,6 +2385,14 @@ outline on Edge.Cuts, the parts on that board as outlines on User.Drawings, and 
 User.Comments. They are a one-way export: edits made in KiCad do not come back into the JSON.</p>
 <h2>Not verified</h2>
 <ul>
+<li><strong>Rev A21: the probe on a USB-C port.</strong> Driven in headless Chrome only (the kind chosen, the panel's fields and
+  buttons, the checks, Probe out, top and underside views). The receptacle and the plug are envelopes, not parts: no
+  receptacle is chosen, and a mid-mount one (<code>sunk</code>) differs from part to part in how far it stands above the board,
+  which is what decides the 0.83 mm into the breadboard. The probe's thickness is the unit's own, not the V5 probe's.
+  How the probe is built inside (boards, cell, controls) is not drawn: it is one body. Nothing says whether one USB-C
+  plug holds a 126 mm probe well enough in use. <code>step_export.py</code> was not run with the new kind (no CadQuery here), and
+  <code>tools/verify.py</code> was not run either (no ezdxf here), so the probe's DXF and KiCad files are checked only by
+  <code>usbcheck.mjs</code> looking for their outline.</li>
 <li><strong>Rev A20: any layers, a board's own outline, mirror pairs.</strong> Driven in headless Chrome only: the ticks, a board
   edited by dragging, pairs made, moved and kept after a reload, the dots and lines measured in px at two zooms. The
   bottom board left on the frame is geometry only: nothing says whether a probe 4.975 mm thick sitting on a fixed

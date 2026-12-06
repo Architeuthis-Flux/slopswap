@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jumperless V6 Probe</title>
 <meta name="short-title" content="Probe">
-<meta name="description" content="The Jumperless V6 wireless probe as it stands: a magnet at the tip for position and a 2.4 GHz radio inside a WCH controller at both ends. Pick the chip, the strip, the controls, the store and the dock, and see the link, the energy, the pins, the parts, block circuits for both ends and the probe in 3D; with every idea that led here and a link for each part named. Estimates; nothing is built.">
+<meta name="description" content="The Jumperless V6 wireless probe as it stands: a magnet at the tip for position and a 2.4 GHz radio inside a WCH controller at both ends. Pick the chip, the shape (the left strip itself, or a larger part of its own on a USB-C port along the board's bottom edge), the controls, the store and the dock, and see the link, the energy, the pins, the parts, block circuits for both ends and the probe in 3D; with every idea that led here and a link for each part named. Estimates; nothing is built.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="notebook-tab" content="Probe" data-keys="v6pr.v1" data-order="35">
 <link rel="stylesheet" href="../styles/jumperless.css">
@@ -62,6 +62,7 @@ h3 { margin-top: 12px; }
 ul { padding-left: 18px; }
 blockquote { margin-left: 0; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--ink); }
 .pane[hidden] { display: none; }
+.row[hidden] { display: none; }
 a { text-underline-offset: 2px; }
 td a, li a, p a { overflow-wrap: anywhere; }
 
@@ -108,7 +109,7 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
 <header class="top">
   <p class="eyebrow" id="crumb"><a href="../">slopswap</a> / <a href="./">V6</a></p>
   <h1>Jumperless V6 Probe</h1>
-  <p class="sub">The wireless probe as it stands: a magnet at the tip for position, and a 2.4 GHz radio inside a WCH controller at both ends for everything else. Pick the chip, the strip, the controls, the store and the dock, and see the link, the energy, the pins, the parts, the circuits and the probe in 3D. The other tabs hold every idea that led here, with a link for each part named. Everything marked <span class="est">est</span> is an assumption, and nothing here has been built or measured.</p>
+  <p class="sub">The wireless probe as it stands: a magnet at the tip for position, and a 2.4 GHz radio inside a WCH controller at both ends for everything else. Pick the chip, the shape (the left strip itself, or a larger part of its own that plugs into a USB-C port on the board's bottom edge), the controls, the store and the dock, and see the link, the energy, the pins, the parts, the circuits and the probe in 3D. The other tabs hold every idea that led here, with a link for each part named. Everything marked <span class="est">est</span> is an assumption, and nothing here has been built or measured.</p>
 </header>
 <main>
 <section class="panel" id="panel-options" aria-label="Options">
@@ -120,10 +121,13 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
       <div class="seg" data-k="board"><button data-v="ch585m">CH585M</button><button data-v="ch584m">CH584M</button><button data-v="ch592f">CH592F</button></div></div>
 
     <h2>Shape</h2>
-    <div class="row"><label>Strip<small>The probe takes the outline of the left strip</small></label>
+    <div class="row"><label>The probe is<small>The left strip lifts out as the probe, or the strip stays and a larger probe plugs into the bottom edge</small></label>
+      <div class="seg" data-k="form"><button data-v="strip">The strip</button><button data-v="own">Its own part</button></div></div>
+    <div class="row" id="row_strip"><label>Strip<small>The probe takes the outline of the left strip</small></label>
       <div class="seg" data-k="strip"><button data-v="5.08">5.08</button><button data-v="7.62">7.62</button></div></div>
-    <div class="row"><label for="o_len">Length, tip to tail</label><span><input type="number" id="o_len" min="47" max="53.8" step="0.1"> mm</span></div>
-    <div class="row"><label for="o_top">Height<small>The breadboard's top above the main board</small></label><span><input type="number" id="o_top" min="4" max="9" step="0.05"> mm</span></div>
+    <div class="row" id="row_w"><label for="o_w">Width<small>The V5 probe is 15.24 mm across</small></label><span><input type="number" id="o_w" min="6" max="40" step="0.01"> mm</span></div>
+    <div class="row"><label for="o_len">Length, tip to tail<small id="len_hint">The strip is 54.99 mm long</small></label><span><input type="number" id="o_len" min="47" max="53.8" step="0.1"> mm</span></div>
+    <div class="row"><label for="o_top">Height<small id="top_hint">The breadboard's top above the main board</small></label><span><input type="number" id="o_top" min="4" max="9" step="0.05"> mm</span></div>
 
     <h2>Controls</h2>
     <div class="row"><label for="o_buttons">Buttons<small>Each frame carries every one, so held together read as held</small></label><span><input type="number" id="o_buttons" min="0" max="12" step="1"></span></div>
@@ -151,14 +155,14 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
 
     <h2>Dock and wire</h2>
     <div class="row"><label>Contacts<small>As USB, the dock and the optional wire are one port</small></label>
-      <div class="seg" data-k="dock"><button data-v="usb">USB, 4</button><button data-v="one">One wire, 3</button><button data-v="two">Charge, 2</button></div></div>
+      <div class="seg" data-k="dock"><button data-v="usb">USB, 4</button><button data-v="one">One wire, 3</button><button data-v="two">Charge, 2</button><button data-v="usbc">USB-C plug</button></div></div>
 
     <h2>Use</h2>
     <div class="row"><label for="o_perDay">Clicks a day<small>A press and a release are two events</small></label><span><input type="number" id="o_perDay" min="0" step="100"></span></div>
     <div class="row"><label for="o_holdMin">Holding a button, a day</label><span><input type="number" id="o_holdMin" min="0" step="1"> min</span></div>
     <div class="row"><label for="o_hb">A frame while holding, every</label><span><input type="number" id="o_hb" min="5" step="10"> ms</span></div>
     <p style="margin-top:12px"><button id="reset">Back to the defaults</button></p>
-    <p class="note">The defaults are a proposal that Kevin has not agreed to: a CH585F in the probe, a CH585M on the board, the 7.62 strip.</p>
+    <p class="note">The defaults are a proposal that Kevin has not agreed to: a CH585F in the probe, a CH585M on the board, the 7.62 strip. As its own part the probe starts at the V5 probe's outline, 126.4 &times; 15.24 mm, 8.35 mm thick <span class="est">est</span>, with a USB-C plug in its long side (Kevin is considering this, 2026-12-06).</p>
   </div>
 </section>
 
@@ -183,7 +187,7 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
     </div>
     <div id="view3d"><div id="names"></div></div>
     <div class="key" id="key3d"></div>
-    <p class="note">Drag to turn, scroll or pinch to zoom, right-drag to move. The outline is the left strip's, from the board outline tool, as on the Probe Link page. Where each part sits is a first arrangement <span class="est">est</span>: magnet in the nose, the store under the hand, the chip beside the antenna at the tail, switches on the top board. No board is laid out.</p>
+    <p class="note">Drag to turn, scroll or pinch to zoom, right-drag to move. <span id="outline_note">The outline is the left strip's, from the board outline tool, as on the Probe Link page.</span> Where each part sits is a first arrangement <span class="est">est</span>: magnet in the nose, the store under the hand, the chip beside the antenna at the tail, switches on the top board. No board is laid out.</p>
 
     <h2>Does it fit</h2>
     <div class="tablewrap"><table id="fit"></table></div>
@@ -361,7 +365,10 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
       <li>The chip is a USB device, so the wire can be USB. If the dock's contacts are 5 V, D+, D&minus; and ground, then the dock and the wire are the same four-contact port: in the dock the board is the host; on the wire the computer is.</li>
       <li>A probe on USB shares the computer's ground. If the Jumperless is on the same computer, that is the ground for measuring.</li>
       <li>Over USB the probe can be a serial port, a keyboard or mouse, or take new firmware through the chip's own loader. On a CH585 the high-speed port could carry pictures.</li>
-      <li>USB-C receptacles are 8.3 mm or more across, wider than either strip. Contacts or a small magnetic connector, not a USB-C socket.</li>
+      <li>USB-C receptacles are 8.3 mm or more across, wider than either strip. For a probe that is the strip: contacts or a small magnetic connector, not a USB-C socket.</li>
+      <li>Kevin, 2026-12-06: "I'm considering keeping the side strip then putting a USB c port on the bottom that we plug the probe into and have it sit along the bottom of the board. The idea is to be able to make a larger probe but still have it connect to the main board." The port is then on the board's bottom edge, the plug in the probe's long side, and the probe can be the V5 probe's size (Shape, The probe is, Its own part). The board outline tool docks the same part and says what it meets.</li>
+      <li>With the plug on the probe, a wire to a computer is a socket-to-plug lead. The USB-C standard defines no such lead, though they are sold. The other way round (a socket in the probe, a plug standing out of the board's edge) takes any USB-C cable; it is not drawn here.</li>
+      <li>A USB-C plug says it is there through its CC pin: 5.1 k&Omega; to ground in the probe, 56 k&Omega; to 5 V on each of the port's two CC pins. The board can switch the port's 5 V on only when it sees that.</li>
       <li>With firmware able to go over the air, two contacts (charge) would be enough for the dock alone; the code would then be exchanged by radio while charging.</li>
       <li>Proposed on this page, not agreed: the board's radio chip is the USB host for a docked probe. The CH32H417's own ports are spoken for (high speed to the computer, full speed to the RP2350), and the radio chip has a host port doing nothing.</li>
     </ul>
@@ -454,7 +461,8 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
       <li>The probe's chip: CH585F (proposed) or CH592X, and so the 7.62 strip; or a 3 mm-wide part if one with enough pins turns up.</li>
       <li>The board's chip: CH585M or CH592F.</li>
       <li>How many buttons and wheels. Switches or touch.</li>
-      <li>The dock: four contacts as a USB port, three with one-wire debug, or two with firmware over the air.</li>
+      <li>The probe's shape: the left strip itself, or a part of its own on a USB-C port along the bottom edge with the strip left on the frame (Kevin is considering the second, 2026-12-06). As its own part: its size, where along the edge the port sits, whether the port hangs under the main board or is let into its edge, and what holds the probe besides the plug.</li>
+      <li>The dock: four contacts as a USB port, three with one-wire debug, or two with firmware over the air; a USB-C plug if the probe is its own part.</li>
       <li>A camera in the probe, or on a wire from the board, or a phone.</li>
       <li>Whether frames should also be valid Bluetooth advertisements.</li>
       <li>The store, now that energy is not the limit.</li>
@@ -527,7 +535,7 @@ svg text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
     <h3>Other pages here</h3>
     <ul>
       <li><a href="https://slopswap.org/V6/probe-cost-explorer.html">Probe cost explorer</a>: the earlier designs priced part by part (coils, IR, ultrasound, nineteen stores, seven controllers, the dock).</li>
-      <li><a href="https://slopswap.org/V6/board-outline.html">Board outline</a>: where the left strip's outline comes from.</li>
+      <li><a href="https://slopswap.org/V6/board-outline.html">Board outline</a>: where the left strip's outline comes from, and where the probe as a part of its own is docked along the bottom edge (Design, Probe).</li>
     </ul>
   </div>
 
@@ -599,21 +607,31 @@ const ProbeModel = (() => {
   };
 
   const DEFAULTS = {
-    chip: 'ch585f', board: 'ch585m', strip: 7.62, top: 6.75, len: 53.4,
+    chip: 'ch585f', board: 'ch585m', form: 'strip', strip: 7.62, w: 15.24, top: 6.75, len: 53.4,
     buttons: 4, wheels: 1, inputs: 'mech', tip: true, cam: false, led: true,
     store: 'lto4', rest: 'shut', dcdc: false, power: -20, dist: 0.5, dock: 'usb',
     perDay: 2000, holdMin: 10, hb: 250,
   };
   const DOCK = { usb: { n: 4, txt: 'USB: 5 V, D+, D-, ground', names: ['5 V', 'D+', 'D-', 'GND'] }, one: { n: 3, txt: 'one data wire: 5 V, data, ground', names: ['5 V', 'DATA', 'GND'] },
-    two: { n: 2, txt: 'charge only: 5 V, ground', names: ['5 V', 'GND'] } };
+    two: { n: 2, txt: 'charge only: 5 V, ground', names: ['5 V', 'GND'] },
+    usbc: { n: 1, plug: true, txt: 'USB-C: 5 V, D+, D-, CC and ground in one plug', names: ['USB-C plug'] } };
+  // ---- form: the probe is the left strip itself (the outline tool's rev A16), or a part of its own that plugs into a USB-C port on the
+  //      board's bottom edge and lies along that edge, with the strip left on the frame (Kevin, 2026-12-06; rev A21). Each size is
+  //      [least, most, where it starts]. The own part starts at the V5 probe's outline, 126.4 x 15.24 mm (V5probe.kicad_pcb);
+  //      its 8.35 mm thickness is a guess (est) ---------------------------------------------------------------------------------
+  const FORM = { strip: { len: [47, 53.8, 53.4], top: [4, 9, 6.75], dock: 'usb' }, own: { len: [40, 200, 126.4], top: [4, 14, 8.35], w: [6, 40, 15.24], dock: 'usbc' } };
+  const formDefaults = form => { const k = FORM[form] ? form : 'strip', F = FORM[k], d = { form: k, len: F.len[2], top: F.top[2], dock: F.dock }; if (F.w) d.w = F.w[2]; return d; };
+  const width = o => o.form === 'own' ? o.w : o.strip;
   const clamp = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const merge = o0 => { const o = { ...DEFAULTS, ...o0 }, D = DEFAULTS;
+    o.form = o.form === 'own' ? 'own' : 'strip'; const F = FORM[o.form], given = k => o0 != null && o0[k] != null;
+    if (!given('len')) o.len = F.len[2]; if (!given('top')) o.top = F.top[2]; if (!given('dock')) o.dock = F.dock;   // a form named alone comes at its own sizes
     if (!CHIPS[o.chip]) o.chip = D.chip; if (!BOARD[o.board]) o.board = D.board; if (!STORES[o.store]) o.store = D.store; if (!DOCK[o.dock]) o.dock = D.dock;
     o.power = POWERS.includes(+o.power) ? +o.power : D.power; o.strip = +o.strip === 5.08 ? 5.08 : 7.62;
     o.rest = o.rest === 'sleep' ? 'sleep' : 'shut'; o.inputs = o.inputs === 'touch' ? 'touch' : 'mech';
     o.buttons = Math.round(clamp(o.buttons, 0, 12, D.buttons)); o.wheels = Math.round(clamp(o.wheels, 0, 3, D.wheels));
     o.dist = clamp(o.dist, 0.02, 50, D.dist); o.perDay = clamp(o.perDay, 0, 1e6, D.perDay); o.holdMin = clamp(o.holdMin, 0, 1440, D.holdMin); o.hb = clamp(o.hb, 5, 5000, D.hb);
-    o.len = clamp(o.len, 47, 53.8, D.len); o.top = clamp(o.top, 4, 9, D.top);
+    o.len = clamp(o.len, F.len[0], F.len[1], F.len[2]); o.top = clamp(o.top, F.top[0], F.top[1], F.top[2]); o.w = clamp(o.w, FORM.own.w[0], FORM.own.w[1], FORM.own.w[2]);
     for (const k of ['tip', 'cam', 'led', 'dcdc']) o[k] = o[k] === true || o[k] === 'true' || o[k] === 1;
     return o; };
 
@@ -651,7 +669,7 @@ const ProbeModel = (() => {
       { k: 'Wheels', n: 2 * o.wheels, pin: 'any', why: 'two pins each' },
       { k: 'Tip, measuring', n: o.tip ? 1 : 0, pin: 'an ADC input', why: 'the tip through 1 MΩ and a divider' },
       { k: 'Tip, driving', n: o.tip ? 1 : 0, pin: 'any', why: 'a level, a pulse or a tone out, and the current for a continuity test' },
-      { k: 'USB', n: o.dock === 'usb' ? 2 : 0, pin: 'PB10, PB11', why: 'the dock and the wire: full speed, the chip as the device' },
+      { k: 'USB', n: o.dock === 'usb' || o.dock === 'usbc' ? 2 : 0, pin: 'PB10, PB11', why: o.dock === 'usbc' ? 'the plug: full speed, the chip as the device' : 'the dock and the wire: full speed, the chip as the device' },
       { k: 'Debug', n: oneWire ? 1 : 2, pin: oneWire ? 'PB14' : 'PB14, PB15', why: oneWire ? 'one wire, on the dock\'s data contact' : 'on by default; free for other use (I2C is on them) once debug is switched off' },
       { k: '5 V present', n: 1, pin: 'any', why: 'tells docked or wired from loose' },
       { k: 'Light', n: o.led ? 1 : 0, pin: 'any', why: '' },
@@ -671,25 +689,37 @@ const ProbeModel = (() => {
   const STRIP = { len: 54.991, bump: [28, 30, 42.29, 44.29, 0.5], waist: [10.17, 13.45, 41.92, 45.2, 0.635], chamfer: [2.211, 1.583], blockFrom: 1.583, mags: [16, 38], magZ: -2.0 };
   const SHAPE = { wall: 0.5, pcb: 0.8, clear: 0.3, gap: 0.15, yTip: 1.0, yBody: 7, land: 0.5 /* est: room a QFN's lands and a track want beside the body */,
     pitchBtn: 5.2, pitchWheel: 5.0, mag: { dia: 3, len: 4, s: 3.6 } /* s: from the tip */, tipZone: 9.2 /* nose and magnet */, camZone: 5 /* est */, storeGap: 0.8,
-    chipZone: 6 /* est: beside the chip, for the crystal, the regulator and small parts */, antZone: 6.5 /* est: a chip antenna and its clear ground */, cam: { w: 4, l: 4, h: 3.2 } /* est */ };
+    chipZone: 6 /* est: beside the chip, for the crystal, the regulator and small parts */, antZone: 6.5 /* est: a chip antenna and its clear ground */, cam: { w: 4, l: 4, h: 3.2 } /* est */,
+    // the part of its own (est throughout; the outline tool's rev A21 carries the same numbers): a nose 14 mm long, corners of 2 mm, the plug in the
+    // long side 44.45 mm from the tail so the tail sits at the unit's left edge, its axis 0.8 mm above the probe's underside, 0.5 mm between the
+    // probe and the board's edge, the unit 83.82 mm wide with its port 44.45 mm from its left edge, a 1.6 mm main board with the receptacle under it
+    own: { yBody: 15, tipZone: 17, r: 2, plugFromTail: 44.45, plugZ: 0.8, gap: 0.5, unitW: 83.82, portX: 44.45, pcb: 1.6, plug: { w: 8.25, h: 2.4, d: 6.65 }, port: { w: 8.94, d: 7.35, h: 3.26 } } };
   function outline(o0) {                                          // the probe's plan, [x, y] in mm, tip first; the body proper starts at SHAPE.yBody
-    const o = merge(o0), S = STRIP, W = o.strip, g = SHAPE.gap, yEnd = Math.min(S.len - g, SHAPE.yTip + o.len);
+    const o = merge(o0), S = STRIP, W = width(o), g = SHAPE.gap;
+    if (o.form === 'own') { const A = SHAPE.own, yE = SHAPE.yTip + o.len, r = Math.min(A.r, W / 4), plugAt = Math.min(A.plugFromTail, o.len - (A.yBody - SHAPE.yTip) - A.plug.w / 2 - 0.4);   // a plain body, the plug in the side that faces the board, clear of the nose
+      return { body: [[-W + g, A.yBody], [-W + g, yE - r], [-W + g + r, yE], [-g - r, yE], [-g, yE - r], [-g, A.yBody]], nose: [[-W / 2 - 0.5, SHAPE.yTip], [-W / 2 + 0.5, SHAPE.yTip]],
+        yEnd: yE, ctr: -W / 2, W, yBody: A.yBody, own: true, plugAt, plugY: yE - plugAt }; }
+    const yEnd = Math.min(S.len - g, SHAPE.yTip + o.len);
     const body = [[-W + g, SHAPE.yBody], [-W + g, S.bump[0]], [-W - S.bump[4] + g, S.bump[1]], [-W - S.bump[4] + g, Math.min(S.bump[2], yEnd - 3)], [-W + g, Math.min(S.bump[3], yEnd - 2)],
       [-W + g, yEnd - S.chamfer[1]], [-W + S.chamfer[0], yEnd], [-g, yEnd], [-g, S.waist[3]], [S.waist[4] - g, S.waist[2]], [S.waist[4] - g, S.waist[1]], [-g, S.waist[0]], [-g, SHAPE.yBody]];
-    return { body, nose: [[-W / 2 - 0.5, SHAPE.yTip], [-W / 2 + 0.5, SHAPE.yTip]], yEnd, ctr: -W / 2, W };
+    return { body, nose: [[-W / 2 - 0.5, SHAPE.yTip], [-W / 2 + 0.5, SHAPE.yTip]], yEnd, ctr: -W / 2, W, yBody: SHAPE.yBody, own: false };
   }
   function shape(o0) {
     const o = merge(o0), C = CHIPS[o.chip], S = STORES[o.store], O = outline(o);
-    const inW = o.strip - 2 * SHAPE.wall, inH = o.top - 2 * SHAPE.pcb - SHAPE.clear;
+    const own = o.form === 'own', tipZone = own ? SHAPE.own.tipZone : SHAPE.tipZone;
+    const inW = width(o) - 2 * SHAPE.wall, inH = o.top - 2 * SHAPE.pcb - SHAPE.clear;
+    // docked, how far the own part reaches past the unit: the tail is plugAt left of the port, the tip the rest of the length right of it
+    const past = own ? Math.max(0, o.len - O.plugAt - (SHAPE.own.unitW - SHAPE.own.portX)) : 0, pastTail = own ? Math.max(0, O.plugAt - SHAPE.own.portX) : 0;
     const chipFits = C.w == null ? 'unknown' : C.w + SHAPE.land <= inW ? 'yes' : 'no';
     const room = Math.min((inW - S.w) / 2, (inH - S.h) / 2), storeFits = room < 0 ? 'no' : room < 0.15 ? 'tight' : 'yes';
-    const tip = SHAPE.tipZone + (o.cam ? SHAPE.camZone : 0), chipL = C.l || 4, chipW = C.w || 4;
+    const tip = tipZone + (o.cam ? SHAPE.camZone : 0), chipL = C.l || 4, chipW = C.w || 4;
     const lenNeed = tip + S.len + SHAPE.storeGap + chipL + SHAPE.chipZone + SHAPE.antZone;
-    const topFrom = SHAPE.tipZone + 0.8, topTo = o.len - SHAPE.antZone, topHave = topTo - topFrom, topNeed = o.buttons * SHAPE.pitchBtn + o.wheels * SHAPE.pitchWheel + (o.led ? 2 : 0);
+    const topFrom = tipZone + 0.8, topTo = o.len - SHAPE.antZone, topHave = topTo - topFrom, topNeed = o.buttons * SHAPE.pitchBtn + o.wheels * SHAPE.pitchWheel + (o.led ? 2 : 0);
     // where things sit along the probe, measured from the tip (add SHAPE.yTip for the strip's own y): the 3D view draws from these
     const yStore = tip, yChip = tip + S.len + SHAPE.storeGap + chipL / 2, yAnt = Math.max(yChip + chipL / 2 + SHAPE.chipZone, o.len - SHAPE.antZone) + SHAPE.antZone / 2;
     return { o, O, inW, inH, chipFits, storeFits, room, tip, lenNeed, lenOk: lenNeed <= o.len + 1e-9, topFrom, topTo, topHave, topNeed, topOk: topNeed <= topHave + 1e-9,
-      camFits: !o.cam || SHAPE.cam.w + 0.4 <= inW, yStore, yChip, yAnt, chipW, chipL, store: S };
+      camFits: !o.cam || SHAPE.cam.w + 0.4 <= inW, yStore, yChip, yAnt, chipW, chipL, store: S, tipZone, own, past, pastTail,
+      where: own ? `the ${o.w} mm body` : `the ${o.strip} strip` };
   }
 
   // ---- parts and their prices. est: no quote, a guess at volume --------------------------------------------------
@@ -712,7 +742,12 @@ const ProbeModel = (() => {
     add(Q, '32 MHz crystal', 1, 0.06, 1, '');
     add(Q, 'Antenna matching parts', 1, 0.02, 1, 'the antenna is a trace on the board');
     add(Q, 'Capacitors round the chip', 4, 0.004, 1, '');
-    add(Q, 'Dock contact, sprung', DOCK[o.dock].n, 0.07, 1, DOCK[o.dock].txt);
+    if (o.dock === 'usbc') {
+      add(P, 'USB-C plug, in the probe\'s long side', 1, 0.25, 1, 'no part chosen');
+      add(P, 'Resistor, 5.1 kΩ, CC to ground', 1, 0.002, 1, 'tells the port a device is plugged in');
+      add(Q, 'USB-C receptacle, on the bottom edge', 1, 0.12, 1, DOCK[o.dock].txt + '; no part chosen');
+      add(Q, 'Resistor, 56 kΩ, CC to 5 V', 2, 0.002, 1, 'one on each CC pin: the one a plug pulls down says a probe is docked');
+    } else add(Q, 'Dock contact, sprung', DOCK[o.dock].n, 0.07, 1, DOCK[o.dock].txt);
     add(Q, 'Dock supply switch with a current limit', 1, 0.05, 1, '');
     const sum = a => a.reduce((s, x) => s + x.q * (x.u || 0), 0);
     return { o, probe: P, board: Q, probeSum: sum(P), boardSum: sum(Q), unpriced: P.concat(Q).filter(x => x.u == null).map(x => x.n) };
@@ -721,7 +756,7 @@ const ProbeModel = (() => {
   // ---- what the options give, as short warnings ------------------------------------------------------------------
   function warnings(o0) {
     const o = merge(o0), C = CHIPS[o.chip], F = FAM[C.fam], B = BOARD[o.board], S = STORES[o.store], sh = shape(o), pn = pins(o), lk = link(o), w = [];
-    if (sh.chipFits === 'no') w.push({ bad: 1, t: `${C.name} is ${C.w} x ${C.l} mm; the ${o.strip} strip is ${sh.inW.toFixed(2)} mm wide inside` });
+    if (sh.chipFits === 'no') w.push({ bad: 1, t: `${C.name} is ${C.w} x ${C.l} mm; ${sh.where} is ${sh.inW.toFixed(2)} mm wide inside` });
     if (sh.chipFits === 'unknown') w.push({ t: `${C.name}'s package size was not found` });
     if (C.wEst) w.push({ t: `${C.name}'s QFN20 is taken as 3 x 3 mm` });
     if (pn.need > pn.have) w.push({ bad: 1, t: `${pn.need} pins asked of ${pn.have}` });
@@ -739,6 +774,11 @@ const ProbeModel = (() => {
     if (B.fam !== C.fam) w.push({ t: `two radio libraries: ${F.lib} in the probe, ${FAM[B.fam].lib} on the board` });
     if (o.inputs === 'touch' && o.buttons) w.push({ t: 'whether a touch can wake the chip was not read: if it cannot, the chip wakes on a timer to look, and that energy is not counted here' });
     if (o.rest === 'shut') w.push({ t: 'shut down between clicks, nothing is kept: a wheel\'s count restarts, and the first frame says so' });
+    if (sh.own) {
+      if (sh.past > 0) w.push({ t: `docked, the probe reaches ${sh.past.toFixed(1)} mm past the unit's edge: it is ${o.len} mm long and the unit ${SHAPE.own.unitW} mm wide` });
+      if (o.dock === 'usbc') w.push({ t: 'nothing but the plug holds the docked probe' });
+      else w.push({ t: 'sprung contacts on a part of its own: where they would sit along the board\'s edge is not worked out' });
+    } else if (o.dock === 'usbc') w.push({ bad: 1, t: `a USB-C plug is ${SHAPE.own.plug.w} mm across and its port is on the board's bottom edge: it goes with a probe that is its own part, not with the strip` });
     return w;
   }
 
@@ -754,10 +794,14 @@ const ProbeModel = (() => {
     t('pins asked at the defaults', pins({}).need, 14, 14);
     t('a 4 mm package in the 5.08 strip (0 = does not fit)', shape({ strip: 5.08 }).chipFits === 'no' ? 0 : 1, 0, 0);
     t('length the default parts want: mm', shape({}).lenNeed, 51.9, 52.1);
+    t('as its own part, at the V5 probe\'s outline: mm long', merge({ form: 'own' }).len, 126.4, 126.4);
+    t('as its own part: mm across inside', shape({ form: 'own' }).inW, 14.23, 14.25);
+    t('as its own part, docked: mm past the unit\'s edge', shape({ form: 'own' }).past, 42.5, 42.6);
+    t('pins asked with the USB-C plug', pins({ form: 'own' }).need, 14, 14);
     return out;
   }
 
-  return { CHIPS, BOARD, FAM, POWERS, RF, T, STORES, DEFAULTS, DOCK, STRIP, SHAPE, merge, fspl, margin, reach, field, energy, link, pins, outline, shape, parts, warnings, selfCheck };
+  return { CHIPS, BOARD, FAM, POWERS, RF, T, STORES, DEFAULTS, DOCK, FORM, formDefaults, width, STRIP, SHAPE, merge, fspl, margin, reach, field, energy, link, pins, outline, shape, parts, warnings, selfCheck };
 })();
 </script>
 <!-- three.js r128 and OrbitControls (MIT), the copies the board outline tool carries in v6mech/src/vendor, inlined so this file opens from disk -->
@@ -1821,8 +1865,8 @@ const ProbeModel = (() => {
 (function () {
   'use strict';
   const M = ProbeModel, $ = id => document.getElementById(id), KEY = 'v6pr.v1';
-  const NUM = ['len', 'top', 'buttons', 'wheels', 'dist', 'perDay', 'holdMin', 'hb'];
-  const SEG = ['board', 'strip', 'inputs', 'tip', 'led', 'cam', 'power', 'dcdc', 'rest', 'dock'];
+  const NUM = ['w', 'len', 'top', 'buttons', 'wheels', 'dist', 'perDay', 'holdMin', 'hb'];
+  const SEG = ['board', 'form', 'strip', 'inputs', 'tip', 'led', 'cam', 'power', 'dcdc', 'rest', 'dock'];
   const SEL = ['chip', 'store'];
   const VIEW = { tab: 'probe', explode: 6, ctx: true, names: true };
   const TABS = ['probe', 'circuits', 'parts', 'chips', 'notes', 'sources'];
@@ -1855,9 +1899,16 @@ const ProbeModel = (() => {
     for (const k of SEG) document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(state[k]))));
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === view.tab)));
     for (const t of TABS) $('pane-' + t).hidden = t !== view.tab;
+    const own = state.form === 'own', F = M.FORM[state.form];
+    $('row_strip').hidden = own; $('row_w').hidden = !own;
+    $('o_len').min = F.len[0]; $('o_len').max = F.len[1]; $('o_top').min = F.top[0]; $('o_top').max = F.top[1];
+    $('len_hint').textContent = own ? 'The V5 probe is 126.4 mm' : 'The strip is 54.99 mm long';
+    $('top_hint').textContent = own ? 'The probe\'s own thickness' : 'The breadboard\'s top above the main board';
+    $('v_ctx').textContent = own ? 'On the board' : 'In the strip';
     $('v_explode').value = view.explode; $('v_ctx').setAttribute('aria-pressed', String(view.ctx)); $('v_names').setAttribute('aria-pressed', String(view.names));
   }
-  const set = (k, v) => { state = pick({ ...state, [k]: v }); persist(); render(); };
+  // a change of form brings that form's own length, height and dock; it and a new length frame the 3D view again
+  const set = (k, v) => { state = pick(k === 'form' ? { ...state, ...M.formDefaults(v) } : { ...state, [k]: v }); if ((k === 'form' || k === 'len') && three) three.framed = false; persist(); render(); };
   for (const k of NUM) $('o_' + k).addEventListener('change', e => set(k, e.target.value));
   for (const k of SEL) $('o_' + k).addEventListener('change', e => set(k, e.target.value));
   for (const k of SEG) document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(b => b.addEventListener('click', () => set(k, b.dataset.v)));
@@ -1885,9 +1936,9 @@ const ProbeModel = (() => {
     // does it fit
     const yn = (ok, t) => `<td class="${ok === 'yes' || ok === true ? 'good' : ok === 'tight' || ok === 'unknown' ? 'warn' : 'bad'}">${t}</td>`;
     $('fit').innerHTML = '<thead><tr><th>What</th><th>Wants</th><th>Has</th><th></th></tr></thead><tbody>' + [
-      `<tr><td>${C.name}, ${C.pkg}</td><td>${C.w ? `${C.w} × ${C.l} mm, and ${M.SHAPE.land} mm for its lands ${EST}` : 'size not found'}</td><td>${f(Sh.inW, 2)} mm across inside the ${o.strip} strip</td>${yn(Sh.chipFits, { yes: 'fits', no: 'does not fit', unknown: 'not known' }[Sh.chipFits])}</tr>`,
+      `<tr><td>${C.name}, ${C.pkg}</td><td>${C.w ? `${C.w} × ${C.l} mm, and ${M.SHAPE.land} mm for its lands ${EST}` : 'size not found'}</td><td>${f(Sh.inW, 2)} mm across inside ${Sh.where}</td>${yn(Sh.chipFits, { yes: 'fits', no: 'does not fit', unknown: 'not known' }[Sh.chipFits])}</tr>`,
       `<tr><td>${esc(S.name)}</td><td>${S.round ? 'Ø' + S.w : S.w + ' × ' + S.h} × ${S.len} mm</td><td>${f(Sh.inW, 2)} × ${f(Sh.inH, 2)} mm between two ${M.SHAPE.pcb} mm boards</td>${yn(Sh.storeFits, { yes: 'fits', tight: 'fits, tight', no: 'does not fit' }[Sh.storeFits])}</tr>`,
-      `<tr><td>Length</td><td>${f(Sh.lenNeed, 1)} mm: nose and magnet ${M.SHAPE.tipZone}${o.cam ? ', camera ' + M.SHAPE.camZone : ''}, store ${S.len}, chip and its parts ${f(Sh.chipL + M.SHAPE.chipZone + M.SHAPE.storeGap, 1)}, antenna ${M.SHAPE.antZone} ${EST}</td><td>${o.len} mm, tip to tail</td>${yn(Sh.lenOk, Sh.lenOk ? 'fits' : 'too long')}</tr>`,
+      `<tr><td>Length</td><td>${f(Sh.lenNeed, 1)} mm: nose and magnet ${Sh.tipZone}${o.cam ? ', camera ' + M.SHAPE.camZone : ''}, store ${S.len}, chip and its parts ${f(Sh.chipL + M.SHAPE.chipZone + M.SHAPE.storeGap, 1)}, antenna ${M.SHAPE.antZone} ${EST}</td><td>${o.len} mm, tip to tail</td>${yn(Sh.lenOk, Sh.lenOk ? 'fits' : 'too long')}</tr>`,
       `<tr><td>Top face</td><td>${f(Sh.topNeed, 1)} mm: ${o.buttons} button${o.buttons === 1 ? '' : 's'} at ${M.SHAPE.pitchBtn}, ${o.wheels} wheel${o.wheels === 1 ? '' : 's'} at ${M.SHAPE.pitchWheel}${o.led ? ', the light' : ''}</td><td>${f(Sh.topHave, 1)} mm between the nose and the antenna</td>${yn(Sh.topOk, Sh.topOk ? 'fits' : 'no room')}</tr>`,
       o.cam ? `<tr><td>Camera</td><td>about ${M.SHAPE.cam.w} × ${M.SHAPE.cam.l} × ${M.SHAPE.cam.h} mm ${EST}</td><td>${f(Sh.inW, 2)} × ${f(Sh.inH, 2)} mm</td>${yn(Sh.camFits, Sh.camFits ? 'fits across' : 'does not fit')}</tr>` : '',
     ].join('') + '</tbody>';
@@ -1926,6 +1977,8 @@ const ProbeModel = (() => {
     // the chip chosen, in the reference table
     document.querySelectorAll('#chiptable tr').forEach(tr => tr.classList.toggle('pick', tr.dataset.chip === o.chip || tr.dataset.board === o.board));
 
+    $('outline_note').textContent = Sh.own ? 'The body is a plain outline at the size set under Shape, with the USB-C plug in the long side that faces the board. The board outline tool docks the same part along the bottom edge and says what it meets.'
+      : 'The outline is the left strip\'s, from the board outline tool, as on the Probe Link page.';
     drawProbe(o, C, F, S, E, Pn); drawBoard(o, C, B);
     update3d(o, Sh);
   }
@@ -1966,8 +2019,8 @@ const ProbeModel = (() => {
     if (touch) g.push(Tx(24, y + 2, 'a touch surface is read on an ADC input;', 's'), Tx(24, y + 13, 'whether one can wake the chip was not read', 's'));
     else g.push(Tx(150, y + 2, 'pulled up inside the chip; any of them wakes it', 's'));
     // the dock, the store, the supply. Pads from the top: data, 5 V, ground, so that no wire crosses another
-    const usb = o.dock === 'usb', one = o.dock === 'one', yh = 250, yv = 494;
-    g.push(Tx(20, yh, 'dock contacts' + (usb ? ', and the optional wire' : ''), 'h'));
+    const usbc = o.dock === 'usbc', usb = o.dock === 'usb' || usbc, one = o.dock === 'one', yh = 250, yv = 494;
+    g.push(Tx(20, yh, usbc ? 'USB-C plug: the dock, and a wire' : 'dock contacts' + (usb ? ', and the optional wire' : ''), 'h'));
     let yp = yh + 22;
     if (usb) { lp(yp, 'PB11'); lp(yp + 24, 'PB10');
       g.push(pad(26, yp), Tx(38, yp - 7, 'D+', 's'), Wi([[32, yp], [MX, yp]]), pad(26, yp + 24), Tx(38, yp + 17, 'D−', 's'), Wi([[32, yp + 24], [MX, yp + 24]]), Tx(120, yp + 14, 'USB full speed; the chip is the device', 's')); yp += 58; }
@@ -1977,6 +2030,7 @@ const ProbeModel = (() => {
     g.push(pad(26, yp), Tx(38, yp - 7, '5 V', 's'), Wi([[32, yp], [130, yp]]), dot(70, yp), box(130, yp - 10, 56, 20, 'divider'), Wi([[186, yp], [MX, yp]]), Tx(196, yp - 5, '5 V present', 's'));
     g.push(Wi([[70, yp], [70, yv], [84, yv]]));
     g.push(pad(26, yp + 30), Tx(38, yp + 23, 'GND', 's'), Wi([[32, yp + 30], [50, yp + 30]]), gnd(50, yp + 30));
+    if (usbc) g.push(Tx(80, yp + 34, 'CC: 5.1 kΩ to ground', 's'));
     if (E.reg) {
       g.push(box(84, yv - 12, 82, 24, 'charger'), Wi([[166, yv], [232, yv]]), dot(198, yv), cellV(198, yv, yv + 28), gnd(198, yv + 28), Tx(208, yv + 22, 'store', 's'),
         box(232, yv - 12, 68, 24, '3.0 V reg'), Wi([[300, yv], [440, yv], [440, YB]]));
@@ -2012,12 +2066,13 @@ const ProbeModel = (() => {
       `<li>The 5 V of the dock (or the wire) is limited and regulated to the store's full ${S.vmax} V; ${E.reg ? 'this store goes above the chip\'s ' + F.vmax + ' V, so a second regulator feeds the chip.' : 'the store then feeds the chip directly, down to the chip\'s ' + F.vmin + ' V.'} No chip here takes 5 V on its supply.</li>`,
       `<li>No supply latch: the chip rests at ${f(E.iRest, 2)} µA. The ultrasound design needed one because the CH32V006 sleeps at 10.5 µA.</li>`,
       o.tip ? `<li>The tip reaches the ADC through 1 MΩ and a divider, so the board's ±9 V cannot hurt the pin. The drive path's resistor is not chosen: anything much lower than 1 MΩ needs a clamp at the pin, and a part in series that survives the rails.</li>` : '',
-      usb ? `<li>The four contacts are a USB port. In the dock the board is the host; on a wire the computer is, and its ground is the ground for measuring.</li>` : '',
+      usbc ? `<li>The plug is a USB port. In the dock the board is the host; on a wire the computer is, and its ground is the ground for measuring. 5.1 kΩ from the plug's CC pin to ground tells either one that a device is there.</li>` :
+        usb ? `<li>The four contacts are a USB port. In the dock the board is the host; on a wire the computer is, and its ground is the ground for measuring.</li>` : '',
     ].join('');
   }
 
   function drawBoard(o, C, B) {
-    const g = [], HX = 70, HR = 210, MX = 400, MR = 540, usb = o.dock === 'usb', one = o.dock === 'one';
+    const g = [], HX = 70, HR = 210, MX = 400, MR = 540, usbc = o.dock === 'usbc', usb = o.dock === 'usb' || usbc, one = o.dock === 'one', own = o.form === 'own';
     g.push(box(HX, 30, HR - HX, 146, '', ''), Tx((HX + HR) / 2, 166, 'CH32H417', '', 'middle'), Tx((HX + HR) / 2, 154, 'no radio of its own', 's', 'middle'));
     g.push(box(MX, 30, MR - MX, 262, '', ''), Tx((MX + MR) / 2, 282, B.name, '', 'middle'), Tx((MX + MR) / 2, 270, `${B.pkg}, ${B.w} × ${B.l} mm`, 's', 'middle'));
     const hp = (y, n) => g.push(Tx(HR - 6, y + 4, n, '', 'end')), lp = (y, n) => g.push(Tx(MX + 6, y + 4, n)), rp = (y, n) => g.push(Tx(MR - 6, y + 4, n, '', 'end'));
@@ -2027,13 +2082,14 @@ const ProbeModel = (() => {
     rp(118, 'ANT'); g.push(Wi([[MR, 118], [600, 118]]), box(600, 106, 66, 24, 'match'), Wi([[666, 118], [720, 118]]), ant(720, 118), Tx(734, 108, 'a trace on the board,', 's'), Tx(734, 120, 'clear of copper', 's'));
     rp(160, '3.3 V'); g.push(Wi([[MR, 160], [600, 160]]), Tx(606, 164, 'from the board\'s 3.3 V', 's'));
     // the dock
-    g.push(Tx(20, 198, 'dock contacts, sprung, in the left strip', 'h'));
+    g.push(Tx(20, 198, usbc ? 'USB-C port, on the bottom edge' : own ? 'dock contacts, sprung' : 'dock contacts, sprung, in the left strip', 'h'));
     lp(218, 'any'); g.push(pad(26, 218), Tx(38, 211, '5 V', 's'), Wi([[32, 218], [120, 218]]), box(120, 202, 110, 32, 'switch + limit', 'from the 5 V rail'), Wi([[230, 218], [MX, 218]]), Tx(315, 213, 'on while a probe is docked', 's', 'middle'));
     let y = 244;
     if (usb) { lp(y + 6, 'PB11'); lp(y + 26, 'PB10');
       g.push(pad(26, y + 6), Tx(38, y - 1, 'D+', 's'), Wi([[32, y + 6], [MX, y + 6]]), pad(26, y + 26), Tx(38, y + 19, 'D−', 's'), Wi([[32, y + 26], [MX, y + 26]]), Tx(300, y + 21, 'USB host for the docked probe', 's', 'middle')); y += 46; }
     else if (one) { lp(y + 6, 'any'); g.push(pad(26, y + 6), Tx(38, y - 1, 'DATA', 's'), Wi([[32, y + 6], [MX, y + 6]]), Tx(300, y + 1, 'one data wire', 's', 'middle')); y += 26; }
     g.push(pad(26, y + 10), Tx(38, y + 3, 'GND', 's'), Wi([[32, y + 10], [50, y + 10]]), gnd(50, y + 10));
+    if (usbc) g.push(Tx(80, y + 14, 'CC1, CC2: 56 kΩ each to the 5 V rail, ahead of the switch; the one a plug pulls down says a probe is docked', 's'));
     $('ckt_board').setAttribute('viewBox', '0 0 880 322');
     $('ckt_board').innerHTML = g.join('');
     $('board_notes').innerHTML = [
@@ -2043,7 +2099,8 @@ const ProbeModel = (() => {
           `<li>Two contacts only charge. The code is then exchanged by radio while the probe charges, and firmware goes over the air.</li>`,
       `<li>${B.fam === C.fam ? 'Both ends are the same family, so one radio library serves both.' : 'The two ends are different families: two radio libraries, and it is not verified that their raw packets interoperate.'}</li>`,
       `<li>The same chip gives the board Bluetooth LE to a phone or a laptop, beside the raw link to the probe.</li>`,
-      `<li>The strip's two magnetometers stay under the main board, and the docked probe's magnet sits over them.</li>`,
+      own ? `<li>The strip stays on the frame with its two magnetometers. The docked probe's magnet lies along the bottom edge, well away from them: the board outline tool gives the field it leaves at the nearest one.</li>`
+        : `<li>The strip's two magnetometers stay under the main board, and the docked probe's magnet sits over them.</li>`,
     ].join('');
   }
 
@@ -2090,10 +2147,10 @@ const ProbeModel = (() => {
     el.innerHTML = html;
   }
   function look(v) {
-    if (!three) return; const c = three.camera, host = $('view3d'), aspect = (host.clientWidth || 900) / (host.clientHeight || 430), W = state.strip;
+    if (!three) return; const c = three.camera, host = $('view3d'), aspect = (host.clientWidth || 900) / (host.clientHeight || 430), own = state.form === 'own', W = own ? state.w : state.strip, L = state.len, k = Math.max(1, (L + 12) / 66);
     const dir = { iso: [-0.80, -0.42, 0.52], top: [-0.012, 0, 1], side: [-1, 0, 0.07], under: [-0.80, -0.42, -0.52] }[v] || [-0.8, -0.42, 0.52];
-    const tan = Math.tan(c.fov * Math.PI / 360), d = Math.max(33 / (tan * aspect), 17 / tan), n = Math.hypot(dir[0], dir[1], dir[2]);
-    three.controls.target.set(-W / 2, 27.6, state.top / 2 + (v === 'under' ? 0 : view.explode / 4));
+    const tan = Math.tan(c.fov * Math.PI / 360), d = Math.max(33 * k / (tan * aspect), 17 * Math.max(1, 0.55 * k) / tan), n = Math.hypot(dir[0], dir[1], dir[2]);
+    three.controls.target.set(-W / 2, own ? 1 + L / 2 : 27.6, state.top / 2 + (v === 'under' ? 0 : view.explode / 4));
     c.position.set(three.controls.target.x + dir[0] / n * d, three.controls.target.y + dir[1] / n * d, three.controls.target.z + dir[2] / n * d);
     three.controls.update(); three.lookAt = v; three.draw();
     document.querySelectorAll('#viewsel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
@@ -2130,13 +2187,13 @@ const ProbeModel = (() => {
     const bot = ext(O.body, zb, z0, mat(P.pcb)); body.add(bot, edges(bot, P.dim));
     const tb = ext(O.body, z1, zt, mat(P.pcb, 0.92)); top.add(tb, edges(tb, P.dim));
     const wall = ext(O.body, z0, z1, mat(P.shell, 0.13), inset(O.body, SH.wall)); body.add(wall, edges(wall, P.shell, 0.3));
-    { const xa = -W + SH.gap, xb = -SH.gap, yb = SH.yBody, th = 0.6, v = [xa, yb, zb, xb, yb, zb, xb, yb, zt, xa, yb, zt, ctr - 0.5, yT, zm - th, ctr + 0.5, yT, zm - th, ctr + 0.5, yT, zm + th, ctr - 0.5, yT, zm + th];
+    { const xa = -W + SH.gap, xb = -SH.gap, yb = O.yBody, th = 0.6, v = [xa, yb, zb, xb, yb, zb, xb, yb, zt, xa, yb, zt, ctr - 0.5, yT, zm - th, ctr + 0.5, yT, zm - th, ctr + 0.5, yT, zm + th, ctr - 0.5, yT, zm + th];
       const gm = new T.BufferGeometry(); gm.setAttribute('position', new T.Float32BufferAttribute(v, 3)); gm.setIndex([0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0, 4, 7, 6, 4, 6, 5]); gm.computeVertexNormals();
       const nose = new T.Mesh(gm, mat(P.shell, 0.16)); body.add(nose, edges(nose, P.shell, 0.35)); }
     // inside, on the lower board
     const mg = SH.mag; body.add(cyl(mg.dia / 2, mg.len, ctr, yT + mg.s + mg.len / 2, zm, mat(P.mag))); name('magnet', [ctr, yT + mg.s + mg.len / 2, zm + mg.dia / 2], P.mag);
     if (o.tip) { body.add(cyl(0.4, 2.4, ctr, yT - 0.5, zm, mat(P.gold))); name('tip', [ctr, yT - 1.2, zm], P.gold); }
-    if (o.cam) { const c = SH.cam, yc = yT + SH.tipZone + SH.camZone / 2; body.add(bx(c.w, c.l, c.h, ctr, yc, z0 + c.h / 2, mat(P.cam)), cyl(1.1, z0, ctr, yc, z0 / 2, mat(P.cam), 'z')); name('camera, looking down', [ctr, yc, z0 + c.h], P.cam); }
+    if (o.cam) { const c = SH.cam, yc = yT + Sh.tipZone + SH.camZone / 2; body.add(bx(c.w, c.l, c.h, ctr, yc, z0 + c.h / 2, mat(P.cam)), cyl(1.1, z0, ctr, yc, z0 / 2, mat(P.cam), 'z')); name('camera, looking down', [ctr, yc, z0 + c.h], P.cam); }
     { const ys = yT + Sh.yStore + S.len / 2, bad = Sh.storeFits === 'no', m = mat(P.store, bad ? 0.55 : 1);
       body.add(S.round ? cyl(S.w / 2, S.len, ctr, ys, z0 + 0.1 + S.h / 2, m) : bx(S.w, S.len, S.h, ctr, ys, z0 + 0.1 + S.h / 2, m)); name(bad ? 'store: does not fit' : 'store', [ctr, ys, z0 + 0.1 + S.h], P.store); }
     { const yc = yT + Sh.yChip, hl = Sh.chipL / 2, wide = Sh.inW >= 5, dx = wide ? 1.35 : 0, C = M.CHIPS[o.chip];
@@ -2149,8 +2206,11 @@ const ProbeModel = (() => {
       name('crystal, regulator', [ctr, y1 + 0.6, z0 + 0.6], P.dim);
       const ya = yT + Math.min(Sh.yAnt, o.len - 2.2); body.add(bx(Math.min(3.2, Sh.inW - 0.6), 1.6, 0.5, ctr, ya, z0 + 0.25, mat(P.ant))); name('antenna', [ctr, ya, z0 + 0.5], P.ant); }
     // the dock's contacts, under the lower board on the breadboard's side
-    { const n = M.DOCK[o.dock].n; for (let i = 0; i < n; i++) body.add(bx(1.3, 1.5, 0.12, -1.25, 27 + (i - (n - 1) / 2) * 2.5, zb - 0.02, new T.MeshBasicMaterial({ color: P.gold })));
-      name(`dock contacts: ${M.DOCK[o.dock].names.join(', ')}`, [-1.25, 27, zb - 0.4], P.gold); }
+    //   or the USB-C plug, in the long side that faces the board
+    if (o.dock === 'usbc') { const A = SH.own, py = O.own ? O.plugY : (yT + O.yEnd) / 2, pz = zb + A.plugZ;
+      const pl = bx(A.plug.d, A.plug.w, A.plug.h, -SH.gap + A.plug.d / 2, py, pz, mat(P.gold)); body.add(pl, edges(pl, P.dim)); name('USB-C plug', [-SH.gap + A.plug.d / 2, py, pz + A.plug.h / 2], P.gold); }
+    else { const n = M.DOCK[o.dock].n, cy = O.own ? O.plugY : 27; for (let i = 0; i < n; i++) body.add(bx(1.3, 1.5, 0.12, -1.25, cy + (i - (n - 1) / 2) * 2.5, zb - 0.02, new T.MeshBasicMaterial({ color: P.gold })));
+      name(`dock contacts: ${M.DOCK[o.dock].names.join(', ')}`, [-1.25, cy, zb - 0.4], P.gold); }
     // on the upper board: switches or touch surfaces, wheels, the light
     { let s = Sh.topFrom; const touch = o.inputs === 'touch', pb = SH.pitchBtn, pw = SH.pitchWheel;
       for (let i = 0; i < o.buttons; i++, s += pb) { const y = yT + s + pb / 2;
@@ -2161,15 +2221,21 @@ const ProbeModel = (() => {
       if (o.wheels) name(o.wheels > 1 ? 'wheels' : 'wheel', [ctr, yT + s - pw / 2, zt + 2.6], P.wheel, true);
       if (o.led) { top.add(bx(1.0, 0.6, 0.35, ctr, yT + s + 1, zt + 0.17, new T.MeshBasicMaterial({ color: P.light }))); name('light', [ctr, yT + s + 1, zt + 0.4], P.light, true); }
       name('top board', [-W + 1.2, yT + o.len - 3, zt], P.dim, true); }
-    // where it sits: the main board, the breadboard's edge, the strip's two magnetometers
-    { const ST = M.STRIP, bb = [[2.6, 0], [ST.chamfer[0], 0], [0, ST.chamfer[1]], [0, ST.waist[0]], [ST.waist[4], ST.waist[1]], [ST.waist[4], ST.waist[2]], [0, ST.waist[3]], [0, ST.len - ST.chamfer[1]], [ST.chamfer[0], ST.len], [2.6, ST.len]];
+    // where it sits. Its own part: along the bottom edge of the main board, its plug in the port that hangs under that edge (the board is drawn 18 mm deep)
+    if (O.own) { const A = SH.own, pz = zb + A.plugZ, zU = pz + A.port.h / 2, e = A.gap - SH.gap, ya = O.plugY + A.portX - A.unitW, yb = O.plugY + A.portX, dep = 18;
+      const mb = bx(dep, A.unitW, A.pcb, e + dep / 2, (ya + yb) / 2, zU + A.pcb / 2, mat(P.board, 0.5)); ctx.add(mb, edges(mb, P.dim, 0.35));
+      if (o.dock === 'usbc') { const rc = bx(A.port.d, A.port.w, A.port.h, e + A.port.d / 2, O.plugY, pz, mat(P.dim, 0.4)); ctx.add(rc, edges(rc, P.gold, 0.7));
+        name('USB-C port, under the board', [e + A.port.d, O.plugY, pz - A.port.h / 2], P.gold, false, true); }
+      name('main board, its bottom edge', [e + dep - 4, yb - 8, zU + A.pcb], P.dim, false, true); }
+    // the strip: the main board, the breadboard's edge, the strip's two magnetometers
+    else { const ST = M.STRIP, bb = [[2.6, 0], [ST.chamfer[0], 0], [0, ST.chamfer[1]], [0, ST.waist[0]], [ST.waist[4], ST.waist[1]], [ST.waist[4], ST.waist[2]], [0, ST.waist[3]], [0, ST.len - ST.chamfer[1]], [ST.chamfer[0], ST.len], [2.6, ST.len]];
       const mb = bx(W + 1.5 + 2.6, ST.len + 3, 1.6, (-W - 1.5 + 2.6) / 2, ST.len / 2, -0.8, mat(P.board, 0.5)); ctx.add(mb, edges(mb, P.dim, 0.35));
       const be = ext(bb, 0, o.top, mat(P.board, 0.35)); ctx.add(be, edges(be, P.dim, 0.35));
       for (const y of ST.mags) ctx.add(bx(2, 2, 0.9, -2.54, y, -1.6 - 0.45, mat(P.sens)));
       name('breadboard', [1.6, 8, o.top], P.dim, false, true); name('main board', [-W - 0.6, ST.len - 2, 0], P.dim, false, true); name('magnetometer', [-2.54, ST.mags[1], -2.5], P.sens, false, true); }
     top.position.z = view.explode; ctx.visible = view.ctx;
     $('key3d').innerHTML = [['magnet', P.mag], ['store', P.store], ['chip', P.chip], ['antenna', P.ant], [o.inputs === 'touch' ? 'touch surfaces' : 'buttons', P.btn], ['wheel', P.wheel], ['contacts, tip', P.gold], ['light', P.light],
-      ...(o.cam ? [['camera', P.cam]] : []), ['magnetometers', P.sens]].map(k => `<span><i style="--c:${k[1]}"></i>${k[0]}</span>`).join('');
+      ...(o.cam ? [['camera', P.cam]] : []), ...(O.own ? [] : [['magnetometers', P.sens]])].map(k => `<span><i style="--c:${k[1]}"></i>${k[0]}</span>`).join('');
     if (!three.framed) { three.framed = true; three.size(); look(three.lookAt); } else three.draw();
   }
   function show3d() { if (three === null && lastShape) update3d(lastShape[0], lastShape[1]); else if (three) three.size(); }
