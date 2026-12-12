@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V6 notebook</title>
 <meta name="short-title" content="V6 notebook">
-<meta name="description" content="The Jumperless V6 tools on one page: the board outline, the magnetometer layout, the routing lab, the cost explorers and the barnacle stack as tabs, each loaded again by itself when a newer copy is published, with a whole design kept as a named page to come back to.">
+<meta name="description" content="The Jumperless V6 tools on one page: the board outline, the magnetometer layout, the routing lab, the cost explorers and the barnacle stack as tabs, each loaded again by itself when a newer copy is published, with a whole design kept as a named page to come back to. It opens on the V6 design as it stands.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 /* The notebook is a bar over one tool at a time. Each tool is its own page in a frame, so it also opens alone at
@@ -57,6 +57,7 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
     <select id="page" title="a notebook page is a whole design: what every tool was set to when you left it. Picking another page puts this one away as it is and opens that one in every tab."></select>
     <button type="button" id="nb-sync" class="quiet"></button>
     <button type="button" id="pg-copy" title="a second page that starts as a copy of this one">Copy as</button>
+    <button type="button" id="pg-current" title="a new page that starts as the V6 design as it stands (notebook-default.json)">Current V6</button>
     <button type="button" id="pg-blank" title="a new page with every tool at its built-in design">Blank</button>
     <button type="button" id="pg-rename" class="quiet">Rename</button>
     <button type="button" id="pg-delete" class="quiet">Delete</button>
@@ -131,7 +132,9 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
   // had when this device last agreed with it. gone holds the pages deleted here that the account still has.
   // The page named by current is the one the tools hold now: its truth is the tools' own keys, and its entry here
   // is brought up to date when it is put away. Every other page's truth is its entry.
-  let nb = { pages: {}, gone: {}, current: null, tab: 'outline', copper: COPPER[0].id, linked: true };
+  // seeded: the asof of the last current design (notebook-default.json, below) this notebook has taken in.
+  let nb = { pages: {}, gone: {}, current: null, tab: 'outline', copper: COPPER[0].id, linked: true, seeded: null };
+  let blank = false;                                 // a first visit: no notebook here yet and no tool has kept anything
   const keep = () => put(NB, JSON.stringify(nb));
   // what the tools hold now, as a page. A tool this copy of the notebook has no tab for keeps what `from` had of it.
   const snapshot = (from) => ({ t: Date.now(), copper: nb.copper, keys: { ...(from && from.keys), ...Object.fromEntries(KEYS.map((k) => [k, get(k)])) } });
@@ -153,15 +156,58 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
         if (TABS.some((t) => t.id === o.tab)) nb.tab = o.tab;
         if (COPPER.some((c) => c.id === o.copper)) nb.copper = o.copper;
         nb.linked = o.linked !== false;
+        if (typeof o.seeded === 'string') nb.seeded = o.seeded;
         for (const [name, g] of Object.entries(o.gone && typeof o.gone === 'object' ? o.gone : {})) { const n = cleanName(name); if (n && g && typeof g.s === 'number') nb.gone[n] = { s: g.s }; }
       }
     } catch (e) { /* a notebook that does not read starts over; the tools' own state is untouched */ }
     if (!nb.current) {                       // the first visit, or a notebook that lost its place: what the tools hold is a page
+      blank = !names().length && !KEYS.some((k) => get(k) != null);
       nb.current = names()[0] || 'Page 1';
       nb.pages[nb.current] = nb.pages[nb.current] || snapshot();
     }
     const want = location.hash.slice(1);
     if (TABS.some((t) => t.id === want)) nb.tab = want;
+  }
+
+  // ---- the current design. notebook-default.json, beside this page, is Kevin's V6 design as it stands: what each tool
+  // keeps, as text, for the tools whose design it sets (a tool it leaves out is at its own built-in design, which for
+  // the cost explorer and the probe follows the design doc's Brief). A browser opening the notebook for the first time
+  // starts on it. A notebook that already has pages is given it once, as a page of its own under its name, and opens
+  // it; the asof in the file says which design that was, so a newer one is given once again and a page that was
+  // deleted is not brought back for the same design. On a device that syncs, the account is asked first, so that a
+  // page another device already took in is used rather than made twice.
+  let CURRENT = null;
+  async function current() {
+    try {
+      const r = await fetch('notebook-default.json', { cache: 'no-store' });
+      const o = r.ok ? await r.json() : null;
+      if (o && typeof o.name === 'string' && cleanName(o.name) && typeof o.asof === 'string' && o.keys && typeof o.keys === 'object')
+        CURRENT = { name: cleanName(o.name), asof: o.asof, copper: o.copper, keys: o.keys };
+    } catch (e) { /* offline, or opened from disk: the notebook works as it did */ }
+    return CURRENT;
+  }
+  // the current design as a page: its keys, and nothing kept for every other tool (each starts at its built-in design)
+  const currentPage = () => clean({ t: Date.now(), copper: CURRENT.copper, keys: Object.fromEntries(KEYS.map((k) => [k, typeof CURRENT.keys[k] === 'string' ? CURRENT.keys[k] : null])) });
+  // Take the current design in, if this notebook has not yet. Resolves to the words to say, or null when nothing changed.
+  async function takeCurrent() {
+    if (!(await current()) || nb.seeded === CURRENT.asof) return null;
+    if (blank) {                                     // a first visit: the design is the notebook's one page, and nothing else is made
+      delete nb.pages[nb.current];
+      nb.current = CURRENT.name; nb.pages[nb.current] = currentPage(); nb.copper = nb.pages[nb.current].copper;
+      for (const k of KEYS) put(k, nb.pages[nb.current].keys[k]);
+      nb.seeded = CURRENT.asof; keep(); list();
+      return 'This is "' + CURRENT.name + '", the V6 design as it stands. Copy it to try something else; Current V6 brings it back on a new page.';
+    }
+    if (get(KEY)) await syncNow(false);
+    nb.seeded = CURRENT.asof;
+    const had = !!nb.pages[CURRENT.name];
+    if (!had) nb.pages[CURRENT.name] = currentPage();
+    keep(); list(); later(800);
+    if (nb.current === CURRENT.name) return null;
+    const from = nb.current;
+    putAway();
+    open(CURRENT.name, (had ? 'Opened "' : 'Added and opened "') + CURRENT.name + '", the V6 design as it stands. "' + from + '" and your other pages are as you left them.');
+    return '';
   }
 
   // ---- the link: the outline is the design, and the cost explorer prices it. What the two share goes one way, from
@@ -393,7 +439,7 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
     $('nb-sync-off').hidden = !on;
   }
   function busy(on) {                                // while a sync is out, the pages are not rearranged under it
-    for (const id of ['page', 'pg-copy', 'pg-blank', 'pg-rename', 'pg-delete', 'nb-import']) $(id).disabled = on;
+    for (const id of ['page', 'pg-copy', 'pg-current', 'pg-blank', 'pg-rename', 'pg-delete', 'nb-import']) $(id).disabled = on;
     if (!on) $('pg-delete').disabled = names().length < 2;
   }
   // The merge is in, and the account has it: this device takes it. The tools hold the open page, so that one needs care.
@@ -483,6 +529,16 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
     nb.pages[name] = clean({ t: Date.now(), copper: COPPER[0].id });
     open(name, 'Put "' + from + '" away and opened "' + name + '", with every tool at its built-in design.'); later(800);
   }));
+  $('pg-current').addEventListener('click', async () => {
+    if (!(await current())) return say('The current design could not be fetched (offline, or opened from disk).');
+    ask('new page from the current design', 'Make', suggest(CURRENT.name), (name) => {
+      if (!fresh(name)) return false;
+      const from = nb.current;
+      putAway();
+      nb.pages[name] = currentPage();
+      open(name, 'Put "' + from + '" away and opened "' + name + '", the V6 design as it stands.'); later(800);
+    });
+  });
   $('pg-rename').addEventListener('click', () => ask('rename this page', 'Rename', nb.current, (name) => {
     if (name === nb.current) return;
     if (!fresh(name)) return false;
@@ -543,8 +599,12 @@ body { display: flex; flex-direction: column; padding-top: 3px; overflow: hidden
   list();
   mark();
   // The first tool waits a moment for the versions, so that it is loaded once, and as the newest copy.
-  Promise.race([check(true), new Promise((done) => setTimeout(done, 2500))]).then(() => {
+  Promise.race([check(true), new Promise((done) => setTimeout(done, 2500))]).then(async () => {
+    let took = null;
+    if (store && !/[?&]check\b/.test(location.search)) took = await Promise.race([takeCurrent(), new Promise((done) => setTimeout(() => done(null), 8000))]);
+    if (took === '') return;                         // the current design was opened: open() shows the tab and says so
     show(nb.tab);
+    if (took) return say(took);
     if (/[?&]check\b/.test(location.search)) {          // the link's reading of a design, tried on four made-up ones
       const t = (params, want) => JSON.stringify(facts(params)) === JSON.stringify(want);
       const ok = t({ parts: [{ type: 'display_tft220bar', window: {} }, { type: 'm2_socket' }], show: { sensor_layout: 'custom' }, mag: { list: [1, 2, 3] } }, { disp: 'bar22', win: 'glass', port: 'm2', nmag: 3 })

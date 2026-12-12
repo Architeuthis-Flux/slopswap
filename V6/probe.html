@@ -607,9 +607,10 @@ const ProbeModel = (() => {
   };
 
   const DEFAULTS = {
-    chip: 'ch585f', board: 'ch585m', form: 'strip', strip: 7.62, w: 15.24, top: 6.75, len: 53.4,
+    // the form Kevin chose (the design doc's Brief, 2026-12-06): the probe is its own part, docked on a USB-C port
+    chip: 'ch585f', board: 'ch585m', form: 'own', strip: 7.62, w: 15.24, top: 8.35, len: 126.4,
     buttons: 4, wheels: 1, inputs: 'mech', tip: true, cam: false, led: true,
-    store: 'lto4', rest: 'shut', dcdc: false, power: -20, dist: 0.5, dock: 'usb',
+    store: 'lto4', rest: 'shut', dcdc: false, power: -20, dist: 0.5, dock: 'usbc',
     perDay: 2000, holdMin: 10, hb: 250,
   };
   const DOCK = { usb: { n: 4, txt: 'USB: 5 V, D+, D-, ground', names: ['5 V', 'D+', 'D-', 'GND'] }, one: { n: 3, txt: 'one data wire: 5 V, data, ground', names: ['5 V', 'DATA', 'GND'] },
@@ -792,8 +793,8 @@ const ProbeModel = (() => {
     t('CH592D asleep, an answered event at 0 dBm, 2.4 V: mJ', energy({ chip: 'ch592d', rest: 'sleep', power: 0 }).mJ, 0.023, 0.026);
     t('CH592D asleep at 0 dBm, days on the 4 mAh cell', energy({ chip: 'ch592d', rest: 'sleep', power: 0 }).days, 100, 116);
     t('pins asked at the defaults', pins({}).need, 14, 14);
-    t('a 4 mm package in the 5.08 strip (0 = does not fit)', shape({ strip: 5.08 }).chipFits === 'no' ? 0 : 1, 0, 0);
-    t('length the default parts want: mm', shape({}).lenNeed, 51.9, 52.1);
+    t('a 4 mm package in the 5.08 strip (0 = does not fit)', shape({ form: 'strip', strip: 5.08 }).chipFits === 'no' ? 0 : 1, 0, 0);
+    t('length the strip\'s default parts want: mm', shape({ form: 'strip' }).lenNeed, 51.9, 52.1);
     t('as its own part, at the V5 probe\'s outline: mm long', merge({ form: 'own' }).len, 126.4, 126.4);
     t('as its own part: mm across inside', shape({ form: 'own' }).inW, 14.23, 14.25);
     t('as its own part, docked: mm past the unit\'s edge', shape({ form: 'own' }).past, 42.5, 42.6);
