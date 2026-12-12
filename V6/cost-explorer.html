@@ -97,15 +97,15 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
   <header class="bar"><span class="plate"><b>01</b> Options</span><span class="bar-note">what the unit is built from: every choice is kept in this browser</span></header>
   <div class="body">
     <h2>Build</h2>
-    <div class="row"><label>Your selections are kept in this browser<small>defaults = the V6 design as of 2026-12-12 (the design doc's Brief): 2.2″ NV3006B bar under a cut in the top board, no switches under it, click wheel and six TS-1187A, no PSRAM, no row clamps, lane layer unfitted, ROW-ISO fitted, buses unsplit (0R links), the INA219 as drawn (the 2 Ω shunt's amplifier is still open), M.2 port with one isolated port chip, 12 × MMC5603NJ on the 4 × 3 grid, the probe its own part on USB-C with a radio, 80 clips</small></label><button type="button" id="reset">Reset to baseline</button></div>
+    <div class="row"><label>Your selections are kept in this browser<small>defaults = the V6 design as of 2026-12-12 (the design doc's Brief, with Kevin's own build settings: 3k units, hand clip assembly, 10 % tariff, the TP181-class amplifier floated on −9 V): 2.2″ NV3006B bar under a cut in the top board, no switches under it, click wheel and six TS-1187A, no PSRAM, no row clamps, lane layer unfitted, ROW-ISO fitted, buses unsplit (0R links), M.2 port with one isolated port chip, 12 × MMC5603NJ on the 4 × 3 grid, the probe its own part on USB-C with a radio, 80 clips</small></label><button type="button" id="reset">Reset to baseline</button></div>
     <div class="row"><label>Volume<small>parts −5 % at 3k; tooling amortised over the run</small></label>
-      <div class="seg" id="vol"><button aria-pressed="true" data-v="1000">1k</button><button data-v="3000">3k</button><button data-v="5000">5k</button></div></div>
+      <div class="seg" id="vol"><button data-v="1000">1k</button><button aria-pressed="true" data-v="3000">3k</button><button data-v="5000">5k</button></div></div>
     <div class="row"><label>Shell and probe housing</label>
       <div class="seg" id="shell"><button aria-pressed="true" data-v="sls">SLS</button><button data-v="mould">Moulded</button></div></div>
     <div class="row"><label>Clip-into-shell assembly<small>outsourced block ($2.50) or Elecrow hand labour ($14)</small></label>
-      <div class="seg" id="labour"><button aria-pressed="true" data-v="block">Outsourced</button><button data-v="hand">Hand</button></div></div>
+      <div class="seg" id="labour"><button data-v="block">Outsourced</button><button aria-pressed="true" data-v="hand">Hand</button></div></div>
     <div class="row"><label>Sell price (USD)</label><select id="price"><option>339</option><option>299</option><option>279</option><option>249</option><option>220</option></select></div>
-    <div class="row"><label>Tariff on landed cost<span class="est">est</span></label><input type="number" id="tariff" value="25" min="0" max="100" step="1"> %</div>
+    <div class="row"><label>Tariff on landed cost<span class="est">est</span></label><input type="number" id="tariff" value="10" min="0" max="100" step="1"> %</div>
     <h2>Display</h2>
     <div class="row"><label>Panel<small>the bar panels are from the survey of 2026-11-24: table and links on the right</small></label>
       <div class="seg" id="disp"><button data-v="amoled">1.47″ AMOLED</button><button data-v="tft">1.47″ TFT</button><button aria-pressed="true" data-v="bar22">2.2″ bar</button><button data-v="bar279">2.79″ bar</button><button data-v="bar165">1.65″ bar</button><button data-v="bar225">2.25″ bar</button><button data-v="none">None</button></div></div>
@@ -133,8 +133,8 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
       <select id="split"><option value="none">One net per bus (0R links, as drawn)</option><option value="parity">OPTION BUS-SPLIT: odd/even → up to 4 nets (+$1.60, 16 bits)</option><option value="side">+ BUS-SPLIT-SIDE: top/bottom too → up to 8 nets (+$4.38, 40 bits)</option></select></div>
     <div class="row"><label>Shunt amplifier<small>INA219 as drawn; the alternatives take negative common mode</small></label>
       <select id="sense">
-        <option value="ina219" selected>INA219 as drawn (I²C, 0 ADC pins; CM ≥ −0.3 V only). The decided 2 Ω shunt has no amplifier picked yet</option>
-        <option value="negina">TP181 / GS199 / INA199-class (SC-70-6) floated on the −9 V rail: CM −9.3…+27 V abs., Vos 100 µV, 1 ADC pin ($0.07–0.23)</option>
+        <option value="ina219">INA219 as drawn (I²C, 0 ADC pins; CM ≥ −0.3 V only)</option>
+        <option value="negina" selected>TP181 / GS199 / INA199-class (SC-70-6) floated on the −9 V rail: CM −9.3…+27 V abs., Vos 100 µV, 1 ADC pin ($0.07–0.23)</option>
         <option value="ina296">INA296A1 floated on the −9 V rail: CM −14…+101 V abs., Vos 20 µV, 1.1 MHz, 1 ADC pin ($1.69)</option>
         <option value="tsc">ST TSC2011 on a normal 3.3 V supply: CM −20…+70 V, G = 60 fixed, 1 ADC pin ($1.33)</option>
         <option value="max">MAX9918 / 9920 (−20…+75 V, gain settable; $2.18 stocked / $0.70 unstocked), 1 ADC pin</option>
@@ -143,7 +143,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
         <option value="diff">INA592 difference amp at G = ½ on ±9 V (CM −27…+27 V) + ×30 stage, 1 ADC pin ($2.44 + $0.20)</option>
         <option value="both">INA219 + a second INA219 low-side in the GND source path (0 ADC pins)</option>
       </select></div>
-    <div class="row"><label>Amplifier / sensor price<small>auto-filled from the LCSC ladder nearest 1k (2026-10-30); edit freely. "Floated" = the amplifier's GND pin on the −9 V rail, REF at +1.65 V, so its −0.3…+26 V window slides down by 9 V</small></label><input type="number" id="p_sense" value="0.47" step="0.05"> $</div>
+    <div class="row"><label>Amplifier / sensor price<small>auto-filled from the LCSC ladder nearest 1k (2026-10-30); edit freely. "Floated" = the amplifier's GND pin on the −9 V rail, REF at +1.65 V, so its −0.3…+26 V window slides down by 9 V</small></label><input type="number" id="p_sense" value="0.16" step="0.05"> $</div>
     <div class="row"><label><input type="checkbox" id="vsense" checked> Always-on BUS_A / BUS_B voltage sense<small>2 × 3-resistor dividers, ≈$0.04; 2 ADC pins unless muxed</small></label></div>
     <div class="row"><label>Where the slow analog signals go<small>the pin budget has every CH32 ADC_IN spoken for</small></label>
       <div class="seg" id="adcroute"><button aria-pressed="true" data-v="mux">8:1 housekeeping mux on one 12-bit pin</button><button data-v="direct">One CH32 pin each</button><button data-v="rp">RP2350 ADC pins</button></div></div>
@@ -277,7 +277,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--dim); }
   const CLIP_TOOL = 2686, PCBS = 9.00, BOX = 1.00, TEST = 0.50, CABLE_PINK = 2.88, CABLE_GENERIC = 0.80, FREIGHT = 1.00;
 
   const $ = id => document.getElementById(id);
-  const state = { vol: 1000, shell: 'sls', labour: 'block', disp: 'bar22', iso: 'fit', adcroute: 'mux', plink: 'radio' };
+  const state = { vol: 3000, shell: 'sls', labour: 'hand', disp: 'bar22', iso: 'fit', adcroute: 'mux', plink: 'radio' };
   document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
