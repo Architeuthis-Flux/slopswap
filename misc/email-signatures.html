@@ -430,8 +430,12 @@
   });
 
   // ---- do the hosted pictures load? one of each kind is asked for ----
+  // Only from the site itself. Opened from a local build, a picture that is not published yet would be asked for,
+  // and Cloudflare keeps that "not found" for some minutes after the picture is there.
   var state = document.getElementById('hosted-state');
-  var asked = [BANNER.hosted, HOST + ICONS[0].rainbow, HOST + CARD.topFile], failed = [], left = asked.length;
+  var onSite = HOST.indexOf('//' + location.hostname + '/') >= 0;
+  var asked = onSite ? [BANNER.hosted, HOST + ICONS[0].rainbow, HOST + ICONS[1].rainbow, HOST + CARD.topFile] : [], failed = [], left = asked.length;
+  if (!onSite) state.textContent = 'This is a local copy of the page, so the hosted pictures are not checked from here.';
   asked.forEach(function (url) {
     var probe = new Image();
     probe.onload = probe.onerror = function (e) {
