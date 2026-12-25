@@ -619,6 +619,58 @@ function bars(id,rows,o){
 function drawSurveys(){
   bars('c-rreas',D.rreas,{min:-2,max:2.5,ticks:[-2,-1,0,1,2],tf:function(v){return sgn(v,0);},col:function(r){return vcol(.5+.5*r.v/2.2);},tip:function(r){return sgn(r.v,2)+' (relative catch rate; 0 is the long-run average)';}});
   bars('c-calcofi',D.calcofi.map(function(r){return {y:r.y,v:r.share,n:r.tows};}),{min:0,max:25,ticks:[0,5,10,15,20,25],tf:function(v){return v+'%';},col:function(r){return vcol(r.v/15);},tip:function(r){return r.v+'% of '+r.n+' tows held squid hatchlings';}});
+  drawWinter();
+}
+/* the cooperative hatchling survey on the southern grounds: a count each winter, and the catch of the season it sits in.
+   The count spans three decades, so it is drawn as points on a log axis; the tons are bars from zero on their own axis below. */
+function wnum(v){return v>=100?String(Math.round(v)):v>=10?v.toFixed(1):String(+v.toFixed(2));}
+function wlab(svg,x,y,anchor,txt,cls){return S('text',{x:x,y:y,'text-anchor':anchor,class:cls||'','pointer-events':'none','paint-order':'stroke',stroke:css('panel'),'stroke-width':3.5,'stroke-linejoin':'round'},svg,txt);}
+function drawWinter(){
+  var Wn=D.winter;if(!Wn||!document.getElementById('c-winter'))return;
+  var rows=Wn.rows,n=rows.length,E=Wn.era,F=Wn.fit,lg=function(v){return Math.log(v)/Math.LN10;},dcol=function(v){return vcol((lg(v)-lg(.5))/(lg(400)-lg(.5)));};
+  function tip(r){return T('Winter '+r.winter,wnum(r.d)+' hatchlings per 1,000 m³'+(r.t!=null?'<br>'+tons(r.t)+' tons landed that season (April '+r.season+' to March '+r.y+')':'')+'<br>sea surface '+r.sst.toFixed(1)+' °C at the tows'+(STRONG[r.y]?'<br>a strong El Niño peaked this winter':''));}
+  /* a: the count over the catch, winter by winter */
+  var H=336,st=stage('c-winter',H),w=st.w,svg=st.svg,L=40,Rm=12,T0=14,mid=178,gap=24,B=22,bw=(w-L-Rm)/n,cx=function(i){return L+(i+.5)*bw;};
+  var Yd=lin(lg(.4),lg(600),mid,T0),Yt=lin(0,150000,H-B,mid+gap),bar=Math.min(24,Math.max(3,bw-3));
+  [1,3,10,30,100,300].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yd(lg(v)),y2:Yd(lg(v)),class:'grid-l'},svg);S('text',{x:L-6,y:Yd(lg(v))+4,'text-anchor':'end'},svg,String(v));});
+  [0,50000,100000,150000].forEach(function(v){S('line',{x1:L,x2:w-Rm,y1:Yt(v),y2:Yt(v),class:v?'grid-l':'ax'},svg);S('text',{x:L-6,y:Yt(v)+4,'text-anchor':'end'},svg,v?v/1000+'k':'0');});
+  S('text',{x:w-Rm,y:T0+2,'text-anchor':'end'},svg,'hatchlings per 1,000 m³');
+  S('text',{x:w-Rm,y:mid+gap-6,'text-anchor':'end'},svg,'tons landed that season');
+  /* the middle winter of each stretch */
+  var cut=0;rows.forEach(function(r,i){if(r.y<=2014)cut=i+1;});
+  [[0,cut,E.median_2011_14],[cut,n,E.median_2015_on]].forEach(function(a){S('line',{x1:L+a[0]*bw+2,x2:L+a[1]*bw-2,y1:Yd(lg(a[2])),y2:Yd(lg(a[2])),stroke:css('dim'),'stroke-width':1.2,'stroke-dasharray':'5 4','pointer-events':'none'},svg);});
+  var d='';rows.forEach(function(r,i){d+=(i?'L':'M')+cx(i).toFixed(1)+','+Yd(lg(r.d)).toFixed(1);});
+  S('path',{d:d,fill:'none',stroke:css('dim'),'stroke-width':1.1,opacity:.55,'pointer-events':'none'},svg);
+  var top=rows.reduce(function(a,r){return r.d>a.d?r:a;},rows[0]);
+  rows.forEach(function(r,i){
+    var g=mk(svg,tip(r),1),y=Yd(lg(r.d));
+    if(r.t!=null){var a=Yt(r.t);S('rect',{class:'barv',x:cx(i)-bar/2,y:a,width:bar,height:Math.max(1.5,Yt(0)-a),rx:Math.min(3,bar/3),fill:tcol(r.t)},g);}
+    S('circle',{class:'dot',cx:cx(i),cy:y,r:Math.min(5,Math.max(3,bw/3.2)),fill:dcol(r.d),stroke:css('panel'),'stroke-width':1.5},g);
+    if(STRONG[r.y])tri(g,cx(i),y-4,r.y);
+    S('rect',{x:cx(i)-bw/2,y:T0,width:bw,height:H-B-T0,fill:'transparent'},g);
+    if(r===top||i===n-1)wlab(svg,cx(i),y-10,'middle',wnum(+r.d.toPrecision(2)),'lab');
+    if(i%5===0)S('text',{x:i===n-1?cx(i)+bw/2:cx(i),y:H-6,'text-anchor':i===n-1?'end':'middle',class:STRONG[r.y]?'lab':''},svg,bw<34?"'"+r.winter.slice(2):r.winter);
+  });
+  /* b: the count against the catch of the same season, with the line through all of them */
+  var el=document.getElementById('wn-ten');if(el)el.textContent=F.tenfold_fall_leaves_percent;
+  var H2=300,s2=stage('c-winterfit',H2),w2=s2.w,v2=s2.svg,L2=44,B2=34,R2=14,Xh=lin(lg(.4),lg(600),L2,w2-R2),Yh=lin(lg(10000),lg(300000),H2-B2,12);
+  [1,3,10,30,100,300].forEach(function(v){S('line',{x1:Xh(lg(v)),x2:Xh(lg(v)),y1:12,y2:H2-B2,class:'grid-l'},v2);S('text',{x:Xh(lg(v)),y:H2-B2+15,'text-anchor':'middle'},v2,String(v));});
+  [10000,20000,50000,100000,200000].forEach(function(v){S('line',{x1:L2,x2:w2-R2,y1:Yh(lg(v)),y2:Yh(lg(v)),class:'grid-l'},v2);S('text',{x:L2-6,y:Yh(lg(v))+4,'text-anchor':'end'},v2,v/1000+'k');});
+  S('text',{x:w2-R2,y:H2-4,'text-anchor':'end'},v2,'hatchlings per 1,000 m³ that winter');
+  S('text',{x:L2+4,y:10},v2,'tons landed that season');
+  var sf=lg(F.scatter_factor),x0=lg(.5),x1=lg(450),fy=function(x){return F.a+F.b*x;},cl=function(y){return Math.max(12,Math.min(H2-B2,y));};
+  var up='',dn='';for(var k=0;k<=24;k++){var xx=x0+(x1-x0)*k/24;up+=(k?'L':'M')+Xh(xx).toFixed(1)+','+cl(Yh(fy(xx)+sf)).toFixed(1);dn='L'+Xh(xx).toFixed(1)+','+cl(Yh(fy(xx)-sf)).toFixed(1)+dn;}
+  S('path',{d:up+dn+'Z',fill:css('dim'),opacity:.16,'pointer-events':'none'},v2);
+  S('line',{x1:Xh(x0),x2:Xh(x1),y1:Yh(fy(x0)),y2:Yh(fy(x1)),stroke:css('dim'),'stroke-width':1.6,'pointer-events':'none'},v2);
+  var last=rows[n-1],low=rows.reduce(function(a,r){return r.t!=null&&r.t<a.t?r:a;},rows[0]),far=rows.reduce(function(a,r){return r.over_line!=null&&r.over_line>a.over_line?r:a;},rows[0]);
+  rows.forEach(function(r){
+    if(r.t==null)return;
+    var g=mk(v2,T('Winter '+r.winter,wnum(r.d)+' hatchlings per 1,000 m³<br>'+tons(r.t)+' tons landed that season<br>the line gives '+tons(r.line)+', so '+(r.over_line>=1?(r.over_line).toFixed(2)+' times the line':Math.round(r.over_line*100)+'% of the line')+(STRONG[r.y]?'<br>a strong El Niño peaked this winter':'')),1);
+    S('circle',{class:'dot',cx:Xh(lg(r.d)),cy:Yh(lg(r.t)),r:5,fill:tcol(r.t),stroke:STRONG[r.y]?ncol(STRONG[r.y].east):css('panel'),'stroke-width':STRONG[r.y]?2.5:1.5},g);
+    /* six named winters; each label sits on the side its neighbours leave free */
+    var side={2012:'below',2015:'right',2016:'above',2020:'right',2024:'below',2026:'left'}[r.y]||(r===last?'left':r===low||r===far?'right':r===top?'below':STRONG[r.y]?'above':'');
+    if(side){var px=Xh(lg(r.d)),py=Yh(lg(r.t));wlab(v2,px+(side==='right'?8:side==='left'?-8:0),py+(side==='above'?-9:side==='below'?17:4),side==='right'?'start':side==='left'?'end':'middle',"'"+r.winter.slice(2),r===last?'lab':'');}
+  });
 }
 
 /* ---------- 09: one small drawing for each paper the argument leans on */
@@ -699,7 +751,7 @@ var PAPERS=[
 var PCTX={
  koslow:'<b>What they did.</b> Counted squid hatchlings in the CalCOFI plankton tows off southern California, year by year, and set the counts against the ocean record. <b>Why it matters here.</b> It is the longest record of squid that owes nothing to the fleet, and it says the ocean sets the size of the hatch. The line is the trend through the dots; ringed dots are years after a strong El Niño peaked.',
  zh:'<b>What they did.</b> Towed plankton nets in the Southern California Bight through the spawning seasons of 1999, 2000 and 2001: 422 samples, 10,560 hatchlings. Their reading is that the El Niño’s effect ran two years, with the hatch held down until the 1999–2000 season. <b>Also.</b> Their 2006 history of the fishery found landings fell hard after the big El Niños of 1982–83 and 1997–98 but not after the smaller ones of 1987 and 1992.',
- vn:'<b>What they did.</b> Sampled hatchlings from San Diego to Half Moon Bay from 2011 to 2016. They were plentiful in the cool La Niña years of 2011–13 and extraordinarily scarce in the warm ones of 2015–16. <b>Why it matters here.</b> The bars carry NOAA’s index on to 2025: nothing again in 2023 and 2024, around the last El Niño, and back in 2025.',
+ vn:'<b>What they did.</b> Sampled hatchlings from San Diego to Half Moon Bay from 2011 to 2016. They were plentiful in the cool La Niña years of 2011–13 and extraordinarily scarce in the warm ones of 2015–16. <b>Why it matters here.</b> The bars carry NOAA’s index on to 2025: nothing again in 2023 and 2024, around the last El Niño, and back in 2025. Section 08 carries the survey itself on, winter by winter, to 2025–26.',
  ralston:'<b>What they did.</b> Used NOAA’s May–June trawl survey off central California, which catches young squid, and showed that its catch predicts the landings that follow. <b>Why it matters here.</b> It is the one early reading on a season, and the next is due in May–June 2027. The line is the fit. It works for the north; no survey turns into a statewide tonnage.',
  north:'<b>What they did.</b> Suca and others modelled where young squid turn up in NOAA’s yearly trawl survey. Temperature and upwelling drive it, and recent changes in both go with the squid’s spread north. <b>Why it matters here.</b> If the squid sit farther north in 2027, the catch is there or nowhere: Monterey, San Francisco, or Oregon.',
  powell1:'<b>What they did.</b> Set the landings record against the ocean record, season by season. <b>Why it matters here.</b> In strong El Niño seasons most of what was landed came from north of Point Conception. That is a share of a small catch: in those seasons the south had little to land.',
@@ -1480,7 +1532,7 @@ function dialMarks(){(DIALFOLDS||[]).forEach(function(f){f.el.classList.toggle('
    sub-section or section it belongs to, and say what that is in words the sidebar can pass on to Claude. */
 var CHART_PART={'c-coast':'water','c-track':'watch','c-hist':'landings','c-dist':'estimate','c-pace':'watch','c-pace2':'watch','c-resp':'regions','c-swing':'el_ninos','c-months':'el_ninos','c-pdo2':'el_ninos',
   'c-up':'coast','c-ns-n':'regions','c-ns-s':'regions','c-m3-0':'regions','c-m3-1':'regions','c-m3-2':'regions','c-or':'regions','c-orfit':'regions','c-hind':'past_events','c-eq':'fleet','c-hatch':'fleet',
-  'c-recn':'fleet','c-rect':'fleet','c-other-line':'other_fisheries','c-rreas':'surveys','c-calcofi':'surveys','sm-ca':'sea_maps','sm-cb':'sea_maps','sm-cd':'sea_maps'};
+  'c-recn':'fleet','c-rect':'fleet','c-other-line':'other_fisheries','c-rreas':'surveys','c-calcofi':'surveys','c-winter':'surveys','c-winterfit':'surveys','sm-ca':'sea_maps','sm-cb':'sea_maps','sm-cd':'sea_maps'};
 var PANEL_PART={watch:'watch',sidebyside:'estimate',seamaps:'sea_maps',upcoast:'coast',northsouth:'regions',oregon:'regions','01':'estimate','02':'estimate','03':'landings','04':'el_ninos','05':'past_events','06':'fleet','07':'other_fisheries','08':'surveys'};
 function clip(t,m){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>m?t.slice(0,m-1).trim()+'…':t;}
 /* the words of a thing, a space between its pieces, and a sentence that ends */
@@ -1564,7 +1616,7 @@ function guide(){
     changed_30_november_2026:'The dock price section, the price dial and the two Oregon dials are gone. Oregon, the north and the south are worked out from the dials; the regions part shows how. set_dials ignores price, or27 and or28. The one new dial is nR.',panels:secs,
     parts:{estimate:'dial settings now, the model\'s defaults, and the 2027 and 2028 estimates',landings:'California tons by year, Oregon, 2026 so far',el_ninos:'every El Niño since 1854',past_events:'the ten strong El Niños since 1957 and what the fleet landed after each',
       other_fisheries:'seven other fisheries by year from 1955, their links with squid, law changes',fleet:'boats by season, boats over a tonnage (an estimate), each year on today\'s fleet, and landing records a year for 2005-2021',regions:'north and south of Point Conception and Oregon for 2027 and 2028 and how they are worked out, Oregon\'s rule and the years it was read from, landings north and south by season, the three very strong El Niños month by month, and the cross-check on every winter since 1952',
-      water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys and the north\'s share',view_kit:'how to build a view: the rules, the kit and an example',views:'the views on the page now (view:<id> reads one whole)',coast_map:'the coast outline and where the port areas sit, for a view\'s map',coast_monthly:'landings by port area and month, 1981 to 2025',catch_by_block:'tons by the 10-minute fishing block the catch was reported from, by year, 2003 to 2025',squid_in_water:'NOAA\'s monthly map of where the ocean suits market squid, 1997 to 2024 (an outline; a view gets the maps)',raw:'every key the page holds, with sizes (raw:<key> reads one)'},
+      water:'sea temperature on the grounds, 1981 to now',coast:'landings by port area from San Diego to Oregon, 1981 to 2025, and where the catch sat in the guide years',sea_maps:'Pacific sea-surface temperature by month for each strong El Niño: readings for the mid-Pacific, off Peru and off California',watch:'the figures behind the watch list',surveys:'young-squid surveys, the hatchling count on the southern grounds each winter since 2011 beside that season\'s catch, and the north\'s share',view_kit:'how to build a view: the rules, the kit and an example',views:'the views on the page now (view:<id> reads one whole)',coast_map:'the coast outline and where the port areas sit, for a view\'s map',coast_monthly:'landings by port area and month, 1981 to 2025',catch_by_block:'tons by the 10-minute fishing block the catch was reported from, by year, 2003 to 2025',squid_in_water:'NOAA\'s monthly map of where the ocean suits market squid, 1997 to 2024 (an outline; a view gets the maps)',raw:'every key the page holds, with sizes (raw:<key> reads one)'},
     built:(document.querySelector('.stamp')||{}).textContent||'',where_it_stands:[].map.call((document.querySelector('#watch ul.prose')||{children:[]}).children,function(li){return li.textContent.trim();})};
 }
 window.SquidPage={
@@ -1608,7 +1660,7 @@ window.SquidPage={
     else if(p==='sea_maps')o.sea_maps={note:'NOAA ERSSTv5, degrees C above the 30 years around each event (1991-2020 for recent ones). Months run June of the build-up year to May of the year after. n34: mid-Pacific (5S-5N, 170-120W); n12: off Peru and Ecuador (10S-0, 90-80W); cal: off California (30-40N, 126-116W, a coarse 2-degree grid that misses the narrow strip at the coast); npac: central North Pacific. east marks the El Niños hot against South America. share is the next year\'s squid catch as a percent of a good year.',months:D.sst.months,data_through:D.sst.through,events:D.sst.events};
     else if(p==='coast')o.coast={units:'short tons, calendar years',note:'Landings by port area. OR is all of Oregon; the rest are California port areas from north (EU, Eureka) to south (SD, San Diego). north lists the areas north of Point Conception. estimated: areas whose total the state withholds for that year, filled with what the statewide total leaves. scenarios give the share of the catch each area took in the guide years; multiply by the size of that kind of year from the estimate part.',names:D.areas.names,north:D.areas.north,by_year:D.areas.rows,estimated:D.areas.estimated,scenarios:D.areas.scen};
     else if(p==='guide')o.guide=guide();
-    else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak};
+    else if(p==='surveys')o.surveys={young_squid_trawl_index_central_california:D.rreas,hatchling_share_of_tows_southern_california:D.calcofi,larval_index_southern_california:D.larval,north_share_of_catch_by_season_percent:D.nshare,north_pacific_pattern_at_each_strong_el_nino_peak:D.pdo_peak,hatchlings_each_winter_southern_grounds:D.winter};
   });return o;},
   chartCard:specCard,viewCard:viewCard,added:renderAdded,redraw:function(){all();}
 };

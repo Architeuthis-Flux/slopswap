@@ -350,6 +350,39 @@ const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r =
   ok(D.viewkit.js.includes('window.squid=') && D.viewkit.css.includes('--accent') && !/src=["']https?:/.test(D.viewkit.js), 'the view kit is in the page and loads nothing');
   ok(D.views_built.length === 3 && D.views_built.every(v => /^[a-z][a-z0-9-]{1,39}$/.test(v.id) && v.code.length > 500 && v.code.length <= 30000 && v.title && v.panel === 'upcoast'), 'three views come with the page, each small enough for the sidebar to republish');
   ok(html.includes("sandbox','allow-scripts allow-popups") && !html.includes('allow-same-origin'), 'views run in their own frame'); }
+// rev 25: the cooperative hatchling survey, winter by winter, and what the page says of it
+{ const Wn = D.winter, R = Wn.rows, ann = Object.fromEntries(D.annual.map(a => [a.y, a.t]));
+  ok(R.length === 16 && R.every((r, i) => r.y === 2011 + i && r.season === r.y - 1 && r.d > 0 && r.winter === `${r.y - 1}–${String(r.y).slice(2)}`), 'sixteen winters, 2010-11 to 2025-26');
+  ok(R[0].d === 189.72 && R[1].d === 376.69 && R[5].d === 0.69 && R[8].d === 3.17 && R[15].d === 3.77 && R[15].sst === 16.5, 'the counts as received');
+  ok(R.every((r, i) => r.cal === (ann[r.y] ?? null) && r.nxt === (R[i + 1] ? R[i + 1].t : null)) && R[0].t === 133600 && R[9].t === 15200 && R[15].t === 84500, 'each winter sits beside its own season, the next one and the calendar year it opens');
+  const lg = Math.log10, n = R.length, X_ = R.map(r => lg(r.d)), Y_ = R.map(r => lg(r.t)), mean = a => a.reduce((x, y) => x + y, 0) / a.length, mx = mean(X_), my = mean(Y_);
+  const b = X_.reduce((a, c, i) => a + (c - mx) * (Y_[i] - my), 0) / X_.reduce((a, c) => a + (c - mx) ** 2, 0), a = my - b * mx, res = Y_.map((y, i) => y - a - b * X_[i]);
+  near(b, Wn.fit.b, 0.002, 'slope of the line'); near(a, Wn.fit.a, 0.002, 'level of the line'); near(10 ** Math.sqrt(res.reduce((x, y) => x + y * y, 0) / (n - 2)), Wn.fit.scatter_factor, 0.01, 'scatter about the line');
+  ok(Wn.fit.tenfold_fall_leaves_percent === Math.round(100 * 10 ** -Wn.fit.b) && Wn.fit.tenfold_fall_leaves_percent === 55 && Wn.fit.n === 16, 'a tenfold fall in hatchlings, in landings');
+  ok(R.every(r => Math.abs(r.line - 10 ** (Wn.fit.a + Wn.fit.b * lg(r.d))) <= 250 && (r.t == null || Math.abs(r.over_line - r.t / r.line) <= 0.02)), 'what the line gives for each winter');
+  const rank = v => { const o = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]), r = Array(v.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+  const corr = (u, v) => { const mu = mean(u), mv = mean(v); return u.reduce((s, x, i) => s + (x - mu) * (v[i] - mv), 0) / Math.sqrt(u.reduce((s, x) => s + (x - mu) ** 2, 0) * v.reduce((s, x) => s + (x - mv) ** 2, 0)); };
+  const sp = (rows, kx, ky) => { const q = rows.filter(r => r[kx] != null && r[ky] != null); return [+corr(rank(q.map(r => r[kx])), rank(q.map(r => r[ky]))).toFixed(2), q.length]; };
+  const late = R.filter(r => r.y >= 2015), early = R.filter(r => r.y <= 2014), med = v => { const s = [...v].sort((p, q) => p - q), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  ok(String(sp(R, 'd', 't')) === '0.82,16' && String(sp(late, 'd', 't')) === '0.63,12' && Wn.links.same_season.rank === 0.82 && Wn.links.same_season_2015_on.rank === 0.63, 'the count goes with its own season: ' + sp(R, 'd', 't') + ' ' + sp(late, 'd', 't'));
+  ok(String(sp(R, 'd', 'cal')) === '0.56,15' && String(sp(late, 'd', 'cal')) === '-0.06,11' && Wn.lead.calendar_year_it_opens_2015_on.rank === -0.06, 'and has not led the calendar year it opens: ' + sp(R, 'd', 'cal') + ' ' + sp(late, 'd', 'cal'));
+  const steps = k => { let same = 0, all = 0; for (let i = 1; i < n; i++) { if (R[i][k] == null || R[i - 1][k] == null) continue; all++; if ((R[i].d > R[i - 1].d) === (R[i][k] > R[i - 1][k])) same++; } return same + ' of ' + all; };
+  ok(steps('t') === '13 of 15' && steps('cal') === '7 of 14' && Wn.lead.own_season_change.same_way === 13 && Wn.lead.year_on_year_change.same_way === 7, 'year-to-year steps: own season ' + steps('t') + ', the year it opens ' + steps('cal'));
+  ok(Wn.lead.left_one_out_miss_factor.last_years_catch === 1.81 && Wn.lead.left_one_out_miss_factor.last_years_catch_and_count === 1.81, 'the count adds nothing to last year\'s catch');
+  const lowW = late.filter(r => r.d <= 3), lowC = lowW.map(r => r.cal).filter(v => v != null);
+  ok(late.length === 12 && lowW.length === 7 && lowC.length === 7 && Math.min(...lowC) === 22540 && Math.max(...lowC) === 87116, 'seven of twelve winters at 3 or under, and the years that followed');
+  ok(R[5].d === 0.69 && ann[2016] === 40887 && R[13].d === 2.16 && ann[2024] === 63220 && D.episodes.filter(e => e.peak >= 1.5 && (e.y1 === 2016 || e.y1 === 2024)).length === 2 && D.episodes.every(e => !(e.y1 === 2016 || e.y1 === 2024) || !e.east), 'the two strong El Nino winters on file, neither the eastern kind');
+  ok(med(early.map(r => r.d)) > 160.5 && med(early.map(r => r.d)) < 161.5 && Math.abs(med(late.map(r => r.d)) - 2.68) < 0.03 && Wn.era.times_lower === 60 && Math.max(...late.map(r => r.d)) === 18.66 && Math.min(...early.map(r => r.d)) === 70.41, 'the floor dropped after 2014');
+  near(mean(early.map(r => r.t)) / mean(late.map(r => r.t)), 2.3, 0.03, 'landings across the same split');
+  ok(Math.round(mean(early.map(r => r.zoo))) === 88 && Math.round(mean(R.filter(r => r.y >= 2015 && r.y <= 2019).map(r => r.zoo))) === 28 && Math.round(mean(R.filter(r => r.y >= 2020).map(r => r.zoo))) === 13, 'zooplankton in the same tows');
+  const L = R[15], over = R.filter(r => r.over_line != null).sort((p, q) => q.over_line - p.over_line);
+  ok(L.line === 49200 && L.t === 84500 && over[0].y === 2015 && over[1].y === 2026 && L.over_line === 1.72, 'the latest winter against the line');
+  ok(Wn.label_check.dec_feb_at_the_turn === 0.96 && Wn.label_check.same_months_a_year_later < 0.5, 'which winter a labelled year is');
+  for (const w of ['13 of 15 year-to-year steps', '7 of 14 steps', 'a factor of 1.81 either way', 'Seven of the 12 winters since 2015 counted 3 or under', 'from 22,500 to 87,100 tons', '0.7 in 2015–16, then 40,900 tons in 2016; 2.2 in 2023–24, then 63,200 tons in 2024',
+    'counted 161', 'counts 2.7, sixty times lower', '(18.7, in 2022–23)', 'Landings fell 2.3 times', '88 on average in 2011–14, 28 in 2015–19, 13 since 2020', '3.8 per 1,000 m³, in water of 16.5 °C', 'about 49,200 tons. The season landed 84,500', 'id="c-winter"', 'id="c-winterfit"',
+    'How many hatchlings are on the southern grounds?', 'hatchlings_each_winter_southern_grounds:D.winter', 'Built 24 Dec 2026'])
+    ok(html.includes(w), 'the page says: ' + w);
+  ok(/Van Noord and Dorval 2017/.test(Wn.source) && (html.match(/class="when"/g) || []).length === 8, 'the survey is credited by its method, and the watch list has eight readings'); }
 const r0 = M.run(M.DEF), f = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)]));
 console.log('2027', JSON.stringify(f(r0.y27))); console.log('2028', JSON.stringify(f(r0.y28)));
 for (const e of Object.values(ev)) { const h = M.hindcast(e); console.log(e.y1, 'y1 rule', h.y1.toFixed(1), 'landed', e.s1, '| y2 rule', h.y2.toFixed(1), 'landed', e.s2); }

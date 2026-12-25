@@ -122,6 +122,9 @@ x["regs"] = [
     {"k": "sea cucumber", "y": 2018, "t": "Warty sea cucumber closed from 1 March to 14 June each year."},
     {"k": "urchin", "y": 2025, "t": "More fishing days in the north from July 2025. Permits were limited and days cut after the 1988 peak; those years were not checked here."},
 ]
+# ---- the cooperative hatchling survey on the southern grounds, each winter from 2010-11 (night/hatchling_survey.py)
+d["winter"] = json.load(open(f"{W}/long/hatchling_survey.json"))
+assert len(d["winter"]["rows"]) == 16 and d["winter"]["rows"][-1]["y"] == 2026 and d["winter"]["rows"][-1]["t"] == 84500
 d["x"] = x
 # ---- views (rev 23): the kit every view's frame gets, the views that come with the page, and the data made for views
 d["viewkit"] = {"js": open(f"{W}/squid2/view_kit.js").read(), "css": open(f"{W}/squid2/view_kit.css").read()}
