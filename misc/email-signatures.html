@@ -134,10 +134,13 @@
 
   // the icons: the Jumperless mark (the docs site's favicon, from docs/assets/ColorJumpLogo200.png there) for
   // jumperless.org, wider than it is tall, then the dock on docs.jumperless.org (docs/embed/find-me-dock.js) in its
-  // order. Each has the icon alone in two colours; the dock's six also have the piece of the card that holds them
+  // order. Each has the icon alone in two colours; the dock's six also have the piece of the card that holds them.
+  // An icon that is not 18 wide says so (w). Discord's shape is wide and short, so in the row it is drawn to the full
+  // height, 24 wide. The square one it replaced, sig-icon-discord.png and sig-icon-discord-grey.png, stays beside this
+  // page: signatures copied before the change still ask for it.
   var ICONS = [
     { id: 'jumperless', name: 'Jumperless', href: SITE, rainbow: 'sig-icon-jumperless.png', grey: 'sig-icon-jumperless-grey.png', w: 23 },
-    { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord.png', grey: 'sig-icon-discord-grey.png', cell: 'sig-findme-discord.png' },
+    { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord-tall.png', grey: 'sig-icon-discord-tall-grey.png', cell: 'sig-findme-discord.png', w: 24 },
     { id: 'github', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux', rainbow: 'sig-icon-github.png', grey: 'sig-icon-github-grey.png', cell: 'sig-findme-github.png' },
     { id: 'bluesky', name: 'Bluesky', href: 'https://bsky.app/profile/jumperless.org', rainbow: 'sig-icon-bluesky.png', grey: 'sig-icon-bluesky-grey.png', cell: 'sig-findme-bluesky.png' },
     { id: 'twitter', name: 'Twitter', href: 'https://x.com/arabidsquid', rainbow: 'sig-icon-twitter.png', grey: 'sig-icon-twitter-grey.png', cell: 'sig-findme-twitter.png' },

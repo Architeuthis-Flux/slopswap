@@ -6,6 +6,7 @@ draws it once in a headless Chrome and saves plain PNGs:
 
   sig-icon-<name>.png, sig-icon-<name>-grey.png   one icon each, see-through, for the row of icons
   sig-icon-jumperless.png, ...-grey.png           the Jumperless mark at the same height, the link to jumperless.org
+  sig-icon-discord-tall.png, ...-tall-grey.png    Discord drawn to the full height (its shape is wide and short)
   sig-findme-top.png, sig-findme-left.png,
   sig-findme-<name>.png, sig-findme-right.png     the card cut into pieces, so each icon is its own picture and link
 
@@ -18,8 +19,12 @@ Inputs (paths as arguments):
   --out     where to write                   misc/
 
 Needs: pip install playwright pillow, and a Chrome (--chrome /path/to/chrome).
-The numbers in CARD and ICON_PX must match the same numbers in the page's script, and the mark's width there (its `w`)
-is the width this prints for it.
+The numbers in CARD and ICON_PX must match the same numbers in the page's script, and an icon that is not square has
+its width there (its `w`) as this prints it.
+
+A picture that changes shape gets a new name, and the old file stays where it is: emails already sent ask for the
+old name at the old size. That is why the square Discord icon (sig-icon-discord.png, no longer made here) is still
+in misc/ beside the tall one.
 
   python3 .docs/email-signatures/build_assets.py --out misc \
       --icons node_modules/simple-icons/icons \
@@ -46,6 +51,7 @@ from playwright.sync_api import sync_playwright
 ICONS = [("discord", "#FC0D16"), ("github", "#EB0189"), ("bluesky", "#8B138D"),
          ("twitter", "#0CAAE9"), ("mastodon", "#05A651"), ("youtube", "#F7931E")]
 GREY = "#777777"
+TALL = ["discord"]    # shapes much shorter than their square: in the row they are drawn to the full height, so wider
 ICON_PX = 18          # size an icon is shown at in the row
 ICON_SCALE = 4        # saved 4x for sharp screens
 
@@ -100,6 +106,21 @@ body {{ margin:0; background:transparent; }}
 </style><div class="card"><p class="title">{TITLE}</p>{icons}</div>'''
 
 
+def tall(chrome: str, d: str, colour: str) -> Image.Image:
+    """One icon drawn so that its shape, not its square, is ICON_PX tall: as wide as that makes it, to a whole pixel."""
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
+        pg = b.new_page(viewport={"width": 4 * ICON_PX, "height": ICON_PX}, device_scale_factor=ICON_SCALE)
+        pg.set_content(f'<svg viewBox="0 0 24 24" width="24" height="24"><path d="{d}"/></svg>')
+        x, y, w, h = pg.evaluate("(() => { const b = document.querySelector('path').getBBox(); return [b.x, b.y, b.width, b.height]; })()")
+        wide = round(w * ICON_PX / h)
+        pg.set_content(f'<!doctype html><body style="margin:0;background:transparent"><svg viewBox="{x} {y} {w} {h}" '
+                       f'width="{wide}" height="{ICON_PX}" style="position:absolute;left:0;top:0"><path d="{d}" fill="{colour}"/></svg></body>')
+        png = pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": wide, "height": ICON_PX})
+        b.close()
+    return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
 def mark(src: Path, out: Path) -> dict:
     """The Jumperless mark as an icon: as tall as the others and as wide as its shape asks, in its own colours and
     as a grey shape for the grey set. It is a picture already, so it is only made smaller."""
@@ -130,19 +151,26 @@ def main() -> None:
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     paths = {name: svg_path(a.icons, name) for name, _ in ICONS}
-    sizes = {}
+    sizes, shown = {}, {}
 
     # the row of icons: one sheet per colour set, cut into squares
     for suffix, colours in (("", ICONS), ("-grey", [(n, GREY) for n, _ in ICONS])):
         sheet = shoot(a.chrome, icons_sheet(paths, colours), ICON_PX * len(ICONS), ICON_PX, ICON_SCALE)
         s = ICON_PX * ICON_SCALE
-        for i, (name, _) in enumerate(ICONS):
-            f = a.out / f"sig-icon-{name}{suffix}.png"
-            sheet.crop((i * s, 0, (i + 1) * s, s)).save(f)
+        for i, (name, colour) in enumerate(colours):
+            if name in TALL:
+                f = a.out / f"sig-icon-{name}-tall{suffix}.png"
+                picture = tall(a.chrome, paths[name], colour)
+                shown[f.name] = [picture.width // ICON_SCALE, ICON_PX]
+            else:
+                f = a.out / f"sig-icon-{name}{suffix}.png"
+                picture = sheet.crop((i * s, 0, (i + 1) * s, s))
+            picture.save(f)
             sizes[f.name] = f.stat().st_size
 
     made = mark(a.logo, a.out)
     sizes.update(made["bytes"])
+    shown["sig-icon-jumperless.png"] = made["shown_at"]
 
     # the card: drawn whole, given one palette, then cut
     c, k = CARD, CARD_SCALE
@@ -159,7 +187,7 @@ def main() -> None:
         f = a.out / f"sig-findme-{name}.png"
         pal.crop(tuple(v * k for v in box)).save(f)
         sizes[f.name] = f.stat().st_size
-    print(json.dumps({"card_px": whole.size, "side": side, "mark_shown_at": made["shown_at"], "bytes": sizes, "card_total": sum(v for n, v in sizes.items() if "findme" in n),
+    print(json.dumps({"card_px": whole.size, "side": side, "not_square_shown_at": shown, "bytes": sizes, "card_total": sum(v for n, v in sizes.items() if "findme" in n),
                       "icons_total": sum(v for n, v in sizes.items() if "icon" in n)}, indent=1))
 
 
