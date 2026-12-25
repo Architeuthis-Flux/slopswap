@@ -4,40 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Email signatures</title>
-<meta name="description" content="Kevin's Jumperless email signatures for kevin@jumperless.org and KevinC@ppucc.io, ready to copy into Gmail or Apple Mail.">
+<meta name="description" content="Kevin's Jumperless email signature generator: pick the links, add the find-me icons or card, and copy it into Gmail or Apple Mail.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
+  /* the options */
+  .opts { display:grid; gap:14px; margin:0 0 2.2em; }
+  .opts fieldset { border:1px solid var(--line); border-radius:8px; padding:10px 14px 12px; margin:0; min-width:0; }
+  .opts legend { font-family:var(--font-pixel); font-size:.6rem; line-height:1.8; color:var(--muted); padding:0 6px; }
+  .opts .row { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; }
+  .opts .row + .row { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .opts label { display:inline-flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap; }
+  .opts input { accent-color:var(--accent); width:16px; height:16px; margin:0; flex:none; }
+  .opts .off { opacity:.4; }
+  .opts .off label { cursor:default; }
+  .opts .hint { color:var(--muted); font-size:.85rem; margin:12px 0 0; }
   /* the preview is a white mail window; undo the theme's table, cell and image rules inside it */
   .mail { background:#fff; color:#111; border-radius:8px; padding:22px 24px 16px; margin:0 0 14px; overflow-x:auto; font:16px/1.4 Helvetica,Arial,sans-serif; }
   .mail table { width:auto; margin:0; font-size:inherit; font-variant-numeric:normal; border-collapse:collapse; }
   .mail td { border:0; padding:0; vertical-align:middle; text-align:left; }
   .mail img { max-width:none; }
   .mail a, .mail a:hover { text-decoration:none; }
-  .actions { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 2.2em; }
-  .actions button { font:600 14px/1 var(--font-body); padding:11px 16px; border-radius:6px; cursor:pointer;
+  @media (max-width:480px) { .mail { padding:16px 8px 12px; } }      /* room for the 340 wide card on a phone */
+  .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 2.2em; }
+  .actions button, .opts button { font:600 14px/1 var(--font-body); padding:11px 16px; border-radius:6px; cursor:pointer;
     border:1px solid var(--accent); background:var(--accent); color:#fff; }
-  .actions button.quiet { background:transparent; color:var(--fg); border-color:var(--line); }
-  .actions button:hover { filter:brightness(1.12); }
+  .actions button.quiet, .opts button { background:transparent; color:var(--fg); border-color:var(--line); }
+  .actions button:hover, .opts button:hover { filter:brightness(1.12); }
+  .actions small { color:var(--muted); }
+  .opts button { justify-self:start; padding:9px 14px; }
 </style>
 </head>
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">misc</a></p>
 <h1>Email signatures</h1>
-<p class="muted">The Jumperless signature, one version per address. Press <strong>Copy signature</strong>, then paste it into your mail app's signature settings.</p>
+<p class="muted">Pick what goes in the signature. Then press <strong>Copy signature</strong> under the address you want and paste it into your mail app's signature settings.</p>
+<noscript><div class="callout"><span class="label">Scripts are off</span>This page builds the signature in the browser, so it needs scripts turned on.</div></noscript>
+
+<h2>What goes in it</h2>
+<form class="opts" id="opts" autocomplete="off">
+<fieldset>
+<legend>TEXT LINKS</legend>
+<div class="row" id="opt-links"></div>
+</fieldset>
+<fieldset>
+<legend>FIND ME ON THE INTERNET</legend>
+<div class="row">
+<label><input type="radio" name="findme" value="off"> Off</label>
+<label><input type="radio" name="findme" value="icons"> Row of icons</label>
+<label><input type="radio" name="findme" value="card"> The whole card</label>
+</div>
+<div class="row" id="opt-icons"></div>
+<div class="row" id="opt-colour">
+<label><input type="radio" name="colour" value="rainbow"> Rainbow icons</label>
+<label><input type="radio" name="colour" value="grey"> Grey icons</label>
+</div>
+<p class="hint" id="findme-hint"></p>
+</fieldset>
+<fieldset>
+<legend>ALSO</legend>
+<div class="row">
+<label><input type="checkbox" name="phone"> Phone number</label>
+</div>
+</fieldset>
+<button type="button" id="reset">Back to the usual</button>
+</form>
 
 <h2>kevin@jumperless.org</h2>
-<div class="mail" id="sig-jumperless"><div><table cellpadding="0" cellspacing="0" border="0" style="display:inline-block;vertical-align:middle;border-collapse:collapse;"><tr><td style="padding:0 16px 0 0;"><a href="https://jumperless.org" style="text-decoration:none;"><img src="jumperless-signature.png" width="185" height="101" alt="Jumperless" style="display:block;border:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#EB0189;"></a></td></tr><tr><td style="padding:0 16px 0 0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td width="19" height="4" bgcolor="#FC0D16" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#EB0189" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#8B138D" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#272999" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#0CAAE9" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#05A651" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#8CC63F" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#FEF109" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#F7931E" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#FC0D16" style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr></table><table cellpadding="0" cellspacing="0" border="0" style="display:inline-block;vertical-align:middle;border-collapse:collapse;"><tr><td style="padding:8px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;color:#111111;white-space:nowrap;">Kevin Santo Cappuccio</td></tr><tr><td style="padding:0 0 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:#EB0189;white-space:nowrap;">ARCHITEUTHIS FLUX</td></tr><tr><td style="padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;"><a href="mailto:kevin@jumperless.org" style="color:#111111;text-decoration:none;">kevin@jumperless.org</a></td></tr><tr><td style="padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;"><a href="tel:+14083159511" style="color:#111111;text-decoration:none;">+1 (408) 315-9511</a></td></tr><tr><td style="padding:0 0 8px 0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:12px;line-height:19px;color:#111111;white-space:nowrap;"><a href="https://jumperless.org" style="color:#111111;text-decoration:none;">jumperless.org</a><span style="color:#777777;">&nbsp;/&nbsp;</span><a href="https://shop.jumperless.org" style="color:#111111;text-decoration:none;">shop</a><span style="color:#777777;">&nbsp;/&nbsp;</span><a href="https://github.com/Architeuthis-Flux" style="color:#111111;text-decoration:none;">github</a></td></tr></table></div></div>
+<div class="mail" id="sig-jumperless"></div>
 <div class="actions">
 <button type="button" data-copy="rich" data-sig="jumperless">Copy signature</button>
 <button type="button" class="quiet" data-copy="source" data-sig="jumperless">Copy HTML source</button>
+<small id="size-jumperless"></small>
 </div>
 
 <h2>KevinC@ppucc.io</h2>
-<div class="mail" id="sig-ppucc"><div><table cellpadding="0" cellspacing="0" border="0" style="display:inline-block;vertical-align:middle;border-collapse:collapse;"><tr><td style="padding:0 16px 0 0;"><a href="https://jumperless.org" style="text-decoration:none;"><img src="jumperless-signature.png" width="185" height="101" alt="Jumperless" style="display:block;border:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#EB0189;"></a></td></tr><tr><td style="padding:0 16px 0 0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td width="19" height="4" bgcolor="#FC0D16" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#EB0189" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#8B138D" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#272999" style="font-size:0;line-height:0;">&nbsp;</td><td width="19" height="4" bgcolor="#0CAAE9" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#05A651" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#8CC63F" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#FEF109" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#F7931E" style="font-size:0;line-height:0;">&nbsp;</td><td width="18" height="4" bgcolor="#FC0D16" style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr></table><table cellpadding="0" cellspacing="0" border="0" style="display:inline-block;vertical-align:middle;border-collapse:collapse;"><tr><td style="padding:8px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;color:#111111;white-space:nowrap;">Kevin Santo Cappuccio</td></tr><tr><td style="padding:0 0 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:#EB0189;white-space:nowrap;">ARCHITEUTHIS FLUX</td></tr><tr><td style="padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;"><a href="mailto:KevinC@ppucc.io" style="color:#111111;text-decoration:none;">KevinC@ppucc.io</a></td></tr><tr><td style="padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;"><a href="tel:+14083159511" style="color:#111111;text-decoration:none;">+1 (408) 315-9511</a></td></tr><tr><td style="padding:0 0 8px 0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:12px;line-height:19px;color:#111111;white-space:nowrap;"><a href="https://jumperless.org" style="color:#111111;text-decoration:none;">jumperless.org</a><span style="color:#777777;">&nbsp;/&nbsp;</span><a href="https://shop.jumperless.org" style="color:#111111;text-decoration:none;">shop</a><span style="color:#777777;">&nbsp;/&nbsp;</span><a href="https://github.com/Architeuthis-Flux" style="color:#111111;text-decoration:none;">github</a></td></tr></table></div></div>
+<div class="mail" id="sig-ppucc"></div>
 <div class="actions">
 <button type="button" data-copy="rich" data-sig="ppucc">Copy signature</button>
 <button type="button" class="quiet" data-copy="source" data-sig="ppucc">Copy HTML source</button>
+<small id="size-ppucc"></small>
 </div>
 
 <h2>Where to paste</h2>
@@ -47,20 +93,267 @@
 <li><strong>Anything that takes raw HTML:</strong> use <strong>Copy HTML source</strong>.</li>
 </ol>
 
-<h2>The banner</h2>
-<p>Copied signatures load the banner from <a href="https://docs.jumperless.org/assets/jumperless-signature.png"><code>docs.jumperless.org/assets/jumperless-signature.png</code></a>, which is <code>docs/assets/jumperless-signature.png</code> in the Jumperless-docs repo. Moving or deleting that file breaks the image in every email already sent. The previews on this page use the copy next to this page instead.</p>
-<p id="banner-state" class="muted"></p>
+<h2>Where the pictures come from</h2>
+<p>Mail apps load a signature's pictures from the web each time a message is opened, so every picture has a public address. Moving or deleting one breaks it in every email already sent.</p>
+<ul>
+<li><strong>The banner</strong> loads from <a href="https://docs.jumperless.org/assets/jumperless-signature.png"><code>docs.jumperless.org/assets/jumperless-signature.png</code></a>, which is <code>docs/assets/jumperless-signature.png</code> in the Jumperless-docs repo.</li>
+<li><strong>The icons and the card</strong> load from <code>slopswap.org/misc/</code>: the files named <code>sig-icon-…png</code> and <code>sig-findme-…png</code> beside this page.</li>
+</ul>
+<p id="hosted-state" class="muted"></p>
+
+<h2>The find-me card</h2>
+<p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them. The script that draws them is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
 <hr>
-<p class="muted">Built 23 November 2026.</p>
+<p class="muted">Built 25 December 2026.</p>
 </main>
 <script>
 (function () {
-  var HOSTED = "https://docs.jumperless.org/assets/jumperless-signature.png";
-  var SIGS = {"jumperless": {"html": "<div><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"display:inline-block;vertical-align:middle;border-collapse:collapse;\"><tr><td style=\"padding:0 16px 0 0;\"><a href=\"https://jumperless.org\" style=\"text-decoration:none;\"><img src=\"__IMG__\" width=\"185\" height=\"101\" alt=\"Jumperless\" style=\"display:block;border:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#EB0189;\"></a></td></tr><tr><td style=\"padding:0 16px 0 0;\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td width=\"19\" height=\"4\" bgcolor=\"#FC0D16\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#EB0189\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#8B138D\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#272999\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#0CAAE9\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#05A651\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#8CC63F\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#FEF109\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#F7931E\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#FC0D16\" style=\"font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr></table><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"display:inline-block;vertical-align:middle;border-collapse:collapse;\"><tr><td style=\"padding:8px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;color:#111111;white-space:nowrap;\">Kevin Santo Cappuccio</td></tr><tr><td style=\"padding:0 0 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:#EB0189;white-space:nowrap;\">ARCHITEUTHIS FLUX</td></tr><tr><td style=\"padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"mailto:kevin@jumperless.org\" style=\"color:#111111;text-decoration:none;\">kevin@jumperless.org</a></td></tr><tr><td style=\"padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"tel:+14083159511\" style=\"color:#111111;text-decoration:none;\">+1 (408) 315-9511</a></td></tr><tr><td style=\"padding:0 0 8px 0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:12px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"https://jumperless.org\" style=\"color:#111111;text-decoration:none;\">jumperless.org</a><span style=\"color:#777777;\">&nbsp;/&nbsp;</span><a href=\"https://shop.jumperless.org\" style=\"color:#111111;text-decoration:none;\">shop</a><span style=\"color:#777777;\">&nbsp;/&nbsp;</span><a href=\"https://github.com/Architeuthis-Flux\" style=\"color:#111111;text-decoration:none;\">github</a></td></tr></table></div>", "text": "Kevin Santo Cappuccio\nArchiteuthis Flux\nkevin@jumperless.org\n+1 (408) 315-9511\njumperless.org"}, "ppucc": {"html": "<div><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"display:inline-block;vertical-align:middle;border-collapse:collapse;\"><tr><td style=\"padding:0 16px 0 0;\"><a href=\"https://jumperless.org\" style=\"text-decoration:none;\"><img src=\"__IMG__\" width=\"185\" height=\"101\" alt=\"Jumperless\" style=\"display:block;border:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#EB0189;\"></a></td></tr><tr><td style=\"padding:0 16px 0 0;\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td width=\"19\" height=\"4\" bgcolor=\"#FC0D16\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#EB0189\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#8B138D\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#272999\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"19\" height=\"4\" bgcolor=\"#0CAAE9\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#05A651\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#8CC63F\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#FEF109\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#F7931E\" style=\"font-size:0;line-height:0;\">&nbsp;</td><td width=\"18\" height=\"4\" bgcolor=\"#FC0D16\" style=\"font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr></table><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"display:inline-block;vertical-align:middle;border-collapse:collapse;\"><tr><td style=\"padding:8px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;color:#111111;white-space:nowrap;\">Kevin Santo Cappuccio</td></tr><tr><td style=\"padding:0 0 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:#EB0189;white-space:nowrap;\">ARCHITEUTHIS FLUX</td></tr><tr><td style=\"padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"mailto:KevinC@ppucc.io\" style=\"color:#111111;text-decoration:none;\">KevinC@ppucc.io</a></td></tr><tr><td style=\"padding:0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"tel:+14083159511\" style=\"color:#111111;text-decoration:none;\">+1 (408) 315-9511</a></td></tr><tr><td style=\"padding:0 0 8px 0;font-family:Menlo,Consolas,'Courier New',monospace;font-size:12px;line-height:19px;color:#111111;white-space:nowrap;\"><a href=\"https://jumperless.org\" style=\"color:#111111;text-decoration:none;\">jumperless.org</a><span style=\"color:#777777;\">&nbsp;/&nbsp;</span><a href=\"https://shop.jumperless.org\" style=\"color:#111111;text-decoration:none;\">shop</a><span style=\"color:#777777;\">&nbsp;/&nbsp;</span><a href=\"https://github.com/Architeuthis-Flux\" style=\"color:#111111;text-decoration:none;\">github</a></td></tr></table></div>", "text": "Kevin Santo Cappuccio\nArchiteuthis Flux\nKevinC@ppucc.io\n+1 (408) 315-9511\njumperless.org"}};
+  'use strict';
 
-  function markup(id) { return SIGS[id].html.split('__IMG__').join(HOSTED); }
+  // ---- what the signature says ----
+  var NAME = 'Kevin Santo Cappuccio';
+  var TAG = 'ARCHITEUTHIS FLUX';
+  var PHONE = '+1 (408) 315-9511';
+  var TEL = 'tel:+14083159511';
+  var SITE = 'https://jumperless.org';
+  var ADDRESSES = [{ id: 'jumperless', email: 'kevin@jumperless.org' }, { id: 'ppucc', email: 'KevinC@ppucc.io' }];
 
-  function copyWithCommand(id, kind, html, plain) {
+  // text links, in the order they are written; `on` is the usual choice
+  var LINKS = [
+    { id: 'site', label: 'jumperless.org', href: SITE, on: true },
+    { id: 'shop', label: 'shop', href: 'https://shop.jumperless.org', on: true },
+    { id: 'github', label: 'github', href: 'https://github.com/Architeuthis-Flux', on: true },
+    { id: 'discord', label: 'discord', href: 'https://discord.gg/bvacV7r3FP', on: true },
+    { id: 'bluesky', label: 'bluesky', href: 'https://bsky.app/profile/jumperless.org', on: false },
+    { id: 'twitter', label: 'twitter', href: 'https://x.com/arabidsquid', on: false },
+    { id: 'mastodon', label: 'mastodon', href: 'https://leds.social/@ArchiteuthisFlux', on: false },
+    { id: 'youtube', label: 'youtube', href: 'https://www.youtube.com/@arabidsquid', on: false }
+  ];
+  var LINE_CHARS = 40;      // a row of text links longer than this breaks into two
+
+  // the dock on docs.jumperless.org (docs/embed/find-me-dock.js), in its order: the icon alone in two colours,
+  // and the piece of the card that holds it
+  var ICONS = [
+    { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord.png', grey: 'sig-icon-discord-grey.png', cell: 'sig-findme-discord.png' },
+    { id: 'github', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux', rainbow: 'sig-icon-github.png', grey: 'sig-icon-github-grey.png', cell: 'sig-findme-github.png' },
+    { id: 'bluesky', name: 'Bluesky', href: 'https://bsky.app/profile/jumperless.org', rainbow: 'sig-icon-bluesky.png', grey: 'sig-icon-bluesky-grey.png', cell: 'sig-findme-bluesky.png' },
+    { id: 'twitter', name: 'Twitter', href: 'https://x.com/arabidsquid', rainbow: 'sig-icon-twitter.png', grey: 'sig-icon-twitter-grey.png', cell: 'sig-findme-twitter.png' },
+    { id: 'mastodon', name: 'Mastodon', href: 'https://leds.social/@ArchiteuthisFlux', rainbow: 'sig-icon-mastodon.png', grey: 'sig-icon-mastodon-grey.png', cell: 'sig-findme-mastodon.png' },
+    { id: 'youtube', name: 'YouTube', href: 'https://www.youtube.com/@arabidsquid', rainbow: 'sig-icon-youtube.png', grey: 'sig-icon-youtube-grey.png', cell: 'sig-findme-youtube.png' }
+  ];
+  var ICON_PX = 18, ICON_GAP = 9, ICON_ABOVE = 5;
+  // the card's measurements, the same numbers as CARD in .docs/email-signatures/build_assets.py
+  var CARD = { w: 340, top: 62, row: 48, cell: 44, side: 38, above: 6,
+    title: 'Find Me On The Internet', href: 'https://docs.jumperless.org/#find-me-on-the-internet',
+    topFile: 'sig-findme-top.png', leftFile: 'sig-findme-left.png', rightFile: 'sig-findme-right.png' };
+
+  // pictures: on this page from the copies beside it, in a copied signature from where they are hosted
+  var BANNER = { file: 'jumperless-signature.png', hosted: 'https://docs.jumperless.org/assets/jumperless-signature.png', w: 810, h: 442 };
+  var HOST = 'https://slopswap.org/misc/';
+
+  // ---- the look ----
+  var RAINBOW = ['#FC0D16', '#EB0189', '#8B138D', '#272999', '#0CAAE9', '#05A651', '#8CC63F', '#FEF109', '#F7931E', '#FC0D16'];
+  var MAGENTA = '#EB0189', INK = '#111111', GREY = '#777777';
+  var SANS = 'Helvetica,Arial,sans-serif';
+  var MONO = "Menlo,Consolas,'Courier New',monospace";
+  var RULE_H = 4;           // the rainbow rule under the banner
+  var EDGE = 8;             // room above and below the text, for when it sits under the banner on a narrow screen
+  var T = '<table cellpadding="0" cellspacing="0" border="0"';
+  var A = 'color:' + INK + ';text-decoration:none;';
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ---- choices ----
+  var STORE = 'slopswap.sig.v1';
+  function usual() {
+    return {
+      links: LINKS.filter(function (l) { return l.on; }).map(function (l) { return l.id; }),
+      findme: 'off',
+      icons: ICONS.map(function (i) { return i.id; }),
+      colour: 'rainbow',
+      phone: true
+    };
+  }
+  // a saved choice is kept only where it still names something this page offers
+  function tidy(o) {
+    var u = usual();
+    if (!o || typeof o !== 'object') return u;
+    var ids = function (list, all) {
+      return Array.isArray(list) ? all.map(function (x) { return x.id; }).filter(function (id) { return list.indexOf(id) >= 0; }) : null;
+    };
+    return {
+      links: ids(o.links, LINKS) || u.links,
+      findme: ['off', 'icons', 'card'].indexOf(o.findme) >= 0 ? o.findme : u.findme,
+      icons: ids(o.icons, ICONS) || u.icons,
+      colour: o.colour === 'grey' ? 'grey' : 'rainbow',
+      phone: typeof o.phone === 'boolean' ? o.phone : u.phone
+    };
+  }
+  function load() {
+    try { return tidy(JSON.parse(localStorage.getItem(STORE))); } catch (err) { return usual(); }
+  }
+  function save(o) {
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (err) { /* private window: nothing kept */ }
+  }
+
+  // ---- building one signature ----
+  function chosen(list, ids) { return list.filter(function (x) { return ids.indexOf(x.id) >= 0; }); }
+
+  // the chosen text links as rows, none longer than LINE_CHARS
+  function linkLines(o) {
+    var lines = [], line = [], len = 0;
+    chosen(LINKS, o.links).forEach(function (l) {
+      var add = l.label.length + (line.length ? 3 : 0);
+      if (line.length && len + add > LINE_CHARS) { lines.push(line); line = []; len = 0; add = l.label.length; }
+      line.push(l); len += add;
+    });
+    if (line.length) lines.push(line);
+    return lines;
+  }
+
+  function rule(total) {
+    var n = RAINBOW.length;
+    return T + ' style="border-collapse:collapse;"><tr>' + RAINBOW.map(function (c, i) {
+      var w = Math.floor(total / n) + (i < total % n ? 1 : 0);          // the widths add up to the banner's exactly
+      return '<td width="' + w + '" height="' + RULE_H + '" bgcolor="' + c + '" style="font-size:0;line-height:0;">&nbsp;</td>';
+    }).join('') + '</tr></table>';
+  }
+
+  function iconRow(o, src) {
+    var icons = chosen(ICONS, o.icons);
+    return T + ' style="border-collapse:collapse;"><tr>' + icons.map(function (ic, i) {
+      var gap = i < icons.length - 1 ? 'padding:0 ' + ICON_GAP + 'px 0 0;' : 'padding:0;';
+      return '<td style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img src="' + src(ic[o.colour]) +
+        '" width="' + ICON_PX + '" height="' + ICON_PX + '" alt="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
+        ';font-size:9px;color:' + GREY + ';"></a></td>';
+    }).join('') + '</tr></table>';
+  }
+
+  // the text beside the banner, as rows: h is the height of the words, above and below the room around them
+  function textRows(email, o, src) {
+    var mono = function (px) { return 'font-family:' + MONO + ';font-size:' + px + 'px;line-height:19px;color:' + INK + ';white-space:nowrap;'; };
+    var sep = '<span style="color:' + GREY + ';">&nbsp;/&nbsp;</span>';
+    var rows = [
+      { h: 22, above: 0, below: 0, inner: esc(NAME),
+        css: 'font-family:' + SANS + ';font-size:18px;line-height:22px;font-weight:bold;color:' + INK + ';white-space:nowrap;' },
+      { h: 16, above: 0, below: 10, inner: TAG,
+        css: 'font-family:' + SANS + ';font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:' + MAGENTA + ';white-space:nowrap;' },
+      { h: 19, above: 0, below: 0, css: mono(13), inner: '<a href="mailto:' + email + '" style="' + A + '">' + email + '</a>' }
+    ];
+    if (o.phone) rows.push({ h: 19, above: 0, below: 0, css: mono(13), inner: '<a href="' + TEL + '" style="' + A + '">' + PHONE + '</a>' });
+    linkLines(o).forEach(function (line) {
+      rows.push({ h: 19, above: 0, below: 0, css: mono(12),
+        inner: line.map(function (l) { return '<a href="' + l.href + '" style="' + A + '">' + l.label + '</a>'; }).join(sep) });
+    });
+    if (o.findme === 'icons' && chosen(ICONS, o.icons).length) {
+      rows.push({ h: ICON_PX, above: ICON_ABOVE, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) });
+    }
+    return rows;
+  }
+
+  function card(src) {
+    var img = function (file, w, h, alt, css) {
+      return '<img src="' + src(file) + '" width="' + w + '" height="' + h + '" alt="' + alt + '" style="display:block;border:0;' + (css || '') + '">';
+    };
+    var small = 'font-family:' + SANS + ';font-size:9px;color:' + GREY + ';';
+    var cells = '<td style="padding:0;">' + img(CARD.leftFile, CARD.side, CARD.row, '') + '</td>' +
+      ICONS.map(function (ic) {
+        return '<td style="padding:0;"><a href="' + ic.href + '" style="text-decoration:none;">' + img(ic.cell, CARD.cell, CARD.row, ic.name, small) + '</a></td>';
+      }).join('') +
+      '<td style="padding:0;">' + img(CARD.rightFile, CARD.side, CARD.row, '') + '</td>';
+    return T + ' style="border-collapse:collapse;"><tr><td style="padding:' + CARD.above + 'px 0 0 0;font-size:0;line-height:0;">' +
+      '<a href="' + CARD.href + '" style="text-decoration:none;">' +
+      img(CARD.topFile, CARD.w, CARD.top, CARD.title, 'font-family:Georgia,serif;font-size:15px;font-weight:bold;color:' + INK + ';') + '</a></td></tr>' +
+      '<tr><td style="padding:0;font-size:0;line-height:0;">' + T + ' style="border-collapse:collapse;"><tr>' + cells + '</tr></table></td></tr></table>';
+  }
+
+  function plain(email, o) {
+    var out = [NAME, 'Architeuthis Flux', email], seen = {};
+    if (o.phone) out.push(PHONE);
+    var add = function (x) { var u = x.href.replace(/^https?:\/\//, ''); if (!seen[u]) { seen[u] = true; out.push(u); } };
+    chosen(LINKS, o.links).forEach(add);
+    if (o.findme === 'icons') chosen(ICONS, o.icons).forEach(add);
+    if (o.findme === 'card') ICONS.forEach(add);
+    return out.join('\n');
+  }
+
+  // hosted: true for what is copied (pictures by their public addresses), false for the preview (the copies beside this page)
+  function build(email, o, hosted) {
+    var src = function (file) { return hosted ? HOST + file : file; };
+    var rows = textRows(email, o, src);
+    var tall = rows.reduce(function (n, r) { return n + r.above + r.h + r.below; }, 0);
+    var bh = tall - RULE_H;                                   // banner plus rule is as tall as the text
+    var bw = Math.round(bh * BANNER.w / BANNER.h);
+    rows[0].above += EDGE;
+    rows[rows.length - 1].below += EDGE;
+    var px = function (n) { return n ? n + 'px' : '0'; };
+    var inline = ' style="display:inline-block;vertical-align:middle;border-collapse:collapse;">';
+    var art = T + inline +
+      '<tr><td style="padding:0 16px 0 0;"><a href="' + SITE + '" style="text-decoration:none;"><img src="' + (hosted ? BANNER.hosted : BANNER.file) +
+      '" width="' + bw + '" height="' + bh + '" alt="Jumperless" style="display:block;border:0;font-family:' + SANS + ';font-size:15px;font-weight:bold;color:' + MAGENTA + ';"></a></td></tr>' +
+      '<tr><td style="padding:0 16px 0 0;">' + rule(bw) + '</td></tr></table>';
+    var text = T + inline + rows.map(function (r) {
+      var pad = r.above || r.below ? 'padding:' + px(r.above) + ' 0 ' + px(r.below) + ' 0;' : 'padding:0;';
+      return '<tr><td style="' + pad + r.css + '">' + r.inner + '</td></tr>';
+    }).join('') + '</table>';
+    // no space between the two tables: they sit side by side, and the text drops under the banner on a narrow screen
+    return { html: '<div>' + art + text + (o.findme === 'card' ? card(src) : '') + '</div>', text: plain(email, o) };
+  }
+
+  // ---- the page ----
+  var form = document.getElementById('opts');
+  var boxes = function (name, list, label) {
+    return list.map(function (x) {
+      return '<label><input type="checkbox" name="' + name + '" value="' + x.id + '"> ' + esc(label(x)) + '</label>';
+    }).join('\n');
+  };
+  document.getElementById('opt-links').innerHTML = boxes('link', LINKS, function (l) { return l.label; });
+  document.getElementById('opt-icons').innerHTML = boxes('icon', ICONS, function (i) { return i.name; });
+
+  var all = function (sel) { return Array.prototype.slice.call(form.querySelectorAll(sel)); };
+  function show(o) {
+    all('input[name=link]').forEach(function (b) { b.checked = o.links.indexOf(b.value) >= 0; });
+    all('input[name=icon]').forEach(function (b) { b.checked = o.icons.indexOf(b.value) >= 0; });
+    all('input[name=findme]').forEach(function (b) { b.checked = b.value === o.findme; });
+    all('input[name=colour]').forEach(function (b) { b.checked = b.value === o.colour; });
+    form.elements.phone.checked = o.phone;
+  }
+  function read() {
+    var ticked = function (name) { return all('input[name=' + name + ']:checked').map(function (b) { return b.value; }); };
+    return tidy({ links: ticked('link'), icons: ticked('icon'), findme: ticked('findme')[0], colour: ticked('colour')[0], phone: form.elements.phone.checked });
+  }
+
+  var HINTS = {
+    off: 'Choose the icons or the card to add your other places to the signature.',
+    icons: 'The icons go under the text. Untick the same places under Text links if you do not want them twice.',
+    card: 'The card goes under the signature, 340 wide, always with all six icons.'
+  };
+  function render() {
+    var o = read();
+    save(o);
+    // the icon choices only matter for the row of icons
+    ['opt-icons', 'opt-colour'].forEach(function (id) {
+      var row = document.getElementById(id), live = o.findme === 'icons';
+      row.classList.toggle('off', !live);
+      Array.prototype.forEach.call(row.querySelectorAll('input'), function (b) { b.disabled = !live; });
+    });
+    document.getElementById('findme-hint').textContent = HINTS[o.findme];
+    ADDRESSES.forEach(function (a) {
+      var box = document.getElementById('sig-' + a.id);
+      box.innerHTML = build(a.email, o, false).html;
+      var w = 0, tables = box.firstChild.children;
+      for (var i = 0; i < 2; i++) w += tables[i].offsetWidth;                  // banner and text side by side
+      if (tables[2]) w = Math.max(w, tables[2].offsetWidth);
+      document.getElementById('size-' + a.id).textContent = w + ' px wide. On a narrower screen the text moves under the banner.';
+    });
+  }
+  form.addEventListener('change', render);
+  document.getElementById('reset').addEventListener('click', function () { show(usual()); render(); });
+
+  // ---- copying ----
+  function copyWithCommand(id, kind, html, text) {
     var sel = window.getSelection();
     var helper = null;
     // Safari only runs the copy command when something is selected.
@@ -80,7 +373,7 @@
     var handled = false;
     function onCopy(e) {
       if (kind === 'rich') e.clipboardData.setData('text/html', html);
-      e.clipboardData.setData('text/plain', plain);
+      e.clipboardData.setData('text/plain', text);
       e.preventDefault();
       handled = true;
     }
@@ -93,31 +386,32 @@
     return ok && handled;
   }
 
-  function copyWithApi(kind, html, plain) {
+  function copyWithApi(kind, html, text) {
     if (!navigator.clipboard) return Promise.resolve(false);
     try {
       if (kind === 'rich' && window.ClipboardItem && navigator.clipboard.write) {
         var item = new ClipboardItem({
           'text/html': new Blob([html], { type: 'text/html' }),
-          'text/plain': new Blob([plain], { type: 'text/plain' })
+          'text/plain': new Blob([text], { type: 'text/plain' })
         });
         return navigator.clipboard.write([item]).then(function () { return true; }, function () { return false; });
       }
       if (kind === 'source' && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(plain).then(function () { return true; }, function () { return false; });
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
       }
     } catch (err) { /* fall through */ }
     return Promise.resolve(false);
   }
 
   function copy(id, kind) {
-    var html = markup(id);
-    var plain = kind === 'rich' ? SIGS[id].text : html;
-    if (copyWithCommand(id, kind, html, plain)) return Promise.resolve(true);
-    return copyWithApi(kind, html, plain);
+    var email = ADDRESSES.filter(function (a) { return a.id === id; })[0].email;
+    var made = build(email, read(), true);
+    var text = kind === 'rich' ? made.text : made.html;
+    if (copyWithCommand(id, kind, made.html, text)) return Promise.resolve(true);
+    return copyWithApi(kind, made.html, text);
   }
 
-  document.querySelectorAll('button[data-copy]').forEach(function (btn) {
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-copy]'), function (btn) {
     var label = btn.textContent;
     var timer = 0;
     btn.addEventListener('click', function () {
@@ -129,11 +423,23 @@
     });
   });
 
-  var state = document.getElementById('banner-state');
-  var probe = new Image();
-  probe.onload = function () { state.textContent = 'Checked just now: the hosted banner loads.'; };
-  probe.onerror = function () { state.textContent = 'This browser could not load the hosted banner just now. Open the link above to check it.'; };
-  probe.src = HOSTED;
+  // ---- do the hosted pictures load? one of each kind is asked for ----
+  var state = document.getElementById('hosted-state');
+  var asked = [BANNER.hosted, HOST + ICONS[0].rainbow, HOST + CARD.topFile], failed = [], left = asked.length;
+  asked.forEach(function (url) {
+    var probe = new Image();
+    probe.onload = probe.onerror = function (e) {
+      if (e.type === 'error') failed.push(url);
+      if (--left) return;
+      state.textContent = failed.length
+        ? 'This browser could not load ' + failed.join(' or ') + ' just now. Open the address in a tab to check it.'
+        : 'Checked just now: the hosted banner, icons and card all load.';
+    };
+    probe.src = url;
+  });
+
+  show(load());
+  render();
 })();
 </script>
 </body>

@@ -182,6 +182,14 @@ Any page can have its own card in place of the site's. `build.py` puts `styles/s
 - **Fetching.** The page reads this site's own pages by itself. Any other site goes through a small Worker, `slopswap.org/api/unfurl` (`.workers/unfurl/README.md`), which has to be deployed once: `cd .workers/unfurl && wrangler deploy`. Without it the page says so and takes pasted source instead.
 - **The cards** are sketches of each layout, not copies of each app, and carry no logos. Nothing read from a fetched page is ever run or put in as markup.
 
+## Email signatures
+
+`misc/email-signatures.html` builds Kevin's Jumperless signature in the browser: tick the text links, add the find-me icons or card, copy, paste into the mail app. The choices are kept in that browser.
+
+- **Sent emails load these files.** A copied signature points at `docs.jumperless.org/assets/jumperless-signature.png` (the banner, in the Jumperless-docs repo) and at `slopswap.org/misc/sig-icon-*.png` and `sig-findme-*.png`. Renaming, moving or deleting one breaks the picture in every email already sent, so change what a file shows, never its name.
+- **The find-me pictures** are the dock from docs.jumperless.org (`docs/embed/find-me-dock.js` there) drawn once, because email cannot draw it: `.docs/email-signatures/build_assets.py` makes them, and its header says what it needs. The card is cut into pieces that share one palette, so each icon is its own link and the pieces meet without a seam. `CARD` and `ICON_PX` in the script and in the page's script are the same numbers.
+- **To add or change a link**, edit `LINKS` (text) or `ICONS` (the dock) at the top of the page's script. A new icon also needs its three pictures from the script, and the card's width has to come out as two sides plus the cells.
+
 ## Hosting
 
 GitHub Pages (workflow deploy) behind Cloudflare DNS with the proxy on, SSL mode "Full". See `.github/workflows/pages.yml`.
