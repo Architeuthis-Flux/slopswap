@@ -184,11 +184,11 @@ Any page can have its own card in place of the site's. `build.py` puts `styles/s
 
 ## Email signatures
 
-`misc/email-signatures.html` builds Kevin's Jumperless signature in the browser: tick the text links, add the find-me icons or card, copy, paste into the mail app. The choices are kept in that browser.
+`misc/email-signatures.html` builds Kevin's Jumperless signature in the browser: tick the text links, or have the links as icons, or add the find-me card; copy, paste into the mail app. The choices are kept in that browser.
 
 - **Sent emails load these files.** A copied signature points at `docs.jumperless.org/assets/jumperless-signature.png` (the banner, in the Jumperless-docs repo) and at `slopswap.org/misc/sig-icon-*.png` and `sig-findme-*.png`. Renaming, moving or deleting one breaks the picture in every email already sent, so change what a file shows, never its name.
 - **The find-me pictures** are the dock from docs.jumperless.org (`docs/embed/find-me-dock.js` there) drawn once, because email cannot draw it: `.docs/email-signatures/build_assets.py` makes them, and its header says what it needs. The card is cut into pieces that share one palette, so each icon is its own link and the pieces meet without a seam. `CARD` and `ICON_PX` in the script and in the page's script are the same numbers.
-- **To add or change a link**, edit `LINKS` (text) or `ICONS` (the dock) at the top of the page's script. A new icon also needs its three pictures from the script, and the card's width has to come out as two sides plus the cells.
+- **To add or change a link**, edit `LINKS` (text) or `ICONS` at the top of the page's script. `ICONS` is the Jumperless mark (the docs site's favicon, for jumperless.org; it has no piece in the card) and then the dock's six. A new dock icon needs its three pictures from the script, and the card's width has to come out as two sides plus the cells.
 
 ## Hosting
 

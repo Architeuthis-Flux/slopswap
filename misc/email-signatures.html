@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Email signatures</title>
-<meta name="description" content="Kevin's Jumperless email signature generator: pick the links, add the find-me icons or card, and copy it into Gmail or Apple Mail.">
+<meta name="description" content="Kevin's Jumperless email signature generator: pick the links as text or as icons, add the find-me card, and copy it into Gmail or Apple Mail.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
   /* the options */
@@ -51,7 +51,8 @@
 <legend>FIND ME ON THE INTERNET</legend>
 <div class="row">
 <label><input type="radio" name="findme" value="off"> Off</label>
-<label><input type="radio" name="findme" value="icons"> Row of icons</label>
+<label><input type="radio" name="findme" value="icons"> Icons and text links</label>
+<label><input type="radio" name="findme" value="only"> Just icons</label>
 <label><input type="radio" name="findme" value="card"> The whole card</label>
 </div>
 <div class="row" id="opt-icons"></div>
@@ -102,7 +103,7 @@
 <p id="hosted-state" class="muted"></p>
 
 <h2>The find-me card</h2>
-<p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them. The script that draws them is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
+<p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them, led by the Jumperless mark from the docs site's favicon as the link to jumperless.org. The script that draws them is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
 <hr>
 <p class="muted">Built 25 December 2026.</p>
 </main>
@@ -131,9 +132,11 @@
   ];
   var LINE_CHARS = 40;      // a row of text links longer than this breaks into two
 
-  // the dock on docs.jumperless.org (docs/embed/find-me-dock.js), in its order: the icon alone in two colours,
-  // and the piece of the card that holds it
+  // the icons: the Jumperless mark (the docs site's favicon, from docs/assets/ColorJumpLogo200.png there) for
+  // jumperless.org, wider than it is tall, then the dock on docs.jumperless.org (docs/embed/find-me-dock.js) in its
+  // order. Each has the icon alone in two colours; the dock's six also have the piece of the card that holds them
   var ICONS = [
+    { id: 'jumperless', name: 'Jumperless', href: SITE, rainbow: 'sig-icon-jumperless.png', grey: 'sig-icon-jumperless-grey.png', w: 23 },
     { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord.png', grey: 'sig-icon-discord-grey.png', cell: 'sig-findme-discord.png' },
     { id: 'github', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux', rainbow: 'sig-icon-github.png', grey: 'sig-icon-github-grey.png', cell: 'sig-findme-github.png' },
     { id: 'bluesky', name: 'Bluesky', href: 'https://bsky.app/profile/jumperless.org', rainbow: 'sig-icon-bluesky.png', grey: 'sig-icon-bluesky-grey.png', cell: 'sig-findme-bluesky.png' },
@@ -166,7 +169,7 @@
   }
 
   // ---- choices ----
-  var STORE = 'slopswap.sig.v1';
+  var STORE = 'slopswap.sig.v2';
   function usual() {
     return {
       links: LINKS.filter(function (l) { return l.on; }).map(function (l) { return l.id; }),
@@ -185,7 +188,7 @@
     };
     return {
       links: ids(o.links, LINKS) || u.links,
-      findme: ['off', 'icons', 'card'].indexOf(o.findme) >= 0 ? o.findme : u.findme,
+      findme: ['off', 'icons', 'only', 'card'].indexOf(o.findme) >= 0 ? o.findme : u.findme,
       icons: ids(o.icons, ICONS) || u.icons,
       colour: o.colour === 'grey' ? 'grey' : 'rainbow',
       phone: typeof o.phone === 'boolean' ? o.phone : u.phone
@@ -200,6 +203,8 @@
 
   // ---- building one signature ----
   function chosen(list, ids) { return list.filter(function (x) { return ids.indexOf(x.id) >= 0; }); }
+  function hasIcons(o) { return o.findme === 'icons' || o.findme === 'only'; }      // the row of icons is in
+  var DOCK = ICONS.filter(function (ic) { return ic.cell; });                      // the six on the card
 
   // the chosen text links as rows, none longer than LINE_CHARS
   function linkLines(o) {
@@ -226,7 +231,7 @@
     return T + ' style="border-collapse:collapse;"><tr>' + icons.map(function (ic, i) {
       var gap = i < icons.length - 1 ? 'padding:0 ' + ICON_GAP + 'px 0 0;' : 'padding:0;';
       return '<td style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img src="' + src(ic[o.colour]) +
-        '" width="' + ICON_PX + '" height="' + ICON_PX + '" alt="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
+        '" width="' + (ic.w || ICON_PX) + '" height="' + ICON_PX + '" alt="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
         ';font-size:9px;color:' + GREY + ';"></a></td>';
     }).join('') + '</tr></table>';
   }
@@ -243,11 +248,11 @@
       { h: 19, above: 0, below: 0, css: mono(13), inner: '<a href="mailto:' + email + '" style="' + A + '">' + email + '</a>' }
     ];
     if (o.phone) rows.push({ h: 19, above: 0, below: 0, css: mono(13), inner: '<a href="' + TEL + '" style="' + A + '">' + PHONE + '</a>' });
-    linkLines(o).forEach(function (line) {
+    if (o.findme !== 'only') linkLines(o).forEach(function (line) {
       rows.push({ h: 19, above: 0, below: 0, css: mono(12),
         inner: line.map(function (l) { return '<a href="' + l.href + '" style="' + A + '">' + l.label + '</a>'; }).join(sep) });
     });
-    if (o.findme === 'icons' && chosen(ICONS, o.icons).length) {
+    if (hasIcons(o) && chosen(ICONS, o.icons).length) {
       rows.push({ h: ICON_PX, above: ICON_ABOVE, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) });
     }
     return rows;
@@ -259,7 +264,7 @@
     };
     var small = 'font-family:' + SANS + ';font-size:9px;color:' + GREY + ';';
     var cells = '<td style="padding:0;">' + img(CARD.leftFile, CARD.side, CARD.row, '') + '</td>' +
-      ICONS.map(function (ic) {
+      DOCK.map(function (ic) {
         return '<td style="padding:0;"><a href="' + ic.href + '" style="text-decoration:none;">' + img(ic.cell, CARD.cell, CARD.row, ic.name, small) + '</a></td>';
       }).join('') +
       '<td style="padding:0;">' + img(CARD.rightFile, CARD.side, CARD.row, '') + '</td>';
@@ -273,9 +278,9 @@
     var out = [NAME, 'Architeuthis Flux', email], seen = {};
     if (o.phone) out.push(PHONE);
     var add = function (x) { var u = x.href.replace(/^https?:\/\//, ''); if (!seen[u]) { seen[u] = true; out.push(u); } };
-    chosen(LINKS, o.links).forEach(add);
-    if (o.findme === 'icons') chosen(ICONS, o.icons).forEach(add);
-    if (o.findme === 'card') ICONS.forEach(add);
+    if (o.findme !== 'only') chosen(LINKS, o.links).forEach(add);
+    if (hasIcons(o)) chosen(ICONS, o.icons).forEach(add);
+    if (o.findme === 'card') DOCK.forEach(add);
     return out.join('\n');
   }
 
@@ -327,15 +332,16 @@
 
   var HINTS = {
     off: 'Choose the icons or the card to add your other places to the signature.',
-    icons: 'The icons go under the text. Untick the same places under Text links if you do not want them twice.',
-    card: 'The card goes under the signature, 340 wide, always with all six icons.'
+    icons: 'The icons go under the text links. Untick the same places under Text links if you do not want them twice.',
+    only: 'The icons take the place of the text links. The Jumperless mark is the link to jumperless.org.',
+    card: 'The card goes under the signature, 340 wide, always with the dock\'s six icons.'
   };
   function render() {
     var o = read();
     save(o);
-    // the icon choices only matter for the row of icons
-    ['opt-icons', 'opt-colour'].forEach(function (id) {
-      var row = document.getElementById(id), live = o.findme === 'icons';
+    // a choice that changes nothing just now is dimmed: the icons unless their row is in, the text links when it is all icons
+    [['opt-icons', hasIcons(o)], ['opt-colour', hasIcons(o)], ['opt-links', o.findme !== 'only']].forEach(function (pair) {
+      var row = document.getElementById(pair[0]), live = pair[1];
       row.classList.toggle('off', !live);
       Array.prototype.forEach.call(row.querySelectorAll('input'), function (b) { b.disabled = !live; });
     });

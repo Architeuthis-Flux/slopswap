@@ -5,6 +5,7 @@ Email cannot draw the dock on docs.jumperless.org (no CSS masks, no SVG, no reli
 draws it once in a headless Chrome and saves plain PNGs:
 
   sig-icon-<name>.png, sig-icon-<name>-grey.png   one icon each, see-through, for the row of icons
+  sig-icon-jumperless.png, ...-grey.png           the Jumperless mark at the same height, the link to jumperless.org
   sig-findme-top.png, sig-findme-left.png,
   sig-findme-<name>.png, sig-findme-right.png     the card cut into pieces, so each icon is its own picture and link
 
@@ -12,15 +13,19 @@ Inputs (paths as arguments):
   --icons   folder of simple-icons SVGs      npm install simple-icons@10        (node_modules/simple-icons/icons)
   --font    Roboto Slab 700 woff2            npm install @fontsource/roboto-slab (files/roboto-slab-latin-700-normal.woff2)
   --bg      the dock's background            Jumperless-docs, docs/assets/BusinessCard2022Backpsd.png
+  --logo    the Jumperless mark              Jumperless-docs, docs/assets/ColorJumpLogo200.png (the docs site's
+                                             favicon is this picture at 16 px, too small to use itself)
   --out     where to write                   misc/
 
 Needs: pip install playwright pillow, and a Chrome (--chrome /path/to/chrome).
-The numbers in CARD and ICON_PX must match the same numbers in the page's script.
+The numbers in CARD and ICON_PX must match the same numbers in the page's script, and the mark's width there (its `w`)
+is the width this prints for it.
 
   python3 .docs/email-signatures/build_assets.py --out misc \
       --icons node_modules/simple-icons/icons \
       --font node_modules/@fontsource/roboto-slab/files/roboto-slab-latin-700-normal.woff2 \
-      --bg ../Jumperless-docs/docs/assets/BusinessCard2022Backpsd.png
+      --bg ../Jumperless-docs/docs/assets/BusinessCard2022Backpsd.png \
+      --logo ../Jumperless-docs/docs/assets/ColorJumpLogo200.png
 
 The banner (misc/jumperless-signature.png, and the same file on docs.jumperless.org) is not made here: it is the
 Dirty Deeds Jumperless artwork (Jumperless-docs, docs/assets/DirtyDeedsJumperlesssm.png) made 810 wide and saved
@@ -95,6 +100,22 @@ body {{ margin:0; background:transparent; }}
 </style><div class="card"><p class="title">{TITLE}</p>{icons}</div>'''
 
 
+def mark(src: Path, out: Path) -> dict:
+    """The Jumperless mark as an icon: as tall as the others and as wide as its shape asks, in its own colours and
+    as a grey shape for the grey set. It is a picture already, so it is only made smaller."""
+    im = Image.open(src).convert("RGBA")
+    h = ICON_PX * ICON_SCALE
+    w = round(im.width * h / im.height / ICON_SCALE) * ICON_SCALE          # a whole number of pixels when shown
+    small = im.resize((w, h), Image.LANCZOS)
+    grey = Image.new("RGBA", small.size, tuple(int(GREY[i:i + 2], 16) for i in (1, 3, 5)) + (0,))
+    grey.putalpha(small.getchannel("A"))
+    sizes = {}
+    for name, picture in (("sig-icon-jumperless.png", small), ("sig-icon-jumperless-grey.png", grey)):
+        picture.save(out / name)
+        sizes[name] = (out / name).stat().st_size
+    return {"shown_at": [w // ICON_SCALE, ICON_PX], "bytes": sizes}
+
+
 def to_palette(im: Image.Image) -> Image.Image:
     """255 colours and see-through, in one palette for the whole card, so the pieces cut from it meet without a seam."""
     return im.quantize(colors=255, method=Image.FASTOCTREE, dither=Image.FLOYDSTEINBERG)
@@ -102,7 +123,7 @@ def to_palette(im: Image.Image) -> Image.Image:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    for name in ("icons", "font", "bg", "out"):
+    for name in ("icons", "font", "bg", "logo", "out"):
         ap.add_argument(f"--{name}", required=True, type=Path)
     ap.add_argument("--chrome", default="/usr/bin/google-chrome")
     ap.add_argument("--whole", type=Path, help="also save the uncut card here")
@@ -120,6 +141,9 @@ def main() -> None:
             sheet.crop((i * s, 0, (i + 1) * s, s)).save(f)
             sizes[f.name] = f.stat().st_size
 
+    made = mark(a.logo, a.out)
+    sizes.update(made["bytes"])
+
     # the card: drawn whole, given one palette, then cut
     c, k = CARD, CARD_SCALE
     whole = shoot(a.chrome, card_page(paths, a.font, a.bg), c["w"], c["h"], k)
@@ -135,7 +159,7 @@ def main() -> None:
         f = a.out / f"sig-findme-{name}.png"
         pal.crop(tuple(v * k for v in box)).save(f)
         sizes[f.name] = f.stat().st_size
-    print(json.dumps({"card_px": whole.size, "side": side, "bytes": sizes, "card_total": sum(v for n, v in sizes.items() if "findme" in n),
+    print(json.dumps({"card_px": whole.size, "side": side, "mark_shown_at": made["shown_at"], "bytes": sizes, "card_total": sum(v for n, v in sizes.items() if "findme" in n),
                       "icons_total": sum(v for n, v in sizes.items() if "icon" in n)}, indent=1))
 
 
