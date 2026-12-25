@@ -122,6 +122,9 @@ x["regs"] = [
     {"k": "sea cucumber", "y": 2018, "t": "Warty sea cucumber closed from 1 March to 14 June each year."},
     {"k": "urchin", "y": 2025, "t": "More fishing days in the north from July 2025. Permits were limited and days cut after the 1988 peak; those years were not checked here."},
 ]
+# ---- the fitted forecaster: every year 1976-2025 called the December before, its scores, the cliff and the 2027 call (night/forecaster.py)
+d["fore"] = json.load(open(f"{W}/long/forecaster.json"))
+assert len(d["fore"]["rows"]) == 50 and d["fore"]["dials"]["pC"] == 97 and d["fore"]["y2027"]["q"]["p50"] == 3300
 # ---- the cooperative hatchling survey on the southern grounds, each winter from 2010-11 (night/hatchling_survey.py)
 d["winter"] = json.load(open(f"{W}/long/hatchling_survey.json"))
 assert len(d["winter"]["rows"]) == 16 and d["winter"]["rows"][-1]["y"] == 2026 and d["winter"]["rows"][-1]["t"] == 84500

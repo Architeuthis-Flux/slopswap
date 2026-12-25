@@ -34,7 +34,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI *
 const SZ = { collapse: [3.4, .45], poor: [40, .35], mild: [57, .25], rebound: [100, .25], lost: [3, .6], ordinary: [95, .25], slow: [61, .3], aftermild: [78, .25] };
 function mc(p, N = 400000) {
   const dial = { collapse: p.szC, poor: p.szP, mild: p.szM, rebound: p.szR, lost: p.szL, slow: p.szS };   // the dialled sizes; the other two are fixed
-  const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * (dial[k] ?? SZ[k][0]) * Math.exp(SZ[k][1] * gauss()));
+  const a = [], b = [], draw = k => Math.min(118000, p.good / 100 * (dial[k] ?? SZ[k][0]) * Math.exp((k === 'collapse' && p.sgC != null ? p.sgC : SZ[k][1]) * gauss()));
   for (let i = 0; i < N; i++) {
     const u = rnd(), c = p.pC / 100, type = u < c ? 'c' : u < c + (1 - c) * (1 - p.mildShare / 100) ? 'p' : 'm', L = rnd() < p.pL / 100;
     a.push(draw(type === 'c' ? 'collapse' : type === 'p' ? 'poor' : 'mild'));
@@ -53,9 +53,9 @@ for (const p of [M.DEF, { ...M.DEF, pC: 35, pL: 80 }, { ...M.DEF, good: 90000, p
   }
 }
 // 3. the model's fixed values against the tables they come from
-near(M.lingerModel(), 0.40, 0.01, 'linger from timing and counts'); ok(M.DEF.pL === 40 && M.DEF.pC === 70, 'dial defaults');
+near(M.lingerModel(), 0.40, 0.01, 'linger from timing and counts'); ok(M.DEF.pL === 25 && M.DEF.pC === 97 && M.DEF.sgC === 0.75, 'dial defaults');
 // the wipe-out dial starts above the old fleets' 3.4: more of today's boats keep fishing (panel 06)
-ok(M.DEF.szC === 4 && M.SIZE.collapse === 3.4 && M.DEF.good === 112000 && M.DEF.szP === M.SIZE.poor && M.DEF.szM === M.SIZE.mild && M.DEF.szR === M.SIZE.rebound && M.DEF.szL === M.SIZE.lost && M.DEF.szS === M.SIZE.slow, 'dial sizes start at the fixed table');
+ok(M.DEF.szC === 3 && M.SIZE.collapse === 3.4 && M.DEF.good === 112000 && M.DEF.szP === M.SIZE.poor && M.DEF.szM === M.SIZE.mild && M.DEF.szR === 75 && M.SIZE.rebound === 100 && M.DEF.szL === M.SIZE.lost && M.DEF.szS === M.SIZE.slow, 'dial sizes: the fixed table, but for the two the forecaster set');
 ok(M.rule(4.0) > 0.99, 'rule at +4.0');
 const st = D.episodes.filter(e => e.peak >= 1.5), vs = st.filter(e => e.peak >= 2);
 ok(D.episodes.length === 41 && st.length === 20 && vs.length === 8, 'episode counts');
@@ -122,10 +122,11 @@ ok(ordinary.length === 18, 'eighteen ordinary years since 2005');
   ok(Math.round(FL.trawl.mult) === 5 && FL.trawl.lo === 0.84 && FL.trawl.hi > 30, 'trawl check: five times, 0.8 to over 30');
   const T2 = FL.turn; ok(T2.boats.w83.join() === '17,21,30' && T2.boats.w98.join() === '46,67,77' && T2.boats.now.join() === '66,72,78' && T2.w83[0] === 0.58 && T2.w98[1] === 0.87 && T2.now.join() === '0.85,0.93', 'boats that turned out');
   const lo = Math.min(...T2.w83, ...T2.w98), hi = Math.max(...T2.w83, ...T2.w98); ok(lo >= 0.55 && hi <= 0.9, 'six to nine in ten');
-  near(3.4 * ((T2.now[0] + T2.now[1]) / 2) / ((T2.w83[0] + T2.w98[0]) / 2), 5, 0.04, 'about 5% if the turn-out held'); ok(M.DEF.szC > 3.4 && M.DEF.szC < 5, 'the dial sits between');
+  near(3.4 * ((T2.now[0] + T2.now[1]) / 2) / ((T2.w83[0] + T2.w98[0]) / 2), 5, 0.04, 'about 5% if the turn-out held'); ok(M.DEF.szC === 3 && Math.abs(100 * D.fore.fit.past_cliff * D.fore.y2027.level / M.DEF.good - 2.9) < 0.1, 'the dial is now the forecaster\'s wipe-out, about 5% of the level, in good-year terms');
   // the same years in tons, before and after the step
   for (const [y, sz] of [[2024, M.DEF.szM], [2017, M.DEF.szS], [2025, M.SIZE.aftermild]]) near(sz / 100 * M.DEF.good, D.annual.find(r => r.y === y).t, 0.012, 'this fleet\'s own year comes to the same tons ' + y);
-  const old = M.run({ ...M.DEF, good: 105000, szC: 3.4, szM: 60, szS: 63 }); near(old.y27.p50, 4600, 0.01, 'the 2027 middle before'); near(M.run(M.DEF).y27.p50, 5800, 0.01, 'and after'); near(M.run(M.DEF).y28.p50, 89200, 0.005, '2028 after');
+  const D1 = { ...M.DEF, pC: 70, pL: 40, szC: 4, szR: 100, sgC: 0.45 };   // the settings of 1 December, before the forecaster
+  const old = M.run({ ...D1, good: 105000, szC: 3.4, szM: 60, szS: 63 }); near(old.y27.p50, 4600, 0.01, 'the 2027 middle before'); near(M.run(D1).y27.p50, 5800, 0.01, 'and after'); near(M.run(D1).y28.p50, 89200, 0.005, '2028 after');
   ok(/n:'Best Case'[^\n]*\n[^\n]*szM:57\}/.test(html), 'the best case is a 2024-type year on the new line'); }
 near(pctl(.8), 105692, 0.001, 'the flat line was the 80th percentile since 2005');
 // Joe's second note: Fort Bragg in 2026, and the split the year before carrying over
@@ -137,7 +138,7 @@ near(pctl(.8), 105692, 0.001, 'the flat line was the 80th percentile since 2005'
 near(pctl(.75), 99000, 0.005, 'top quarter ' + pctl(.75)); near(pctl(.9), 115000, 0.005, 'top tenth ' + pctl(.9));
 ok(ev[1998].s1 === 3.2 && ev[1983].s2 === 2.7 && ev[2024].s1 === 56.5 && ev[2024].s2 === 77.8, 'record sizes behind the end presets');
 const ore = Object.fromEntries(D.oregon.map(o => [o.y, o.t])); ok(ore[2016] === 1389 && ore[2020] === 5149 && ore[2017] === 0 && ore[2023] === 0 && Math.max(...D.oregon.map(o => o.t)) === 5149, 'Oregon range');
-const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 60, szC: 3.2, szL: 2.7 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 57 });
+const worst = M.run({ ...M.DEF, good: 99000, pC: 100, pL: 60, szC: 3.2, szL: 2.7, szR: 100, sgC: 0.45 }), best = M.run({ ...M.DEF, good: 115000, pC: 0, pL: 0, mildShare: 100, szM: 57 });
 near(worst.y27.p50, 3168, 0.01, 'worst 2027'); ok(M.LINGER.t3 === 0.6 && ore[2024] === 204, 'Byrne model: 3 of 5, Oregon 2024'); console.log('Byrne 2028', Math.round(worst.y28.p50), worst.y28.under10.toFixed(2), worst.y28.over50.toFixed(2)); ok(worst.y28.p50 > 3500 && worst.y28.p50 < 6500 && Math.abs(worst.y28.over50 - 0.4) < 0.01, 'worst 2028'); near(best.y27.p50, 65550, 0.01, 'best 2027'); near(best.y28.p50, 89700, 0.01, 'best 2028');
 // panel 05's line: every year as a share of a good year then; it must agree with the event shares and with the labels drawn
 const shr = Object.fromEntries(X.share.map(r => [r.y, r.s]));
@@ -158,8 +159,8 @@ let in1 = 0, in2 = 0; const capS = M.CAP / M.DEF.good * 100;
 for (const e of Object.values(ev)) { const h = M.hindcast(e), L = e.pdo_w != null && e.pdo_w >= 0.25 ? 1 : 0, a = M.mix27(h.types, 100), b2 = M.mix28(h.types, L, 100);
   if (e.s1 >= M.quantile(a, .1, capS) && e.s1 <= M.quantile(a, .9, capS)) in1++; if (e.s2 >= M.quantile(b2, .1, capS) && e.s2 <= M.quantile(b2, .9, capS)) in2++; }
 ok(in1 === 6 && in2 === 8, 'coverage of the 8-in-10 range ' + in1 + ' ' + in2);
-const sg = M.run({ ...M.DEF, pC: 85, pL: 30 }); near(sg.y27.p50, 5000, 0.02, 'signs 2027'); near(sg.y27.p10, 2600, 0.02, 'signs 2027 low'); near(sg.y27.p90, 40800, 0.01, 'signs 2027 high'); near(sg.y28.p50, 96600, 0.01, 'signs 2028');
-{ const pr = /n:'With the signs so far'[^\n]*p:\{pC:85,pL:30\}/.test(html); ok(pr, 'the signs button carries 85 and 30'); }
+const was = M.run({ ...M.DEF, pC: 70, pL: 40, szC: 4, szR: 100, sgC: 0.45 }); near(was.y27.p50, 5800, 0.01, 'the old settings, 2027'); near(was.y27.p90, 56200, 0.01, 'the old settings, 2027 high'); near(was.y28.p50, 89200, 0.01, 'the old settings, 2028');
+{ const pr = /n:'Before 25 Dec'[^\n]*p:\{pC:70,pL:40,szC:4,szR:100,sgC:0\.45\}/.test(html) && !/With the signs so far/.test(html); ok(pr, 'the old settings sit on a button, and the signs button is gone'); }
 // every year, for the boxes that show them all: the same series the El Nino charts are drawn from, only more of them
 { const PA = NP.pdo_all, byY = Object.fromEntries(PA.map(r => [r.y, r]));
   ok(PA.length === 126 && PA[0].y === 1900 && PA.at(-1).y === 2025 && PA.filter(r => r.nino).length === NP.pdo.length && NP.pdo.every(r => byY[r.y].nino && byY[r.y].peak === r.peak && byY[r.y].after === r.after && byY[r.y].strong === r.strong), 'every winter since 1900 holds the 34 El Nino winters unchanged');
@@ -249,10 +250,10 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
   ok(Math.max(...AR.rows.map(r => r.OR)) === ay[2020].OR && Math.round(ay[2020].OR / 100) === 51 && AR.rows.filter(r => r.OR >= 2000).map(r => r.y).join() === '2018,2019,2020,2021,2022', 'Oregon\'s best years');
   ok(AR.rows.filter(r => r.y < 2016 && r.OR >= 500).map(r => r.y).join() === '1985', 'Oregon before 2016');
   const G = AR.sub, F = G.orfit, wt = M.DEF.good * M.DEF.szC / 100, pt = M.DEF.good * M.DEF.szP / 100, caS = (k, a) => sc[k].share[a] / (1 - sc[k].share.OR), orule = (k, t) => M.orLine(G, G[k].north) * Math.min(1, t / F.floor);
-  near(wt, 4500, 0.02, 'a wipe-out year in California'); near(wt * G.w83.north, 2700, 0.02, 'north in a 1983-84 pattern');
-  near(wt * caS('w83', 'MON'), 1700, 0.03, 'Monterey'); near(wt * caS('w83', 'SF'), 1000, 0.05, 'San Francisco'); near(orule('w83', wt), 1400, 0.04, 'Oregon by the rule, 1983-84 pattern'); near(orule('w98', wt), 130, 0.07, 'Oregon by the rule, 1998 pattern');
+  near(wt, 3400, 0.02, 'a wipe-out year in California'); near(wt * G.w83.north, 2000, 0.03, 'north in a 1983-84 pattern');
+  near(wt * caS('w83', 'MON'), 1250, 0.03, 'Monterey'); near(wt * caS('w83', 'SF'), 800, 0.05, 'San Francisco'); near(orule('w83', wt), 1100, 0.04, 'Oregon by the rule, 1983-84 pattern'); near(orule('w98', wt), 100, 0.07, 'Oregon by the rule, 1998 pattern');
   near(pt * G.p16.north, 15900, 0.01, 'north in a 2016 pattern'); near(pt * caS('p16', 'MON'), 8400, 0.01, 'Monterey 2016'); near(pt * caS('p16', 'SF'), 6700, 0.01, 'San Francisco 2016'); near(orule('p16', pt), 2700, 0.015, 'Oregon by the rule, 2016 pattern');
-  const ty = M.run(M.DEF).types; ok(ty.poor > 0.22 && ty.poor < 0.28, 'a poor year: about one chance in four ' + ty.poor.toFixed(2)); }
+  const ty = M.run(M.DEF).types; ok(ty.poor > 0.022 && ty.poor < 0.028, 'a poor year: about one chance in 40 ' + ty.poor.toFixed(3)); }
 // ---- where it lands: Oregon's rule refitted here, the regional arithmetic against a Monte Carlo written here, and the figures the new panels state
 { const AR = D.areas, G = AR.sub, F = G.orfit, ay = Object.fromEntries(AR.rows.map(r => [r.y, r])), CAN = ['EU', 'FB', 'BB', 'SF', 'MON', 'MB'], CAS = ['SB', 'LA', 'SD'], sm = (r, ks) => ks.reduce((a, k) => a + r[k], 0);
   ok(M.DEF.nR === 50 && !('price' in M.DEF) && !('or27' in M.DEF) && !('or28' in M.DEF), 'dials: the wipe-out split is on one, price and Oregon are on none');
@@ -288,10 +289,10 @@ ok(D.episodes.filter(e => e.n12 != null && e.n12 >= 2.3).map(e => e.y1).join() =
     for (const [nm, arr] of [['north', north], ['south', south], ['oregon', og], ['both', both]]) { arr.sort();
       for (const [p, k] of [[.1, 'p10'], [.5, 'p50'], [.9, 'p90']]) { const a = RG[key][nm][k], b = q(arr, p); ok(Math.abs(a - b) <= Math.max(90, 0.05 * b), `regions ${yr} ${nm} ${k}: model ${Math.round(a)} sampled ${Math.round(b)}`); } } }
   const t100 = v => Math.round(v / 100) * 100, t10 = v => Math.round(v / 10) * 10;
-  near(RG.y27.oregon.p50, 1058, 0.01, 'Oregon 2027 at the model settings'); near(RG.y28.oregon.p50, 1268, 0.01, 'Oregon 2028 at the model settings');
-  ok(RG.y27.oregon.p10 === 0 && t100(RG.y27.oregon.p90) === 3100 && RG.y28.oregon.p10 === 0 && t100(RG.y28.oregon.p90) === 2700, 'Oregon ranges at the model settings');
-  ok(t100(RG.y27.north.p50) === 2200 && RG.y27.north.p10 === 0 && t100(RG.y27.north.p90) === 17300 && t100(RG.y27.south.p50) === 4300 && t100(RG.y27.south.p10) === 1400 && t100(RG.y27.south.p90) === 38700, 'north and south at the model settings');
-  ok(t100(RG.y27.both.p50) === 6800 && t100(RG.y28.both.p50) === 90400, 'both states at the model settings');
+  near(RG.y27.oregon.p50, 470, 0.01, 'Oregon 2027 at the model settings'); near(RG.y28.oregon.p50, 1250, 0.01, 'Oregon 2028 at the model settings');
+  ok(RG.y27.oregon.p10 === 0 && t100(RG.y27.oregon.p90) === 2200 && RG.y28.oregon.p10 === 0 && t100(RG.y28.oregon.p90) === 2700, 'Oregon ranges at the model settings');
+  ok(t100(RG.y27.north.p50) === 500 && RG.y27.north.p10 === 0 && t100(RG.y27.north.p90) === 4400 && t100(RG.y27.south.p50) === 2200 && t100(RG.y27.south.p10) === 700 && t100(RG.y27.south.p90) === 7700, 'north and south at the model settings');
+  ok(t100(RG.y27.both.p50) === 4100 && t100(RG.y28.both.p50) === 77200, 'both states at the model settings');
   ok(RG.y27.parts.length === 4 && RG.y28.parts.length === 5 && Math.abs(RG.y27.parts.reduce((t, c) => t + c.w, 0) - 1) < 1e-9 && Math.abs(RG.y28.parts.reduce((t, c) => t + c.w, 0) - 1) < 1e-9, 'kinds of year add to one');
   // the dials move it the right way: more chance the north holds means more in the north and in Oregon, and California is untouched
   const lo = M.regions({ ...M.DEF, nR: 0 }, G), hi = M.regions({ ...M.DEF, nR: 100 }, G);
@@ -380,9 +381,35 @@ const cal = [...D.calcofi].sort((a, b) => a.share - b.share).slice(0, 2).map(r =
   ok(Wn.label_check.dec_feb_at_the_turn === 0.96 && Wn.label_check.same_months_a_year_later < 0.5, 'which winter a labelled year is');
   for (const w of ['13 of 15 year-to-year steps', '7 of 14 steps', 'a factor of 1.81 either way', 'Seven of the 12 winters since 2015 counted 3 or under', 'from 22,500 to 87,100 tons', '0.7 in 2015–16, then 40,900 tons in 2016; 2.2 in 2023–24, then 63,200 tons in 2024',
     'counted 161', 'counts 2.7, sixty times lower', '(18.7, in 2022–23)', 'Landings fell 2.3 times', '88 on average in 2011–14, 28 in 2015–19, 13 since 2020', '3.8 per 1,000 m³, in water of 16.5 °C', 'about 49,200 tons. The season landed 84,500', 'id="c-winter"', 'id="c-winterfit"',
-    'How many hatchlings are on the southern grounds?', 'hatchlings_each_winter_southern_grounds:D.winter', 'Built 24 Dec 2026'])
+    'How many hatchlings are on the southern grounds?', 'hatchlings_each_winter_southern_grounds:D.winter', 'Built 25 Dec 2026'])
     ok(html.includes(w), 'the page says: ' + w);
   ok(/Van Noord and Dorval 2017/.test(Wn.source) && (html.match(/class="when"/g) || []).length === 8, 'the survey is credited by its method, and the watch list has eight readings'); }
+// rev 26: the fitted forecaster, its record against two naive rules, and the settings it gave the page
+{ const Fo = D.fore, R = Fo.rows, S = Fo.scores, ann = Object.fromEntries([...((D.x && D.x.share) || []).map(a => [a.y, a.t]), ...D.annual.map(a => [a.y, a.t])]), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  ok(R.length === 50 && R[0].y === 1976 && R[49].y === 2025 && R.every(r => r.actual === ann[r.y] && r.p10 <= r.p25 && r.p25 <= r.call && r.call <= r.p75 && r.p75 <= r.p90), 'fifty years called, each with its range, beside what was landed');
+  const fac = (k, pick = () => true) => { const e = R.filter(pick).map(r => Math.abs(Math.log(r[k] / r.actual))); return +Math.exp(mean(e)).toFixed(2); }, ext = y => Fo.extreme_years.includes(y);
+  ok(Math.abs(fac('call') - S.model.all.factor) <= 0.01 && Math.abs(fac('last') - S.last.all.factor) <= 0.01 && Math.abs(fac('half') - S.half.all.factor) <= 0.01, 'the typical misses, worked again from the rows: ' + [fac('call'), fac('last'), fac('half')]);
+  ok(S.model.all.factor === 1.64 && S.last.all.factor === 1.85 && S.half.all.factor === 1.74 && S.model.all.tons === 17600 && S.last.all.tons === 20500 && S.half.all.tons === 20600, 'the scores the page states');
+  ok(S.model.ordinary.factor === 1.48 && S.half.ordinary.factor === 1.49 && S.last.ordinary.factor === 1.48 && S.model.ordinary.n === 45 && Math.abs(fac('call', r => !ext(r.y)) - 1.48) <= 0.01, 'a tie in ordinary years');
+  ok(S.model.extreme.factor === 4.18 && S.half.extreme.factor === 7.09 && S.last.extreme.factor === 13.23 && Math.abs(fac('call', r => ext(r.y)) - 4.18) <= 0.03, 'and a wide lead in the five extreme years');
+  ok(S.model.since_2000.factor === 1.53 && S.half.since_2000.factor === 1.5 && S.last.since_2000.factor === 1.51, 'level with the naive rules since 2000');
+  const in80 = R.filter(r => r.actual >= r.p10 && r.actual <= r.p90).length, in50 = R.filter(r => r.actual >= r.p25 && r.actual <= r.p75).length;
+  ok(Fo.ranges.in_10_90 === 37 && Fo.ranges.in_25_75 === 25 && Math.abs(in80 - 37) <= 1 && Math.abs(in50 - 25) <= 1, 'how often its ranges held: ' + in80 + ' and ' + in50 + ' of 50');
+  ok(Fo.margin.half.better_in === 0.86 && Fo.margin.years_model_closer_than_half === 27 && R.filter(r => Math.abs(Math.log(r.call / r.actual)) < Math.abs(Math.log(r.half / r.actual))).length === 27, 'the margin over the half-and-half rule');
+  const cw = Fo.fit.cliff_weights, tot = Object.values(cw).reduce((a, b) => a + b, 0); ok(tot > 0.97 && tot <= 1.001 && cw['2.6'] + cw['2.8'] > 0.85 && Fo.fit.cliff_middle === 2.8 && Fo.fit.past_cliff === 0.052 && Fo.fit.hot_grounds_per_degree === 0.4, 'where the record puts the cliff, and what lies past it');
+  const inp = Object.fromEntries(Fo.inputs.map(r => [r.y, r])); ok(inp[2016].nE === 2.19 && inp[2024].nE === 2.25 && inp[1983].nE === 2.86 && inp[1998].nE === 4.1 && inp[2027].nE === 5.21 && inp[1983].share < 0.2 && inp[1998].share < 0.2 && inp[2016].share > 0.4 && inp[2024].share > 1, 'the four falls on either side of the cliff, and this one');
+  const y7 = Fo.y2027, q = y7.q; ok(y7.level === 63220 && q.p10 === 1200 && q.p25 === 2000 && q.p50 === 3300 && q.p75 === 5600 && q.p90 === 9900 && y7.under_10000 === 0.9 && Math.abs(y7.over_20000 - 1 / 30) < 0.005 && y7.nE_record === 4.1 && y7.nE_record_year === 1997, 'the 2027 call');
+  const med = [49758, 70624, 26136, 63220, 87116].sort((a, b) => a - b)[2]; ok(med === 63220 && [2021, 2022, 2023, 2024, 2025].every((y, i) => ann[y] === [49758, 70624, 26136, 63220, 87116][i]) && Fo.collapse_years.includes(2026), 'its level: the middle of 2021 to 2025, with 2026 left out as a collapse year');
+  ok(Fo.dials.pC === M.DEF.pC && Math.abs(Fo.dials.szC - M.DEF.szC) <= 0.15 && Fo.dials.collapse_spread === M.DEF.sgC && Fo.dials.largest_gap_in_chance < 0.02, 'the page\'s wipe-out settings are the forecaster\'s curve');
+  const r = M.run(M.DEF); near(r.y27.p50, q.p50, 0.06, 'the page\'s 2027 middle against the forecaster\'s'); near(r.y27.p10, q.p10, 0.09, 'low end'); near(r.y27.p90, q.p90, 0.02, 'high end');
+  near(r.y27.p50, 3500, 0.015, '2027 middle at the model settings'); near(r.y27.p10, 1300, 0.02, '2027 low'); near(r.y27.p90, 10000, 0.01, '2027 high'); near(r.y28.p50, 76000, 0.005, '2028 middle'); near(r.y28.p10, 2900, 0.02, '2028 low'); near(r.y28.p90, 112000, 0.005, '2028 high');
+  const y8 = Fo.y2028, T2 = Fo.after_strong_falls; ok(y8.strong_falls === 12 && T2.length === 12 && T2.filter(t => t.sS_next > 1).map(t => t.fall).join() === '1957,1982' && y8.second_year_share_middle === 1.31 && Math.round(1.31 * y7.level / 1000) === 83 && y8.best_since_2015 === 87116 && T2.filter(t => t.collapse).length === 2, 'what followed the twelve strong falls');
+  near(M.DEF.szR / 100 * M.DEF.good, 1.31 * y7.level, 0.02, 'the rebound setting is 1.3 times the level'); ok(M.DEF.pL === 25, 'lingering warm water: one in four');
+  for (const w of ['its typical miss was a factor of 1.64', 'Last year’s catch missed by 1.85 and the half-and-half rule by 1.74', 'off by 17,600 a year, against 20,500 and 20,600', 'missed by a factor of 4.2, the half-and-half rule by 7.1 and last year’s catch by 13', '(1.53 against 1.50 and 1.51)',
+    'in 86 draws of 100', 'in 27 of the 50 years', 'in 37 of 50 years', 'Its half range held 25', 'Level 63,200 tons', 'Middle 3,300 tons, half of outcomes between 2,000 and 5,600, 8 in 10 between 1,200 and 9,900', 'from 70% to 97%', 'from 4% to 3% of a good year',
+    'A rebound is now 75% of a good year, not 100%', 'about 83,000 tons now, and no year has passed 87,100 since 2014', 'Lingering warm water is 25%, not 40%', 'after 2 of the 12', 'The weight sits at +2.6 to +2.8 °C', 'ran +2.2 and +2.3', 'ran +2.9 and +4.1', '2026 ran +5.2',
+    'about 3,400 tons in California', 'about one chance in 40', 'id="c-fore"', 'id="c-cliff"', 'id="t-fore"', "n:'Before 25 Dec'", "else if(p==='forecaster')o.forecaster=D.fore;", 'wipe-out 3%, poor 40%, ordinary 57%; then rebound 75%'])
+    ok(html.includes(w), 'the page says: ' + w); }
 const r0 = M.run(M.DEF), f = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v > 1 ? Math.round(v) : +v.toFixed(3)]));
 console.log('2027', JSON.stringify(f(r0.y27))); console.log('2028', JSON.stringify(f(r0.y28)));
 for (const e of Object.values(ev)) { const h = M.hindcast(e); console.log(e.y1, 'y1 rule', h.y1.toFixed(1), 'landed', e.s1, '| y2 rule', h.y2.toFixed(1), 'landed', e.s2); }

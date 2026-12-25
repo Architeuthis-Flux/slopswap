@@ -2,12 +2,15 @@
    Every outcome is a lognormal spread around a share of a good year for today's fleet; a year is a weighted blend of outcomes.
    The dials are the values in DEF; what is not a dial is fixed from the tables on the page. */
 var SquidModel=(function(){
-  var DEF={good:112000,pC:70,pL:40,mildShare:17,szC:4,szP:40,szM:57,szR:100,szL:3,szS:61,nR:50};
+  /* Since 25 Dec 2026 the settings are fitted, not judged (night/forecaster.py, D.fore on the page). pC, szC and sgC are the forecaster's curve for 2027:
+     a wipe-out 97 times in 100, 3% of a good year in the middle, spread 0.75. szR and pL are what followed the 12 strong El Nino falls on record:
+     the second year ran at 1.3 times the fleet's level (about 83,000 tons now), and the grounds were still hot a fall later after 2 of the 12. */
+  var DEF={good:112000,pC:97,pL:25,mildShare:17,szC:3,szP:40,szM:57,szR:75,szL:3,szS:61,nR:50,sgC:0.75};
   var CAP=118000;                              // California season limit, short tons
   /* share of a good year, in percent: what each kind of year was, measured against what the fleet of its day could take.
      Since 1 Dec 2026 the fleet's line steps up at 2010 (Joe: the fleet modernized), so the years of today's fleet (2017, 2024, 2025)
      are smaller shares of a bigger good year and come to the same tons. A wipe-out stays what the old fleets landed (3.4) in this
-     table, which is the rule run on past years; the dial for today's fleet (DEF.szC) is 4: more of its boats keep fishing. */
+     table, which is the rule run on past years; the dial (DEF.szC) is the forecaster's: about 5% of the fleet's recent level, 3% of a good year. */
   var SIZE={collapse:3.4,poor:40,mild:57,rebound:100,lost:3,ordinary:95,slow:61,aftermild:78};
   var SIG={collapse:.45,poor:.35,mild:.25,rebound:.25,lost:.6,ordinary:.25,slow:.3,aftermild:.25};
   var LINGER={t1:1/9,t2:3/6,t3:3/5};           // strong El Ninos whose next winter stayed PDO-warm, by when La Nina came
@@ -24,8 +27,8 @@ var SquidModel=(function(){
   }
   function types(p){var c=clamp(p.pC,0,100)/100,m=clamp(p.mildShare,0,100)/100;return {collapse:c,poor:(1-c)*(1-m),mild:(1-c)*m};}
   /* p, when given, carries the dialled sizes; without it the fixed table is used (the rule on past years) */
-  function comp(k,w,base,sz){return {k:k,w:w,med:base*(sz!=null?sz:SIZE[k])/100,sig:SIG[k]};}
-  function mix27(ty,base,p){p=p||{};return [comp('collapse',ty.collapse,base,p.szC),comp('poor',ty.poor,base,p.szP),comp('mild',ty.mild,base,p.szM)];}
+  function comp(k,w,base,sz,sg){return {k:k,w:w,med:base*(sz!=null?sz:SIZE[k])/100,sig:sg!=null?sg:SIG[k]};}
+  function mix27(ty,base,p){p=p||{};return [comp('collapse',ty.collapse,base,p.szC,p.sgC),comp('poor',ty.poor,base,p.szP),comp('mild',ty.mild,base,p.szM)];}
   function mix28(ty,L,base,p){p=p||{};return [comp('lost',ty.collapse*L,base,p.szL),comp('rebound',ty.collapse*(1-L),base,p.szR),comp('slow',ty.poor*L,base,p.szS),
                                     comp('ordinary',ty.poor*(1-L),base),comp('aftermild',ty.mild,base)];}
   function cdf(mix,x,cap){
