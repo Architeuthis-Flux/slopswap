@@ -14,10 +14,13 @@
   .opts .row { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; }
   .opts .row + .row { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
   .opts label { display:inline-flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap; }
+  #opt-hover label { white-space:normal; }      /* a long one: let it wrap on a phone */
   .opts input { accent-color:var(--accent); width:16px; height:16px; margin:0; flex:none; }
   .opts .off { opacity:.4; }
   .opts .off label { cursor:default; }
   .opts .hint { color:var(--muted); font-size:.85rem; margin:12px 0 0; }
+  .opts .hint[hidden] { display:none; }
+  .opts .hint + .hint { margin-top:6px; }
   /* the preview is a white mail window; undo the theme's table, cell and image rules inside it */
   .mail { background:#fff; color:#111; border-radius:8px; padding:22px 24px 16px; margin:0 0 14px; overflow-x:auto; font:16px/1.4 Helvetica,Arial,sans-serif; }
   .mail table { width:auto; margin:0; font-size:inherit; font-variant-numeric:normal; border-collapse:collapse; }
@@ -60,7 +63,11 @@
 <label><input type="radio" name="colour" value="rainbow"> Rainbow icons</label>
 <label><input type="radio" name="colour" value="grey"> Grey icons</label>
 </div>
+<div class="row" id="opt-hover">
+<label><input type="checkbox" name="hover"> Hover effect, as on the dock (a trial: Apple Mail on a Mac)</label>
+</div>
 <p class="hint" id="findme-hint"></p>
+<p class="hint" id="hover-hint" hidden>The hover only goes out with a message if the signature is put into Apple Mail as a file: see Hover in Apple Mail, below. Pasted the usual way, it is the same signature without the hover.</p>
 </fieldset>
 <fieldset>
 <legend>ALSO</legend>
@@ -101,6 +108,20 @@
 <li><strong>The icons and the card</strong> load from <code>slopswap.org/misc/</code>: the files named <code>sig-icon-…png</code> and <code>sig-findme-…png</code> beside this page.</li>
 </ul>
 <p id="hosted-state" class="muted"></p>
+
+<h2>Replies in Apple Mail</h2>
+<p>In a conversation, Apple Mail folds the quoted message under a "See More" link, and it starts the fold right after the last words above the quote. A signature that ended in pictures lost them under the fold. So when the signature ends in the icons or the card, the address <code>jumperless.org</code> is written after them at size zero: there is nothing to see, and the fold starts after it. Someone reading the message as plain text sees it as the address.</p>
+
+<h2>Hover in Apple Mail</h2>
+<p>A trial. The hover lives in a stylesheet, and pasting a signature into any mail app's settings throws stylesheets away. Apple Mail on a Mac can also take a signature as a file, which may keep it. If Mail still drops the stylesheet when it sends, there is no hover to be had, and the signature is otherwise the same. Where it does arrive, only someone reading on a computer sees it: a phone has nothing to hover with.</p>
+<ol>
+<li>Tick <strong>Hover effect</strong> above and press <strong>Copy HTML source</strong> under the address.</li>
+<li>In Mail's Settings, Signatures, add a new signature, type a word in it and drag it onto the account. Quit Mail.</li>
+<li>In Finder choose Go, Go to Folder and enter <code>~/Library/Mail/</code>. Open the <code>V</code> folder with the highest number, then <code>MailData</code>, then <code>Signatures</code>, and open the newest <code>.mailsignature</code> file in TextEdit. If Mail keeps signatures in iCloud Drive, look for the <code>Signatures</code> folder under <code>~/Library/Mobile Documents/com~apple~mail/Data/</code> instead.</li>
+<li>Leave the few lines at the top, which end with <code>Mime-Version</code>. Replace everything under them with what you copied, and save.</li>
+<li>Select the file, choose File, Get Info, and tick <strong>Locked</strong>, so that Mail cannot write over it. Open Mail.</li>
+<li>Send yourself a message with that signature, open it on the Mac and point at an icon.</li>
+</ol>
 
 <h2>The find-me card</h2>
 <p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them, led by the Jumperless mark from the docs site's favicon as the link to jumperless.org. The script that draws them is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
@@ -179,6 +200,7 @@
       findme: 'off',
       icons: ICONS.map(function (i) { return i.id; }),
       colour: 'rainbow',
+      hover: false,
       phone: true
     };
   }
@@ -194,6 +216,7 @@
       findme: ['off', 'icons', 'only', 'card'].indexOf(o.findme) >= 0 ? o.findme : u.findme,
       icons: ids(o.icons, ICONS) || u.icons,
       colour: o.colour === 'grey' ? 'grey' : 'rainbow',
+      hover: o.hover === true,
       phone: typeof o.phone === 'boolean' ? o.phone : u.phone
     };
   }
@@ -229,11 +252,35 @@
     }).join('') + '</tr></table>';
   }
 
+  // A signature that ends in pictures has this after them: the address, at size zero. In a conversation Apple Mail
+  // folds a reply's quoted message under "See More", starting right after the last words above the quote, and
+  // pictures with nothing written after them went under the fold as well. Someone reading in plain text gets the
+  // address from it. Size zero and not display:none, which may not count as words.
+  var TAIL = '<span style="font-size:0;line-height:0;color:transparent;mso-hide:all;">jumperless.org</span>';
+
+  // The hover, a trial. Email carries it only in a stylesheet, and only a signature put into Apple Mail as a file
+  // may keep one, so it is an extra: without the stylesheet the same markup is the plain row of icons. As on the
+  // dock, the icon under the pointer grows and its neighbours a little, and a grey icon takes its colour.
+  var GROW = 1.6, GROW_NEXT = 1.15;
+  function hovers(o) { return o.hover && hasIcons(o) && chosen(ICONS, o.icons).length > 0; }
+  function hoverStyle(o, src) {
+    if (!hovers(o)) return '';
+    var css = '.jls-i{transition:transform .14s ease-out}' +
+      '.jls-c:hover .jls-i{transform:scale(' + GROW + ');position:relative;z-index:1}' +
+      '.jls-c:hover+.jls-c .jls-i{transform:scale(' + GROW_NEXT + ')}' +
+      '.jls-c:has(+.jls-c:hover) .jls-i{transform:scale(' + GROW_NEXT + ')}';
+    if (o.colour === 'grey') chosen(ICONS, o.icons).forEach(function (ic) {
+      css += '.jls-c:hover .jls-' + ic.id + '{content:url(' + src(ic.rainbow) + ')}';
+    });
+    return '<style>' + css + '</style>';
+  }
+
   function iconRow(o, src) {
-    var icons = chosen(ICONS, o.icons);
+    var icons = chosen(ICONS, o.icons), hover = hovers(o);
     return T + ' style="border-collapse:collapse;"><tr>' + icons.map(function (ic, i) {
       var gap = i < icons.length - 1 ? 'padding:0 ' + ICON_GAP + 'px 0 0;' : 'padding:0;';
-      return '<td style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img src="' + src(ic[o.colour]) +
+      return '<td' + (hover ? ' class="jls-c"' : '') + ' style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img' +
+        (hover ? ' class="jls-i jls-' + ic.id + '"' : '') + ' src="' + src(ic[o.colour]) +
         '" width="' + (ic.w || ICON_PX) + '" height="' + ICON_PX + '" alt="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
         ';font-size:9px;color:' + GREY + ';"></a></td>';
     }).join('') + '</tr></table>';
@@ -256,7 +303,7 @@
         inner: line.map(function (l) { return '<a href="' + l.href + '" style="' + A + '">' + l.label + '</a>'; }).join(sep) });
     });
     if (hasIcons(o) && chosen(ICONS, o.icons).length) {
-      rows.push({ h: ICON_PX, above: ICON_ABOVE, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) });
+      rows.push({ h: ICON_PX, above: ICON_ABOVE, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) + TAIL });
     }
     return rows;
   }
@@ -274,7 +321,7 @@
     return T + ' style="border-collapse:collapse;"><tr><td style="padding:' + CARD.above + 'px 0 0 0;font-size:0;line-height:0;">' +
       '<a href="' + CARD.href + '" style="text-decoration:none;">' +
       img(CARD.topFile, CARD.w, CARD.top, CARD.title, 'font-family:Georgia,serif;font-size:15px;font-weight:bold;color:' + INK + ';') + '</a></td></tr>' +
-      '<tr><td style="padding:0;font-size:0;line-height:0;">' + T + ' style="border-collapse:collapse;"><tr>' + cells + '</tr></table></td></tr></table>';
+      '<tr><td style="padding:0;font-size:0;line-height:0;">' + T + ' style="border-collapse:collapse;"><tr>' + cells + '</tr></table>' + TAIL + '</td></tr></table>';
   }
 
   function plain(email, o) {
@@ -307,7 +354,7 @@
       return '<tr><td style="' + pad + r.css + '">' + r.inner + '</td></tr>';
     }).join('') + '</table>';
     // no space between the two tables: they sit side by side, and the text drops under the banner on a narrow screen
-    return { html: '<div>' + art + text + (o.findme === 'card' ? card(src) : '') + '</div>', text: plain(email, o) };
+    return { html: '<div>' + hoverStyle(o, src) + art + text + (o.findme === 'card' ? card(src) : '') + '</div>', text: plain(email, o) };
   }
 
   // ---- the page ----
@@ -327,10 +374,11 @@
     all('input[name=findme]').forEach(function (b) { b.checked = b.value === o.findme; });
     all('input[name=colour]').forEach(function (b) { b.checked = b.value === o.colour; });
     form.elements.phone.checked = o.phone;
+    form.elements.hover.checked = o.hover;
   }
   function read() {
     var ticked = function (name) { return all('input[name=' + name + ']:checked').map(function (b) { return b.value; }); };
-    return tidy({ links: ticked('link'), icons: ticked('icon'), findme: ticked('findme')[0], colour: ticked('colour')[0], phone: form.elements.phone.checked });
+    return tidy({ links: ticked('link'), icons: ticked('icon'), findme: ticked('findme')[0], colour: ticked('colour')[0], hover: form.elements.hover.checked, phone: form.elements.phone.checked });
   }
 
   var HINTS = {
@@ -343,16 +391,17 @@
     var o = read();
     save(o);
     // a choice that changes nothing just now is dimmed: the icons unless their row is in, the text links when it is all icons
-    [['opt-icons', hasIcons(o)], ['opt-colour', hasIcons(o)], ['opt-links', o.findme !== 'only']].forEach(function (pair) {
+    [['opt-icons', hasIcons(o)], ['opt-colour', hasIcons(o)], ['opt-hover', hasIcons(o)], ['opt-links', o.findme !== 'only']].forEach(function (pair) {
       var row = document.getElementById(pair[0]), live = pair[1];
       row.classList.toggle('off', !live);
       Array.prototype.forEach.call(row.querySelectorAll('input'), function (b) { b.disabled = !live; });
     });
     document.getElementById('findme-hint').textContent = HINTS[o.findme];
+    document.getElementById('hover-hint').hidden = !hovers(o);
     ADDRESSES.forEach(function (a) {
       var box = document.getElementById('sig-' + a.id);
       box.innerHTML = build(a.email, o, false).html;
-      var w = 0, tables = box.firstChild.children;
+      var w = 0, tables = box.firstChild.querySelectorAll(':scope > table');      // not the stylesheet, when there is one
       for (var i = 0; i < 2; i++) w += tables[i].offsetWidth;                  // banner and text side by side
       if (tables[2]) w = Math.max(w, tables[2].offsetWidth);
       document.getElementById('size-' + a.id).textContent = w + ' px wide. On a narrower screen the text moves under the banner.';
