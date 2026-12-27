@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap: one board instead of a nest of wires | Guyght Phone</title>
+<meta name="short-title" content="Roadmap: one board inste">
+<meta name="description" content="The first unit is a panel with a computer, sixteen sensor boards, a relay board, a power bank board and about two hundred hand-soldered wires on its...">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html" aria-current="page">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="roadmap-one-board-instead-of-a-nest-of-wires">Roadmap: one board instead of a nest of wires</h1>
+<p>The first unit is a panel with a computer, sixteen sensor boards, a relay board, a power bank board and about two hundred hand-soldered wires on its back. It works, and nobody should have to build it twice. This page is where it could go. <strong>None of this is designed, drawn or ordered:</strong> it is a direction, written down so that a second builder knows what would be worth making.</p>
+<h2 id="the-idea">The idea</h2>
+<p>One PCB the size of the panel that carries everything the wires carry now:</p>
+<ul>
+<li><strong>A socket for the PocketBeagle 2</strong>, both headers, so the computer plugs in and comes out.</li>
+<li><strong>The panel's connector</strong> on an FFC, in place of twenty ribbon wires. The panel side is an FPC-26 at 1 mm (signals on the odd tails, ground on the even ones from 10 to 24, CTRL on 26); see <a href="build-hardware.html">build-hardware.md</a>.</li>
+<li><strong>Battery management</strong>: the cell, charging from USB-C, a fuel gauge the software can read (today nothing on the device can tell that it is charging), and the cutoff switch where a finger reaches it.</li>
+<li><strong>The panel's supply switch</strong> (a P-MOSFET with a slow start: <a href="mosfet-switch.html">mosfet-switch.html</a>) and the clickers' drivers, as parts on the board and not as boards on wires.</li>
+<li><strong>The magnetometers</strong>, either on the board itself or as tiles (below).</li>
+<li><strong>Headers for the controls</strong>: drum, trackball, two buttons, knob, tilt sensor.</li>
+<li><strong>A second panel connector</strong> for the common HUB75 kind of LED panel, so the same board, wand and desktop work for people who do not have this particular surplus panel. The software side is a second "link" beside <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/board/link.h">board/link.h</a>: HUB75 panels have no frame memory, so the PRU would refresh them itself.</li>
+</ul>
+<h2 id="magnetometer-tiles">Magnetometer tiles</h2>
+<p>Separately from this device, there is a design for small square boards that tile into a sensor array of any size, for anything that wants a tracked magnet pointer: this device, Jumperless V6, something else. It is a written design with firmware logic that runs on a computer; no board is drawn.</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>Tile</td>
+<td>40.64 x 40.64 mm, four layers, four sensor sites at 20.32 mm pitch</td>
+</tr>
+<tr>
+<td>Sensors</td>
+<td>each site takes either part: MMC5603NJ fitted, TMAG5273 footprint left empty</td>
+</tr>
+<tr>
+<td>On each tile</td>
+<td>its own microcontroller (a CH32V305 was picked), which reads its four sensors</td>
+</tr>
+<tr>
+<td>Between tiles</td>
+<td>no shared I2C bus: each edge has 3.3 V, ground, a shared trigger and a serial pair</td>
+</tr>
+<tr>
+<td>Addressing</td>
+<td>none to set: each tile announces itself, the one the host is on becomes the root, and positions spread from there</td>
+</tr>
+<tr>
+<td>To the host</td>
+<td>any free edge: 3.3 V, ground, two serial lines; the host receives a finished position</td>
+</tr>
+<tr>
+<td>Supplied as</td>
+<td>a 3 x 3 break-apart sheet (121.92 mm, 36 sensors)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why it suits this device: the sixteen TMAG5273s here spend seventeen GPIO lines and a whole processor core, and their I2C trick (one clock, a data line each) does not scale. Four tiles across fit the panel board's 163.5 mm height. A host with LEDs wants the sensors read in its dark time, which is what the shared trigger line is for. A lone tile can imitate the frames Hubba's fit already reads.</p>
+<p>Still open there: how loose tiles join (a row of plated holes, or a sprung interlocking edge), whether tiles should be hexagons with an LED each, and timing the position fit on the real microcontroller before any board is ordered.</p>
+<h2 id="smaller-things-in-the-order-they-would-help">Smaller things, in the order they would help</h2>
+<ol type="1">
+<li>A make target that installs everything <a href="build-software.html">build-software.md</a> lists by hand, shutdown hook included.</li>
+<li>Charger detection, so the top line can say "charging".</li>
+<li>The draw while asleep, measured and lowered.</li>
+<li>The case as a documented assembly: named parts, print settings, the order things go in.</li>
+<li>Pausing an app while its help page is open.</li>
+</ol>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

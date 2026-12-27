@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The build as a film | Guyght Phone</title>
+<meta name="short-title" content="The build as a film">
+<meta name="description" content="A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. From the...">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="the-build-as-a-film">The build as a film</h1>
+<p>A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. From the first ribbon cable on 2026-12-11 to midday on 2026-12-26 that came to some 260,000 frames: two hours and twenty-four minutes if played straight through. (The camera's recordings of the first eight days of December show other work on the same bench; the panel first appears on the 11th.)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Film</th>
+<th>Length</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="timelapse-30s.mp4">30 seconds</a></td>
+<td>0:29</td>
+<td>the liveliest stretches only</td>
+</tr>
+<tr>
+<td><a href="timelapse-1min.mp4">1 minute</a></td>
+<td>0:58</td>
+<td>the same, with more of each day</td>
+</tr>
+<tr>
+<td><a href="timelapse-3min.mp4">3 minutes</a></td>
+<td>2:58</td>
+<td>the whole build, a day mark in the corner</td>
+</tr>
+<tr>
+<td>every frame</td>
+<td>2:24:00</td>
+<td>everything the camera took, in order. Not in this repo and not looked through: see below</td>
+</tr>
+</tbody>
+</table></div>
+<p>The copies here are small ones for the web (1280 x 720, and 960 x 540 for the long one). Full-size copies (1920 x 1080) are kept with the device.</p>
+<p>Each shorter film is made of the longer one's own frames, so nothing appears in the 30 seconds that is not in the 3 minutes.</p>
+<h2 id="how-the-frames-were-chosen">How the frames were chosen</h2>
+<p>Nobody sat and edited this. Each frame got a weight:</p>
+<ul>
+<li>more where the picture was changing (somebody working);</li>
+<li>less where it is mostly the top of a head close to the lens;</li>
+<li>nothing where the camera saw nothing: a black frame as it started, or the still picture a virtual camera shows when it has no input;</li>
+<li>days balanced, so that the three long days of soldering sensors do not drown the days of an hour's work;</li>
+<li>and a handful of stretches marked by hand after looking at one picture of each day: the panel's first patterns, the desktop's first appearance, the Jeep's radio coming apart, the trackball held up to the lens.</li>
+</ul>
+<p>The 3-minute film takes frames at equal steps of weight along the whole build. The shorter two keep its liveliest stretches, each day keeping about its share.</p>
+<p>The scripts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/media/timelapse/tools">media/timelapse/tools/</a>: <code>sparse.py</code> (reads one frame in twenty of every recording, by seeking, because the drive the recordings are on is slow), <code>sheets.py</code> (a day as one picture), <code>cut.py</code> (the weights and the choice), <code>render.py</code> (the films), <code>labels.py</code> (the day marks).</p>
+<h2 id="what-is-not-in-it">What is not in it</h2>
+<ul>
+<li><strong>The last afternoon and evening, from 12:36 on 2026-12-26.</strong> The recorder had fallen onto a camera that showed nothing, and nobody noticed until this film was made. The second clicker, the cutoff switch and the last of the case are not on film.</li>
+<li><strong>2026-12-15 and 2026-12-20:</strong> almost nothing was recorded.</li>
+<li><strong>The first hours of 2026-12-22:</strong> the same dead camera, for a while.</li>
+<li><strong>The first 36 minutes of 2026-12-24:</strong> the camera was being moved and was looking at the builder, not the bench. Left out of the three cuts; it is in the every-frame film.</li>
+<li><strong>Two and a half hours of the night of 2026-12-16:</strong> the bench was used for something else. Left out of the three cuts after the finished film was looked through, which is why they are a second or two short of their names.</li>
+<li><strong>2026-12-10,</strong> the day the PocketBeagle work began: no recording exists.</li>
+</ul>
+<p>The every-frame film has not been looked through. It shows a working desk for sixteen days, whatever lay on it, and for that reason it is not published and is not on the device: it stays with the builder until he has watched it.</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

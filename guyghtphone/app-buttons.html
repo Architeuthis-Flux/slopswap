@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buttons | Guyght Phone</title>
+<meta name="short-title" content="Buttons">
+<meta name="description" content="A test page for every control: press, turn or roll a thing and its row lights.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="buttons">Buttons</h1>
+<figure class="gp-shot"><img src="apps-buttons.jpg" alt="Buttons on the panel"></figure>
+<p>A test page for every control: press, turn or roll a thing and its row lights.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>There are rows for A, B, the drum's two lines, the ball's four directions and its press.</li>
+<li>A row's box is filled while its control is held. Its count goes up with each press, click or step, and the row flashes white.</li>
+<li>Red words in place of a count, such as "=ball down", mean that button shares a wire with that line of the ball.</li>
+<li>Under the rows: the clicker's count, and the motion sensor's chip, none, or WRONG.</li>
+<li>The rows OK, Back and Next are for buttons this case does not have.</li>
+<li>Nothing pressed here leaves the page.</li>
+</ul>
+<h2 id="controls">Controls</h2>
+<ul>
+<li>Drum: lights its rows.</li>
+<li>Trackball: lights the row of the way it rolls.</li>
+<li>Ball's press: lights its row.</li>
+<li>A: lights its row.</li>
+<li>B: lights its row. It does not leave.</li>
+</ul>
+<h2 id="leaving">Leaving</h2>
+<p>Tap the top line, or hold A and B together for five seconds.</p>
+
+<p class="muted"><a href="app-bricks.html">&larr; bricks</a> &middot; <a href="apps.html">all apps</a> &middot; <a href="app-calibrate.html">calibrate &rarr;</a></p>
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

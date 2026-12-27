@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semi | Guyght Phone</title>
+<meta name="short-title" content="Semi">
+<meta name="description" content="A semiconductor and electrodynamics simulator: paint materials and watch fields, charge and current.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="semi">Semi</h1>
+<figure class="gp-shot"><img src="apps-semi.jpg" alt="Semi on the panel"></figure>
+<p>A semiconductor and electrodynamics simulator: paint materials and watch fields, charge and current.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>The world is a grid of cells, each a material: wires carry current, capacitors charge, junctions rectify, transistors switch.</li>
+<li>The materials stand down both edges: voltage source, switch, metals, intrinsic, P and N, dielectric, ferromagnet, static charges, decoration, and the eraser. Under them: hand, draw, line, fill, replace.</li>
+<li>The top bar: run or pause, the tools, the brush, the scalar and vector views, the menu.</li>
+<li>The hand throws a switch or opens a source's strength. Draw paints where it is empty; replace paints over anything.</li>
+<li>More tools: select and move, voltage and current probes, ground, text, pick material, pan and zoom.</li>
+<li>Probes show their readings beside them.</li>
+<li>Menu: Examples, Open, Save, New, Fields to zero, Come to rest, and more.</li>
+<li>The design is kept.</li>
+</ul>
+<h2 id="controls">Controls</h2>
+<ul>
+<li>Wand: touch the world to use the tool; tap an icon to choose.</li>
+<li>Drum: moves a yellow mark over the icons or a list. In an editor it steps the value.</li>
+<li>Drum's push: takes what the mark is on.</li>
+<li>Trackball: moves the pointer.</li>
+<li>Ball's press: a touch.</li>
+<li>A: run or pause; on a list or tiles, takes the marked one.</li>
+<li>B: back a screen; from the world, out.</li>
+</ul>
+<h2 id="leaving">Leaving</h2>
+<p>Tap the arrow in the top left corner, or press B. Saving the design takes a second or two.</p>
+
+<p class="muted"><a href="app-sand.html">&larr; sand</a> &middot; <a href="apps.html">all apps</a> &middot; <a href="app-swarm.html">swarm &rarr;</a></p>
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

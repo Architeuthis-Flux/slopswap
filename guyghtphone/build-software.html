@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build one: the software | Guyght Phone</title>
+<meta name="short-title" content="Build one: the software">
+<meta name="description" content="From a card with Debian on it to the desktop on the LEDs. This is the path the one existing unit took, written down afterwards: there is no installer...">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="build-one-the-software">Build one: the software</h1>
+<p>From a card with Debian on it to the desktop on the LEDs. This is the path the one existing unit took, written down afterwards: there is no installer that does it in one go, and the list at the end says which steps were never repeated on a second card.</p>
+<h2 id="what-runs">What runs</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hubba</code></td>
+<td>C++: drives the panel from the two PRUs, reads the sixteen sensors and fits the wand's place, reads the controls, plays the clickers</td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle">Beagle/</a>, with shared sources in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/src">src/</a></td>
+</tr>
+<tr>
+<td>guyghtOS</td>
+<td>Python: an X server with no screen (Xvfb, 135 x 160), the desktop (<code>deskd.py</code>), the apps</td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/desk">Beagle/desk/</a></td>
+</tr>
+<tr>
+<td>PRU firmware</td>
+<td>two small assembly programs, one a PRU</td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/pru">Beagle/pru/</a></td>
+</tr>
+<tr>
+<td>USB gadget</td>
+<td>makes the board a network card, a serial port and a little read-only drive on both device ports</td>
+<td><code>guyght-usb-gadgets</code>, <code>guyght-usb.sh</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Hubba shows whatever the X screen holds while the file <code>/run/hubba/desk</code> exists, and its own patterns otherwise. The two talk through files in <code>/run/hubba</code> (<a href="developing.html">developing.md</a> lists them).</p>
+<h2 id="1-the-card">1. The card</h2>
+<ul>
+<li>PocketBeagle 2 with its Debian 13 image (the unit runs kernel <code>7.3.5-arm64-k3-r13</code>, PREEMPT_RT). Which image file it began as was not written down; it was a BeagleBoard image that booted a "techlab workshop" entry by default.</li>
+<li>The image already has g++, make, TI's PRU compiler (<code>clpru</code>), the device-tree compiler, python3 with libgpiod, and git.</li>
+<li>The board has no network of its own once Wi-Fi is off. To install packages, lend it the computer's: on the computer <code>ssh -N -R 1080 USER@&lt;board&gt;</code>, on the board <code>sudo apt-get -o Acquire::http::Proxy=socks5h://127.0.0.1:1080 -o Acquire::https::Proxy=socks5h://127.0.0.1:1080 install ...</code>.</li>
+</ul>
+<h2 id="2-the-sources">2. The sources</h2>
+<p>The build needs this repo and, beside it, a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> (the magnet-locating code is shared with it):</p>
+<pre><code>~/GuyghtPhone/        this repo (src/, Beagle/, tools/)
+~/Testolomew/         its sibling</code></pre>
+<p>From a computer: <code>make -C Beagle push BEAGLE=user@host</code> copies both (by content, not by date: the board's clock is wrong whenever it has no network).</p>
+<h2 id="3-build-and-install-on-the-board">3. Build and install, on the board</h2>
+<pre class="sh"><code>cd ~/GuyghtPhone/Beagle
+sudo make desk-packages      # Xvfb, fonts, xterm, xdotool, python3-xlib, the X headers
+make                         # hubba and both PRU firmwares: eight to ten minutes on the board
+make desk                    # the Mac skin&#39;s window manager
+make -C sand &amp;&amp; make -C circuit &amp;&amp; make -C semi semi &amp;&amp; nice make -C testolomew
+sudo make service            # hubba.service: PRU firmware into /lib/firmware, hubba at every start
+sudo make desk-service       # guyghtos.service: the desktop, as your user
+sudo install -o root -g root -m 755 first-run/pmic-off /usr/lib/systemd/system-shutdown/pmic-off</code></pre>
+<ul>
+<li><code>hubba</code> runs as root (it maps <code>/dev/mem</code> and loads the PRUs). The desktop runs as your user.</li>
+<li><strong>The last line matters.</strong> Without that shutdown hook a power-off only halts the processor: the power light stays on and the button does nothing until it is held for eight seconds. The hook tells the board's power chip to switch off. No make target installs it yet.</li>
+<li><code>./cross.sh sysroot</code> once and then <code>./cross.sh</code> compiles on a Mac in seconds and only links on the board.</li>
+<li><code>sh first-run/build_board.sh NAME</code> is the careful way to rebuild later: it keeps the program in place as <code>hubba.before-NAME</code>, builds beside it, runs the two checks that need the board, and swaps the new one in only if both pass.</li>
+</ul>
+<h2 id="4-boot-settings">4. Boot settings</h2>
+<p>In <code>/boot/firmware/extlinux/extlinux.conf</code> (keep a copy first):</p>
+<ul>
+<li><code>timeout 10</code> and <code>quiet</code> on the default entry's <code>append</code> line. Never <code>timeout 0</code>.</li>
+<li><code>fdtoverlays /overlays/k3-am62-pocketbeagle2-leds-off.dtbo /overlays/hubba-usb-header.dtbo</code></li>
+</ul>
+<p>The second overlay turns the header's USB port into a device port. Build it on the board (<code>dtc -@ -I dts -O dtb -o hubba-usb-header.dtbo hubba-usb-header.dtso</code>) and copy it to <code>/boot/firmware/overlays/</code>. <strong>Install the USB gadget first (next step) and restart, then add the overlay:</strong> the other way round no port has a gadget at all.</p>
+<h2 id="5-usb">5. USB</h2>
+<p><code>sudo sh guyght-usb.sh --go</code>, then restart. Each device port then offers a computer two network cards (RNDIS for Windows, CDC ECM for Mac and Linux), a serial port and a 4 MB read-only drive with a start page on it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Windows</th>
+<th>Mac, Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the socket on the case (header port)</td>
+<td>192.168.7.2</td>
+<td>192.168.6.2</td>
+</tr>
+<tr>
+<td>the board's own USB-C</td>
+<td>192.168.8.2</td>
+<td>192.168.9.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The board hands the computer an address itself; there is no router and no DNS. <code>sudo sh guyght-usb.sh --undo</code> takes it out.</p>
+<h2 id="6-names">6. Names</h2>
+<p><code>sudo sh guyghtphone.sh --go</code> renames the first user to <code>GuyghtPhone</code>, the host to <code>guyghtphone</code>, moves the tree to <code>~/GuyghtPhone</code>, and sets the account's password to the one written in that script. Change it with <code>passwd</code>: that account can <code>sudo</code>. Run without <code>--go</code> it only looks and says what it would do. It takes two restarts and puts everything back if a step fails. <strong>Its root part had not been run on the existing unit when this was written</strong>, so treat it as untried.</p>
+<h2 id="7-what-was-switched-off">7. What was switched off</h2>
+<p>Docker, containerd, nginx, Cockpit, the Wi-Fi and Bluetooth daemons, unattended upgrades and two apt timers are disabled (not removed), and the journal is capped at 30 MB. It gets the desktop up in half a minute.</p>
+<h2 id="8-first-start">8. First start</h2>
+<ul>
+<li>Start it with the wand away from the panel or in its holder: every start measures the sensors' zero.</li>
+<li>The picture appears about six seconds after the button; the list of apps after about half a minute.</li>
+<li>Then, on the device: Settings, Magnets, Calibrate (three strength taps and nine crosses), then Trace glass; Settings, Controls, Ball set-up; Settings, Panel for brightness and which way up.</li>
+<li>The scale of the battery reading is <code>battery_times</code> in <code>~/.guyghtos</code>: measure the cell with a meter and adjust it until Diagnostics agrees.</li>
+</ul>
+<h2 id="checks">Checks</h2>
+<p><code>make check</code> in <code>Beagle/</code> builds and runs every check that needs no hardware (it runs on a Mac or a PC: Hubba drives a model of the PRUs there). <code>make check-desk-apps</code> runs each Python app's own <code>--check</code>.</p>
+<h2 id="backing-up-the-card">Backing up the card</h2>
+<ul>
+<li><code>clone_card.sh copy | read FILE | write FILE</code> on a Mac with the card in a reader, the board shut down.</li>
+<li><code>first-run/clone_card.py</code> copies a running board's card to a second card in the computer's reader and reads it back to compare. It was written for one card size and one machine; read it before using it.</li>
+</ul>
+<h2 id="not-repeated-on-a-second-card">Not repeated on a second card</h2>
+<p>Everything above was done once, by hand, over two weeks. Never tried: the whole list in one sitting on a fresh image; <code>guyghtphone.sh --go</code>; any of it from Windows.</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

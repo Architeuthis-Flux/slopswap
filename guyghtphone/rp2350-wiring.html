@@ -1,0 +1,318 @@
+<meta charset="utf-8">
+<title>Hubba Bring-up Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column, three figures in bench order (check, solder, power).
+   Each figure scrolls sideways on its own when the screen is narrow. */
+:root {
+  --bg: #f3f5f4; --surface: #ffffff; --ink: #1a2126; --muted: #5d6871; --rule: #d3d9dc;
+  --data: #1c6dd0; --addr: #0b8468; --clk: #cf6a00; --ctrl: #8440c4; --gnd: #48525a;
+  --power: #c62f42; --warn: #a85a00;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13171b; --surface: #1b2126; --ink: #e4e9ec; --muted: #97a2aa; --rule: #333c43;
+    --data: #62a6ff; --addr: #3ec9a5; --clk: #ffa24f; --ctrl: #c292ff; --gnd: #a3aeb6;
+    --power: #ff7080; --warn: #f0a548; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13171b; --surface: #1b2126; --ink: #e4e9ec; --muted: #97a2aa; --rule: #333c43;
+  --data: #62a6ff; --addr: #3ec9a5; --clk: #ffa24f; --ctrl: #c292ff; --gnd: #a3aeb6;
+  --power: #ff7080; --warn: #f0a548; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+main {
+  max-width: 820px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px;
+}
+header, section { display: grid; gap: 12px; }
+header > *, section > * { margin: 0; min-width: 0; }
+p, li { max-width: 68ch; }
+h1 { font: 600 30px/1.15 var(--sans); letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font: 600 20px/1.25 var(--sans); text-wrap: balance; }
+h3 { font: 600 15px/1.3 var(--sans); }
+.eyebrow { font: 500 11.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.open b { color: var(--warn); }
+.rule { font: 500 14px/1.6 var(--mono); }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+code { font: 0.92em var(--mono); }
+
+figure { display: grid; gap: 8px; }
+.fig { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; }
+figcaption { color: var(--muted); font-size: 13.5px; max-width: 68ch; }
+svg { display: block; width: 100%; height: auto; }
+#fp { min-width: 600px; }
+#map { min-width: 620px; max-width: 780px; margin: 0 auto; }
+#pwr { min-width: 440px; max-width: 560px; }
+
+/* wire groups set one variable; marks read it */
+.data { --c: var(--data); } .addr { --c: var(--addr); } .clk { --c: var(--clk); }
+.ctrl { --c: var(--ctrl); } .gnd { --c: var(--gnd); } .pwr { --c: var(--power); }
+.sig { --c: var(--ink); } .nc, .spare { --c: var(--rule); }
+
+svg text { font-family: var(--mono); fill: var(--ink); }
+svg .hd { font: 600 13px var(--sans); }
+svg .sub { font: 400 11px var(--sans); fill: var(--muted); }
+svg .lbl { font-size: 12px; font-weight: 500; }
+svg .small { font-size: 11px; }
+svg .num { font-size: 10.5px; fill: var(--muted); }
+svg text.dim, svg text.nc, svg text.spare { fill: var(--muted); font-weight: 400; }
+svg text.never { fill: var(--power); }
+.part { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.wire { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; }
+.halo { fill: none; stroke: var(--surface); stroke-width: 6; }
+.res { fill: var(--surface); stroke: var(--c); stroke-width: 1.6; }
+rect.tail { fill: var(--c); }
+rect.pad { fill: var(--surface); stroke: var(--c, var(--rule)); stroke-width: 1.5; }
+rect.pad.never { stroke: var(--power); }
+.cell { fill: var(--surface); stroke: var(--rule); }
+.cell.gnd { fill: var(--ink); stroke: var(--ink); }
+.cell.warn { fill: var(--warn); stroke: var(--warn); }
+svg .celln { font-size: 10.5px; fill: var(--muted); }
+svg .celln.on { fill: var(--surface); font-weight: 600; }
+
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.chip { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--c); flex: none; }
+.chip.r { height: 9px; background: var(--surface); border: 1.6px solid var(--ink); }
+td .chip { margin-right: 8px; vertical-align: middle; }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 11px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td.m { font-family: var(--mono); }
+td.note { white-space: normal; min-width: 18ch; color: var(--muted); }
+tr.off td { color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; }
+</style>
+
+<main>
+<header>
+  <p class="eyebrow">Hubba · RP2350-Plus to the 160×135 LED panel</p>
+  <h1>Bring-up wiring</h1>
+  <p>Fourteen signal wires and four grounds, soldered from the panel's FPC-26 tails to GP0–GP13. This is the pin map in the bring-up firmware, which has not run on hardware yet.</p>
+  <p class="open"><b>Three things here are checks, not facts:</b> which end of the connector is tail 1, whether the two rows of tails are the same pins, and J1 polarity. Each has a check below, and none needs a multimeter.</p>
+</header>
+
+<section>
+  <p class="eyebrow">Step 1</p>
+  <h2>Make a continuity tester</h2>
+  <p>Two wires and the RP2350's own analogue inputs stand in for a multimeter. The LED on the board lights when the two probes are on the same piece of copper.</p>
+  <p class="rule">Probe A is a wire on GP26. Probe B is a wire on GP27. No other parts.</p>
+  <ol>
+    <li>Flash the firmware with <code>pio run -t upload</code>. For the first upload, hold BOOT while plugging in USB.</li>
+    <li>Open the monitor with <code>pio device monitor --raw</code>, move to “continuity meter” with the arrow keys and press Enter.</li>
+    <li><b>Test the tester.</b> Probes apart must print about +3100 mV and “not connected”. Probes touching must print CONNECTED and light the LED. If either fails, fix the tester before trusting it.</li>
+    <li>Type any letter to stop the meter.</li>
+  </ol>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Monitor prints</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="m">CONNECTED, LED on</td><td class="note"><b>The same piece of copper:</b> the two probes read within 15 mV of each other.</td></tr>
+        <tr><td class="m">not connected</td><td class="note">Anything else. A diode inside a chip reads a few hundred mV. A negative number is charge left in the panel's capacitors.</td></tr>
+        <tr><td class="m">FAULT</td><td class="note">The probes agree but sit at 0 V or 3.3 V. The panel is not floating: it is tied to the board somewhere.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>The panel must float while you test.</b> No supply on J1, and no wire between the panel and the RP2350 except the two probes. That is why every check comes before the wires are soldered to the board.</p>
+  <p><b>What leaving out resistors costs.</b> The chip's built-in pull-up and pull-down pass only tens of microamps. The meter cannot tell copper from anything under a few hundred ohms, and the panel's supply capacitors show CONNECTED for a few seconds until they charge. So across the two supply rails, which is the J1 check in step 4, hold the probes on for ten seconds: copper stays CONNECTED, while capacitors turn to “not connected” with a number that keeps climbing. If J1 comes out unclear, or a pair that should be separate stays CONNECTED, add 1 kΩ from 3V3 to GP26 and 1 kΩ from GND to GP27 and repeat before you rework a joint; the meter works the same way.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Step 2</p>
+  <h2>Find the tail 1 end</h2>
+  <p>Hold probe B on tail 10 and touch probe A to 12, 14 and so on up to 24. All seven should show CONNECTED, and no odd tail should.</p>
+  <figure>
+    <div class="fig"><svg id="fp" viewBox="0 0 704 140" role="img" aria-label="Ground sits on tails 10, 12 to 24 when counted from the silkscreen 1, and on 3, 5 to 17 when counted from the other end."></svg></div>
+    <figcaption>Ground is eight tails that are all connected to each other. Counted from the silkscreen 1 they are 10, 12 … 24. If they turn up on 3, 5 … 17, you counted from the other end, and tail n is really 27 − n.</figcaption>
+  </figure>
+  <p>The connector has a row of 26 tails on each side. It is not confirmed that the tail straight across is the same pin, so run this on the row you are soldering to. If both rows show the pattern and straight-across pairs read connected, either row works and you can alternate rows for more room.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Step 3</p>
+  <h2>Solder the signals</h2>
+  <p class="rule">Every odd tail is a signal. Tail 26 is CTRL. Even tails 10–24 are ground. Tails 2, 4, 6 and 8 are not used.</p>
+  <figure>
+    <div class="fig"><svg id="map" viewBox="0 0 780 790" role="img" aria-label="Wiring from the 26 connector tails to the left edge of the RP2350-Plus: DATA1 to 5 on GP0 to GP4, LAT on GP5, DCLK on GP6, GCLK on GP7, A to E on GP8 to GP12, CTRL on GP13, and four grounds on the GND pads after GP1, GP5 and GP9."></svg></div>
+    <ul class="legend">
+      <li><span class="chip data"></span>DATA1–5</li>
+      <li><span class="chip addr"></span>A–E row address</li>
+      <li><span class="chip clk"></span>DCLK, LAT, GCLK</li>
+      <li><span class="chip ctrl"></span>CTRL</li>
+      <li><span class="chip gnd"></span>ground</li>
+      <li><span class="chip r"></span>series resistor</li>
+      <li><span class="chip nc"></span>no wire</li>
+    </ul>
+    <figcaption>The connector is drawn with tail 1 at the top, as it sits when the panel's silkscreen reads upright. The RP2350-Plus is seen from the top with USB-C up; all fourteen signals land on its left edge. Wires leave the right-hand row here only so they reach the board in the drawing.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Series resistors go at the Pico end, if you have them.</b> Use 100–220 Ω on the thirteen data, address and clock lines. They stop the RP2350 feeding the panel through its input buffers while the panel is off, and they damp ringing on loose wires. Without them, never leave the RP2350 running into an unpowered panel.</li>
+    <li><b>CTRL gets 1 kΩ,</b> because it is not known yet whether the panel drives that line.</li>
+    <li><b>Twist DCLK with the tail 22 ground and GCLK with the tail 24 ground,</b> and keep both pairs short. Both grounds land on the GND pad between GP5 and GP6.</li>
+    <li>The clock wires cross the address wires because LAT has to sit on the pin after DATA5.</li>
+  </ul>
+  <h3>Check the panel end before soldering the Pico end</h3>
+  <ol>
+    <li>The ground pattern from step 2 shows on the row you soldered.</li>
+    <li>At the free ends, no two wires read connected except the grounds. The tails are 1 mm apart, so a solder bridge is easy to miss.</li>
+    <li>The free ends of any wires on tails 2, 4, 6 and 8 are insulated.</li>
+  </ol>
+  <h3>Wire list</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Tail</th><th>Signal</th><th>Goes to</th><th>Series R</th><th>Note</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Step 4</p>
+  <h2>Power</h2>
+  <figure>
+    <div class="fig"><svg id="pwr" viewBox="0 0 524 236" role="img" aria-label="The bench supply feeds J1 on the panel. The RP2350-Plus is powered from USB-C and connects to the panel only through fourteen signals and four grounds.">
+      <rect class="part" x="300" y="14" width="210" height="208" rx="6"/>
+      <text class="sub" x="498" y="34" text-anchor="end">LED panel, rear</text>
+      <rect class="box" x="320" y="46" width="170" height="58" rx="4"/>
+      <text class="hd" x="334" y="70">J1</text>
+      <text class="sub" x="334" y="88">polarity not marked</text>
+      <rect class="box" x="320" y="146" width="170" height="58" rx="4"/>
+      <text class="hd" x="334" y="170">FPC-26 tails</text>
+      <text class="sub" x="334" y="188">wired as in step 3</text>
+      <rect class="box" x="14" y="46" width="170" height="58" rx="4"/>
+      <text class="hd" x="28" y="70">Bench supply</text>
+      <text class="sub" x="28" y="88">4.2 V, limited to 2 A</text>
+      <rect class="box" x="14" y="146" width="170" height="58" rx="4"/>
+      <text class="hd" x="28" y="170">RP2350-Plus</text>
+      <text class="sub" x="28" y="188">powered from USB-C</text>
+      <path class="wire pwr" d="M184,64 H320"/>
+      <path class="wire gnd" d="M184,88 H320"/>
+      <text class="sub" x="252" y="58" text-anchor="middle">+ and −</text>
+      <text class="sub" x="252" y="80" text-anchor="middle">find ground first</text>
+      <path class="wire sig" d="M184,164 H320"/>
+      <path class="wire gnd" d="M184,188 H320"/>
+      <text class="sub" x="252" y="158" text-anchor="middle">14 signals</text>
+      <text class="sub" x="252" y="181" text-anchor="middle">4 grounds</text>
+      <text class="sub never" x="14" y="226">✕ no wire from VBUS, VSYS or 3V3 to the panel</text>
+    </svg></div>
+    <figcaption>Two separate supplies. The ground wires on the FPC tails are the only thing they share.</figcaption>
+  </figure>
+  <ul>
+    <li><b>J1 has no polarity marking.</b> Find ground while the tester is still set up, before the Pico end is soldered. With probe B on any of the eight ground tails from step 2, hold probe A on each J1 blade for ten seconds. The blades that still show CONNECTED are ground. Mark them. A positive blade shows CONNECTED briefly, then “not connected” with a number that keeps climbing.</li>
+    <li><b>Cross-check the positive blades.</b> A tantalum capacitor has a stripe at its + end. With probe B on a striped end, the remaining J1 blades should show CONNECTED and keep showing it for ten seconds.</li>
+    <li><b>Each blade must land on exactly one side.</b> If a blade shows CONNECTED to both ground and a stripe, to neither, or all the blades show CONNECTED to ground, the meter has not separated the rails. Add the two 1 kΩ resistors from step 1 and repeat. Do not power the panel on an unclear result.</li>
+    <li><b>Set 4.2 V before connecting the supply.</b> At 5 V the panel's input buffers need 3.5 V for a high, which 3.3 V logic does not reach. Use a supply that shows its own voltage; the tester only reads up to 3.3 V.</li>
+    <li><b>First switch-on at a 0.3 A limit, watching the supply voltage.</b> Reversed polarity holds it under about 1 V: switch off. If it rises past 2 V the polarity is right, and you can raise the limit to 2 A.</li>
+    <li>Switch the panel on before the RP2350, or together with it.</li>
+  </ul>
+</section>
+
+<section>
+  <p class="eyebrow">Step 5</p>
+  <h2>Before switching on</h2>
+  <ol>
+    <li>The panel-end checks in step 3 passed.</li>
+    <li>J1 ground is found and marked, and the tantalum cross-check agrees.</li>
+    <li>The supply reads 4.2 V and is limited to 0.3 A for the first switch-on.</li>
+    <li>The probe wires are off GP26 and GP27, and nothing is connected to VBUS, VSYS or 3V3.</li>
+  </ol>
+</section>
+
+<footer>Pins follow <code>src/main.cpp</code> and may move when the real driver is designed. Pad order is from the Arduino core's board file for the RP2350-Plus; go by the labels printed on the board.</footer>
+</main>
+
+<script>
+// One table drives both drawings and the wire list.
+// [tail, signal, group, GPIO, header pin for a wired ground]
+const TAILS = [
+  [1, 'DATA1', 'data', 0], [2, 'CS', 'nc'], [3, 'DATA2', 'data', 1], [4, 'SPCK', 'nc'],
+  [5, 'DATA3', 'data', 2], [6, 'MOSI', 'nc'], [7, 'DATA4', 'data', 3], [8, 'MISO', 'nc'],
+  [9, 'DATA5', 'data', 4], [10, 'GND', 'gnd', null, 3], [11, 'A', 'addr', 8], [12, 'GND', 'spare'],
+  [13, 'B', 'addr', 9], [14, 'GND', 'spare'], [15, 'C', 'addr', 10], [16, 'GND', 'gnd', null, 13],
+  [17, 'D', 'addr', 11], [18, 'GND', 'spare'], [19, 'E', 'addr', 12], [20, 'GND', 'spare'],
+  [21, 'DCLK', 'clk', 6], [22, 'GND', 'gnd', null, 8], [23, 'LAT', 'clk', 5], [24, 'GND', 'gnd', null, 8],
+  [25, 'GCLK', 'clk', 7], [26, 'CTRL', 'ctrl', 13]];
+// RP2350-Plus header, USB-C up: left edge is pins 1-20 top to bottom, right edge 40 down to 21.
+const LEFT = ['GP0', 'GP1', 'GND', 'GP2', 'GP3', 'GP4', 'GP5', 'GND', 'GP6', 'GP7', 'GP8', 'GP9', 'GND',
+  'GP10', 'GP11', 'GP12', 'GP13', 'GND', 'GP14', 'GP15'];
+const RIGHT = ['VBUS', 'VSYS', 'GND', '3V3_EN', '3V3', 'VREF', 'GP28', 'GND', 'GP27', 'GP26', 'RUN', 'GP22',
+  'GND', 'GP21', 'GP20', 'GP19', 'GP18', 'GND', 'GP17', 'GP16'];
+const NOTE = {
+  data: 'one 27-row band of the panel', addr: 'row address', DCLK: 'twist with the tail 22 ground',
+  LAT: '', GCLK: 'twist with the tail 24 ground',
+  CTRL: 'function unknown; the firmware leaves it floating at boot',
+  nc: 'not used: no wire, or insulate the free end', spare: 'spare ground; add it if you have wire left',
+  22: 'twisted with DCLK', 24: 'twisted with GCLK', gnd: '' };
+
+const wired = t => t[2] !== 'nc' && t[2] !== 'spare';
+const pinOf = t => t[3] != null ? LEFT.indexOf('GP' + t[3]) + 1 : t[4];
+const isGnd = n => TAILS[n - 1][1] === 'GND';
+
+// Step 1: ground fingerprint, right end and wrong end
+const strip = (y, hit, cls) => TAILS.map(([n]) => {
+  const x = 40 + (n - 1) * 24, on = hit(n);
+  return `<rect class="cell ${on ? cls : ''}" x="${x}" y="${y}" width="24" height="24"/>` +
+    `<text class="celln ${on ? 'on' : ''}" x="${x + 12}" y="${y + 16}" text-anchor="middle">${n}</text>`;
+}).join('');
+document.getElementById('fp').innerHTML =
+  `<text class="hd" x="40" y="20">Counted from the silkscreen 1</text>` + strip(30, isGnd, 'gnd') +
+  `<text class="hd" x="40" y="94">Counted from the other end</text>` + strip(104, n => isGnd(27 - n), 'warn');
+
+// Step 2: the map
+const yT = n => 70 + (n - 1) * 27, yP = p => 85 + (p - 1) * 34;
+const wire = t => {
+  const y1 = yT(t[0]), y2 = yP(pinOf(t)), g = t[2], r = g !== 'gnd';
+  const d = `M202,${y1} C330,${y1} 350,${y2} 476,${y2} H${r ? 486 : 540}`;
+  return `<path class="halo" d="${d}"/><path class="wire ${g}" d="${d}"/>` + (r
+    ? `<rect class="res ${g}" x="486" y="${y2 - 6}" width="26" height="12" rx="2"/><path class="wire ${g}" d="M512,${y2} H540"/>`
+    : '');
+};
+const w = TAILS.filter(wired);
+let s = `<text class="hd" x="170" y="20" text-anchor="middle">FPC-26 on the panel</text>
+  <text class="sub" x="170" y="36" text-anchor="middle">tail 1 at the silkscreen 1</text>
+  <text class="hd" x="650" y="14" text-anchor="middle">RP2350-Plus, top view, USB-C up</text>
+  <rect class="part" x="150" y="48" width="40" height="719" rx="3"/>
+  <rect class="part" x="540" y="36" width="220" height="738" rx="8"/>
+  <rect class="part" x="625" y="22" width="50" height="34" rx="5"/>`;
+s += w.filter(t => t[2] === 'gnd').map(wire).join('') + w.filter(t => t[2] !== 'gnd').map(wire).join('');
+for (const [n, sig, g] of TAILS) {
+  const y = yT(n);
+  s += `<rect class="tail ${g}" x="138" y="${y - 5}" width="12" height="10"/><rect class="tail ${g}" x="190" y="${y - 5}" width="12" height="10"/>` +
+    `<text class="num" x="170" y="${y + 4}" text-anchor="middle">${n}</text>` +
+    `<text class="lbl ${g}" x="130" y="${y + 4}" text-anchor="end">${sig}${g === 'nc' ? ' · not used' : g === 'spare' ? ' · spare' : ''}</text>`;
+}
+LEFT.forEach((name, i) => {
+  const p = i + 1, y = yP(p), here = w.filter(t => pinOf(t) === p), g = here.length ? here[0][2] : '';
+  const what = !here.length ? '' : g === 'gnd' ? `tail${here.length > 1 ? 's' : ''} ${here.map(t => t[0]).join(', ')}` : here[0][1];
+  s += `<rect class="pad ${g}" x="540" y="${y - 8}" width="20" height="16"/>` +
+    `<text class="lbl ${g ? '' : 'dim'}" x="567" y="${y + 4}">${name}</text>` +
+    `<text class="small dim" x="606" y="${y + 4}">${what}</text>`;
+});
+RIGHT.forEach((name, i) => {
+  const y = yP(i + 1), no = ['VBUS', 'VSYS', '3V3'].includes(name);
+  s += `<rect class="pad ${no ? 'never' : ''}" x="740" y="${y - 8}" width="20" height="16"/>` +
+    `<text class="lbl ${no ? 'never' : 'dim'}" x="733" y="${y + 4}" text-anchor="end">${no ? '✕ ' : ''}${name}</text>`;
+});
+document.getElementById('map').innerHTML = s;
+
+// Wire list
+document.getElementById('rows').innerHTML = TAILS.map(t => {
+  const [n, sig, g, gp] = t, on = wired(t);
+  const p = pinOf(t); // a ground pad is named by the GPIOs either side of it
+  const to = !on ? '–' : gp != null ? 'GP' + gp : `GND between ${LEFT[p - 2]} and ${LEFT[p]}`;
+  const res = !on ? '–' : g === 'gnd' ? 'none' : g === 'ctrl' ? '1 kΩ' : '100–220 Ω';
+  return `<tr class="${on ? '' : 'off'}"><td class="m">${n}</td><td><span class="chip ${g}"></span>${sig}</td>` +
+    `<td class="m">${to}</td><td>${res}</td><td class="note">${NOTE[n] ?? NOTE[sig] ?? NOTE[g]}</td></tr>`;
+}).join('');
+</script>

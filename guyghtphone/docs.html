@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The guides | Guyght Phone</title>
+<meta name="short-title" content="The guides">
+<meta name="description" content="Written on 2026-12-27 from the one unit that exists. Each page says what was seen working and what was not.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html" aria-current="page">All pages</a></nav>
+<h1 id="the-guides">The guides</h1>
+<p>Written on 2026-12-27 from the one unit that exists. Each page says what was seen working and what was not.</p>
+<h2 id="build-one">Build one</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><a href="rp2350-build.html">rp2350-build.md</a></td>
+<td>the quick way to light the panel: one microcontroller board. Also the reference for the panel itself</td>
+</tr>
+<tr>
+<td><a href="build-hardware.html">build-hardware.md</a></td>
+<td>the handheld: parts, every connection, the clickers, power, USB</td>
+</tr>
+<tr>
+<td><a href="build-software.html">build-software.md</a></td>
+<td>from a Debian card to the desktop on the LEDs</td>
+</tr>
+<tr>
+<td><a href="open-questions.html">open-questions.md</a></td>
+<td>what was never measured, never traced or never tried</td>
+</tr>
+<tr>
+<td><a href="roadmap.html">roadmap.md</a></td>
+<td>one board instead of the wires; magnetometer tiles; common LED panels</td>
+</tr>
+</tbody>
+</table></div>
+<p>The wiring drawings are made by scripts from the program's own pin tables and live beside the code: <a href="wiring-guide.html">wiring-guide.html</a> (everything on one page), <a href="wiring.html">wiring.html</a>, <a href="tmag-wiring.html">tmag-wiring.html</a>, <a href="controls-wiring.html">controls-wiring.html</a>, <a href="usb-guide.html">usb-guide.html</a>, <a href="mosfet-switch.html">mosfet-switch.html</a>. GitHub shows their source; open them from a checkout, or on the web copy of these guides.</p>
+<h2 id="use-one">Use one</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><a href="user-guide.html">user-guide.md</a></td>
+<td>controls, power, recovery, getting in</td>
+</tr>
+<tr>
+<td><a href="apps.html">apps/</a></td>
+<td>a page for every app and game</td>
+</tr>
+<tr>
+<td><a href="developing.html">developing.md</a></td>
+<td>tools, apps, controls, the files it talks through</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="references-beside-the-code">References beside the code</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">../Beagle/README.md</a></td>
+<td>Hubba on the PocketBeagle: how the panel is driven, the sensors, the fit</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">../Beagle/desk/README.md</a></td>
+<td>guyghtOS in full: skins, every app, every setting</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/TOOLS.md">../Beagle/TOOLS.md</a></td>
+<td>writing tools and apps</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/START-HERE.md">../Beagle/START-HERE.md</a></td>
+<td>the one page that ships in the device's home folder</td>
+</tr>
+</tbody>
+</table></div>
+<p>Those three long files grew with the device and carry its history in their sentences. Where one disagrees with a guide on this page, the guide is the newer.</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

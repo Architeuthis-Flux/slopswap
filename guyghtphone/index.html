@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guyght Phone: a phone that does none of the necessary parts</title>
+<meta name="short-title" content="Guyght Phone">
+<meta name="description" content="A handheld that makes no calls: an LED panel, a magnet wand, a drum, a trackball, a hiding knob and two buttons out of a 1993 Jeep. Build log, guides and a page for every app.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+/* The top of the page borrows a few gestures from a certain very calm phone's site (a full, quiet picture,
+   small lowercase words, one white button, a plain list on a black screen) and then stops being calm.
+   Everything below the lists is the Jumperless theme as it comes. */
+:root{--calm:#c6c5c1;--ink:#171614;--calm-font:Futura,"Avenir Next","Century Gothic","Trebuchet MS",var(--font-body)}
+html{scroll-behavior:smooth}
+body{margin:0;padding:0}
+.calm{background:var(--calm);color:var(--ink);font-family:var(--calm-font)}
+.top{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;color:#fff;font-family:var(--calm-font);text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.top .mark{font-size:1.5rem;font-style:italic;letter-spacing:.02em;text-decoration:none;color:#fff}
+.top .news{font-size:.72rem;opacity:.9;text-align:center;flex:1}
+.top nav{display:flex;align-items:center;gap:1rem;font-size:.95rem}
+.top nav a{color:#fff;text-decoration:none}
+.top nav a.buy{background:#fff;color:var(--ink);padding:.45rem 1rem;text-shadow:none}
+.hero{position:relative;height:100vh;min-height:30rem;overflow:hidden;background:var(--ink)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hero .down{position:absolute;left:50%;bottom:4.6rem;transform:translateX(-50%);color:#fff;font-size:1.4rem;text-decoration:none;opacity:.85;z-index:2}
+.consent{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1rem;background:rgba(120,120,118,.55);color:#fff;font-family:var(--calm-font);font-size:.95rem;backdrop-filter:blur(6px)}
+.consent button{font:inherit;font-size:1.05rem;color:#fff;background:none;border:1px solid rgba(255,255,255,.85);padding:.35rem .9rem;cursor:pointer}
+.consent[hidden]{display:none}
+.say{padding:clamp(4rem,12vw,9rem) 1.4rem;text-align:center}
+.say h1{font-family:var(--calm-font);font-weight:400;text-transform:lowercase;font-size:clamp(1.9rem,6vw,4rem);line-height:1.15;margin:0 auto 1.5rem;max-width:18ch;color:var(--ink);letter-spacing:0}
+.say p{max-width:34rem;margin:0 auto;font-size:1.1rem;line-height:1.6}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:2rem;max-width:52rem;margin:0 auto;padding:0 1.4rem clamp(4rem,10vw,7rem)}
+.screen{background:var(--ink);color:#fff;border-radius:.9rem;padding:2rem 2rem 2.2rem;position:relative;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.45rem;line-height:1.75}
+.screen h2{font:400 .8rem var(--calm-font);text-transform:lowercase;letter-spacing:.08em;color:#9b9a96;margin:0 0 .8rem;border:0;padding:0}
+.screen h2::before{content:none}
+.screen ul{list-style:none;margin:0;padding:0}
+.screen li span{font-weight:400;color:#8d8c88;font-size:1rem;margin-left:.6rem}
+.screen.no li{color:#6f6e6a;text-decoration:line-through;text-decoration-thickness:2px}
+.screen.no li span{text-decoration:none;display:inline-block;color:#fff}
+.screen .dots{position:absolute;right:1.3rem;top:50%;display:grid;gap:.45rem}
+.screen .dots i{width:.5rem;height:.5rem;border-radius:50%;border:2px solid #fff;display:block}
+.screen .dots i:first-child{background:#fff}
+.rule{height:6px;background:var(--rainbow)}
+.wrap{max-width:68rem;margin:0 auto;padding:clamp(3rem,8vw,5.5rem) 1.4rem}
+.wrap>h2{margin-top:0}
+.lead{max-width:44rem;color:var(--muted);font-size:1.05rem}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;margin-top:2rem}
+.part{background:var(--surface);border-top:4px solid var(--c,var(--accent));border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.part img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.part div{padding:1rem 1.1rem 1.2rem}
+.part h3{margin:0 0 .5rem;font-size:1rem;color:var(--c,var(--fg))}
+.part p{margin:0;font-size:.95rem}
+.part.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+.part.big img{flex:1 1 20rem;aspect-ratio:auto;max-height:30rem}
+.part.big div{flex:1 1 18rem;align-self:center}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin-top:1.5rem}
+.shots img{width:100%;height:auto;display:block;border-radius:4px}
+.chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0 0}
+.chips a{display:block;padding:.35rem .8rem;border:1px solid var(--c,var(--line));color:var(--c,var(--fg));border-radius:4px;text-decoration:none;font-size:.9rem}
+.chips a:hover{background:var(--surface)}
+video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000;margin-top:1.5rem}
+.cuts{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem;font-size:.95rem}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:1.5rem}
+.doors a{display:block;padding:1rem 1.1rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.doors a:hover{background:var(--surface-2)}
+.doors b{display:block;font-family:var(--font-display);font-weight:400;font-size:.95rem;color:var(--c,var(--fg));margin-bottom:.3rem}
+.doors small{color:var(--muted)}
+footer{padding:2.5rem 1.4rem 3.5rem;text-align:center;color:var(--muted);font-size:.9rem}
+footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
+@media (max-width:40rem){.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Guyght Phone">guyght</a>
+  <span class="news">new: it still makes no calls !!</span>
+  <nav><a href="docs.html">docs</a><a class="buy" href="#not-for-sale">not for sale</a></nav>
+</header>
+
+<section class="hero calm" id="top">
+  <img src="device.jpg" alt="The Guyght Phone on a workbench: a black case around an LED panel that shows a list in large pixels: Games, Apps, System, Tools, Settings, Help">
+  <a class="down" href="#say" aria-label="Down">&#8964;</a>
+  <div class="consent" id="consent">
+    <span>No cookies here. No calls either.</span>
+    <button type="button" onclick="document.getElementById('consent').hidden=true">acknowledged</button>
+  </div>
+</section>
+
+<section class="say calm" id="say">
+  <h1>A phone that does none of the necessary parts.</h1>
+  <p>Some phones are designed to do only what a phone needs to. The Guyght Phone does none of that and only the
+  very extra things. It was mostly an excuse to use every nice input part in the drawer.</p>
+</section>
+
+<section class="calm">
+  <div class="lists">
+    <div class="screen no">
+      <h2>a phone</h2>
+      <ul>
+        <li>Calls <span>no</span></li>
+        <li>Texts <span>no</span></li>
+        <li>Alarm <span>no clock</span></li>
+        <li>Directions <span>no</span></li>
+        <li>Music <span>relays</span></li>
+        <li>Hotspot <span>no</span></li>
+      </ul>
+    </div>
+    <div class="screen">
+      <h2>this one</h2>
+      <ul>
+        <li>Drum</li>
+        <li>Trackball</li>
+        <li>Hiding knob</li>
+        <li>Jeep buttons</li>
+        <li>Magnet wand</li>
+        <li>21,600 pixels</li>
+      </ul>
+      <div class="dots"><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<main>
+<section class="wrap" id="parts">
+  <h2>The very extra parts</h2>
+  <p class="lead">One unit exists. It was built on a workbench over seventeen days in December 2026 as a gift, with
+  a wiring diagram that was written after the wires.</p>
+  <div class="parts cycle">
+    <article class="part big">
+      <img src="first-light.jpg" alt="The LED panel lit with a plasma pattern, propped on a cardboard box" loading="lazy">
+      <div>
+        <h3>An LED display, but not the sensible kind</h3>
+        <p>A 160 x 135 LED module at 1.25 mm pitch, the kind made for video walls. Somebody was handing them out
+        at Supercon. Fifty driver chips on the back; a PocketBeagle 2 clocks it from its two real-time cores at
+        19.2 Mbit/s and runs Linux on the other four. A full white screen is more than the battery can give,
+        so nothing on it is ever mostly lit.</p>
+      </div>
+    </article>
+    <article class="part">
+      <img src="back-sensors.jpg" alt="The back of the panel with a small computer board and many hand-soldered wires going out to sensor boards" loading="lazy">
+      <div>
+        <h3>A magnet on a stick</h3>
+        <p>The pointer is a wand. Sixteen Hall sensors behind the LEDs find its magnet in three dimensions:
+        hovering moves the pointer with a glow under the tip, touching the glass is a tap, and Paint's brush
+        lays on more colour as you come down. It is a first look at how Jumperless V6 will track its probe.</p>
+      </div>
+    </article>
+    <article class="part">
+      <img src="back-and-case.jpg" alt="The panel's back beside the open case, a black trackball in the case's corner" loading="lazy">
+      <div>
+        <h3>A drum, a ball, a knob that hides</h3>
+        <p>A clicky edge encoder for lists, a trackball for when the wand is in its holder, and a brightness
+        knob that pops out when you want it and pushes in when you don't. The drum turned out to have no common
+        pin, and the trackball's switches can feel the wand's magnet, so both got software of their own.</p>
+      </div>
+    </article>
+    <article class="part">
+      <img src="jeep.jpg" alt="A red 1990s Jeep Grand Cherokee in a parking lot" loading="lazy">
+      <div>
+        <h3>Buttons from the commie Jeep</h3>
+        <p>A and B are the chunky buttons out of the radio of a 1993 Jeep Grand Cherokee. The Jeep cost $2,000
+        and its whole job now is to be lent to whoever needs a car. Its radio's job is this.</p>
+      </div>
+    </article>
+    <article class="part">
+      <img src="cutoff-switch.jpg" alt="Two blue relays under a tangle of wires, with a transistor and resistors soldered on top" loading="lazy">
+      <div>
+        <h3>Haptics by relay</h3>
+        <p>Two small relays with nothing on their contacts. They are there for the click: a firm one and a soft
+        one, and a menu to choose which you feel for the drum, the ball, each button and the wand's tap.</p>
+      </div>
+    </article>
+    <article class="part">
+      <img src="inside.jpg" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere" loading="lazy">
+      <div>
+        <h3>Inside</h3>
+        <p>About two hundred hand-soldered wires, one cell, one slide switch for when it all goes wrong. The
+        <a href="roadmap.html">next one</a> would be a single board with the panel on a flat cable.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="os">
+  <h2>guyghtOS</h2>
+  <p class="lead">A list. Games, a falling-sand toy, a circuit simulator, a three-body problem, a paint program
+  whose brush follows the wand's height, a terminal, and Settings for all of the above. Every one has a help
+  page, here and on the device: press A and B together.</p>
+  <div class="shots">
+    <img src="apps-paint.jpg" alt="Paint on the panel" loading="lazy"><img src="apps-circuit.jpg" alt="Circuit on the panel: a two-transistor oscillator and its scope trace" loading="lazy"><img src="apps-bricks.jpg" alt="Bricks on the panel" loading="lazy"><img src="apps-motion.jpg" alt="Motion on the panel: a compass" loading="lazy"><img src="apps-help.jpg" alt="Help on the panel: the page for Paint" loading="lazy"><img src="menu-line.jpg" alt="The top line's menu on the panel: Sleep now, Sleep 10 min, Off 15 min, Desk mode on, Help, Power off" loading="lazy">
+  </div>
+  <ul class="chips cycle"><li><a href="app-desktop.html">guyghtOS</a></li><li><a href="app-help.html">Help</a></li><li><a href="app-settings.html">Settings</a></li><li><a href="app-3body.html">3 Body</a></li><li><a href="app-bricks.html">Bricks</a></li><li><a href="app-buttons.html">Buttons</a></li><li><a href="app-calibrate.html">Calibrate</a></li><li><a href="app-circuit.html">Circuit</a></li><li><a href="app-crawl.html">Crawl</a></li><li><a href="app-diagnostics.html">Diagnostics</a></li><li><a href="app-dream.html">Dream</a></li><li><a href="app-fence.html">Fence</a></li><li><a href="app-files.html">Files</a></li><li><a href="app-glow.html">Glow</a></li><li><a href="app-hubba.html">Hubba</a></li><li><a href="app-motion.html">Motion</a></li><li><a href="app-paint.html">Paint</a></li><li><a href="app-sand.html">Sand</a></li><li><a href="app-semi.html">Semi</a></li><li><a href="app-swarm.html">Swarm</a></li><li><a href="app-terminal.html">Terminal</a></li><li><a href="app-testolomew.html">Testolomew</a></li><li><a href="app-tools.html">Tools</a></li><li><a href="app-wrangle.html">Wrangle</a></li></ul>
+</section>
+
+<section class="wrap" id="film">
+  <h2>Seventeen days of a desk</h2>
+  <p class="lead">The bench camera took a frame whenever something moved, from the first ribbon cable on
+  December 11 to midday on the 26th, when it stopped looking without telling anybody. This is that, with the
+  dull parts taken out.</p>
+  <video src="timelapse-30s.mp4" poster="timelapse-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+  <p class="cuts"><span>Longer:</span> <a href="timelapse-1min.mp4">one minute</a> <a href="timelapse-3min.mp4">three minutes</a> <a href="timelapse.html">about the film</a></p>
+</section>
+
+<section class="wrap" id="not-for-sale">
+  <h2>Not for sale, but all here</h2>
+  <p class="lead">If you were handed one of these panels, everything needed to light it is written down, with
+  what was never measured said plainly.</p>
+  <div class="doors cycle">
+    <a href="build-hardware.html"><b>Build one</b><small>Parts, every connection, power, the clickers.</small></a>
+    <a href="build-software.html"><b>Set it up</b><small>From a Debian card to the desktop on the LEDs.</small></a>
+    <a href="rp2350-build.html"><b>Just light the panel</b><small>One microcontroller board and twenty wires.</small></a>
+    <a href="user-guide.html"><b>Use one</b><small>Controls, power, and what to do when it misbehaves.</small></a>
+    <a href="apps.html"><b>Apps and games</b><small>A page for each.</small></a>
+    <a href="developing.html"><b>Add to it</b><small>Tools, apps, the files it talks through.</small></a>
+    <a href="roadmap.html"><b>What is next</b><small>One board, sensor tiles, common LED panels.</small></a>
+    <a href="open-questions.html"><b>What is not known</b><small>Read before copying anything that carries current.</small></a>
+    <a href="wiring-guide.html"><b>The wiring, drawn</b><small>Every wire on one page, from the code's own pin table.</small></a>
+  </div>
+</section>
+</main>
+
+<div class="rule"></div>
+<footer>
+  <img src="../styles/jumperless-wordmark.png" alt="Jumperless">
+  <p>Made for Guy Dupont. A <a href="https://jumperless.org">Jumperless</a> side project.</p>
+  <p>Not affiliated with Light or the Light Phone. The name is a joke made with affection.</p>
+</footer>
+</body>
+</html>

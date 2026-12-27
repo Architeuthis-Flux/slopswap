@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint | Guyght Phone</title>
+<meta name="short-title" content="Paint">
+<meta name="description" content="A drawing app: a black canvas, and a touch draws.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="paint">Paint</h1>
+<figure class="gp-shot"><img src="apps-paint.jpg" alt="Paint on the panel"></figure>
+<p>A drawing app: a black canvas, and a touch draws.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>The bar on top has undo, and the tool, the colour, the brush and the menu: tap one, then tap a tile to choose.</li>
+<li>The folders down the left edge are tool, colour, brush, feel and menu. Hold the pointer on one and its panel opens.</li>
+<li>Tools: soft brush, rainbow pen, pen, spray can, eraser, line, box, oval, fill, filled shapes, a dropper and five stamps.</li>
+<li>Brush: sizes and mirrors.</li>
+<li>Menu: undo, redo, clear, save, gallery, replay, feel, leave.</li>
+<li>The soft brush follows the wand: more colour nearer the glass, thinner when fast, harder when upright. Feel changes that.</li>
+<li>The picture is kept.</li>
+</ul>
+<h2 id="controls">Controls</h2>
+<ul>
+<li>Wand: touch the canvas to draw. The soft brush draws before the wand touches.</li>
+<li>Drum: moves a yellow mark along the bar, or the ring over the tiles.</li>
+<li>Drum's push: takes what the mark or ring is on.</li>
+<li>Trackball: over the canvas it turns a colour wheel. Left and right change the hue, up is stronger, down paler.</li>
+<li>Ball's press: gives the wheel a dim middle, or the white one again.</li>
+<li>A: opens the tools; on a screen, takes the ringed tile.</li>
+<li>B: back a screen; from the canvas, out.</li>
+<li>Shake: clears the picture. Undo brings it back.</li>
+</ul>
+<h2 id="leaving">Leaving</h2>
+<p>Tap the arrow in the top left corner, or press B.</p>
+
+<p class="muted"><a href="app-motion.html">&larr; motion</a> &middot; <a href="apps.html">all apps</a> &middot; <a href="app-sand.html">sand &rarr;</a></p>
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

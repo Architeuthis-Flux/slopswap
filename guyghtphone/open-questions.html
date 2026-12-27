@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is not known | Guyght Phone</title>
+<meta name="short-title" content="What is not known">
+<meta name="description" content="A hand-built one-off has gaps in its record. These are the ones that matter to anyone copying it, collected from the working notes on 2026-12-27....">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<h1 id="what-is-not-known">What is not known</h1>
+<p>A hand-built one-off has gaps in its record. These are the ones that matter to anyone copying it, collected from the working notes on 2026-12-27. "Not seen" means the code or the wiring exists but nobody watched it work on the device.</p>
+<h2 id="hardware">Hardware</h2>
+<ul>
+<li><strong>Panel current.</strong> What the panel draws at full white was never measured. Do not find out on a battery.</li>
+<li><strong>The relay coils.</strong> 25 ohm and 120 mA are datasheet figures from memory, not measurements. Every series resistor value for the clickers rests on them, and which value is fitted on either relay was not written down.</li>
+<li><strong>The clickers' transistor.</strong> The notes say BC337; a photo of the unit shows a 2N3904. The base resistor is 680 ohm on three pages and 1 k on two.</li>
+<li><strong>The cell.</strong> The drawings say "cells"; the notes have one 3.7 V 10 Ah pouch, two pouches and two 18650s at different dates. Measure yours.</li>
+<li><strong>The fuse.</strong> Drawn in the cell's positive lead; whether it is fitted was asked and not answered.</li>
+<li><strong>The battery cutoff switch.</strong> Fitted (a photo shows it) and on no drawing. This guide places it in the lead to the board's battery pin from the builder's description; it has not been traced.</li>
+<li><strong>Series resistors in the panel lines.</strong> Recommended on the wiring page; whether fitted is not recorded.</li>
+<li><strong>The cell tap's resistors.</strong> "Two equal resistors"; 100 k each appears only in an older plan.</li>
+<li><strong>Trackball "right" line</strong> flickers at some rests. Cause not found. The drum's middle leg and the ball's press were moved to new pins by the builder's word and not re-checked by the software's pin test.</li>
+<li><strong>The power button and the bank board's key.</strong> Whether the case button still also presses the bank's own button was not said after the board moved onto the cell.</li>
+<li><strong>A 1.5 F supercapacitor</strong> across the battery cured restarts for a day; whether it stayed after the MOSFET switch went in is not recorded.</li>
+<li><strong>Sensor numbering against the photo:</strong> two possibilities; no wire was traced.</li>
+</ul>
+<h2 id="software-and-behaviour">Software and behaviour</h2>
+<ul>
+<li><strong>Not seen on the device:</strong> sleeping by itself after the idle time; turning itself off by itself; waking by being picked up, in a hand; the eight-second hard cut; the low-battery cut (<code>cells_low</code>, off unless set); the menu's Power off row (seen on a hidden screen only).</li>
+<li><strong>Help</strong> (the app, the A-and-B press, the pages) was added the night this was written and had been run only by its checks.</li>
+<li><strong>The clicks' lengths.</strong> "Softer" at 3 ms was chosen by ear; "Soft" at 12 ms was not heard before this was written. Both will change as the cells run down.</li>
+<li><strong>A full charge and a full run-down</strong> in the case: not timed.</li>
+<li><strong>The draw while asleep:</strong> never measured.</li>
+<li><strong>Whether the picture always comes back whole after a sleep:</strong> not known. Holding a button five seconds sets the LED chips up again if it does not.</li>
+<li><strong>The rename script</strong> (<code>guyghtphone.sh --go</code>): its root part has not been run.</li>
+<li><strong>From a blank card in one sitting:</strong> never done. Which Debian image file the card began as is not recorded.</li>
+<li><strong>Windows:</strong> the USB side was written for it and never tried.</li>
+<li><strong>One check</strong> (<code>check_desk</code>, the wand's light) fails about once in several runs on the loaded board and passes at the second try. Not looked into.</li>
+</ul>
+<h2 id="licences">Licences</h2>
+<p>No licence has been chosen for this repo yet. It includes or builds on other people's work, which keeps its own terms: the mlvwm window manager's sources (<code>Beagle/desk/mlvwm-src</code>), the Testolomew repo (a sibling, not copied here), and two apps written after existing simulators (Circuit after circuitjs1, Semi after SemiSim; their example files from those projects are not in this repo).</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>
