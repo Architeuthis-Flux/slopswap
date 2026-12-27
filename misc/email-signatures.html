@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Email signatures</title>
-<meta name="description" content="Kevin's Jumperless email signature generator: pick the links as text or as icons, add the find-me card, and copy it into Gmail or Apple Mail.">
+<meta name="description" content="Kevin's Jumperless email signature generator: pick the picture, the links as text or as icons, add the find-me card, and copy it into Gmail or Apple Mail.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
   /* the options */
@@ -47,6 +47,14 @@
 <h2>What goes in it</h2>
 <form class="opts" id="opts" autocomplete="off">
 <fieldset>
+<legend>THE PICTURE</legend>
+<div class="row" id="opt-banner">
+<label><input type="radio" name="banner" value="art"> One picture, one link</label>
+<label><input type="radio" name="banner" value="shop"> The shop's, where the people are links</label>
+</div>
+<p class="hint" id="banner-hint"></p>
+</fieldset>
+<fieldset>
 <legend>TEXT LINKS</legend>
 <div class="row" id="opt-links"></div>
 </fieldset>
@@ -63,17 +71,17 @@
 <label><input type="radio" name="colour" value="rainbow"> Rainbow icons</label>
 <label><input type="radio" name="colour" value="grey"> Grey icons</label>
 </div>
-<div class="row" id="opt-hover">
-<label><input type="checkbox" name="hover"> Hover effect, as on the dock (a trial: Apple Mail on a Mac)</label>
-</div>
 <p class="hint" id="findme-hint"></p>
-<p class="hint" id="hover-hint" hidden>The hover only goes out with a message if the signature is put into Apple Mail as a file: see Hover in Apple Mail, below. Pasted the usual way, it is the same signature without the hover.</p>
 </fieldset>
 <fieldset>
 <legend>ALSO</legend>
 <div class="row">
 <label><input type="checkbox" name="phone"> Phone number</label>
 </div>
+<div class="row" id="opt-hover">
+<label><input type="checkbox" name="hover"> Hover effects (a trial: Apple Mail on a Mac)</label>
+</div>
+<p class="hint" id="hover-hint" hidden></p>
 </fieldset>
 <button type="button" id="reset">Back to the usual</button>
 </form>
@@ -105,28 +113,32 @@
 <p>Mail apps load a signature's pictures from the web each time a message is opened, so every picture has a public address. Moving or deleting one breaks it in every email already sent.</p>
 <ul>
 <li><strong>The banner</strong> loads from <a href="https://docs.jumperless.org/assets/jumperless-signature.png"><code>docs.jumperless.org/assets/jumperless-signature.png</code></a>, which is <code>docs/assets/jumperless-signature.png</code> in the Jumperless-docs repo.</li>
-<li><strong>The icons and the card</strong> load from <code>slopswap.org/misc/</code>: the files named <code>sig-icon-…png</code> and <code>sig-findme-…png</code> beside this page.</li>
+<li><strong>The shop's picture, the icons and the card</strong> load from <code>slopswap.org/misc/</code>: the files named <code>sig-shop-…png</code>, <code>sig-icon-…png</code> and <code>sig-findme-…png</code> beside this page.</li>
 </ul>
 <p id="hosted-state" class="muted"></p>
 
 <h2>Replies in Apple Mail</h2>
 <p>In a conversation, Apple Mail folds the quoted message under a "See More" link, and it starts the fold right after the last words above the quote. A signature that ended in pictures lost them under the fold. So when the signature ends in the icons or the card, the address <code>jumperless.org</code> is written after them at size zero: there is nothing to see, and the fold starts after it. Someone reading the message as plain text sees it as the address.</p>
 
+<h2>The shop's picture</h2>
+<p>The other picture is the same artwork as the front page of <a href="https://shop.jumperless.org/">shop.jumperless.org</a> has it, where each person is a link. Email cannot make parts of one picture into links, so the logo is drawn once and cut into pieces: one for each person and one for the dog, each with the link and the name it has on the shop, and the wordmark around them, which is the link to the shop. The pieces are see-through, so the logo sits on a white or a dark mail window alike. Each piece also carries its link's name as tooltip text, for mail apps that show tooltips. If a link on the shop changes, change it in <code>SHOP_COLS</code> in this page's script.</p>
+
 <h2>Hover in Apple Mail</h2>
+<p>With <strong>Hover effects</strong> ticked, pointing at the one-link picture makes it grow, up from the rainbow rule; pointing at an icon makes it grow and shows its name in the gap above the row (the email and phone lines sit 5 px higher to make that gap); and in the shop's picture the person under the pointer steps forward under the name of their link, while over the wordmark the whole logo glows as the link to the shop.</p>
 <p>A trial. The hover lives in a stylesheet, and pasting a signature into any mail app's settings throws stylesheets away. Apple Mail on a Mac can also take a signature as a file, which may keep it. If Mail still drops the stylesheet when it sends, there is no hover to be had, and the signature is otherwise the same. Where it does arrive, only someone reading on a computer sees it: a phone has nothing to hover with.</p>
 <ol>
-<li>Tick <strong>Hover effect</strong> above and press <strong>Copy HTML source</strong> under the address.</li>
+<li>Tick <strong>Hover effects</strong> above and press <strong>Copy HTML source</strong> under the address.</li>
 <li>In Mail's Settings, Signatures, add a new signature, type a word in it and drag it onto the account. Quit Mail.</li>
 <li>In Finder choose Go, Go to Folder and enter <code>~/Library/Mail/</code>. Open the <code>V</code> folder with the highest number, then <code>MailData</code>, then <code>Signatures</code>, and open the newest <code>.mailsignature</code> file in TextEdit. If Mail keeps signatures in iCloud Drive, look for the <code>Signatures</code> folder under <code>~/Library/Mobile Documents/com~apple~mail/Data/</code> instead.</li>
 <li>Leave the few lines at the top, which end with <code>Mime-Version</code>. Replace everything under them with what you copied, and save.</li>
 <li>Select the file, choose File, Get Info, and tick <strong>Locked</strong>, so that Mail cannot write over it. Open Mail.</li>
-<li>Send yourself a message with that signature, open it on the Mac and point at an icon.</li>
+<li>Send yourself a message with that signature, open it on the Mac and point at the picture or an icon.</li>
 </ol>
 
 <h2>The find-me card</h2>
-<p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them, led by the Jumperless mark from the docs site's favicon as the link to jumperless.org. The script that draws them is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
+<p>Email cannot draw the dock from <a href="https://docs.jumperless.org/#find-me-on-the-internet">docs.jumperless.org</a> itself, so the card is that dock drawn once as a picture and cut into pieces: the title, and one piece for each icon, each with its own link. The row of icons is the same six icons with no card behind them, led by the Jumperless mark from the docs site's favicon as the link to jumperless.org. The script that draws them, and cuts up the shop logo, is <code>.docs/email-signatures/build_assets.py</code> in the slopswap repo.</p>
 <hr>
-<p class="muted">Built 25 December 2026.</p>
+<p class="muted">Built 27 December 2026.</p>
 </main>
 <script>
 (function () {
@@ -156,17 +168,18 @@
   // the icons: the Jumperless mark (the docs site's favicon, from docs/assets/ColorJumpLogo200.png there) for
   // jumperless.org, wider than it is tall, then the dock on docs.jumperless.org (docs/embed/find-me-dock.js) in its
   // order. Each has the icon alone in two colours; the dock's six also have the piece of the card that holds them.
-  // An icon that is not 18 wide says so (w). Discord's shape is wide and short, so in the row it is drawn to the full
+  // c is the colour its name is written in on hover: the icon's own, from build_assets.py. An icon that is not 18
+  // wide says so (w). Discord's shape is wide and short, so in the row it is drawn to the full
   // height, 24 wide. The square one it replaced, sig-icon-discord.png and sig-icon-discord-grey.png, stays beside this
   // page: signatures copied before the change still ask for it.
   var ICONS = [
-    { id: 'jumperless', name: 'Jumperless', href: SITE, rainbow: 'sig-icon-jumperless.png', grey: 'sig-icon-jumperless-grey.png', w: 23 },
-    { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord-tall.png', grey: 'sig-icon-discord-tall-grey.png', cell: 'sig-findme-discord.png', w: 24 },
-    { id: 'github', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux', rainbow: 'sig-icon-github.png', grey: 'sig-icon-github-grey.png', cell: 'sig-findme-github.png' },
-    { id: 'bluesky', name: 'Bluesky', href: 'https://bsky.app/profile/jumperless.org', rainbow: 'sig-icon-bluesky.png', grey: 'sig-icon-bluesky-grey.png', cell: 'sig-findme-bluesky.png' },
-    { id: 'twitter', name: 'Twitter', href: 'https://x.com/arabidsquid', rainbow: 'sig-icon-twitter.png', grey: 'sig-icon-twitter-grey.png', cell: 'sig-findme-twitter.png' },
-    { id: 'mastodon', name: 'Mastodon', href: 'https://leds.social/@ArchiteuthisFlux', rainbow: 'sig-icon-mastodon.png', grey: 'sig-icon-mastodon-grey.png', cell: 'sig-findme-mastodon.png' },
-    { id: 'youtube', name: 'YouTube', href: 'https://www.youtube.com/@arabidsquid', rainbow: 'sig-icon-youtube.png', grey: 'sig-icon-youtube-grey.png', cell: 'sig-findme-youtube.png' }
+    { id: 'jumperless', name: 'Jumperless', href: SITE, rainbow: 'sig-icon-jumperless.png', grey: 'sig-icon-jumperless-grey.png', w: 23, c: '#EB0189' },
+    { id: 'discord', name: 'Discord', href: 'https://discord.gg/bvacV7r3FP', rainbow: 'sig-icon-discord-tall.png', grey: 'sig-icon-discord-tall-grey.png', cell: 'sig-findme-discord.png', w: 24, c: '#FC0D16' },
+    { id: 'github', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux', rainbow: 'sig-icon-github.png', grey: 'sig-icon-github-grey.png', cell: 'sig-findme-github.png', c: '#EB0189' },
+    { id: 'bluesky', name: 'Bluesky', href: 'https://bsky.app/profile/jumperless.org', rainbow: 'sig-icon-bluesky.png', grey: 'sig-icon-bluesky-grey.png', cell: 'sig-findme-bluesky.png', c: '#8B138D' },
+    { id: 'twitter', name: 'Twitter', href: 'https://x.com/arabidsquid', rainbow: 'sig-icon-twitter.png', grey: 'sig-icon-twitter-grey.png', cell: 'sig-findme-twitter.png', c: '#0CAAE9' },
+    { id: 'mastodon', name: 'Mastodon', href: 'https://leds.social/@ArchiteuthisFlux', rainbow: 'sig-icon-mastodon.png', grey: 'sig-icon-mastodon-grey.png', cell: 'sig-findme-mastodon.png', c: '#05A651' },
+    { id: 'youtube', name: 'YouTube', href: 'https://www.youtube.com/@arabidsquid', rainbow: 'sig-icon-youtube.png', grey: 'sig-icon-youtube-grey.png', cell: 'sig-findme-youtube.png', c: '#F7931E' }
   ];
   var ICON_PX = 18, ICON_GAP = 9, ICON_ABOVE = 5;
   // the card's measurements, the same numbers as CARD in .docs/email-signatures/build_assets.py
@@ -177,6 +190,38 @@
   // pictures: on this page from the copies beside it, in a copied signature from where they are hosted
   var BANNER = { file: 'jumperless-signature.png', hosted: 'https://docs.jumperless.org/assets/jumperless-signature.png', w: 810, h: 442 };
   var HOST = 'https://slopswap.org/misc/';
+
+  // The shop logo, the other picture: the same artwork as on the front page of shop.jumperless.org, where the people are links.
+  // Email cannot make parts of one picture into links, so it is cut into pieces (.docs/email-signatures/build_assets.py,
+  // whose SHOP has the same top, dog and x numbers). Above `top` it is all wordmark, one piece; below, a column for
+  // each person between the wordmark's two ends, with the dog under the third person. Measurements are in the
+  // artwork's own pixels, 1449 x 781. A figure has the link and the name it has on the shop (the "hotspots" of the
+  // architeuthis-flux-nav section in that page's source) and, for the hover: the picture of the figure alone (pop),
+  // the box it fills (as build_assets.py prints it), its eye bar (bar: x, y and the tilt in degrees, from the SVG's
+  // highlight rects), where its name goes, and the colour of the name (c), the wordmark's colour above its head.
+  // at is where the name of the wordmark's own link goes.
+  var SHOP_URL = 'https://shop.jumperless.org';
+  var SHOP = { w: 1449, h: 781, top: 275, dog: 657, href: SHOP_URL, name: 'Shop', file: 'sig-shop-top.png', at: [724, 168] };
+  var SHOP_COLS = [
+    { x: 0, key: 'left', file: 'sig-shop-left.png' },
+    { x: 126, id: 'jacketguy', name: 'Docs', href: 'https://docs.jumperless.org/', file: 'sig-shop-jacketguy.png',
+      pop: 'sig-shop-pop-jacketguy.png', box: [131, 326, 333, 774], bar: [221, 402, 30], c: '#FC0D16' },
+    { x: 334, id: 'redlady', name: 'GitHub', href: 'https://github.com/Architeuthis-Flux/JumperlessV5', file: 'sig-shop-redlady.png',
+      pop: 'sig-shop-pop-redlady.png', box: [336, 363, 509, 774], bar: [419, 422, 0], c: '#EB0189' },
+    { x: 480, id: 'chick', name: 'Jumperless V5 r7', href: SHOP_URL + '/products/jumperless-v5-rev-7', file: 'sig-shop-chick.png',
+      pop: 'sig-shop-pop-chick.png', box: [471, 275, 789, 773], bar: [653, 335, -18], c: '#0CAAE9',
+      under: { id: 'dog', name: 'Contact', href: SHOP_URL + '/pages/contact', file: 'sig-shop-dog.png',
+        pop: 'sig-shop-pop-dog.png', box: [509, 656, 655, 771], bar: [573, 703, -4], c: '#FFFFFF' } },
+    { x: 735, id: 'cop', name: 'PSRAM Mod', href: SHOP_URL + '/products/alaskan-bull-worm-jumperless-v5-psram-mod-kit', file: 'sig-shop-cop.png',
+      pop: 'sig-shop-pop-cop.png', box: [728, 325, 869, 774], bar: [799, 380, 10], c: '#05A651' },
+    { x: 868, id: 'child', name: 'Press', href: SHOP_URL + '/pages/press', file: 'sig-shop-child.png',
+      pop: 'sig-shop-pop-child.png', box: [868, 421, 992, 773], bar: [924, 468, -20], c: '#8CC63F' },
+    { x: 950, id: 'oldlady', name: 'OG Jumperless', href: SHOP_URL + '/products/og-jumperless', file: 'sig-shop-oldlady.png',
+      pop: 'sig-shop-pop-oldlady.png', box: [929, 343, 1193, 773], bar: [1081, 417, 13], c: '#FEF109' },
+    { x: 1135, id: 'shirtguy', name: 'Shirts', href: SHOP_URL + '/products/jumperless-shirt', file: 'sig-shop-shirtguy.png',
+      pop: 'sig-shop-pop-shirtguy.png', box: [1092, 303, 1330, 772], bar: [1196, 388, 0], c: '#F7931E' },
+    { x: 1335, key: 'right', file: 'sig-shop-right.png' }
+  ];
 
   // ---- the look ----
   var RAINBOW = ['#FC0D16', '#EB0189', '#8B138D', '#272999', '#0CAAE9', '#05A651', '#8CC63F', '#FEF109', '#F7931E', '#FC0D16'];
@@ -196,6 +241,7 @@
   var STORE = 'slopswap.sig.v2';
   function usual() {
     return {
+      banner: 'art',
       links: LINKS.filter(function (l) { return l.on; }).map(function (l) { return l.id; }),
       findme: 'off',
       icons: ICONS.map(function (i) { return i.id; }),
@@ -212,6 +258,7 @@
       return Array.isArray(list) ? all.map(function (x) { return x.id; }).filter(function (id) { return list.indexOf(id) >= 0; }) : null;
     };
     return {
+      banner: o.banner === 'shop' ? 'shop' : 'art',
       links: ids(o.links, LINKS) || u.links,
       findme: ['off', 'icons', 'only', 'card'].indexOf(o.findme) >= 0 ? o.findme : u.findme,
       icons: ids(o.icons, ICONS) || u.icons,
@@ -259,29 +306,114 @@
   var TAIL = '<span style="font-size:0;line-height:0;color:transparent;mso-hide:all;">jumperless.org</span>';
 
   // The hover, a trial. Email carries it only in a stylesheet, and only a signature put into Apple Mail as a file
-  // may keep one, so it is an extra: without the stylesheet the same markup is the plain row of icons. As on the
-  // dock, the icon under the pointer grows and its neighbours a little, and a grey icon takes its colour.
-  var GROW = 1.6, GROW_NEXT = 1.15;
-  function hovers(o) { return o.hover && hasIcons(o) && chosen(ICONS, o.icons).length > 0; }
-  function hoverStyle(o, src) {
-    if (!hovers(o)) return '';
-    var css = '.jls-i{transition:transform .14s ease-out}' +
+  // may keep one, so it is an extra: without the stylesheet the same markup is the plain signature. What it does:
+  //   the artwork       grows a little, up from the rainbow rule
+  //   the row of icons  as on the dock, the icon under the pointer grows and its neighbours a little, a grey icon
+  //                     takes its colour, and the icon's name shows in the gap above the row. The gap is NAME_ROOM
+  //                     taken from under the tag line, so the email and phone lines sit that much higher. Icons grow
+  //                     downwards, away from the name.
+  //   the shop logo     as on the shop, the person under the pointer steps forward (the picture of the figure alone,
+  //                     laid over the logo and grown from its feet) with the name of the link across the eyes; over
+  //                     the wordmark the whole logo glows, and the name is Shop.
+  // The names are written by the stylesheet (content), so a signature that loses it has no stray words in it. Every
+  // linked picture also has its name as a title, the mail app's own tooltip; the stylesheet turns that off (the
+  // pictures stop taking the pointer, their links still do) so that a name is not shown twice.
+  var GROW = 1.6, GROW_NEXT = 1.15, LIFT = 1.06, POP = 1.12, NAME_ROOM = 5;
+  function iconHover(o) { return o.hover && hasIcons(o) && chosen(ICONS, o.icons).length > 0; }
+
+  function iconHoverCss(o, src) {
+    var css = '.jls-c a{display:block;position:relative}' +
+      '.jls-i{transition:transform .14s ease-out;transform-origin:50% 0;pointer-events:none}' +
       '.jls-c:hover .jls-i{transform:scale(' + GROW + ');position:relative;z-index:1}' +
       '.jls-c:hover+.jls-c .jls-i{transform:scale(' + GROW_NEXT + ')}' +
-      '.jls-c:has(+.jls-c:hover) .jls-i{transform:scale(' + GROW_NEXT + ')}';
-    if (o.colour === 'grey') chosen(ICONS, o.icons).forEach(function (ic) {
-      css += '.jls-c:hover .jls-' + ic.id + '{content:url(' + src(ic.rainbow) + ')}';
+      '.jls-c:has(+.jls-c:hover) .jls-i{transform:scale(' + GROW_NEXT + ')}' +
+      '.jls-c a::after{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font:italic bold 9px/' + (ICON_ABOVE + NAME_ROOM) + 'px ' + SANS +
+      ';letter-spacing:1px;white-space:nowrap;opacity:0;transition:opacity .14s ease-out;pointer-events:none}' +
+      '.jls-c:first-child a::after{left:0;transform:none}' +          // the first name starts at the text's edge
+      '.jls-c:hover a::after{opacity:1}';
+    chosen(ICONS, o.icons).forEach(function (ic) {
+      css += '.jls-' + ic.id + ' a::after{content:"' + ic.name.toUpperCase() + '";color:' + ic.c + '}';
+      if (o.colour === 'grey') css += '.jls-' + ic.id + ':hover .jls-i{content:url(' + src(ic.rainbow) + ')}';
     });
-    return '<style>' + css + '</style>';
+    return css;
+  }
+
+  // the shop logo's pieces at the size the banner is shown: where each is cut, to whole pixels that add up exactly
+  function shopPieces(bw, bh) {
+    var sx = bw / SHOP.w, sy = bh / SHOP.h;
+    var top = Math.round(SHOP.top * sy), dog = Math.round(SHOP.dog * sy);
+    var xs = SHOP_COLS.map(function (c) { return Math.round(c.x * sx); }).concat(bw);
+    var piece = function (f, x, y, w, h) {
+      return f.id ? { fig: f, cls: 'jls-f-' + f.id, href: f.href, name: f.name, alt: f.name, file: f.file, x: x, y: y, w: w, h: h }
+        : { fig: null, cls: 'jls-w jls-w-' + f.key, href: SHOP.href, name: SHOP.name, alt: f.alt || '', file: f.file, x: x, y: y, w: w, h: h };
+    };
+    return {
+      top: piece({ key: 'top', file: SHOP.file, alt: 'Jumperless' }, 0, 0, bw, top),
+      cols: SHOP_COLS.map(function (c, i) {
+        var x = xs[i], w = xs[i + 1] - x;
+        return c.under ? [piece(c, x, top, w, dog - top), piece(c.under, x, dog, w, bh - dog)] : [piece(c, x, top, w, bh - top)];
+      })
+    };
+  }
+  function shopList(g) { return g.cols.reduce(function (all, col) { return all.concat(col); }, [g.top]); }
+
+  function shopArt(o, src, bw, bh) {
+    var g = shopPieces(bw, bh);
+    var cell = '<td style="padding:0;font-size:0;line-height:0;vertical-align:top;">';
+    var words = function (p) {          // what shows if the pictures are blocked
+      return p === g.top ? 'font-family:' + SANS + ';font-size:15px;font-weight:bold;color:' + MAGENTA + ';' : 'font-family:' + SANS + ';font-size:8px;color:' + GREY + ';';
+    };
+    var piece = function (p) {
+      return '<a href="' + p.href + '"' + (o.hover ? ' class="' + p.cls + '"' : '') + ' style="text-decoration:none;"><img src="' + src(p.file) +
+        '" width="' + p.w + '" height="' + p.h + '" alt="' + p.alt + '" title="' + p.name + '" style="display:block;border:0;' + words(p) + '"></a>';
+    };
+    return T + (o.hover ? ' class="jls-s"' : '') + ' style="border-collapse:collapse;"><tr>' + cell + piece(g.top) + '</td></tr><tr>' + cell +
+      T + ' style="border-collapse:collapse;"><tr>' + g.cols.map(function (col) { return cell + col.map(piece).join('') + '</td>'; }).join('') +
+      '</tr></table></td></tr></table>';
+  }
+
+  function shopHoverCss(src, bw, bh) {
+    var sx = bw / SHOP.w, sy = bh / SHOP.h;
+    var n = function (v) { return Math.round(v * 100) / 100; };
+    var css = '.jls-s{transition:filter .16s ease-out}' +
+      '.jls-s:has(.jls-w:hover){filter:drop-shadow(0 0 3px rgba(235,1,137,.85))}' +
+      '.jls-s a{display:block;position:relative}.jls-s a:hover{z-index:2}' +
+      '.jls-s img{pointer-events:none}' +
+      '.jls-s a::before,.jls-s a::after{content:"";position:absolute;opacity:0;pointer-events:none;transition:opacity .16s ease-out,transform .16s ease-out}' +
+      '.jls-s a:hover::before,.jls-s a:hover::after{opacity:1}' +
+      '.jls-s a::before{background-repeat:no-repeat;background-size:100% 100%;transform-origin:50% 100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}' +
+      '.jls-s a:hover::before{transform:scale(' + POP + ')}' +
+      '.jls-s a::after{font:bold 9px/11px ' + MONO + ';padding:1px 4px;background:' + INK + ';color:#FFFFFF;white-space:nowrap}';
+    shopList(shopPieces(bw, bh)).forEach(function (p) {
+      var sel = '.jls-s .' + p.cls.split(' ').pop(), at = SHOP.at, deg = 0;      // with .jls-s, so that it outranks the rule for every piece
+      if (p.fig) {
+        // the figure alone, over where it stands in the logo; the pictures are only asked for once the pointer is on the logo
+        var b = p.fig.box, ox = (b[0] + b[2]) / 2, oy = b[3];
+        css += sel + '::before{left:' + n(b[0] * sx - p.x) + 'px;top:' + n(b[1] * sy - p.y) + 'px;width:' + n((b[2] - b[0]) * sx) + 'px;height:' + n((b[3] - b[1]) * sy) + 'px}' +
+          sel.replace('.jls-s ', '.jls-s:hover ') + '::before{background-image:url(' + src(p.fig.pop) + ')}';
+        at = [ox + POP * (p.fig.bar[0] - ox), oy + POP * (p.fig.bar[1] - oy)];      // the eye bar, where it is once the figure has grown
+        deg = p.fig.bar[2];
+      }
+      css += sel + '::after{content:"' + p.name + '";' + (p.fig ? 'color:' + p.fig.c + ';' : '') + 'left:' + n(at[0] * sx - p.x) + 'px;top:' + n(at[1] * sy - p.y) +
+        'px;transform:translate(-50%,-50%)' + (deg ? ' rotate(' + deg + 'deg)' : '') + '}';
+    });
+    return css;
+  }
+
+  function hoverStyle(o, src, bw, bh) {
+    if (!o.hover) return '';
+    return '<style>' +
+      (o.banner === 'shop' ? shopHoverCss(src, bw, bh) : '.jls-b{transition:transform .16s ease-out;transform-origin:50% 100%}.jls-b:hover{transform:scale(' + LIFT + ')}') +
+      (iconHover(o) ? iconHoverCss(o, src) : '') + '</style>';
   }
 
   function iconRow(o, src) {
-    var icons = chosen(ICONS, o.icons), hover = hovers(o);
+    var icons = chosen(ICONS, o.icons), hover = iconHover(o);
     return T + ' style="border-collapse:collapse;"><tr>' + icons.map(function (ic, i) {
       var gap = i < icons.length - 1 ? 'padding:0 ' + ICON_GAP + 'px 0 0;' : 'padding:0;';
-      return '<td' + (hover ? ' class="jls-c"' : '') + ' style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img' +
-        (hover ? ' class="jls-i jls-' + ic.id + '"' : '') + ' src="' + src(ic[o.colour]) +
-        '" width="' + (ic.w || ICON_PX) + '" height="' + ICON_PX + '" alt="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
+      return '<td' + (hover ? ' class="jls-c jls-' + ic.id + '"' : '') + ' style="' + gap + '"><a href="' + ic.href + '" style="text-decoration:none;"><img' +
+        (hover ? ' class="jls-i"' : '') + ' src="' + src(ic[o.colour]) +
+        '" width="' + (ic.w || ICON_PX) + '" height="' + ICON_PX + '" alt="' + ic.name + '" title="' + ic.name + '" style="display:block;border:0;font-family:' + SANS +
         ';font-size:9px;color:' + GREY + ';"></a></td>';
     }).join('') + '</tr></table>';
   }
@@ -290,10 +422,11 @@
   function textRows(email, o, src) {
     var mono = function (px) { return 'font-family:' + MONO + ';font-size:' + px + 'px;line-height:19px;color:' + INK + ';white-space:nowrap;'; };
     var sep = '<span style="color:' + GREY + ';">&nbsp;/&nbsp;</span>';
+    var room = iconHover(o) ? NAME_ROOM : 0;      // for the icons' names on hover: taken from under the tag line, given to the row of icons
     var rows = [
       { h: 22, above: 0, below: 0, inner: esc(NAME),
         css: 'font-family:' + SANS + ';font-size:18px;line-height:22px;font-weight:bold;color:' + INK + ';white-space:nowrap;' },
-      { h: 16, above: 0, below: 10, inner: TAG,
+      { h: 16, above: 0, below: 10 - room, inner: TAG,
         css: 'font-family:' + SANS + ';font-size:11px;line-height:16px;font-weight:bold;font-style:italic;letter-spacing:1.5px;color:' + MAGENTA + ';white-space:nowrap;' },
       { h: 19, above: 0, below: 0, css: mono(13), inner: '<a href="mailto:' + email + '" style="' + A + '">' + email + '</a>' }
     ];
@@ -303,7 +436,7 @@
         inner: line.map(function (l) { return '<a href="' + l.href + '" style="' + A + '">' + l.label + '</a>'; }).join(sep) });
     });
     if (hasIcons(o) && chosen(ICONS, o.icons).length) {
-      rows.push({ h: ICON_PX, above: ICON_ABOVE, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) + TAIL });
+      rows.push({ h: ICON_PX, above: ICON_ABOVE + room, below: 0, css: 'font-size:0;line-height:0;', inner: iconRow(o, src) + TAIL });
     }
     return rows;
   }
@@ -340,21 +473,24 @@
     var rows = textRows(email, o, src);
     var tall = rows.reduce(function (n, r) { return n + r.above + r.h + r.below; }, 0);
     var bh = tall - RULE_H;                                   // banner plus rule is as tall as the text
-    var bw = Math.round(bh * BANNER.w / BANNER.h);
+    var shop = o.banner === 'shop';
+    var bw = Math.round(bh * (shop ? SHOP.w / SHOP.h : BANNER.w / BANNER.h));
     rows[0].above += EDGE;
     rows[rows.length - 1].below += EDGE;
     var px = function (n) { return n ? n + 'px' : '0'; };
     var inline = ' style="display:inline-block;vertical-align:middle;border-collapse:collapse;">';
+    var picture = shop ? shopArt(o, src, bw, bh)
+      : '<a href="' + SITE + '" style="text-decoration:none;"><img' + (o.hover ? ' class="jls-b"' : '') + ' src="' + (hosted ? BANNER.hosted : BANNER.file) +
+      '" width="' + bw + '" height="' + bh + '" alt="Jumperless" style="display:block;border:0;font-family:' + SANS + ';font-size:15px;font-weight:bold;color:' + MAGENTA + ';"></a>';
     var art = T + inline +
-      '<tr><td style="padding:0 16px 0 0;"><a href="' + SITE + '" style="text-decoration:none;"><img src="' + (hosted ? BANNER.hosted : BANNER.file) +
-      '" width="' + bw + '" height="' + bh + '" alt="Jumperless" style="display:block;border:0;font-family:' + SANS + ';font-size:15px;font-weight:bold;color:' + MAGENTA + ';"></a></td></tr>' +
+      '<tr><td style="padding:0 16px 0 0;">' + picture + '</td></tr>' +
       '<tr><td style="padding:0 16px 0 0;">' + rule(bw) + '</td></tr></table>';
     var text = T + inline + rows.map(function (r) {
       var pad = r.above || r.below ? 'padding:' + px(r.above) + ' 0 ' + px(r.below) + ' 0;' : 'padding:0;';
       return '<tr><td style="' + pad + r.css + '">' + r.inner + '</td></tr>';
     }).join('') + '</table>';
     // no space between the two tables: they sit side by side, and the text drops under the banner on a narrow screen
-    return { html: '<div>' + hoverStyle(o, src) + art + text + (o.findme === 'card' ? card(src) : '') + '</div>', text: plain(email, o) };
+    return { html: '<div>' + hoverStyle(o, src, bw, bh) + art + text + (o.findme === 'card' ? card(src) : '') + '</div>', text: plain(email, o) };
   }
 
   // ---- the page ----
@@ -371,6 +507,7 @@
   function show(o) {
     all('input[name=link]').forEach(function (b) { b.checked = o.links.indexOf(b.value) >= 0; });
     all('input[name=icon]').forEach(function (b) { b.checked = o.icons.indexOf(b.value) >= 0; });
+    all('input[name=banner]').forEach(function (b) { b.checked = b.value === o.banner; });
     all('input[name=findme]').forEach(function (b) { b.checked = b.value === o.findme; });
     all('input[name=colour]').forEach(function (b) { b.checked = b.value === o.colour; });
     form.elements.phone.checked = o.phone;
@@ -378,7 +515,7 @@
   }
   function read() {
     var ticked = function (name) { return all('input[name=' + name + ']:checked').map(function (b) { return b.value; }); };
-    return tidy({ links: ticked('link'), icons: ticked('icon'), findme: ticked('findme')[0], colour: ticked('colour')[0], hover: form.elements.hover.checked, phone: form.elements.phone.checked });
+    return tidy({ banner: ticked('banner')[0], links: ticked('link'), icons: ticked('icon'), findme: ticked('findme')[0], colour: ticked('colour')[0], hover: form.elements.hover.checked, phone: form.elements.phone.checked });
   }
 
   var HINTS = {
@@ -387,20 +524,36 @@
     only: 'The icons take the place of the text links. The Jumperless mark is the link to jumperless.org.',
     card: 'The card goes under the signature, 340 wide, always with the dock\'s six icons.'
   };
+  function bannerHint(o) {
+    if (o.banner !== 'shop') return 'The whole picture is one link, to jumperless.org, which goes on to the docs.';
+    var people = SHOP_COLS.filter(function (c) { return c.id; }).map(function (c) { return c.name + (c.under ? ' (the dog: ' + c.under.name + ')' : ''); });
+    return 'The same artwork as the front of the shop has it: the logo is the link to the shop, and each person is the link they are there. Left to right: ' + people.join(', ') + '.';
+  }
+  function hoverHint(o) {
+    var does = [o.banner === 'shop' ? 'in the logo the person under the pointer steps forward under the name of their link' : 'the picture grows under the pointer'];
+    if (iconHover(o)) does.push('an icon grows and shows its name in the gap above the row (the email and phone lines sit ' + NAME_ROOM + ' px higher to make it)');
+    var first = does.join(', and ');
+    return first.charAt(0).toUpperCase() + first.slice(1) + '. This only goes out with a message if the signature is put into Apple Mail as a file: see Hover in Apple Mail, below. Pasted the usual way, it is the same signature without the hover.';
+  }
   function render() {
     var o = read();
     save(o);
     // a choice that changes nothing just now is dimmed: the icons unless their row is in, the text links when it is all icons
-    [['opt-icons', hasIcons(o)], ['opt-colour', hasIcons(o)], ['opt-hover', hasIcons(o)], ['opt-links', o.findme !== 'only']].forEach(function (pair) {
+    [['opt-icons', hasIcons(o)], ['opt-colour', hasIcons(o)], ['opt-links', o.findme !== 'only']].forEach(function (pair) {
       var row = document.getElementById(pair[0]), live = pair[1];
       row.classList.toggle('off', !live);
       Array.prototype.forEach.call(row.querySelectorAll('input'), function (b) { b.disabled = !live; });
     });
     document.getElementById('findme-hint').textContent = HINTS[o.findme];
-    document.getElementById('hover-hint').hidden = !hovers(o);
+    document.getElementById('banner-hint').textContent = bannerHint(o);
+    document.getElementById('hover-hint').textContent = hoverHint(o);
+    document.getElementById('hover-hint').hidden = !o.hover;
     ADDRESSES.forEach(function (a) {
       var box = document.getElementById('sig-' + a.id);
       box.innerHTML = build(a.email, o, false).html;
+      // this site's stylesheet gives every picture its natural height, over the height written on it; mail apps go by
+      // what is written. Say it again here in a way the stylesheet cannot override, or the cut-up pictures would not meet.
+      Array.prototype.forEach.call(box.querySelectorAll('img[height]'), function (im) { im.style.height = im.getAttribute('height') + 'px'; });
       var w = 0, tables = box.firstChild.querySelectorAll(':scope > table');      // not the stylesheet, when there is one
       for (var i = 0; i < 2; i++) w += tables[i].offsetWidth;                  // banner and text side by side
       if (tables[2]) w = Math.max(w, tables[2].offsetWidth);
@@ -486,7 +639,7 @@
   // and Cloudflare keeps that "not found" for some minutes after the picture is there.
   var state = document.getElementById('hosted-state');
   var onSite = HOST.indexOf('//' + location.hostname + '/') >= 0;
-  var asked = onSite ? [BANNER.hosted, HOST + ICONS[0].rainbow, HOST + ICONS[1].rainbow, HOST + CARD.topFile] : [], failed = [], left = asked.length;
+  var asked = onSite ? [BANNER.hosted, HOST + SHOP.file, HOST + ICONS[0].rainbow, HOST + ICONS[1].rainbow, HOST + CARD.topFile] : [], failed = [], left = asked.length;
   if (!onSite) state.textContent = 'This is a local copy of the page, so the hosted pictures are not checked from here.';
   asked.forEach(function (url) {
     var probe = new Image();
@@ -495,7 +648,7 @@
       if (--left) return;
       state.textContent = failed.length
         ? 'This browser could not load ' + failed.join(' or ') + ' just now. Open the address in a tab to check it.'
-        : 'Checked just now: the hosted banner, icons and card all load.';
+        : 'Checked just now: the hosted banner, shop picture, icons and card all load.';
     };
     probe.src = url;
   });
