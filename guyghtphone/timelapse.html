@@ -31,7 +31,7 @@ pre{overflow-x:auto}
 <h1 id="the-build-as-a-film">The build as a film</h1>
 <p><a href="timelapse-30s.mp4"><img src="timelapse-poster.jpg" width="480" alt="The lit panel propped on a box on a crowded workbench"></a></p>
 <p><em>Real footage. (The films of the screen elsewhere in these pages are simulations.) The picture is a link to the thirty-second film.</em></p>
-<p>A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. It first has the panel on 2026-12-11, already lit; from then to midday on 2026-12-26 that came to some 260,000 frames: two hours and twenty-four minutes if played straight through. (The camera's recordings of the first eight days of December show other work on the same bench; the panel first appears on the 11th.)</p>
+<p>A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. It first has the panel on 2026-12-11, already lit; from then to midday on 2026-12-26 that came to some 260,000 frames: two hours and twenty-four minutes if played straight through. (The camera's recordings of the first eight days of December show other work on the same bench; the panel first appears on the 11th.) The last day was added afterwards: 2026-12-27 from 09:49 and on past midnight to 02:01 on the 28th, another 6,451 frames, in which the case is opened up again, the back is fitted and the finished thing is played with.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -43,23 +43,23 @@ pre{overflow-x:auto}
 <tbody>
 <tr>
 <td><a href="timelapse-30s.mp4">30 seconds</a></td>
-<td>0:26</td>
+<td>0:27</td>
 <td>the liveliest stretches only</td>
 </tr>
 <tr>
 <td><a href="timelapse-1min.mp4">1 minute</a></td>
-<td>0:55</td>
+<td>0:59</td>
 <td>the same, with more of each day</td>
 </tr>
 <tr>
 <td><a href="timelapse-3min.mp4">3 minutes</a></td>
-<td>2:52</td>
+<td>3:02</td>
 <td>the whole build, a day mark in the corner</td>
 </tr>
 <tr>
 <td>every frame</td>
 <td>2:24:29</td>
-<td>everything the camera took, in order: 260,073 frames, counted against the recordings. Not in this repo and not looked through: see below</td>
+<td>everything the camera took to midday on 2026-12-26, in order: 260,073 frames, counted against the recordings. Not in this repo and not looked through: see below</td>
 </tr>
 </tbody>
 </table></div>
@@ -76,10 +76,12 @@ pre{overflow-x:auto}
 </ul>
 <p>The 3-minute film takes frames at equal steps of weight along the whole build. The shorter two keep its liveliest stretches, each day keeping about its share.</p>
 <p>Then the builder watched the 3 minutes and asked for two trims, which is all the editing by eye there has been: the meals eaten at the bench cut down to a few frames each, and a stretch left out in which the camera was taken off its arm to film close-ups of a joystick. The two shorter films got the same trims after it.</p>
-<p>The scripts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/media/make/timelapse">media/make/timelapse/</a>: <code>sparse.py</code> (reads one frame in twenty of every recording, by seeking, because the drive the recordings are on is slow), <code>sheets.py</code> (a day as one picture), <code>cut.py</code> (the weights and the choice), <code>render.py</code> (the films), <code>labels.py</code> (the day marks), <code>finish.py</code> (the three films to keep, and the trims by hand).</p>
+<p><strong>The last day (days 17 and 18 in the corner) was added once the films had been watched,</strong> and so without choosing the others again: a new day chosen together with the old ones would have moved every frame of them. It was chosen by the same rules as if it had been there: its share of the film is what its weight would have earned it among the other days (228 frames of the 27th and 81 of the small hours of the 28th: ten seconds of the 3 minutes, four of the 1 minute, a second and a half of the 30 seconds), its frames are at equal steps of weight along it, and the shorter films take its liveliest stretches. Every frame of it was then looked at, which is more than the other days got: see what was left out, below. That is why the films now run a little over or under their names.</p>
+<p>The scripts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/media/make/timelapse">media/make/timelapse/</a>: <code>sparse.py</code> (reads one frame in twenty of every recording, by seeking, because the drive the recordings are on is slow), <code>sheets.py</code> (a day as one picture), <code>cut.py</code> (the weights and the choice), <code>render.py</code> (the films), <code>labels.py</code> (the day marks), <code>finish.py</code> (the three films to keep, and the trims by hand), <code>add_day.py</code> (a day more at the end, with nothing before it moved).</p>
 <h2 id="what-is-not-in-it">What is not in it</h2>
 <ul>
-<li><strong>The last afternoon and evening, from 12:36 on 2026-12-26.</strong> The recorder had fallen onto a camera that showed nothing, and nobody noticed until this film was made. The second clicker, the cutoff switch and the last of the case are not on film.</li>
+<li><strong>From 12:36 on 2026-12-26 to 09:49 on 2026-12-27.</strong> The recorder had fallen onto a camera that showed nothing, and nobody noticed until this film was made. The second clicker and the cutoff switch are not on film.</li>
+<li><strong>Of the last day</strong> (2026-12-27 and the first two hours of the 28th), by hand, after every sampled frame and then every chosen frame had been looked at: a stretch of the evening in which a phone lay on the bench with a conversation on its screen; a few frames with a pencilled number on a sheet under a circuit board; and three hours of the afternoon thinned to a third, when the open case lay still and the work was at the computer. Its two meals are one frame and two.</li>
 <li><strong>2026-12-15 and 2026-12-20:</strong> almost nothing was recorded.</li>
 <li><strong>The first hours of 2026-12-22:</strong> the same dead camera, for a while.</li>
 <li><strong>The first 36 minutes of 2026-12-24:</strong> the camera was being moved and was looking at the builder, not the bench. Left out of the three cuts; it is in the every-frame film.</li>
@@ -89,7 +91,7 @@ pre{overflow-x:auto}
 <li><strong>2026-12-10,</strong> the day the PocketBeagle work began: no recording exists.</li>
 <li><strong>November.</strong> The panel was first driven on 2026-11-14, from a microcontroller. The recorder was not running in the second half of November: none of that is on film.</li>
 </ul>
-<p>The every-frame film has not been looked through. It shows a working desk for sixteen days, whatever lay on it, and for that reason it is not published and is not on the device: it stays with the builder until he has watched it.</p>
+<p>The every-frame film has not been looked through. It shows a working desk for sixteen days, whatever lay on it, and for that reason it is not published and is not on the device: it stays with the builder until he has watched it. The last day is not in it.</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
