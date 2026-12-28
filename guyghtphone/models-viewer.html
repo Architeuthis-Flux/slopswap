@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- The Guyght Phone's case, to turn about. Made by media/make/render3d.py (its `web` step) from this template: change
+     the template, not media/models/viewer.html. One page, no library: WebGL2 and the files beside it in web/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guyght Phone: the case in 3D</title>
+<style>
+:root { color-scheme: light dark; --bg: #eceae5; --fg: #222; --dim: #666; --line: #c9c6bf; --card: #f6f5f1; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1b1d; --fg: #e8e6e1; --dim: #a09d96; --line: #444; --card: #262628; } }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#bar { position: absolute; left: 0; right: 0; top: 0; padding: .6rem .8rem; display: flex; gap: .5rem 1rem; flex-wrap: wrap; align-items: center; }
+#bar label { display: flex; gap: .4rem; align-items: center; }
+select, input { font: inherit; }
+select { padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--fg); max-width: 70vw; }
+#note { position: absolute; left: .8rem; right: .8rem; bottom: .6rem; color: var(--dim); font-size: 13px; }
+#key { display: flex; gap: .3rem .9rem; flex-wrap: wrap; margin-bottom: .3rem; }
+#key span::before { content: ""; display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .35em; background: var(--c); vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <label>Show <select id="scene"></select></label>
+  <label><input type="range" id="apart" min="0" max="90" value="0"> pulled apart</label>
+</div>
+<canvas id="c"></canvas>
+<div id="note"><div id="key"></div><span id="say">Drag to turn it, scroll or pinch to come closer. This side up is the back; the screen lies in the other side.
+These meshes are thinned for the web: the files to print from are in the repo's mech/ folder.</span></div>
+<script>
+"use strict";
+const DATA = {"parts": {"shell": [{"file": "shell.bin", "from": "HubbaShell copy.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 69817}], "cover": [{"file": "cover.bin", "from": "HubbaCover.3mf", "colour": [0.82, 0.8, 0.75], "triangles": 39745}], "back": [{"file": "back-1.bin", "from": "back (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 35911}, {"file": "back-2.bin", "from": "back.3mf", "colour": [0.68, 0.42, 0.36], "triangles": 35738}], "newback": [{"file": "newback-1.bin", "from": "back (1) (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 25560}, {"file": "newback-2.bin", "from": "back (1) (1) (1) (3).3mf", "colour": [0.55, 0.66, 0.52], "triangles": 2374}, {"file": "newback-3.bin", "from": "back (1) (1) (2).3mf", "colour": [0.8, 0.68, 0.38], "triangles": 776}], "pieces": [{"file": "pieces-1.bin", "from": "Body255.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 21698}, {"file": "pieces-2.bin", "from": "Body247.3mf", "colour": [0.78, 0.5, 0.4], "triangles": 21206}, {"file": "pieces-3.bin", "from": "Body240.3mf", "colour": [0.55, 0.66, 0.52], "triangles": 21805}, {"file": "pieces-4.bin", "from": "Body261.3mf", "colour": [0.8, 0.68, 0.38], "triangles": 21349}]}, "scenes": [{"name": "together", "title": "Shell and deep back", "parts": ["shell", "back"], "out": 0}, {"name": "together-flat", "title": "Shell and flat cover", "parts": ["shell", "cover"], "out": 0}, {"name": "together-new", "title": "Shell and the newest back", "parts": ["shell", "newback"], "out": 0}, {"name": "shell", "title": "Shell alone", "parts": ["shell"], "out": 0}, {"name": "pieces", "title": "The shell in its four printed pieces", "parts": ["pieces"], "out": 14}, {"name": "back", "title": "Deep back alone", "parts": ["back"], "out": 0}, {"name": "newback", "title": "Newest back alone", "parts": ["newback"], "out": 0}]};
+const canvas = document.getElementById("c"), say = document.getElementById("say");
+const gl = canvas.getContext("webgl2", { antialias: true });
+const pick = document.getElementById("scene"), apart = document.getElementById("apart"), key = document.getElementById("key");
+const meshes = {};  // a file's name -> what is on the card for it, once it has come
+let az = -35, el = 32, zoom = 1, spin = true, dirty = true, middle = [0, 0, 0], reach = 150;
+
+function shader(kind, text) {
+  const s = gl.createShader(kind);
+  gl.shaderSource(s, text), gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+// The files stand beside this page in web/; on a web folder that keeps everything flat they are models-web-NAME.
+function fetched(file) {
+  const get = url => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(url + ": " + r.status)));
+  return get("web/" + file).catch(() => get("models-web-" + file));
+}
+
+// A file: "GPM1", how many points and triangles, the box's low corner and its size in mm, the points as 16-bit shares
+// of the box, zeros to a multiple of four, the triangles (render3d.py: web()).
+function mesh(file) {
+  if (!meshes[file]) meshes[file] = fetched(file).then(buf => {
+    const head = new DataView(buf);
+    if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== "GPM1") throw new Error(file + " is not a mesh of this page's");
+    const nv = head.getUint32(4, true), nf = head.getUint32(8, true), box = new Float32Array(buf.slice(12, 36));
+    const at = 36 + nv * 6 + (4 - nv * 6 % 4) % 4, small = nv < 65536;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Uint16Array(buf, 36, nv * 3), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0), gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, false, 6, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, small ? new Uint16Array(buf, at, nf * 3) : new Uint32Array(buf, at, nf * 3), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: nf * 3, type: small ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, low: [...box.slice(0, 3)], span: [...box.slice(3, 6)] };
+  });
+  return meshes[file];
+}
+
+let shown = [];  // what is drawn: [{mesh, colour, rank, away}]
+function show(name) {
+  const scene = DATA.scenes.find(s => s.name === name) || DATA.scenes[0];
+  const wanted = scene.parts.flatMap((part, rank) => DATA.parts[part].map(f => ({ f, rank })));
+  key.innerHTML = "";
+  for (const { f } of wanted) {
+    const dot = document.createElement("span");
+    dot.style.setProperty("--c", "rgb(" + f.colour.map(c => Math.round(c * 255)).join(",") + ")");
+    dot.textContent = f.from;
+    key.appendChild(dot);
+  }
+  apart.parentElement.style.display = scene.parts.length > 1 || wanted.length > 1 ? "" : "none";
+  Promise.all(wanted.map(w => mesh(w.f.file))).then(got => {
+    const low = [0, 1, 2].map(k => Math.min(...got.map(m => m.low[k]))), high = [0, 1, 2].map(k => Math.max(...got.map(m => m.low[k] + m.span[k])));
+    middle = low.map((l, k) => (l + high[k]) / 2), reach = Math.hypot(...high.map((h, k) => h - low[k])) / 2;
+    shown = got.map((m, i) => {
+      const own = m.low.map((l, k) => l + m.span[k] / 2 - middle[k]), far = Math.hypot(own[0], own[1]) || 1;
+      return { mesh: m, colour: wanted[i].f.colour, rank: wanted[i].rank, away: [own[0] / far, own[1] / far], one: scene.parts.length === 1 };
+    });
+    dirty = true;
+  }).catch(err => { say.textContent = "The models did not load (" + err.message + "). This page wants to be opened from a web server, with its web/ folder beside it."; });
+}
+
+function draw() {
+  const w = Math.round(canvas.clientWidth * devicePixelRatio), h = Math.round(canvas.clientHeight * devicePixelRatio);
+  if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0, 0, 0, 0), gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // the world (z up) to the eye: turned az about z, looked down on by el, as render3d.py's turned()
+  const a = az * Math.PI / 180, e = el * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
+  const r = [ca, -sa, 0, se * sa, se * ca, ce, -ce * sa, -ce * ca, se];  // rows: the eye's x, y and z in the world
+  const far = reach * 3.6 / zoom, near = Math.max(1, far - reach * 1.6), deep = far + reach * 1.6, f = 1 / Math.tan(15 * Math.PI / 180), wide = Math.min(1, w / h);
+  for (const s of shown) {
+    const pull = +apart.value, shift = s.one ? [s.away[0] * pull * .4, s.away[1] * pull * .4, 0] : [0, 0, s.rank * (pull + 0.1)];  // (0.1 mm: of two faces in one plane, the later part's shows)
+    gl.uniform3fv(u.low, s.mesh.low), gl.uniform3fv(u.span, s.mesh.span), gl.uniform3fv(u.shift, shift.map((x, k) => x - middle[k] + (k === 2 && !s.one ? -(shown.at(-1).rank * pull) / 2 : 0)));
+    gl.uniformMatrix3fv(u.turn, true, r), gl.uniform4f(u.lens, f * wide * h / w, f * wide, far, (deep + near) / (deep - near)), gl.uniform1f(u.lens2, 2 * deep * near / (deep - near));
+    gl.uniform3fv(u.colour, s.colour);
+    gl.bindVertexArray(s.mesh.vao);
+    gl.drawElements(gl.TRIANGLES, s.mesh.count, s.mesh.type, 0);
+  }
+}
+
+let u = {};
+if (!gl) say.textContent = "This browser has no WebGL2, which this page draws with. The pictures in the guide show the same parts.";
+else {
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
+    layout(location = 0) in vec3 p;
+    uniform vec3 low, span, shift; uniform mat3 turn; uniform vec4 lens; uniform float lens2;
+    out vec3 eye;
+    void main() {
+      eye = turn * (low + p / 65535.0 * span + shift) - vec3(0.0, 0.0, lens.z);  // the eye looks along -z from lens.z away
+      gl_Position = vec4(eye.x * lens.x, eye.y * lens.y, -eye.z * lens.w - lens2, -eye.z);
+    }`));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    in vec3 eye; uniform vec3 colour; out vec4 o;
+    void main() {  // no normals in the files: a face's own, from how the place changes across the pixel
+      vec3 n = normalize(cross(dFdx(eye), dFdy(eye)));
+      if (n.z < 0.0) n = -n;
+      float light = 0.30 + 0.62 * max(dot(n, normalize(vec3(-0.50, 0.62, 0.60))), 0.0) + 0.20 * max(dot(n, normalize(vec3(0.70, 0.10, 0.50))), 0.0);
+      o = vec4(colour * light, 1.0);
+    }`));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog), gl.enable(gl.DEPTH_TEST);
+  for (const name of ["low", "span", "shift", "turn", "lens", "lens2", "colour"]) u[name] = gl.getUniformLocation(prog, name);
+  for (const s of DATA.scenes) pick.add(new Option(s.title, s.name));
+  const asked = new URLSearchParams(location.search).get("show");
+  if (asked && DATA.scenes.some(s => s.name === asked)) pick.value = asked;
+  pick.onchange = () => { apart.value = 0; show(pick.value); };
+  apart.oninput = () => { dirty = true; };
+  show(pick.value);
+  // one finger or the mouse turns it; two fingers, or the wheel, come closer
+  const down = new Map();
+  let gap = 0;
+  canvas.onpointerdown = ev => { canvas.setPointerCapture(ev.pointerId); down.set(ev.pointerId, [ev.clientX, ev.clientY]); spin = false; gap = 0; };
+  canvas.onpointerup = canvas.onpointercancel = ev => { down.delete(ev.pointerId); gap = 0; };
+  canvas.onpointermove = ev => {
+    if (!down.has(ev.pointerId)) return;
+    const was = down.get(ev.pointerId);
+    down.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (down.size === 1) az -= (ev.clientX - was[0]) * 0.4, el = Math.max(-89, Math.min(89, el + (ev.clientY - was[1]) * 0.4));
+    else {
+      const [p, q] = [...down.values()], now = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (gap) zoom = Math.max(0.4, Math.min(8, zoom * now / gap));
+      gap = now;
+    }
+    dirty = true;
+  };
+  canvas.addEventListener("wheel", ev => { ev.preventDefault(); spin = false; zoom = Math.max(0.4, Math.min(8, zoom * Math.exp(-ev.deltaY * 0.0015))); dirty = true; }, { passive: false });
+  addEventListener("resize", () => { dirty = true; });
+  let last = performance.now();
+  (function frame(now) {
+    if (spin) az += (now - last) * 0.012, dirty = true;  // it turns slowly by itself until it is touched
+    last = now;
+    if (dirty) dirty = false, draw();
+    requestAnimationFrame(frame);
+  })(last);
+}
+</script>
+</body>
+</html>

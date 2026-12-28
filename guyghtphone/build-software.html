@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build one: the software | Guyght Phone</title>
 <meta name="short-title" content="Build one: the software">
-<meta name="description" content="From a card with Debian on it to the desktop on the LEDs. This is the path the one existing unit took, written down afterwards: there is no installer...">
+<meta name="description" content="Who this is for. You have the hardware wired, or at least a PocketBeagle 2 on your desk, and you want the desktop on the LEDs.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,9 +27,21 @@ pre{overflow-x:auto}
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="build-one-the-software">Build one: the software</h1>
-<p>From a card with Debian on it to the desktop on the LEDs. This is the path the one existing unit took, written down afterwards: there is no installer that does it in one go, and the list at the end says which steps were never repeated on a second card.</p>
+<p><strong>Who this is for.</strong> You have <a href="build-hardware.html">the hardware</a> wired, or at least a PocketBeagle 2 on your desk, and you want the desktop on the LEDs.</p>
+<p><strong>What you end up with.</strong> A board that starts by itself into guyghtOS: a picture about six seconds after the button, the list of apps after about half a minute.</p>
+<p><strong>How long it takes.</strong> The build itself is eight to ten minutes on the board. The rest is typing: eight short steps. Be warned that this is the path the one existing unit took, written down afterwards. There is no installer that does it in one go, and the list at the end says which steps were never repeated on a second card.</p>
+<img src="pocketbeagle.jpg" width="420" alt="A PocketBeagle 2 on a workbench with a red USB cable plugged in and three wires soldered to one end">
+
+<p><em>The computer: a PocketBeagle 2.</em></p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A PocketBeagle 2 with its Debian 13 image on a card (step 1 says which).</li>
+<li>A computer with <code>ssh</code>, and a USB cable to the board. A Mac was used; none of it was ever tried from Windows.</li>
+<li>This repo and a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> beside it (step 2).</li>
+<li>For the first start: the wand, and somewhere to put it that is not near the panel.</li>
+</ul>
 <h2 id="what-runs">What runs</h2>
 <div class="table-wrap"><table>
 <thead>

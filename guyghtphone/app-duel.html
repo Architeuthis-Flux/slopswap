@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel | Guyght Phone</title>
+<meta name="short-title" content="Duel">
+<meta name="description" content="A shooting game for two on one screen: the wand against the drum, with cover between them.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<h1 id="duel">Duel</h1>
+<p>A shooting game for two on one screen: the wand against the drum, with cover between them.</p>
+<h2 id="how-to-play">How to play</h2>
+<ul>
+<li>Your shooter is at your end of the screen: the wand's at the bottom, the drum's at the top.</li>
+<li>A shot flies straight across. Fire while you are moving and it leaves at an angle. It bounces off the side walls.</li>
+<li>One shot at a time each, and a moment to reload.</li>
+<li>The blocks in the middle are cover. A block takes a shot and is gone. The cover grows back, a block every two seconds.</li>
+<li>Hit the other shooter for a point. The cover is whole again and the next round begins.</li>
+<li>Five points win.</li>
+<li>Before the first shot, or after a game, turn the drum to choose 2P or CPU. The top row shows it. CPU is the wand against a shooter that plays by itself.</li>
+</ul>
+<h2 id="controls">Controls</h2>
+<ul>
+<li>Wand: hover to move the bottom shooter; touch to fire.</li>
+<li>Drum: moves the top shooter. Against CPU it moves yours.</li>
+<li>Drum's push: the top shooter fires. Against CPU, yours.</li>
+<li>Trackball: moves the bottom shooter.</li>
+<li>Ball's press: fires.</li>
+<li>A: fires; after a game, a new one.</li>
+<li>B: leaves.</li>
+</ul>
+<h2 id="leaving">Leaving</h2>
+<p>Tap the arrow in the top left corner, or press B.</p>
+
+<p class="muted"><a href="app-dream.html">&larr; dream</a> &middot; <a href="apps.html">all apps</a> &middot; <a href="app-fence.html">fence &rarr;</a></p>
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>

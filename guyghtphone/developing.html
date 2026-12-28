@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adding to it | Guyght Phone</title>
 <meta name="short-title" content="Adding to it">
-<meta name="description" content="The device is a Linux computer with an X screen 135 pixels wide and 160 high. Anything that draws in an X window runs on it. This page is the map;...">
+<meta name="description" content="Who this is for. You have a Guyght Phone, or just this repo, and you want it to do one more thing.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,9 +27,14 @@ pre{overflow-x:auto}
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html" aria-current="page">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html" aria-current="page">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="adding-to-it">Adding to it</h1>
-<p>The device is a Linux computer with an X screen 135 pixels wide and 160 high. Anything that draws in an X window runs on it. This page is the map; <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/TOOLS.md">TOOLS.md</a> and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">desk/README.md</a> are the full references, and they are on the device too.</p>
+<p><strong>Who this is for.</strong> You have a Guyght Phone, or just this repo, and you want it to do one more thing.</p>
+<p><strong>What you end up with.</strong> Your own row in its list. The smallest kind, a tool, is one command and a five-line file.</p>
+<p>The device is a Linux computer with an X screen 135 pixels wide and 160 high. Anything that draws in an X window runs on it, and it is meant to be changed. This page is the map; <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/TOOLS.md">TOOLS.md</a> and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">desk/README.md</a> are the full references, and they are on the device too.</p>
+
+
+<p><em>Where a tool of yours shows up. (A still from a simulation of the screen, not a photo: <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how those are made</a>.)</em></p>
 <h2 id="three-ways-in-smallest-first">Three ways in, smallest first</h2>
 <h3 id="1-a-tool">1. A tool</h3>
 <p>A folder in <code>~/tools</code> with a manifest. Modelled on the Light SDK on purpose.</p>
@@ -180,6 +187,7 @@ echo &quot;reboot&quot; &gt;&gt; /run/hubba/say</code></pre>
 <h2 id="help-pages">Help pages</h2>
 <p>One file an app, <code>desk/help/NAME.md</code>, in a small subset of Markdown: <code># Name</code>, a sentence, then <code>## How it works</code>, <code>## Controls</code>, <code>## Tips</code>, <code>## Leaving</code> with paragraphs and <code>- </code> bullets. No tables, links or formatting, ASCII only: the panel's pager shows nothing else. The same files become the pages in <a href="apps.html">docs/apps/</a> and on the web. <code>python3 desk/help.py --check</code> fails if an app has no page.</p>
 <h2 id="trying-things-without-the-device">Trying things without the device</h2>
+<p>You do not need the device to write for it. Everything below runs on an ordinary computer or on a second, hidden screen.</p>
 <ul>
 <li><code>make check</code> in <code>Beagle/</code> builds Hubba against a model of the PRUs and runs every check on any computer.</li>
 <li><code>HUBBA_MODEL=1 ./hubba</code> runs the whole program on that model.</li>
@@ -187,6 +195,7 @@ echo &quot;reboot&quot; &gt;&gt; /run/hubba/say</code></pre>
 <li>On the device, a second hidden screen keeps a test off the live one: <code>first-run/try_app.sh NAME</code> starts an app on <code>Xvfb :7</code> and sweeps a pointer over it.</li>
 <li><code>python3 desk/fake_probe.py 30,62,40,0.5</code> is a pretend wand.</li>
 <li>Every app answers <code>--check</code> with its own asserts; <code>make check-desk-apps</code> runs them all.</li>
+<li><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a> plays a made-up wand to the device's own fit and light and films the result. The films in these pages are made with it: <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how</a>.</li>
 </ul>
 <h2 id="changing-hubba-itself">Changing Hubba itself</h2>
 <p><code>cd ~/GuyghtPhone/Beagle &amp;&amp; make hubba</code> takes eight to ten minutes on the board and the panel lags meanwhile. <code>sh first-run/build_board.sh NAME</code> is the safe way (it keeps the old program and only swaps a checked one in); <code>./cross.sh</code> from a Mac is the fast way. Restart Hubba with the wand in its holder or away.</p>

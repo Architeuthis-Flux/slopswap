@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The build as a film | Guyght Phone</title>
 <meta name="short-title" content="The build as a film">
-<meta name="description" content="A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. It first...">
+<meta name="description" content="Real footage. (The films of the screen elsewhere in these pages are simulations.) The picture is a link to the thirty-second film.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,8 +27,10 @@ pre{overflow-x:auto}
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="the-build-as-a-film">The build as a film</h1>
+<p><a href="timelapse-30s.mp4"><img src="timelapse-poster.jpg" width="480" alt="The lit panel propped on a box on a crowded workbench"></a></p>
+<p><em>Real footage. (The films of the screen elsewhere in these pages are simulations.) The picture is a link to the thirty-second film.</em></p>
 <p>A camera over the workbench takes a frame whenever the picture changes, quickly while hands are moving and hardly at all while nothing is. It first has the panel on 2026-12-11, already lit; from then to midday on 2026-12-26 that came to some 260,000 frames: two hours and twenty-four minutes if played straight through. (The camera's recordings of the first eight days of December show other work on the same bench; the panel first appears on the 11th.)</p>
 <div class="table-wrap"><table>
 <thead>
@@ -72,7 +76,7 @@ pre{overflow-x:auto}
 </ul>
 <p>The 3-minute film takes frames at equal steps of weight along the whole build. The shorter two keep its liveliest stretches, each day keeping about its share.</p>
 <p>Then the builder watched the 3 minutes and asked for two trims, which is all the editing by eye there has been: the meals eaten at the bench cut down to a few frames each, and a stretch left out in which the camera was taken off its arm to film close-ups of a joystick. The two shorter films got the same trims after it.</p>
-<p>The scripts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/media/timelapse/tools">media/timelapse/tools/</a>: <code>sparse.py</code> (reads one frame in twenty of every recording, by seeking, because the drive the recordings are on is slow), <code>sheets.py</code> (a day as one picture), <code>cut.py</code> (the weights and the choice), <code>render.py</code> (the films), <code>labels.py</code> (the day marks), <code>finish.py</code> (the three films to keep, and the trims by hand).</p>
+<p>The scripts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/media/make/timelapse">media/make/timelapse/</a>: <code>sparse.py</code> (reads one frame in twenty of every recording, by seeking, because the drive the recordings are on is slow), <code>sheets.py</code> (a day as one picture), <code>cut.py</code> (the weights and the choice), <code>render.py</code> (the films), <code>labels.py</code> (the day marks), <code>finish.py</code> (the three films to keep, and the trims by hand).</p>
 <h2 id="what-is-not-in-it">What is not in it</h2>
 <ul>
 <li><strong>The last afternoon and evening, from 12:36 on 2026-12-26.</strong> The recorder had fallen onto a camera that showed nothing, and nobody noticed until this film was made. The second clicker, the cutoff switch and the last of the case are not on film.</li>

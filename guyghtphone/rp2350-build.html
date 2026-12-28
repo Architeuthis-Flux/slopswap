@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The microcontroller build (RP2350) | Guyght Phone</title>
 <meta name="short-title" content="The microcontroller buil">
-<meta name="description" content="Where this fits. This is the first build of Hubba: one RP2350 board drives the panel directly. It is the quickest way to light one of these panels...">
+<meta name="description" content="Who this is for. You were handed one of these panels and want light out of it today. You need one Waveshare RP2350-Plus, about twenty wires and a...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,15 +27,18 @@ pre{overflow-x:auto}
 <body>
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="the-microcontroller-build-rp2350">The microcontroller build (RP2350)</h1>
 <blockquote>
+<p><strong>Who this is for.</strong> You were handed one of these panels and want light out of it today. You need one Waveshare RP2350-Plus, about twenty wires and a supply for the panel; no Linux, no sensors, no case.</p>
+<p><strong>What you end up with.</strong> The panel showing patterns of its own, an on-screen menu, and pictures or video sent from a computer over USB.</p>
+<p><strong>Start at</strong> <a href="#wiring">Wiring</a>, then <a href="#build-and-run">Build and run</a>, then <a href="#bring-up-order">Bring-up order</a>. The rest of this long page is reference: read it when you need it.</p>
 <p><strong>Where this fits.</strong> This is the first build of Hubba: one RP2350 board drives the panel directly. It is the quickest way to light one of these panels and it is still how the panel's own behaviour was worked out, so the sections about the panel (its chips, connector, signals, supply, brightness and gain) are the reference for the handheld too. The handheld's own wiring is in <a href="build-hardware.html">build-hardware.md</a>. This page is the working README of that build as it stood on 2026-12-11, unedited below this note; <a href="rp2350-wiring.html">rp2350-wiring.html</a> beside it is its wiring page. Build it with PlatformIO from the repo's root (<code>platformio.ini</code>, <code>src/</code>).</p>
 </blockquote>
 <h1 id="hubba">Hubba</h1>
 <p>Driver for surplus 160×135 P1.25 LED modules (PCB <code>C-H1.25F1010M6227D160135PV01.3</code>) on a Waveshare RP2350-Plus.</p>
 <p><strong>Status: throwaway bring-up firmware, running on the first panel.</strong> It drives the panel, takes USB video and shows its own patterns. The real driver and the SPI and parallel inputs are still to be designed, from the table at the bottom. There is an on-screen menu now (see On-screen menu), written before its encoder and buttons were wired, so not yet tried with them.</p>
-<p><strong>A build for the PocketBeagle 2 is in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/docs/Beagle/README.md">Beagle/</a>:</strong> this same <code>src/</code>, unchanged, on that board's two PRUs, for higher frame rates and with a magnet fit beside it. It runs on the board and has not yet driven a panel. Its wiring, build and status are in that folder's README; everything below is the RP2350 build.</p>
+<p><strong>A build for the PocketBeagle 2 is in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/</a>:</strong> this same <code>src/</code>, unchanged, on that board's two PRUs, for higher frame rates and with a magnet fit beside it. It runs on the board and has not yet driven a panel. Its wiring, build and status are in that folder's README; everything below is the RP2350 build.</p>
 <h2 id="the-panel">The panel</h2>
 <div class="table-wrap"><table>
 <thead>

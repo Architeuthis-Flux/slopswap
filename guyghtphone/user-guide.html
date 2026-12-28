@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guyght Phone: the user guide | Guyght Phone</title>
 <meta name="short-title" content="Guyght Phone: the user g">
-<meta name="description" content="A 135 x 160 LED panel, a magnet wand that is its pointer, a drum, a trackball, two chunky buttons and a knob, and a small Linux computer behind it...">
+<meta name="description" content="So you are holding one. It is a 135 x 160 LED panel, a magnet wand that is its pointer, a drum, a trackball, two chunky buttons and a knob, and a...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,11 +27,30 @@ pre{overflow-x:auto}
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html" aria-current="page">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html" aria-current="page">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="guyght-phone-the-user-guide">Guyght Phone: the user guide</h1>
-<p>A 135 x 160 LED panel, a magnet wand that is its pointer, a drum, a trackball, two chunky buttons and a knob, and a small Linux computer behind it that draws a desktop on the LEDs: guyghtOS. It makes no calls. Everything on it is ordinary files you can read and change, and it is meant to be changed.</p>
-<p>The same pages are on the device: <strong>Help</strong> on the first list, and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/START-HERE.md">START-HERE.md</a> in the home folder.</p>
-<h2 id="the-controls">The controls</h2>
+<p>So you are holding one. It is a 135 x 160 LED panel, a magnet wand that is its pointer, a drum, a trackball, two chunky buttons and a knob, and a small Linux computer behind it that draws a desktop on the LEDs: guyghtOS. It makes no calls. Everything on it is ordinary files you can read and change, and it is meant to be changed.</p>
+<img src="device.jpg" width="420" alt="The Guyght Phone on a workbench: a black case around an LED panel showing a list: Games, Apps, System, Tools, Settings, Help. Down the case's left edge, something round glows pink above two small posts">
+
+<p><em>The real thing, showing its first list. The controls are on the edges of the case; a few of them are in view down the left side.</em></p>
+<p>The same words are on the device: <strong>Help</strong> on the first list, and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/START-HERE.md">START-HERE.md</a> in the home folder. If you would rather look than read, <a href="tour.html">the tour</a> has every app in pictures.</p>
+<h2 id="your-first-five-minutes">Your first five minutes</h2>
+<ol type="1">
+<li><p><strong>Start it.</strong> Hold the button a little over half a second. The first picture comes after about six seconds, the list after about half a minute. If the screen is only dark, it was asleep: press the button once.</p></li>
+<li><p><strong>Take the wand out of its holder and hold it over the screen.</strong> The pointer follows it, with a glow under the tip. You do not have to touch anything yet.</p>
+<p><video class="gp-film" autoplay loop muted playsinline poster="screens-light.png" aria-label="The wand&#39;s light on a dark screen: a small coloured spot follows the tip, leaves sparks where it moves fast, and turns white where the wand touches the glass"><source src="screens-light.mp4" type="video/mp4"><img src="screens-light.gif" alt="The wand&#39;s light on a dark screen: a small coloured spot follows the tip, leaves sparks where it moves fast, and turns white where the wand touches the glass"></video></p>
+<p><em>The wand's light. This and the other films on this page are simulations, not footage: the device's own tracking and light code fed a made-up magnet, the device's own desktop filmed off-screen, shown as LEDs with the wand drawn in. The gap between the drawn stick's tip and its light is how high it is held; tip on the light is a touch.</em></p></li>
+<li><p><strong>Touch the glass on a word.</strong> That is a tap. Games, Apps and System are folders; the other words start something. The word under the wand turns rainbow so you know what you are about to tap.</p>
+<p><video class="gp-film" autoplay loop muted playsinline poster="screens-home.png" aria-label="The first list: the wand moves down it, the word under its tip turns rainbow, and a tap opens the Games folder"><source src="screens-home.mp4" type="video/mp4"><img src="screens-home.gif" alt="The first list: the wand moves down it, the word under its tip turns rainbow, and a tap opens the Games folder"></video></p></li>
+<li><p><strong>Open Games, then Sand, and pour some.</strong> Pick a thing from the left edge and touch the picture.</p>
+<p><video class="gp-film" autoplay loop muted playsinline poster="screens-sand.png" aria-label="Sand: the wand picks a material from the left edge and pours it; it falls and piles up"><source src="screens-sand.mp4" type="video/mp4"><img src="screens-sand.gif" alt="Sand: the wand picks a material from the left edge and pours it; it falls and piles up"></video></p></li>
+<li><p><strong>Leave.</strong> In an app the top line is the way out: tap it anywhere. A game that has the whole screen shows only an arrow in the top left corner: tap that. Every list also has a Back row at its top.</p></li>
+<li><p><strong>Now without the wand.</strong> Turn the drum: a mark moves through the list. A taps what is marked, B goes back. The trackball moves the pointer, and pressing it is a tap.</p></li>
+<li><p><strong>Ask for help.</strong> In any app, press A and B together for half a second and let go: that app's help page opens on top of it. B takes you back to the app.</p>
+</li>
+<li><p><strong>Put the wand back in its holder</strong> when you are done, and press the button once to put it to sleep.</p></li>
+</ol>
+<h2 id="meet-the-controls">Meet the controls</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -72,19 +93,75 @@ pre{overflow-x:auto}
 <tr>
 <td><strong>The knob</strong></td>
 <td>Brightness. Push it in to hide it.</td>
-<td></td>
+<td>It or Settings' Brightness row, whichever moved last, has the say.</td>
+</tr>
+<tr>
+<td><strong>The button</strong></td>
+<td>Sleep and wake; held, off.</td>
+<td><a href="#power">Power</a>, below.</td>
 </tr>
 </tbody>
 </table></div>
-<p><video class="gp-film" autoplay loop muted playsinline poster="screens-light.png" aria-label="The wand&#39;s light on a dark screen: a small coloured spot follows the tip, leaves sparks where it moves fast, and turns white where the wand touches the glass"><source src="screens-light.mp4" type="video/mp4"><img src="screens-light.gif" alt="The wand&#39;s light on a dark screen: a small coloured spot follows the tip, leaves sparks where it moves fast, and turns white where the wand touches the glass"></video></p>
-<p><em>The wand's light, simulated: the device's own tracking and light code, fed a made-up magnet. The gap between the stick's tip and its light is how high it is held; tip on the light is a touch.</em> | <strong>The button</strong> | Sleep and wake; held, off. | Below. |</p>
 <ul>
 <li><strong>The list</strong> is what there is: Games, Apps and System are folders, the other words start at a tap.</li>
 <li><strong>In an app the top line is the way out:</strong> tap it anywhere. A game that has the whole screen shows only an arrow in the top left corner.</li>
 <li><strong>With no app open, the top line is a menu:</strong> Sleep now, the sleep and off times for this run, Desk mode, Help, Power off.</li>
-<li><strong>Put the wand back in its holder</strong> when you are done, and start the panel with it there. In the holder it is no pointer. While the wand moves near the panel the trackball's steps do not count: its switches feel the magnet.</li>
-<li>Every app has its own page: <a href="apps.html">apps/</a>.</li>
+<li><strong>Not sure a control works?</strong> System, Buttons lights a row for each one as you press it. System, Diagnostics, the Ctrl page shows what each reads, the brightness knob last: a bar that follows it as you turn it.</li>
+<li>Every app has its own page: <a href="apps.html">apps/</a>, or <a href="tour.html">the tour</a> for the pictures.</li>
 </ul>
+<h2 id="the-wand">The wand</h2>
+<p>The wand is a magnet on a stick, and sixteen sensors behind the screen feel where it is. That is all there is to it, which is why a few habits help:</p>
+<ul>
+<li><strong>Put the wand back in its holder</strong> when you are done, and start the panel with it there. In the holder it is no pointer.</li>
+<li><strong>Every start measures the sensors with no magnet near.</strong> Start it with the wand in its holder or well away.</li>
+<li><strong>While the wand moves near the panel the trackball's steps do not count:</strong> its switches feel the magnet.</li>
+<li><strong>Steel tools and other magnets near the panel confuse the pointer</strong> while they are near. That is not a fault.</li>
+<li><strong>Holding still can be a tap too:</strong> Settings, Magnets, "Hold to click".</li>
+<li><strong>The glow under the tip</strong> has a page of its own: Settings, LEDs. Glow, in Games, is a dark screen to play it over.</li>
+</ul>
+<p>If the pointer is not under the tip, see "The pointer is off" below.</p>
+<h2 id="settings-in-one-breath">Settings in one breath</h2>
+<p><video class="gp-film" autoplay loop muted playsinline poster="screens-settings.png" aria-label="Settings: the wand opens a page, slides a slider along, and opens the Clicks page"><source src="screens-settings.mp4" type="video/mp4"><img src="screens-settings.gif" alt="Settings: the wand opens a page, slides a slider along, and opens the Clicks page"></video></p>
+<p>Settings' first page is Back, then Panel, Desktop, Magnets, Controls, Clicks, Tracking, LEDs, Tools and System. A tap turns a setting of two values over. Any other opens an editor: a slider to slide along, minus and plus, Cancel and Back. Changes take hold at once. The ones you will want first:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To change</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>how bright it is, and which way up</td>
+<td>Settings, Panel (or the knob)</td>
+</tr>
+<tr>
+<td>how long before it dreams, sleeps, turns itself off</td>
+<td>Settings, Desktop</td>
+</tr>
+<tr>
+<td>the wand: a new zero, the holder, calibration</td>
+<td>Settings, Magnets</td>
+</tr>
+<tr>
+<td>the trackball's directions</td>
+<td>Settings, Controls, Ball set-up</td>
+</tr>
+<tr>
+<td>which click you feel for what</td>
+<td>Settings, Clicks</td>
+</tr>
+<tr>
+<td>the glow under the wand</td>
+<td>Settings, LEDs</td>
+</tr>
+<tr>
+<td>restart, power off, what this thing is</td>
+<td>Settings, System</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hold A on any row to make it a favorite; favorites get a page of their own at the top.</p>
 <h2 id="power">Power</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -130,19 +207,24 @@ pre{overflow-x:auto}
 <li><strong>When the battery is empty it simply goes off.</strong> Nothing is lost: settings are written safely, Paint keeps the picture after every stroke.</li>
 <li>Sleeping by itself and turning itself off by itself were built and checked off the device, but had not yet been watched happening on it. If either misbehaves, set it to "never".</li>
 </ul>
-<h2 id="when-something-is-wrong">When something is wrong</h2>
-<p>Work down this list; each step is stronger than the one before.</p>
+<h2 id="when-it-misbehaves">When it misbehaves</h2>
+<p>Find what you see; if the fix does not help, go on down. Each step is stronger than the one before.</p>
+<p><strong>With your hands</strong></p>
 <ol type="1">
 <li><strong>The screen is dark.</strong> Press the button once. It was probably asleep.</li>
 <li><strong>Part of the picture is bars or blank.</strong> Hold any one button five seconds: the LED chips are set up again where you are, with a click.</li>
 <li><strong>An app is stuck, or you are lost.</strong> Hold A and B together five seconds: out to the first list, LEDs set up again. This works even when the desktop itself has hung.</li>
-<li><strong>The pointer is off.</strong> Put the wand in its holder for half a minute: the sensors take a new zero by themselves, every minute while it rests there. By hand: Settings, Magnets, Re-zero (the first row), with the wand held far away. Still off: Calibrate on the same page (three strength taps, nine crosses), then Trace glass. Upside down after turning the device: Settings, Panel, Rotation or Auto rotate; the pointer follows the picture. (Auto rotate leaves the picture alone inside Sand and Motion, which are tilted on purpose.)</li>
+<li><strong>The pointer is off.</strong> Put the wand in its holder for half a minute: the sensors take a new zero by themselves, every minute while it rests there. By hand: Settings, Magnets, Re-zero (the first row), with the wand held far away. Still off: Calibrate on the same page (three strength taps, nine crosses), then Trace glass.</li>
+<li><strong>The picture or the pointer is upside down</strong> after turning the device: Settings, Panel, Rotation or Auto rotate; the pointer follows the picture. (Auto rotate leaves the picture alone inside Sand and Motion, which are tilted on purpose.)</li>
 <li><strong>The trackball goes the wrong way.</strong> It follows the picture when the device is turned over. Wrong both ways up: Settings, Controls, Ball set-up: tap it and roll up, down, left and right as it asks.</li>
 <li><strong>Restart it.</strong> Settings, System, Reboot (it asks "Yes, then wand away": every start measures the sensors with no magnet near). About half a minute.</li>
 <li><strong>Turn it off and on.</strong> Hold the button two seconds; wait for the dark; hold it again to start.</li>
 <li><strong>Nothing answers at all.</strong> Hold the button eight seconds: the power chip cuts the power itself, as pulling a plug would. Then hold the button to start. (This is the chip's own feature and had not been tried on this unit yet.)</li>
 <li><strong>Still nothing: the battery cutoff switch.</strong> Inside the case, beside the two blue relays, is a small slide switch in the battery's lead to the computer board. Slide it off, wait ten seconds, slide it on. The board may start by itself as the battery comes back (its power chip is set to start at the first supply); if it does not, hold the button. <strong>Nobody has tried the switch this way yet</strong>, and which lead it sits in was not traced. Use it also before working inside: with the battery connected the board is live even with every cable out.</li>
-<li><strong>It starts but the panel never lights.</strong> Plug it into a computer and get in (next section): <code>cat /tmp/hubba-status</code> and <code>systemctl status hubba guyghtos</code> say what each half thinks. <code>echo "re-init panel" &gt;&gt; /run/hubba/say</code>, twice, sets the LED chips up from outside.</li>
+</ol>
+<p><strong>With a computer plugged in</strong> (the next section says how to get in)</p>
+<ol start="11" type="1">
+<li><strong>It starts but the panel never lights.</strong> <code>cat /tmp/hubba-status</code> and <code>systemctl status hubba guyghtos</code> say what each half thinks. <code>echo "re-init panel" &gt;&gt; /run/hubba/say</code>, twice, sets the LED chips up from outside.</li>
 <li><strong>A change to Hubba broke it.</strong> Every build leaves the program it replaced beside it: <code>cd ~/GuyghtPhone/Beagle &amp;&amp; ls hubba.before-*</code>, copy the newest good one over <code>hubba</code>, and <code>sudo systemctl restart hubba</code>.</li>
 <li><strong>It does not start at all after a change to the system.</strong> Put the card in a computer. On its first partition, in <code>extlinux/extlinux.conf</code>, add <code>systemd.mask=hubba.service</code> to the end of the default entry's <code>append</code> line. It then starts without Hubba and you can get in. (Written down from how the service is built; nobody has needed it yet.)</li>
 </ol>

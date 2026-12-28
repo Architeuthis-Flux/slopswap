@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The guides | Guyght Phone</title>
 <meta name="short-title" content="The guides">
-<meta name="description" content="Written on 2026-12-27 from the one unit that exists. Each page says what was seen working and what was not.">
+<meta name="description" content="Everything written down about the Guyght Phone, a picture to a page. It was all written from the one unit that exists, and each page says what was...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -13,8 +13,10 @@
 .gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
 .gp-shot{margin:0 0 1.5rem}
 .gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
-.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
-.gp-apps a{display:block;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
 main img{max-width:100%;height:auto}
@@ -25,53 +27,87 @@ pre{overflow-x:auto}
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="build-hardware.html">Build</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="developing.html">Add to it</a><a href="roadmap.html">Next</a><a href="docs.html" aria-current="page">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html" aria-current="page">All pages</a></nav>
 <h1 id="the-guides">The guides</h1>
-<p>Written on 2026-12-27 from the one unit that exists. Each page says what was seen working and what was not.</p>
-<h2 id="build-one">Build one</h2>
+<p>Everything written down about the Guyght Phone, a picture to a page. It was all written from the one unit that exists, and each page says what was seen working and what was not.</p>
+<p>New here? Take <a href="tour.html">the tour</a> first.</p>
+<h2 id="look">Look</h2>
 <div class="table-wrap"><table>
 <tbody>
 <tr>
-<td><a href="rp2350-build.html">rp2350-build.md</a></td>
-<td>the quick way to light the panel: one microcontroller board. Also the reference for the panel itself</td>
+<td><img src="screens-home.png" width="96" alt="The first list on the panel, simulated"></td>
+<td><strong><a href="tour.html">The tour</a></strong></td>
+<td>Every app and game, with a film or a picture of each and what to try with the wand.</td>
 </tr>
 <tr>
-<td><a href="build-hardware.html">build-hardware.md</a></td>
-<td>the handheld: parts, every connection, the clickers, power, USB</td>
+<td><img src="screens-light.png" width="96" alt="The wand's light on a dark screen, simulated"></td>
+<td><strong><a href="how-it-works.html">How it works</a></strong></td>
+<td>The panel, the magnet wand, the desktop and the clicks, for the curious. Also how the films on these pages are made.</td>
 </tr>
 <tr>
-<td><a href="build-software.html">build-software.md</a></td>
-<td>from a Debian card to the desktop on the LEDs</td>
-</tr>
-<tr>
-<td><a href="open-questions.html">open-questions.md</a></td>
-<td>what was never measured, never traced or never tried</td>
-</tr>
-<tr>
-<td><a href="roadmap.html">roadmap.md</a></td>
-<td>one board instead of the wires; magnetometer tiles; common LED panels</td>
+<td><img src="timelapse-poster.jpg" width="96" alt="The lit panel propped on a box on a workbench"></td>
+<td><strong><a href="timelapse.html">The build as a film</a></strong></td>
+<td>Sixteen days of a workbench in thirty seconds, one minute or three.</td>
 </tr>
 </tbody>
 </table></div>
-<p>The wiring drawings are made by scripts from the program's own pin tables and live beside the code: <a href="wiring-guide.html">wiring-guide.html</a> (everything on one page), <a href="wiring.html">wiring.html</a>, <a href="tmag-wiring.html">tmag-wiring.html</a>, <a href="controls-wiring.html">controls-wiring.html</a>, <a href="usb-guide.html">usb-guide.html</a>, <a href="mosfet-switch.html">mosfet-switch.html</a>. GitHub shows their source; open them from a checkout, or on the web copy of these guides.</p>
 <h2 id="use-one">Use one</h2>
 <div class="table-wrap"><table>
 <tbody>
 <tr>
-<td><a href="user-guide.html">user-guide.md</a></td>
-<td>controls, power, recovery, getting in</td>
+<td><img src="device.jpg" width="96" alt="The Guyght Phone showing its list of apps"></td>
+<td><strong><a href="user-guide.html">The user guide</a></strong></td>
+<td>The controls, your first five minutes, power, and what to do when it misbehaves.</td>
 </tr>
 <tr>
-<td><a href="apps.html">apps/</a></td>
-<td>a page for every app and game</td>
+<td></td>
+<td><strong><a href="apps.html">A page for every app</a></strong></td>
+<td>The same words the device shows under Help. The <a href="tour.html">tour</a> has the pictures.</td>
 </tr>
 <tr>
-<td><a href="developing.html">developing.md</a></td>
-<td>tools, apps, controls, the files it talks through</td>
+<td></td>
+<td><strong><a href="developing.html">Adding to it</a></strong></td>
+<td>Tools, apps, what the controls send, and the files it talks through.</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="references-beside-the-code">References beside the code</h2>
+<h2 id="build-one">Build one</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><img src="pictures-new-patterns.png" width="96" alt="Six of the panel's light patterns"></td>
+<td><strong><a href="rp2350-build.html">The microcontroller build</a></strong></td>
+<td>The quick way to light the panel: one RP2350 board and twenty wires. Also the reference for the panel itself.</td>
+</tr>
+<tr>
+<td><img src="back-sensors.jpg" width="96" alt="The back of the panel: a small computer board and hand-soldered wires going out to sensor boards"></td>
+<td><strong><a href="build-hardware.html">The handheld's hardware</a></strong></td>
+<td>Parts, every connection, the clickers, power, USB.</td>
+</tr>
+<tr>
+<td><img src="pocketbeagle.jpg" width="96" alt="A PocketBeagle 2 with a red USB cable and three wires"></td>
+<td><strong><a href="build-software.html">The handheld's software</a></strong></td>
+<td>From a Debian card to the desktop on the LEDs.</td>
+</tr>
+<tr>
+<td><img src="models-family.png" width="96" alt="The case's printed parts, drawn side by side"></td>
+<td><strong><a href="case.html">The case</a></strong></td>
+<td>The printed parts in 3D: what each file is, and how they go together.</td>
+</tr>
+<tr>
+<td><img src="cutoff-switch.jpg" width="96" alt="Two blue relays under a tangle of wires"></td>
+<td><strong><a href="open-questions.html">What is not known</a></strong></td>
+<td>What was never measured, never traced or never tried. Read it before copying anything that carries current.</td>
+</tr>
+<tr>
+<td><img src="inside.jpg" width="96" alt="The inside of the case: a computer board, a battery and wires everywhere"></td>
+<td><strong><a href="roadmap.html">Where it is going</a></strong></td>
+<td>One board instead of the wires; magnetometer tiles; common LED panels.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The wiring drawings are made by scripts from the program's own pin tables and live beside the code: <a href="wiring-guide.html">wiring-guide.html</a> (everything on one page), <a href="wiring.html">wiring.html</a>, <a href="tmag-wiring.html">tmag-wiring.html</a>, <a href="controls-wiring.html">controls-wiring.html</a>, <a href="usb-guide.html">usb-guide.html</a>, <a href="mosfet-switch.html">mosfet-switch.html</a>. GitHub shows their source; open them from a checkout, or on the web copy of these guides.</p>
+<h2 id="the-long-references-beside-the-code">The long references, beside the code</h2>
 <div class="table-wrap"><table>
 <tbody>
 <tr>
@@ -90,9 +126,14 @@ pre{overflow-x:auto}
 <td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/START-HERE.md">../Beagle/START-HERE.md</a></td>
 <td>the one page that ships in the device's home folder</td>
 </tr>
+<tr>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">../Beagle/sim/</a></td>
+<td>the simulated wand and the film maker</td>
+</tr>
 </tbody>
 </table></div>
-<p>Those three long files grew with the device and carry its history in their sentences. Where one disagrees with a guide on this page, the guide is the newer.</p>
+<p>The first three grew with the device and carry its history in their sentences. Where one disagrees with a guide on this page, the guide is the newer.</p>
+<p><em>The small pictures of the screen on this page are stills from simulations, not photos: <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how they are made</a>.</em></p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

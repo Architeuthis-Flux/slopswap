@@ -60,6 +60,12 @@ body{margin:0;padding:0}
 .chips a{display:block;padding:.35rem .8rem;border:1px solid var(--c,var(--line));color:var(--c,var(--fg));border-radius:4px;text-decoration:none;font-size:.9rem}
 .chips a:hover{background:var(--surface)}
 video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000;margin-top:1.5rem}
+.say video,.films video{aspect-ratio:584/684;height:auto}  /* a film's own shape, before it has loaded */
+.say video{width:min(100%,19rem);margin:2.5rem auto .6rem;border-radius:8px}
+.say .sim,.films+.sim{font-size:.85rem;opacity:.75;max-width:30rem}
+.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;max-width:42rem;margin-top:1.5rem}
+.films video{margin:0;border-radius:6px}
+.films+.sim{color:var(--muted);margin:.6rem 0 0}
 .cuts{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem;font-size:.95rem}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:1.5rem}
 .doors a{display:block;padding:1rem 1.1rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
@@ -92,6 +98,8 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
   <h1>A phone that does none of the necessary parts.</h1>
   <p>Some phones are designed to do only what a phone needs to. The Guyght Phone does none of that and only the
   very extra things. It was mostly an excuse to use every nice input part in the drawer.</p>
+  <video autoplay loop muted playsinline poster="screens-home.png" aria-label="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"><source src="screens-home.mp4" type="video/mp4"><img src="screens-home.gif" alt="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"></video>
+  <p class="sim">Its screen, simulated: the device's own code, a made-up magnet, and the wand drawn in. <a href="how-it-works.html#how-the-films-on-these-pages-are-made">How.</a></p>
 </section>
 
 <section class="calm">
@@ -191,10 +199,16 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
   <p class="lead">A list. Games, a falling-sand toy, a circuit simulator, a three-body problem, a paint program
   whose brush follows the wand's height, a terminal, and Settings for all of the above. Every one has a help
   page, here and on the device: press A and B together.</p>
+  <div class="films">
+    <video autoplay loop muted playsinline poster="screens-paint.png" aria-label="Paint, simulated: the wand draws"><source src="screens-paint.mp4" type="video/mp4"><img src="screens-paint.gif" alt="Paint, simulated: the wand draws"></video>
+    <video autoplay loop muted playsinline poster="screens-sand.png" aria-label="Sand, simulated: the wand pours"><source src="screens-sand.mp4" type="video/mp4"><img src="screens-sand.gif" alt="Sand, simulated: the wand pours"></video>
+    <video autoplay loop muted playsinline poster="screens-3body.png" aria-label="3 Body, simulated: the wand pulls the bodies"><source src="screens-3body.mp4" type="video/mp4"><img src="screens-3body.gif" alt="3 Body, simulated: the wand pulls the bodies"></video>
+  </div>
+  <p class="sim">Simulations, not footage: the gap between the stick's tip and its light is how high it is held. <a href="tour.html">The whole tour.</a></p>
   <div class="shots">
     <img src="apps-paint.jpg" alt="Paint on the panel" loading="lazy"><img src="apps-circuit.jpg" alt="Circuit on the panel: a two-transistor oscillator and its scope trace" loading="lazy"><img src="apps-bricks.jpg" alt="Bricks on the panel" loading="lazy"><img src="apps-motion.jpg" alt="Motion on the panel: a compass" loading="lazy"><img src="apps-help.jpg" alt="Help on the panel: the page for Paint" loading="lazy"><img src="menu-line.jpg" alt="The top line's menu on the panel: Sleep now, Sleep 10 min, Off 15 min, Desk mode on, Help, Power off" loading="lazy">
   </div>
-  <ul class="chips cycle"><li><a href="app-desktop.html">guyghtOS</a></li><li><a href="app-help.html">Help</a></li><li><a href="app-settings.html">Settings</a></li><li><a href="app-3body.html">3 Body</a></li><li><a href="app-bricks.html">Bricks</a></li><li><a href="app-buttons.html">Buttons</a></li><li><a href="app-calibrate.html">Calibrate</a></li><li><a href="app-circuit.html">Circuit</a></li><li><a href="app-crawl.html">Crawl</a></li><li><a href="app-diagnostics.html">Diagnostics</a></li><li><a href="app-dream.html">Dream</a></li><li><a href="app-fence.html">Fence</a></li><li><a href="app-files.html">Files</a></li><li><a href="app-glow.html">Glow</a></li><li><a href="app-hubba.html">Hubba</a></li><li><a href="app-motion.html">Motion</a></li><li><a href="app-paint.html">Paint</a></li><li><a href="app-sand.html">Sand</a></li><li><a href="app-semi.html">Semi</a></li><li><a href="app-swarm.html">Swarm</a></li><li><a href="app-terminal.html">Terminal</a></li><li><a href="app-testolomew.html">Testolomew</a></li><li><a href="app-tools.html">Tools</a></li><li><a href="app-wrangle.html">Wrangle</a></li></ul>
+  <ul class="chips cycle"><li><a href="app-desktop.html">guyghtOS</a></li><li><a href="app-help.html">Help</a></li><li><a href="app-settings.html">Settings</a></li><li><a href="app-3body.html">3 Body</a></li><li><a href="app-bricks.html">Bricks</a></li><li><a href="app-buttons.html">Buttons</a></li><li><a href="app-calibrate.html">Calibrate</a></li><li><a href="app-circuit.html">Circuit</a></li><li><a href="app-crawl.html">Crawl</a></li><li><a href="app-diagnostics.html">Diagnostics</a></li><li><a href="app-dream.html">Dream</a></li><li><a href="app-duel.html">Duel</a></li><li><a href="app-fence.html">Fence</a></li><li><a href="app-files.html">Files</a></li><li><a href="app-glow.html">Glow</a></li><li><a href="app-hubba.html">Hubba</a></li><li><a href="app-motion.html">Motion</a></li><li><a href="app-paint.html">Paint</a></li><li><a href="app-sand.html">Sand</a></li><li><a href="app-semi.html">Semi</a></li><li><a href="app-swarm.html">Swarm</a></li><li><a href="app-terminal.html">Terminal</a></li><li><a href="app-testolomew.html">Testolomew</a></li><li><a href="app-tools.html">Tools</a></li><li><a href="app-wrangle.html">Wrangle</a></li></ul>
 </section>
 
 <section class="wrap" id="film">

@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The case | Guyght Phone</title>
+<meta name="short-title" content="The case">
+<meta name="description" content="The Guyght Phone lives in a printed case: a shell that the LED panel lies in, and a back that closes it. Every file for it is in mech/. This page...">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+main img{max-width:100%;height:auto}
+.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<h1 id="the-case">The case</h1>
+<p>The Guyght Phone lives in a printed case: a shell that the LED panel lies in, and a back that closes it. Every file for it is in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/mech">mech/</a>. This page shows what they are, so you can find the ones you want before you open a slicer.</p>
+<p><video class="gp-film" autoplay loop muted playsinline poster="models-together.png" aria-label="The shell with its deep back on, turning"><source src="models-together.mp4" type="video/mp4"><img src="models-together.gif" alt="The shell with its deep back on, turning"></video></p>
+<p><em>The shell (grey) with the deep back on it, seen from behind. Drawn from the files themselves by <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/media/make/render3d.py">media/make/render3d.py</a>; the colours are the drawing's, not the plastic's. <a href="models-together.mp4">The same as a film</a>.</em></p>
+<p><strong>Want to turn it yourself?</strong> <a href="models-viewer.html">The case in 3D</a> is a page with every part to drag about and pull apart. It needs a web server under it, so it works on the website and not from GitHub's file view.</p>
+<h2 id="the-parts">The parts</h2>
+<p><img src="models-family.png" alt="Shell, flat cover, deep back and newest back, side by side" /></p>
+<p>There are two kinds of part, and more than one version of each.</p>
+<h3 id="the-shell">The shell</h3>
+<p>A frame 190.4 x 211 mm and 26.1 mm thick. The panel is about 169 x 200 mm (135 x 160 LEDs, 1.25 mm apart), and it lies in the shell's front, the hollow side in the second picture below. The back of the shell is mostly one large opening, which is how you get at the electronics.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From behind</th>
+<th>From the front, where the screen goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="models-shell.png" alt="The shell from behind" /></td>
+<td><img src="models-shell-inside.png" alt="The shell turned over" /></td>
+</tr>
+</tbody>
+</table></div>
+<p><video class="gp-film" autoplay loop muted playsinline poster="models-shell.png" aria-label="The shell, turning"><source src="models-shell.mp4" type="video/mp4"><img src="models-shell.gif" alt="The shell, turning"></video></p>
+<p>The newest whole shell is <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/HubbaShell%20copy.3mf"><code>HubbaShell copy.3mf</code></a>, saved on 2026-12-14. It has vent slots along two edges, which the two earlier ones (<code>Body3.3mf</code>, <code>Body17.3mf</code>) do not.</p>
+<p><strong>It is cut into pieces for printing.</strong> Corner to corner the shell is 284 mm, more than many printers can do in one go, and every version of it was also saved as two or four pieces. These four make the newest shell:</p>
+<p><img src="models-pieces.png" alt="The newest shell as four pieces, moved a little apart" /></p>
+<p><em><code>Body255.3mf</code>, <code>Body247.3mf</code>, <code>Body240.3mf</code> and <code>Body261.3mf</code>, each where the design has it and then moved 14 mm out so the cuts show.</em></p>
+<h3 id="the-back">The back</h3>
+<p>Three backs have been drawn. All of them go over the same opening.</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><img src="models-cover.png" alt="The flat cover" /></td>
+<td><strong>The flat cover</strong>, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/HubbaCover.3mf"><code>HubbaCover.3mf</code></a>, 2026-12-14. 130.4 x 167.9 mm and 5.7 mm thick, with an emblem cut through it and a loop at one end. Saved thirteen seconds after the newest shell, which suggests the two were drawn as a pair.</td>
+</tr>
+<tr>
+<td><img src="models-back.png" alt="The deep back" /></td>
+<td><strong>The deep back</strong>, 2026-12-23: the same footprint (130.4 x 167.6 mm), but 14.1 mm deep, which leaves room behind the panel. It comes as two halves, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29.3mf"><code>back (1).3mf</code></a> and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back.3mf"><code>back.3mf</code></a> (the two reds here), and a day later as three pieces (<code>back (2) (1)</code>, <code>back (2)</code>, <code>back (2) (2)</code>).</td>
+</tr>
+<tr>
+<td><img src="models-newback.png" alt="The newest back" /></td>
+<td><strong>The newest back</strong>, 2026-12-27: three files, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29.3mf"><code>back (1) (1).3mf</code></a> (red, with the emblem), <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29%20%281%29%20%283%29.3mf"><code>back (1) (1) (1) (3).3mf</code></a> (green, a strip with two pegs) and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29%20%282%29.3mf"><code>back (1) (1) (2).3mf</code></a> (yellow, a flap standing at an angle on a hinge barrel). The flap is a stand: folded out, it props the phone up.</td>
+</tr>
+</tbody>
+</table></div>
+<p><video class="gp-film" autoplay loop muted playsinline poster="models-back.png" aria-label="The deep back, turning"><source src="models-back.mp4" type="video/mp4"><img src="models-back.gif" alt="The deep back, turning"></video></p>
+<p><strong>Which back is on the device?</strong> The deep back, the two halves of 2026-12-23 (Kevin, 2026-12-28). The three files of 2026-12-27 are the next one, with a stand, drawn but not the one fitted.</p>
+<h2 id="put-together">Put together</h2>
+<p>Nothing here was placed by eye. All the files were saved out of one design and keep its coordinates, so drawing them where they are puts each part in its place.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The shell with...</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the deep back</td>
+<td><img src="models-together.png" alt="Shell and deep back" /></td>
+</tr>
+<tr>
+<td>the flat cover</td>
+<td><img src="models-together-flat.png" alt="Shell and flat cover" /></td>
+</tr>
+<tr>
+<td>the newest back, its flap standing open as the file has it</td>
+<td><img src="models-together-new.png" alt="Shell and the newest back" /></td>
+</tr>
+</tbody>
+</table></div>
+<p><video class="gp-film" autoplay loop muted playsinline poster="models-together-new.png" aria-label="The shell and the newest back, turning"><source src="models-together-new.mp4" type="video/mp4"><img src="models-together-new.gif" alt="The shell and the newest back, turning"></video></p>
+<p>And the deep back lifted 70 mm off the shell, to show how they meet:</p>
+<p><img src="models-apart.png" alt="The deep back lifted off the shell" /></p>
+<p>Films of the turns, smoother than the pictures above: <a href="models-shell.mp4">shell</a>, <a href="models-back.mp4">deep back</a>, <a href="models-together.mp4">shell and deep back</a>, <a href="models-together-new.mp4">shell and newest back</a>.</p>
+<h2 id="opening-the-files">Opening the files</h2>
+<ul>
+<li><strong>On GitHub:</strong> the two STL files open in GitHub's own 3D viewer when you click them: <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/hubbashell.stl"><code>hubbashell.stl</code></a> (3.2 MB, an early shell with a plain plate in its back) and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/hubbashell%20%28~recovered%29.stl"><code>hubbashell (~recovered).stl</code></a> (1.5 MB, the second shell). GitHub does not draw 3MF files.</li>
+<li><strong>3MF:</strong> any slicer opens them, and so does most 3D software. The files are in millimetres.</li>
+<li><strong>Parts come where the design has them</strong>, not flat on the bed: each one needs laying down in the slicer.</li>
+<li><strong>The names are the design program's own.</strong> <code>Body247</code> is only what it called that body, and <code>back (1) (1)</code> is what saving a file a second time does to a name. The table below is the way in.</li>
+</ul>
+<h2 id="every-file">Every file</h2>
+<p>Oldest first. The dates are when each was saved out of the design. "Sure" means the file itself shows it (its shape, its size, or points it shares with the whole it was cut from); "likely" rests on sizes and dates; a guess is marked as one. The pictures all look from the same place, so a piece sits in its picture where it sits in the shell. Two contact sheets have all of them at a glance: <a href="models-all-files.png">one</a>, <a href="models-all-files-2.png">two</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>File</th>
+<th>Size, mm</th>
+<th>Saved</th>
+<th>What it is</th>
+<th>How sure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="models-thumbs-body3-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body3.3mf"><code>Body3.3mf</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-13 00:30</td>
+<td>The shell, first whole one.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-1-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/1.3mf"><code>1.3mf</code></a></td>
+<td>82.5 x 109.8 x 26.1</td>
+<td>12-13 00:55</td>
+<td>First shell, one of four pieces (with 3, 4 and 5).</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-2-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/2.3mf"><code>2.3mf</code></a></td>
+<td>131.3 x 149.5 x 5.7</td>
+<td>12-13 00:56</td>
+<td>A plain plate that closes the back's opening. The same body as Body4.3mf.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-3-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/3.3mf"><code>3.3mf</code></a></td>
+<td>134.9 x 119.3 x 26.1</td>
+<td>12-13 00:56</td>
+<td>First shell, one of four pieces.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-4-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/4.3mf"><code>4.3mf</code></a></td>
+<td>80.8 x 101.8 x 26.1</td>
+<td>12-13 00:56</td>
+<td>First shell, one of four pieces.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-5-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/5.3mf"><code>5.3mf</code></a></td>
+<td>175.4 x 114.4 x 26.1</td>
+<td>12-13 00:56</td>
+<td>First shell, one of four pieces.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-hubbashell-stl.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/hubbashell.stl"><code>hubbashell.stl</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-13 01:35</td>
+<td>An early shell and its plain plate as one mesh.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body17-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body17.3mf"><code>Body17.3mf</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-13 11:05</td>
+<td>The shell, second whole one (no vent slots yet).</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-hubbashell-recovered-stl.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/hubbashell%20%28~recovered%29.stl"><code>hubbashell (~recovered).stl</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-13 11:05</td>
+<td>The second shell as an STL.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body19-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body19.3mf"><code>Body19.3mf</code></a></td>
+<td>85.5 x 122.5 x 26.1</td>
+<td>12-13 12:58</td>
+<td>Second shell, one of four pieces.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body20-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body20.3mf"><code>Body20.3mf</code></a></td>
+<td>108.9 x 98.5 x 26.1</td>
+<td>12-13 12:58</td>
+<td>Second shell, one of four pieces.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-hubbashell-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/hubbashell.3mf"><code>hubbashell.3mf</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-13 12:58</td>
+<td>The second shell with its three quarter pieces and a plain plate, five bodies in one file.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-bb-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/bb.3mf"><code>bb.3mf</code></a></td>
+<td>85.9 x 132.4 x 26.1</td>
+<td>12-13 12:59</td>
+<td>Second shell, the fourth piece.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body18-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body18.3mf"><code>Body18.3mf</code></a></td>
+<td>97.6 x 82.1 x 26.1</td>
+<td>12-13 12:59</td>
+<td>Second shell, one of four pieces (with Body19, Body20 and bb).</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body4-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body4.3mf"><code>Body4.3mf</code></a></td>
+<td>131.3 x 149.5 x 5.7</td>
+<td>12-13 12:59</td>
+<td>The plain plate again.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body21-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body21.3mf"><code>Body21.3mf</code></a></td>
+<td>175.6 x 122.5 x 26.1</td>
+<td>12-13 18:10</td>
+<td>Second shell cut in two: one half (with Body24).</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body24-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body24.3mf"><code>Body24.3mf</code></a></td>
+<td>188.4 x 132.4 x 26.1</td>
+<td>12-13 18:10</td>
+<td>Second shell cut in two: the other half.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-hubbashell-copy-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/HubbaShell%20copy.3mf"><code>HubbaShell copy.3mf</code></a></td>
+<td>190.4 x 211 x 26.1</td>
+<td>12-14 14:41</td>
+<td><strong>The shell, newest whole one.</strong> Vent slots along two edges.</td>
+<td>sure it is the newest whole shell here</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-hubbacover-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/HubbaCover.3mf"><code>HubbaCover.3mf</code></a></td>
+<td>130.4 x 167.9 x 5.7</td>
+<td>12-14 14:42</td>
+<td><strong>The flat cover</strong>, with the emblem and a loop.</td>
+<td>sure</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body240-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body240.3mf"><code>Body240.3mf</code></a></td>
+<td>69.9 x 146.1 x 26.1</td>
+<td>12-22 15:30</td>
+<td><strong>Newest shell, one of four pieces</strong> (with Body247, Body255, Body261).</td>
+<td>sure it is cut from the newest shell</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body104-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body104.3mf"><code>Body104.3mf</code></a></td>
+<td>175.6 x 111.5 x 26.1</td>
+<td>12-22 15:31</td>
+<td>Newest shell: a half, from the day before the four pieces.</td>
+<td>likely an earlier cut</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body246-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body246.3mf"><code>Body246.3mf</code></a></td>
+<td>100.3 x 111.5 x 26.1</td>
+<td>12-22 15:41</td>
+<td>Newest shell: a corner, from the day before the four pieces.</td>
+<td>likely an earlier cut</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body247-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body247.3mf"><code>Body247.3mf</code></a></td>
+<td>123.3 x 71.3 x 26.1</td>
+<td>12-23 11:13</td>
+<td><strong>Newest shell, one of four pieces.</strong></td>
+<td>sure it is cut from the newest shell</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body239-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body239.3mf"><code>Body239.3mf</code></a></td>
+<td>133.9 x 87.4 x 26.1</td>
+<td>12-23 12:06</td>
+<td>Newest shell: the vent-slot piece cut a little longer, saved forty minutes before Body261.</td>
+<td>likely an earlier try of Body261</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body261-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body261.3mf"><code>Body261.3mf</code></a></td>
+<td>133.9 x 76.1 x 26.1</td>
+<td>12-23 12:46</td>
+<td><strong>Newest shell, one of four pieces</strong> (the one with the vent slots).</td>
+<td>sure it is cut from the newest shell</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-body255-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/Body255.3mf"><code>Body255.3mf</code></a></td>
+<td>69 x 141.7 x 26.1</td>
+<td>12-23 12:47</td>
+<td><strong>Newest shell, one of four pieces.</strong></td>
+<td>sure it is cut from the newest shell</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-1-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29.3mf"><code>back (1).3mf</code></a></td>
+<td>114.9 x 153.8 x 14.1</td>
+<td>12-23 20:31</td>
+<td><strong>The deep back, one half</strong> (with back.3mf).</td>
+<td>sure the two make one back</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back.3mf"><code>back.3mf</code></a></td>
+<td>112.6 x 120.2 x 13.9</td>
+<td>12-23 20:31</td>
+<td><strong>The deep back, the other half.</strong></td>
+<td>sure the two make one back</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-2-1-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%282%29%20%281%29.3mf"><code>back (2) (1).3mf</code></a></td>
+<td>130.4 x 77.6 x 14.1</td>
+<td>12-24 10:58</td>
+<td>The deep back cut in three: one end.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-2-2-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%282%29%20%282%29.3mf"><code>back (2) (2).3mf</code></a></td>
+<td>130.4 x 65.1 x 13</td>
+<td>12-24 11:05</td>
+<td>The deep back cut in three: the other end.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-2-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%282%29.3mf"><code>back (2).3mf</code></a></td>
+<td>130.4 x 61.7 x 13.6</td>
+<td>12-24 11:05</td>
+<td>The deep back cut in three: the middle, with the emblem.</td>
+<td>likely</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-1-1-2-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29%20%282%29.3mf"><code>back (1) (1) (2).3mf</code></a></td>
+<td>151 x 54.6 x 51.9</td>
+<td>12-27 17:49</td>
+<td><strong>Newest back: the stand</strong>, a flap on a hinge barrel, drawn folded out at an angle.</td>
+<td>sure (Kevin, 2026-12-28)</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-1-1-1-3-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29%20%281%29%20%283%29.3mf"><code>back (1) (1) (1) (3).3mf</code></a></td>
+<td>151 x 44 x 12.3</td>
+<td>12-27 18:20</td>
+<td><strong>Newest back: a strip across the middle</strong>, with two pegs.</td>
+<td>guess at its job</td>
+</tr>
+<tr>
+<td><img src="models-thumbs-back-1-1-3mf.png" width="130" alt=""></td>
+<td><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/back%20%281%29%20%281%29.3mf"><code>back (1) (1).3mf</code></a></td>
+<td>150.3 x 74.6 x 9</td>
+<td>12-27 18:20</td>
+<td><strong>Newest back: the part with the emblem.</strong></td>
+<td>sure it is the newest; it is not the one on the device (that is the deep back)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="printing">Printing</h2>
+<p>There is no slicer profile in the repo, so layer height, material, infill and supports are not recorded anywhere here. What is recorded is the printer: <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/mech/flsun-sr-m503-2026-12-13.txt"><code>mech/flsun-sr-m503-2026-12-13.txt</code></a> is the settings memory of the FLSun Super Racer (a delta printer running Marlin bugfix-2.0.x), read out on 2026-12-13, the day the first shells were saved. It is there so the printer can be set up again, and it says:</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>Filament</td>
+<td>1.75 mm</td>
+</tr>
+<tr>
+<td>Steps per mm</td>
+<td>X, Y, Z 80.00; extruder 410.00</td>
+</tr>
+<tr>
+<td>Fastest moves</td>
+<td>X, Y 300 mm/s; Z 20 mm/s; extruder 30 mm/s</td>
+</tr>
+<tr>
+<td>Acceleration</td>
+<td>printing 3000, retracting 5000, travel 3000 mm/s2</td>
+</tr>
+<tr>
+<td>Delta geometry</td>
+<td>rods 315.00 mm, radius 151.67 mm, height 318.42 mm, 160 segments a second</td>
+</tr>
+<tr>
+<td>Endstop trims</td>
+<td>X 0.00, Y -0.14, Z -1.22</td>
+</tr>
+<tr>
+<td>Heat presets</td>
+<td>220 C nozzle with a 60 C bed; 240 C nozzle with a 100 C bed</td>
+</tr>
+<tr>
+<td>Probe offset</td>
+<td>Z -16.20 mm</td>
+</tr>
+<tr>
+<td>Linear advance</td>
+<td>K 0.00</td>
+</tr>
+<tr>
+<td>Bed levelling</td>
+<td>a 5 x 5 grid, from -0.201 to +0.179 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>The working folder this repo is copied from also holds slices of the shell's later pieces in a resin printer's format (<code>.goo</code>), dated 2026-12-23; sliced files are left out of the repo. Which pieces were printed on which machine is not written down.</p>
+<h2 id="making-these-pictures-again">Making these pictures again</h2>
+<pre><code>nice -n 15 python3 media/make/render3d.py</code></pre>
+<p>About ten minutes on a laptop, most of it the turning ones. It needs Python with numpy and PIL, and ffmpeg for the turning ones; no 3D program. It reads mech/ and writes media/models/. <code>python3 media/make/render3d.py --check</code> tries the reader and the drawing on a cube first. Add a file to mech/ and it appears in the sheets by itself; to give it a large picture of its own, name it in <code>PARTS</code> at the top of the script.</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>
