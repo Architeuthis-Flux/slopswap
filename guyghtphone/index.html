@@ -63,6 +63,9 @@ video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000
 .say video,.films video{aspect-ratio:584/684;height:auto}  /* a film's own shape, before it has loaded */
 .say video{width:min(100%,19rem);margin:2.5rem auto .6rem;border-radius:8px}
 .say .sim,.films+.sim{font-size:.85rem;opacity:.75;max-width:30rem}
+.films.real video{aspect-ratio:4/3;object-fit:cover}
+.films+.sim+.films{margin-top:1rem}
+.shots.real{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
 .films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;max-width:42rem;margin-top:1.5rem}
 .films video{margin:0;border-radius:6px}
 .films+.sim{color:var(--muted);margin:.6rem 0 0}
@@ -74,7 +77,7 @@ video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000
 .doors small{color:var(--muted)}
 footer{padding:2.5rem 1.4rem 3.5rem;text-align:center;color:var(--muted);font-size:.9rem}
 footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
-@media (max-width:40rem){.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:contain;object-position:50% 42%}}
+@media (max-width:40rem){.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
 </style>
 </head>
 <body>
@@ -86,7 +89,10 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 </header>
 
 <section class="hero calm" id="top">
-  <img src="device.jpg" alt="The Guyght Phone on a workbench: a black case around an LED panel that shows a list in large pixels: Games, Apps, System, Tools, Settings, Help">
+  <picture>
+    <source media="(max-width:40rem)" srcset="photos-front-stand.jpg">
+    <img src="photos-front.jpg" alt="The Guyght Phone standing on a cluttered workbench: a black case around an LED panel that shows a list in large pixels: Games, Apps, System, Tools, Settings, Help">
+  </picture>
   <a class="down" href="#say" aria-label="Down">&#8964;</a>
   <div class="consent" id="consent">
     <span>No cookies here. No calls either.</span>
@@ -205,6 +211,15 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
     <video autoplay loop muted playsinline poster="screens-3body.png" aria-label="3 Body, simulated: the wand pulls the bodies"><source src="screens-3body.mp4" type="video/mp4"><img src="screens-3body.gif" alt="3 Body, simulated: the wand pulls the bodies"></video>
   </div>
   <p class="sim">Simulations, not footage: the gap between the stick's tip and its light is how high it is held. <a href="tour.html">The whole tour.</a></p>
+  <div class="films real">
+    <video autoplay loop muted playsinline poster="filmed-glow.png" aria-label="Filmed: a hand moves the wand over the dark panel and a streak of coloured light follows its tip"><source src="filmed-glow.mp4" type="video/mp4"><img src="filmed-glow.gif" alt="Filmed: a hand moves the wand over the dark panel and a streak of coloured light follows its tip"></video>
+    <video autoplay loop muted playsinline poster="filmed-paint.png" aria-label="Filmed: the wand touches Paint in the list, a canvas opens, and the wand draws"><source src="filmed-paint.mp4" type="video/mp4"><img src="filmed-paint.gif" alt="Filmed: the wand touches Paint in the list, a canvas opens, and the wand draws"></video>
+    <video autoplay loop muted playsinline poster="filmed-sand-tilt.png" aria-label="Filmed: the device with a Sand picture on it is turned onto its side and back, and what was poured runs to the low edge"><source src="filmed-sand-tilt.mp4" type="video/mp4"><img src="filmed-sand-tilt.gif" alt="Filmed: the device with a Sand picture on it is turned onto its side and back, and what was poured runs to the low edge"></video>
+  </div>
+  <p class="sim">And these are footage, filmed on the one that exists. <a href="photos.html">More of the real one.</a></p>
+  <div class="shots real">
+    <img src="photos-apps-list.jpg" alt="The Apps list on the panel with a curl of coloured light over it and a hand holding the wand" loading="lazy"><img src="photos-circuit.jpg" alt="Circuit on the panel: a drawn circuit, a scope trace, and the wand's tip on the output" loading="lazy"><img src="photos-semi.jpg" alt="Semi on the panel: a blue and a red region with field marks and three readings" loading="lazy"><img src="photos-diagnostics-magnets.jpg" alt="Diagnostics on the panel: sixteen sensor cells and the numbers of the fit" loading="lazy">
+  </div>
   <div class="shots">
     <img src="apps-paint.jpg" alt="Paint on the panel" loading="lazy"><img src="apps-circuit.jpg" alt="Circuit on the panel: a two-transistor oscillator and its scope trace" loading="lazy"><img src="apps-bricks.jpg" alt="Bricks on the panel" loading="lazy"><img src="apps-motion.jpg" alt="Motion on the panel: a compass" loading="lazy"><img src="apps-help.jpg" alt="Help on the panel: the page for Paint" loading="lazy"><img src="menu-line.jpg" alt="The top line's menu on the panel: Sleep now, Sleep 10 min, Off 15 min, Desk mode on, Help, Power off" loading="lazy">
   </div>
