@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | Guyght Phone</title>
 <meta name="short-title" content="How it works">
-<meta name="description" content="For the curious. You do not need any of this to use the thing or even to build it, but it is the fun part. The numbers here come from the long...">
+<meta name="description" content="You do not need any of this to use the device or even to build it, but it is the fun part. The numbers here come from the long references beside the...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -29,7 +29,7 @@ pre{overflow-x:auto}
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="how-it-works">How it works</h1>
-<p>For the curious. You do not need any of this to use the thing or even to build it, but it is the fun part. The numbers here come from the long references beside the code (<a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/README.md</a>, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">Beagle/desk/README.md</a>); where those say something was never measured or never tried, this page says so too.</p>
+<p>You do not need any of this to use the device or even to build it, but it is the fun part. The numbers here come from the long references beside the code (<a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/README.md</a>, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">Beagle/desk/README.md</a>); where those say something was never measured or never tried, this page says so too.</p>
 <h2 id="the-short-version">The short version</h2>
 <pre><code> the wand&#39;s magnet
        |
@@ -108,7 +108,7 @@ pre{overflow-x:auto}
 
 <p><em>Where all of that lives.</em></p>
 <h2 id="the-clicks">The clicks</h2>
-<p>The haptics are two small 3 V relays with nothing connected to their contacts. They are there for the sound and the kick of the armature: a firm one and a softer one.</p>
+<p>The haptics are two small 3 V relays, a firm one and a softer one. They are only there for the sound and the kick of the armature. Each is also wired to an LED nood (blue on the soft relay, pink on the main one) that flashes when it clicks, so a click can be seen as well as felt.</p>
 <ul>
 <li>A click is a short pulse through a relay's coil: a few milliseconds in, and for some clicks out and in again. No click holds a coil longer than 60 ms.</li>
 <li>"Soft" and "Softer" are the same second relay let go sooner: 12 ms and 3 ms a pulse as it comes. Softer at 3 ms was chosen by ear; Soft at 12 ms had not been heard when the notes were written, and both will change as the cell runs down.</li>
@@ -128,7 +128,7 @@ pre{overflow-x:auto}
 </ol>
 <p><strong>How to read one.</strong> The stick is drawn pulled back along its own length by its height over the glass. So the gap between its tip and its light is how high it is held, and tip on the light is a touch.</p>
 <p><strong>What they are not.</strong> They are not photographs, and the LEDs' real brightness, colour and glare are not in them: for those, look at <a href="photos.html#in-use">the filmed ones</a>. The light's settings are the ones on the one real device, copied on 2026-12-28. The fit runs on a computer's clock, not the board's, so its timing is only close.</p>
-<p>The tools are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a>: <code>scenes.py</code> (the scenes), <code>wandsim.cpp</code>, <code>desk.sh</code> and <code>record.py</code> (the hidden desktop and its filming), <code>film.py</code>. The case's pictures are made the same honest way, from the printable files themselves: <a href="case.html">the case</a>.</p>
+<p>The tools are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a>: <code>scenes.py</code> (the scenes), <code>wandsim.cpp</code>, <code>desk.sh</code> and <code>record.py</code> (the hidden desktop and its filming), <code>film.py</code>. The case's pictures are made the same way, from the printable files themselves: <a href="case.html">the case</a>.</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

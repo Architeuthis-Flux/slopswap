@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What is not known | Guyght Phone</title>
 <meta name="short-title" content="What is not known">
-<meta name="description" content="Read this before you copy anything that carries current. It is the honest list: not what is wrong with the device, but what nobody wrote down,...">
+<meta name="description" content="Read this before you copy anything that carries current. It lists what was never written down, measured or tried on the device.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -29,19 +29,20 @@ pre{overflow-x:auto}
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="what-is-not-known">What is not known</h1>
-<p>Read this before you copy anything that carries current. It is the honest list: not what is wrong with the device, but what nobody wrote down, measured or tried.</p>
-<p>A hand-built one-off has gaps in its record. These are the ones that matter to anyone copying it, collected from the working notes on 2026-12-27. "Not seen" means the code or the wiring exists but nobody watched it work on the device.</p>
+<p>Read this before you copy anything that carries current. It lists what was never written down, measured or tried on the device.</p>
+<p>These are the gaps that matter to anyone copying it, collected from the working notes on 2026-12-27. "Not seen" means the code or the wiring exists but it was never watched working on the device.</p>
 <h2 id="hardware">Hardware</h2>
 <ul>
 <li><strong>Panel current.</strong> What the panel draws at full white was never measured. Do not find out on a battery.</li>
 <li><strong>The relay coils.</strong> 25 ohm and 120 mA are datasheet figures from memory, not measurements. Every series resistor value for the clickers rests on them, and which value is fitted on either relay was not written down.</li>
+<li><strong>The LED noods on the relays.</strong> One is wired to each relay and flashes with its clicks. Whether they sit across the coils or on the contacts, and through what resistor, was not written down.</li>
 <li><strong>The clickers' transistor.</strong> The notes say BC337; a photo of the unit shows a 2N3904. The base resistor is 680 ohm on three pages and 1 k on two.</li>
 <li><strong>The cell.</strong> The drawings say "cells"; the notes have one 3.7 V 10 Ah pouch, two pouches and two 18650s at different dates. Measure yours.</li>
 <li><strong>The fuse.</strong> Drawn in the cell's positive lead; whether it is fitted was asked and not answered.</li>
-<li><strong>The battery cutoff switch.</strong> Fitted (a photo shows it) and on no drawing. This guide places it in the lead to the board's battery pin from the builder's description; it has not been traced.</li>
+<li><strong>The battery cutoff switch.</strong> Fitted (a photo shows it) and on no drawing. This guide places it in the lead to the board's battery pin from Kevin's description; it has not been traced.</li>
 <li><strong>Series resistors in the panel lines.</strong> Recommended on the wiring page; whether fitted is not recorded.</li>
 <li><strong>The cell tap's resistors.</strong> "Two equal resistors"; 100 k each appears only in an older plan.</li>
-<li><strong>Trackball "right" line</strong> flickers at some rests. Cause not found. The drum's middle leg and the ball's press were moved to new pins by the builder's word and not re-checked by the software's pin test.</li>
+<li><strong>Trackball "right" line</strong> flickers at some rests. Cause not found. The drum's middle leg and the ball's press were moved to new pins on Kevin's word and not re-checked by the software's pin test.</li>
 <li><strong>The power button and the bank board's key.</strong> Whether the case button still also presses the bank's own button was not said after the board moved onto the cell.</li>
 <li><strong>A 1.5 F supercapacitor</strong> across the battery cured restarts for a day; whether it stayed after the MOSFET switch went in is not recorded.</li>
 <li><strong>Sensor numbering against the photo:</strong> two possibilities; no wire was traced.</li>

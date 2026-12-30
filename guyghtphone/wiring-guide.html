@@ -80,7 +80,7 @@ rect.swatch { stroke: var(--muted); stroke-width: 1; } rect.pad.fix, rect.cell.f
 .flag.fix { fill: var(--power); } .flag.try { fill: var(--try); } .flag.seen { fill: var(--seen); }
 svg .flagn { font: 700 11px var(--mono); fill: #fff; } svg .flagn.try { fill: #111; }
 </style>
-<svg viewBox="0 0 1800 1729" role="img" aria-label="Every wire on the two breakouts, as they lie on the bench">
+<svg viewBox="0 0 1800 1763" role="img" aria-label="Every wire on the two breakouts, as they lie on the bench">
 <text class="h1" x="40" y="36">Guyght Phone: every wire on the two breakouts</text>
 <text class="cap" x="40" y="60"><tspan class="strong">As it lies on the bench:</tspan> panel face down, the PocketBeagle processor side up on its two breakouts, its USB-C end at your left. Pins 1 and 2 of both headers are at the USB-C end.</text>
 <text class="cap" x="40" y="80"><tspan class="strong">Where each wire goes by the code's own pin tables, not a record of what is soldered.</tspan> The marks are the check of 2026-12-25, with what 2026-12-26 changed (bottom right): red ring to fix, amber dashed ring for you to try, a tick seen working. Supplies from these pins are 3V3 (P2's 23, P1's hole 28), never 5 V.</text>
@@ -825,7 +825,7 @@ svg .flagn { font: 700 11px var(--mono); fill: #fff; } svg .flagn.try { fill: #1
 <text class="row" x="52.0" y="1640">the case&#x27;s USB-C socket: CC1 and CC2 <tspan class="to bank">→ 5.1 k each to GND, for a C-to-C cable</tspan></text>
 <text class="row" x="52.0" y="1658">that cable&#x27;s CC wire (usb-guide.html) <tspan class="to bank">→ 12 k to its red: in, 12-25</tspan></text>
 <text class="row dim" x="52" y="1676">The board is not on the bank&#x27;s 5 V. Its outputs close 32 s after a light load</text>
-<rect class="card chkcard" x="660" y="874" width="1100" height="841" rx="6"/>
+<rect class="card chkcard" x="660" y="874" width="1100" height="875" rx="6"/>
 <text class="title chkcard" x="672" y="894">What is left: a check of every pin at 2026-12-25, with what 2026-12-26 changed</text>
 <text class="row dim" x="672" y="914">Red ring: it reads wrong, to fix. Amber dashed ring: no pin can see it, for you to try. Tick: seen working.</text>
 <circle class="flag fix" cx="682" cy="936" r="9"/>
@@ -856,34 +856,36 @@ svg .flagn { font: 700 11px var(--mono); fill: #fff; } svg .flagn.try { fill: #1
 <text class="row" x="700" y="1223">IN to ground, the coil from cells + to the collector with a 1N4148 across it, and more ohms in the coil&#x27;s lead for the softness: 4.7 still</text>
 <text class="row" x="700" y="1240">pulls in on cells down to 3.0 V, 10 is softer and stops under about 3.45 V). Never a coil on a pad itself: 25 ohms want 120 mA, and on 12-16</text>
 <text class="row" x="700" y="1257">the first one&#x27;s coil on pad 30 held that pin low. Hubba drives pad 19 from the build of 2026-12-26: before that build a base on it reads as</text>
-<text class="row" x="700" y="1274">Back held. Which clicks each relay plays: Settings, Clicks. Your ear says whether they do.</text>
-<circle class="flag try" cx="682" cy="1294" r="9"/>
-<text class="flagn try" x="682" y="1298" text-anchor="middle">6</text>
-<text class="row" x="700" y="1298">Power, as it is on 2026-12-26 (the card at the bottom left). The board runs from the cells themselves: cells + on pad 14, the board&#x27;s battery</text>
-<text class="row" x="700" y="1315">pin (it comes on at 3.2 V and lets go at 2.9 V). A small slide switch is in that lead (Kevin, 2026-12-27: &quot;a battery cutoff switch to the</text>
-<text class="row" x="700" y="1332">beagle&quot;; his photo has it beside the two blue relays): off, the cells are off the board, which is the one way to take the power from a board</text>
-<text class="row" x="700" y="1349">that answers nothing, a cable out of the socket first. Drawn here by his word and the photo: the wire was not traced, and whether it is in</text>
-<text class="row" x="700" y="1366">the + or the - is not known. The bank&#x27;s 5 V out has NO wire to the board: on P1.07 or the USB-C socket it would feed the board&#x27;s own charger</text>
-<text class="row" x="700" y="1383">from the cell it is made from, and on P1.01 it would only run the board through the bank&#x27;s step-up. The panel&#x27;s + is the cells&#x27; through the</text>
-<text class="row" x="700" y="1400">MOSFET switch, the two clickers&#x27; coils are on the cells, the panel&#x27;s - goes straight back to them. One button, to pad 12 and ground: with the</text>
-<text class="row" x="700" y="1417">board running a press sleeps and wakes the panel and a hold of two seconds powers it off; off, a hold of a bit over half a second starts it;</text>
-<text class="row" x="700" y="1434">eight seconds is the power chip&#x27;s own cut, for a board that is stuck. A power-off is a real one only with first-run/pmic-off on the card</text>
-<text class="row" x="700" y="1451">(without it the board halts with its P light lit and the button does nothing). A plug does not start the board: the cells hold its supply up.</text>
-<text class="row" x="700" y="1468">The one socket on the case: data on P1.09 and P1.11, and its 5 V (the red) on P1.05, which is how the port knows a computer is there; in on</text>
-<text class="row" x="700" y="1485">12-26, and the board answers there at 192.168.6.2. The red also goes to the bank&#x27;s charge cable and stays OFF P1.07. The cell tap is in: two</text>
-<text class="row" x="700" y="1502">equal resistors from cells + to ground, their middle on P1.21. Not said since 12-25: whether the button still goes to the bank&#x27;s key as well,</text>
-<text class="row" x="700" y="1519">and the charge lead&#x27;s resistors (usb-guide.html). Still to try: a full charge and run-down in the case, and the wand on Calibrate&#x27;s crosses</text>
-<text class="row" x="700" y="1536">with the bank charging beside the sensors.</text>
-<circle class="flag seen" cx="682" cy="1556" r="9"/>
-<text class="flagn seen" x="682" y="1560" text-anchor="middle">✓</text>
-<text class="row" x="700" y="1560">Seen working: all sixteen Hall sensors and their clock, every reading answered. The ball&#x27;s up, down and left lines, each stepping in its own</text>
-<text class="row" x="700" y="1577">roll (the map is udlr: each line is the way it is named). The motion sensor&#x27;s SCL and SDA: the chip answers, 0.97 g lying still. A on pad 1,</text>
-<text class="row" x="700" y="1594">B on pad 27 and the drum&#x27;s own press on pad 29: each press at 20:07 moved its own line and no other (Hubba&#x27;s table had them as B, the ball&#x27;s</text>
-<text class="row" x="700" y="1611">press and A until the remap of that evening). On 2026-12-26, the knob and the cell tap (P1&#x27;s holes 21 and 19): the knob&#x27;s reading sets the</text>
-<text class="row" x="700" y="1628">brightness, and the tap reads the cells within 20 mV of Kevin&#x27;s meter, on battery and on charge (battery_times=2.05).</text>
-<text class="row" x="700" y="1652">No mark: nothing on the board can read it. The 3V3, ground and cell pins carry no signal: what hangs on them working is their proof. OK, Back</text>
-<text class="row" x="700" y="1669">and Next are not fitted on this unit (Kevin, 2026-12-20, and again 2026-12-25: &quot;there&#x27;s no ok, back, next&quot;): A, B, the drum and the ball</text>
-<text class="row" x="700" y="1686">reach everything. OK and Next have pads 10 and 31: nothing is on them. Back has no pin since 2026-12-26: pad 19, which it had, is the soft</text>
-<text class="row" x="700" y="1703">clicker&#x27;s.</text>
+<text class="row" x="700" y="1274">Back held. Which clicks each relay plays: Settings, Clicks. Your ear says whether they do. Each relay is also wired to an LED nood, blue on</text>
+<text class="row" x="700" y="1291">the soft one and pink on the first, that flashes when it clicks (Kevin, 2026-12-29); whether across the coil or on the contacts is not on any</text>
+<text class="row" x="700" y="1308">drawing yet.</text>
+<circle class="flag try" cx="682" cy="1328" r="9"/>
+<text class="flagn try" x="682" y="1332" text-anchor="middle">6</text>
+<text class="row" x="700" y="1332">Power, as it is on 2026-12-26 (the card at the bottom left). The board runs from the cells themselves: cells + on pad 14, the board&#x27;s battery</text>
+<text class="row" x="700" y="1349">pin (it comes on at 3.2 V and lets go at 2.9 V). A small slide switch is in that lead (Kevin, 2026-12-27: &quot;a battery cutoff switch to the</text>
+<text class="row" x="700" y="1366">beagle&quot;; his photo has it beside the two blue relays): off, the cells are off the board, which is the one way to take the power from a board</text>
+<text class="row" x="700" y="1383">that answers nothing, a cable out of the socket first. Drawn here by his word and the photo: the wire was not traced, and whether it is in</text>
+<text class="row" x="700" y="1400">the + or the - is not known. The bank&#x27;s 5 V out has NO wire to the board: on P1.07 or the USB-C socket it would feed the board&#x27;s own charger</text>
+<text class="row" x="700" y="1417">from the cell it is made from, and on P1.01 it would only run the board through the bank&#x27;s step-up. The panel&#x27;s + is the cells&#x27; through the</text>
+<text class="row" x="700" y="1434">MOSFET switch, the two clickers&#x27; coils are on the cells, the panel&#x27;s - goes straight back to them. One button, to pad 12 and ground: with the</text>
+<text class="row" x="700" y="1451">board running a press sleeps and wakes the panel and a hold of two seconds powers it off; off, a hold of a bit over half a second starts it;</text>
+<text class="row" x="700" y="1468">eight seconds is the power chip&#x27;s own cut, for a board that is stuck. A power-off is a real one only with first-run/pmic-off on the card</text>
+<text class="row" x="700" y="1485">(without it the board halts with its P light lit and the button does nothing). A plug does not start the board: the cells hold its supply up.</text>
+<text class="row" x="700" y="1502">The one socket on the case: data on P1.09 and P1.11, and its 5 V (the red) on P1.05, which is how the port knows a computer is there; in on</text>
+<text class="row" x="700" y="1519">12-26, and the board answers there at 192.168.6.2. The red also goes to the bank&#x27;s charge cable and stays OFF P1.07. The cell tap is in: two</text>
+<text class="row" x="700" y="1536">equal resistors from cells + to ground, their middle on P1.21. Not said since 12-25: whether the button still goes to the bank&#x27;s key as well,</text>
+<text class="row" x="700" y="1553">and the charge lead&#x27;s resistors (usb-guide.html). Still to try: a full charge and run-down in the case, and the wand on Calibrate&#x27;s crosses</text>
+<text class="row" x="700" y="1570">with the bank charging beside the sensors.</text>
+<circle class="flag seen" cx="682" cy="1590" r="9"/>
+<text class="flagn seen" x="682" y="1594" text-anchor="middle">✓</text>
+<text class="row" x="700" y="1594">Seen working: all sixteen Hall sensors and their clock, every reading answered. The ball&#x27;s up, down and left lines, each stepping in its own</text>
+<text class="row" x="700" y="1611">roll (the map is udlr: each line is the way it is named). The motion sensor&#x27;s SCL and SDA: the chip answers, 0.97 g lying still. A on pad 1,</text>
+<text class="row" x="700" y="1628">B on pad 27 and the drum&#x27;s own press on pad 29: each press at 20:07 moved its own line and no other (Hubba&#x27;s table had them as B, the ball&#x27;s</text>
+<text class="row" x="700" y="1645">press and A until the remap of that evening). On 2026-12-26, the knob and the cell tap (P1&#x27;s holes 21 and 19): the knob&#x27;s reading sets the</text>
+<text class="row" x="700" y="1662">brightness, and the tap reads the cells within 20 mV of Kevin&#x27;s meter, on battery and on charge (battery_times=2.05).</text>
+<text class="row" x="700" y="1686">No mark: nothing on the board can read it. The 3V3, ground and cell pins carry no signal: what hangs on them working is their proof. OK, Back</text>
+<text class="row" x="700" y="1703">and Next are not fitted on this unit (Kevin, 2026-12-20, and again 2026-12-25: &quot;there&#x27;s no ok, back, next&quot;): A, B, the drum and the ball</text>
+<text class="row" x="700" y="1720">reach everything. OK and Next have pads 10 and 31: nothing is on them. Back has no pin since 2026-12-26: pad 19, which it had, is the soft</text>
+<text class="row" x="700" y="1737">clicker&#x27;s.</text>
 </svg>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guyght Phone: a phone that does none of the necessary parts</title>
 <meta name="short-title" content="Guyght Phone">
-<meta name="description" content="A handheld that makes no calls: an LED panel, a magnet wand, a drum, a trackball, a hiding knob and two buttons out of a 1993 Jeep. Build log, guides and a page for every app.">
+<meta name="description" content="A handheld that makes no calls. It has an LED panel, a magnet wand, a drum, a trackball, a hiding knob and two buttons out of a 1993 Jeep. Build log, guides and a page for every app.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 /* The top of the page borrows a few gestures from a certain very calm phone's site (a full, quiet picture,
@@ -45,12 +45,12 @@ body{margin:0;padding:0}
 .wrap{max-width:68rem;margin:0 auto;padding:clamp(3rem,8vw,5.5rem) 1.4rem}
 .wrap>h2{margin-top:0}
 .lead{max-width:44rem;color:var(--muted);font-size:1.05rem}
-.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;margin-top:2rem}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.2rem;margin-top:2rem}
 .part{background:var(--surface);border-top:4px solid var(--c,var(--accent));border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
 .part img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.part div{padding:1rem 1.1rem 1.2rem}
-.part h3{margin:0 0 .5rem;font-size:1rem;color:var(--c,var(--fg))}
-.part p{margin:0;font-size:.95rem}
+.part div{padding:1.2rem 1.4rem 1.5rem}
+.part h3{margin:0 0 .5rem;font-size:1.2rem;color:var(--c,var(--fg))}
+.part p{margin:0;font-size:1.05rem}
 .part.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
 .part.big img{flex:1 1 20rem;aspect-ratio:auto;max-height:30rem}
 .part.big div{flex:1 1 18rem;align-self:center}
@@ -102,10 +102,10 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 
 <section class="say calm" id="say">
   <h1>A phone that does none of the necessary parts.</h1>
-  <p>Some phones are designed to do only what a phone needs to. The Guyght Phone does none of that and only the
-  very extra things. It was mostly an excuse to use every nice input part in the drawer.</p>
+  <p>Some phones only do the necessary parts of a phone. The Guyght Phone does none of those and only the
+  very extra ones. It was mostly an excuse for me to use all the cool input parts I had.</p>
   <video autoplay loop muted playsinline poster="screens-home.png" aria-label="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"><source src="screens-home.mp4" type="video/mp4"><img src="screens-home.gif" alt="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"></video>
-  <p class="sim">Its screen, simulated: the device's own code, a made-up magnet, and the wand drawn in. <a href="how-it-works.html#how-the-films-on-these-pages-are-made">How.</a></p>
+  <p class="sim">This is a simulation of the screen, made by running the device's code with a made-up magnet. <a href="how-it-works.html#how-the-films-on-these-pages-are-made">How it's made.</a></p>
 </section>
 
 <section class="calm">
@@ -141,59 +141,54 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 <main>
 <section class="wrap" id="parts">
   <h2>The very extra parts</h2>
-  <p class="lead">One unit exists. The panel was first lit from a microcontroller in November 2026; the handheld
-  around it was built on a workbench over seventeen days of December, as a gift, with a wiring diagram that was
-  written after the wires.</p>
+  <p class="lead">There is only one of these. I got the panel running from a microcontroller in November 2026,
+  then built the handheld around it over seventeen days in December as a gift.</p>
   <div class="parts cycle">
     <article class="part big">
       <img src="photos-hubba.jpg" alt="The Guyght Phone held on the bench with its whole panel lit edge to edge in patches of pink, green, blue and orange; the menu along the bottom of the panel reads pattern, RPS turf war" loading="lazy">
       <div>
-        <h3>An LED display, but not the sensible kind</h3>
-        <p>A 160 x 135 LED module at 1.25 mm pitch, the kind made for video walls. Somebody was handing them out
-        at Supercon. Fifty driver chips on the back; a PocketBeagle 2 clocks it from its two real-time cores at
-        19.2 Mbit/s and runs Linux on the other four. A full white screen is more than the battery can give,
-        so the desktop keeps most of it dark.</p>
+        <h3>An LED display that makes no sense for a phone</h3>
+        <p>It's a 160 x 135 LED module with 1.25 mm pitch, the kind made for video walls. Someone was giving
+        them out at Supercon. It has fifty driver chips on the back, and a PocketBeagle 2 clocks data into them
+        at 19.2 Mbit/s from its two real-time cores while Linux runs on the other four. The battery can't light
+        the whole screen white, so the desktop keeps most of it dark.</p>
       </div>
     </article>
     <article class="part">
       <img src="photos-testolomew.jpg" alt="A hand holds the brass wand at a slant over the lit panel; the screen shows where it is in millimetres and a small drawing in perspective with a line coming down to it" loading="lazy">
       <div>
         <h3>A magnet on a stick</h3>
-        <p>The pointer is a wand. Sixteen Hall sensors behind the LEDs find its magnet in three dimensions:
-        hovering moves the pointer with a glow under the tip, touching the glass is a tap, and Paint's brush
-        lays on more colour as you come down. It is a first look at how Jumperless V6 will track its probe.</p>
+        <p>The pointer is a wand, a magnet on a stick. Sixteen Hall sensors behind the LEDs track the
+        magnet in three dimensions, so hovering moves the pointer (a glow under the tip shows where it is) and
+        touching the glass is a tap. Paint uses the height too and puts down more colour as you get closer.
+        It's a teaser for how Jumperless V6 will track its probe.</p>
       </div>
     </article>
     <article class="part">
       <img src="photos-controls.jpg" alt="The left edge of the device, close: the brass wand standing in its slot, under it a black ribbed wheel, then something small and round lit pink, then two black star-shaped posts, with the lit list on the panel beside them" loading="lazy">
       <div>
-        <h3>A drum, a ball, a knob that hides</h3>
-        <p>A clicky edge encoder for lists, a trackball for when the wand is in its holder, and a brightness
-        knob that pops out when you want it and pushes in when you don't. The drum turned out to have no common
-        pin, and the trackball's switches can feel the wand's magnet, so both got software of their own.</p>
+        <h3>A drum encoder, a trackball and a hiding knob</h3>
+        <p>The drum is a clicky edge encoder for scrolling lists. The trackball moves the pointer while the
+        wand is in its holder. The brightness knob is a push-in, push-out pot that hides when you don't need
+        it. The drum has no common pin and the trackball's switches pick up the wand's magnet, so both needed
+        their own code to read them.</p>
       </div>
     </article>
     <article class="part">
-      <img src="jeep.jpg" alt="A red 1990s Jeep Grand Cherokee in a parking lot" loading="lazy">
-      <div>
-        <h3>Buttons from the commie Jeep</h3>
-        <p>A and B are the chunky buttons out of the radio of a 1993 Jeep Grand Cherokee. The Jeep cost $2,000
-        and its whole job now is to be lent to whoever needs a car. Its radio's job is this.</p>
-      </div>
-    </article>
-    <article class="part">
-      <img src="photos-relays.jpg" alt="Two blue relays side by side among thin hand-soldered wires on the back of the panel, a small board with a three-digit display beside them" loading="lazy">
+      <img src="photos-relays.jpg" alt="Close on the wiring inside the case: two white arrows point at two blue relays side by side, half buried under resistors, wires and hot glue" loading="lazy">
       <div>
         <h3>Haptics by relay</h3>
-        <p>Two small relays with nothing on their contacts. They are there for the click: a firm one and a soft
-        one, and a menu to choose which you feel for the drum, the ball, each button and the wand's tap.</p>
+        <p>The two blue relays at the arrows are only there to click, one harder than the other. A menu sets
+        which one you feel for the drum, the ball, each button and the wand's tap. Each relay is also wired to an
+        LED nood, blue for the soft one and pink for the main one, so every click comes with a flash.</p>
       </div>
     </article>
     <article class="part">
-      <img src="inside.jpg" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere" loading="lazy">
+      <img src="photos-inside.jpg" alt="The device face down with its back off: the computer board with its heat sink, two blue relays under resistors, wires everywhere, a flat battery under black tape, and strips of pink and blue-white light glowing along both sides" loading="lazy">
       <div>
         <h3>Inside</h3>
-        <p>About two hundred hand-soldered wires, one cell, one slide switch for when it all goes wrong. The
+        <p>It's about two hundred hand-soldered wires and one cell, with a slide switch that cuts the battery
+        if it gets into a weird state. The pink and blue glow is the two LED noods on the relays. The
         <a href="roadmap.html">next one</a> would be a single board with the panel on a flat cable.</p>
       </div>
     </article>
@@ -202,21 +197,21 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 
 <section class="wrap" id="os">
   <h2>guyghtOS</h2>
-  <p class="lead">A list. Games, a falling-sand toy, a circuit simulator, a three-body problem, a paint program
-  whose brush follows the wand's height, a terminal, and Settings for all of the above. Every one has a help
-  page, here and on the device: press A and B together.</p>
+  <p class="lead">The desktop is a list of apps. There are games, a falling-sand toy, a circuit simulator, a
+  three-body problem, a paint program that uses the wand's height, a terminal and Settings. Each one has a help
+  page, both here and on the device (press A and B together).</p>
   <div class="films">
     <video autoplay loop muted playsinline poster="screens-paint.png" aria-label="Paint, simulated: the wand draws"><source src="screens-paint.mp4" type="video/mp4"><img src="screens-paint.gif" alt="Paint, simulated: the wand draws"></video>
     <video autoplay loop muted playsinline poster="screens-sand.png" aria-label="Sand, simulated: the wand pours"><source src="screens-sand.mp4" type="video/mp4"><img src="screens-sand.gif" alt="Sand, simulated: the wand pours"></video>
     <video autoplay loop muted playsinline poster="screens-3body.png" aria-label="3 Body, simulated: the wand pulls the bodies"><source src="screens-3body.mp4" type="video/mp4"><img src="screens-3body.gif" alt="3 Body, simulated: the wand pulls the bodies"></video>
   </div>
-  <p class="sim">Simulations, not footage: the gap between the stick's tip and its light is how high it is held. <a href="tour.html">The whole tour.</a></p>
+  <p class="sim">These three are simulations. The gap between the wand's tip and its light shows how high it is held. <a href="tour.html">The whole tour.</a></p>
   <div class="films real">
     <video autoplay loop muted playsinline poster="filmed-glow.png" aria-label="Filmed: a hand moves the wand over the dark panel and a streak of coloured light follows its tip"><source src="filmed-glow.mp4" type="video/mp4"><img src="filmed-glow.gif" alt="Filmed: a hand moves the wand over the dark panel and a streak of coloured light follows its tip"></video>
     <video autoplay loop muted playsinline poster="filmed-paint.png" aria-label="Filmed: the wand touches Paint in the list, a canvas opens, and the wand draws"><source src="filmed-paint.mp4" type="video/mp4"><img src="filmed-paint.gif" alt="Filmed: the wand touches Paint in the list, a canvas opens, and the wand draws"></video>
     <video autoplay loop muted playsinline poster="filmed-sand-tilt.png" aria-label="Filmed: the device with a Sand picture on it is turned onto its side and back, and what was poured runs to the low edge"><source src="filmed-sand-tilt.mp4" type="video/mp4"><img src="filmed-sand-tilt.gif" alt="Filmed: the device with a Sand picture on it is turned onto its side and back, and what was poured runs to the low edge"></video>
   </div>
-  <p class="sim">And these are footage, filmed on the one that exists. <a href="photos.html">More of the real one.</a></p>
+  <p class="sim">These three were filmed on the real device. <a href="photos.html">More photos and films of it.</a></p>
   <div class="shots real">
     <img src="photos-apps-list.jpg" alt="The Apps list on the panel with a curl of coloured light over it and a hand holding the wand" loading="lazy"><img src="photos-circuit.jpg" alt="Circuit on the panel: a drawn circuit, a scope trace, and the wand's tip on the output" loading="lazy"><img src="photos-semi.jpg" alt="Semi on the panel: a blue and a red region with field marks and three readings" loading="lazy"><img src="photos-diagnostics-magnets.jpg" alt="Diagnostics on the panel: sixteen sensor cells and the numbers of the fit" loading="lazy">
   </div>
@@ -227,18 +222,18 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 </section>
 
 <section class="wrap" id="film">
-  <h2>Eighteen days of a desk</h2>
-  <p class="lead">The bench camera took a frame whenever something moved. It first has the panel on December 11,
-  already lit. It stopped looking at midday on the 26th without telling anybody, was set right the next morning,
-  and the film runs on to the end of the 28th, with the dull parts taken out.</p>
-  <video src="timelapse-30s.mp4" poster="timelapse-poster.jpg" controls muted loop playsinline preload="metadata"></video>
-  <p class="cuts"><span>Longer:</span> <a href="timelapse-1min.mp4">one minute</a> <a href="timelapse-3min.mp4">three minutes</a> <a href="timelapse.html">about the film</a></p>
+  <h2>The build in two minutes</h2>
+  <p class="lead">A camera over my bench takes a frame whenever something moves. This is December 11 to 28,
+  cut down to two minutes, with the day in the corner.</p>
+  <video src="timelapse-2min.mp4" poster="timelapse-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+  <p class="cuts"><a href="timelapse.html">about the film</a></p>
 </section>
 
 <section class="wrap" id="not-for-sale">
-  <h2>Not for sale, but all here</h2>
-  <p class="lead">If you were handed one of these panels, everything needed to light it is written down, with
-  what was never measured said plainly.</p>
+  <h2>Not for sale</h2>
+  <p class="lead">There's only the one, but everything I know about building it is written down, including which
+  parts were never measured. If you got one of these panels at Supercon, the microcontroller build lights it
+  with one board and twenty wires.</p>
   <div class="doors cycle">
     <a href="build-hardware.html"><b>Build one</b><small>Parts, every connection, power, the clickers.</small></a>
     <a href="build-software.html"><b>Set it up</b><small>From a Debian card to the desktop on the LEDs.</small></a>
@@ -247,8 +242,8 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
     <a href="apps.html"><b>Apps and games</b><small>A page for each.</small></a>
     <a href="developing.html"><b>Add to it</b><small>Tools, apps, the files it talks through.</small></a>
     <a href="roadmap.html"><b>What is next</b><small>One board, sensor tiles, common LED panels.</small></a>
-    <a href="open-questions.html"><b>What is not known</b><small>Read before copying anything that carries current.</small></a>
-    <a href="wiring-guide.html"><b>The wiring, drawn</b><small>Every wire on one page, from the code's own pin table.</small></a>
+    <a href="open-questions.html"><b>What is not known</b><small>Read this before copying anything that carries current.</small></a>
+    <a href="wiring-guide.html"><b>The wiring, drawn</b><small>Every wire on one page, drawn from the pin table in the code.</small></a>
   </div>
 </section>
 </main>
@@ -257,7 +252,7 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 <footer>
   <img src="../styles/jumperless-wordmark.png" alt="Jumperless">
   <p>Made for Guy Dupont. A <a href="https://jumperless.org">Jumperless</a> side project.</p>
-  <p>Not affiliated with Light or the Light Phone. The name is a joke made with affection.</p>
+  <p>Not affiliated with Light or the Light Phone. The name is an affectionate joke.</p>
 </footer>
 </body>
 </html>

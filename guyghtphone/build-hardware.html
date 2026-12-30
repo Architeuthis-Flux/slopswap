@@ -31,12 +31,12 @@ pre{overflow-x:auto}
 <h1 id="build-one-the-hardware">Build one: the hardware</h1>
 <p><strong>Who this is for.</strong> You have one of the panels, a soldering iron you trust, and you want the whole handheld: the computer, the wand, the controls, the clicks and a battery.</p>
 <p><strong>What you end up with.</strong> A panel with a PocketBeagle 2, sixteen sensor boards, two relays, a power bank board and about two hundred hand-soldered wires on its back, in a printed case. Then <a href="build-software.html">the software</a> makes it a Guyght Phone.</p>
-<p><strong>How long it takes.</strong> Nobody knows. It has been built exactly once, over seventeen days of December on one workbench, and the wiring diagram was written after the wires. You will be quicker, because you have the diagram.</p>
+<p><strong>How long it takes.</strong> It has only been built once, over seventeen days of December on one workbench, with the wiring diagram written afterwards. With the diagram in hand it should go quicker.</p>
 <p><strong>The quick way, if you only want light out of the panel today:</strong> the microcontroller build (<a href="rp2350-build.html">rp2350-build.md</a>). One RP2350 board, twenty wires, no Linux. The handheld below adds a computer, a pointer, controls and a battery.</p>
-<p>Everything here is the device as it stood on 2026-12-27, taken from the program's own pin tables and the wiring pages they generate. It is one hand-wired unit, not a kit: where something was never measured or never seen working, this page says so, and <a href="open-questions.html">open-questions.md</a> collects those in one list. Read that list before you copy anything that carries current.</p>
+<p>Everything here is the device as it stood on 2026-12-27, taken from the program's own pin tables and the wiring pages they generate. It is one hand-wired unit and there is no kit. Where something was never measured or never seen working, this page says so, and <a href="open-questions.html">open-questions.md</a> collects those in one list. Read that list before you copy anything that carries current.</p>
 <img src="inside.jpg" width="420" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere">
 
-<p><em>Where this page is going: the inside of the one that exists.</em></p>
+<p><em>The inside of the finished unit, which is where this page ends up.</em></p>
 <h2 id="the-steps">The steps</h2>
 <ol type="1">
 <li><a href="#1-get-to-know-the-panel">Get to know the panel</a></li>
@@ -161,7 +161,12 @@ pre{overflow-x:auto}
 <tr>
 <td>Songle SRD-03VDC-SL-C relay</td>
 <td>2</td>
-<td>haptic clickers (contacts unused)</td>
+<td>haptic clickers</td>
+</tr>
+<tr>
+<td>LED nood (flexible LED filament)</td>
+<td>2</td>
+<td>one wired to each relay, blue on the soft one and pink on the main one; they flash with the clicks</td>
 </tr>
 <tr>
 <td>NPN transistor, 1N4148, 680 ohm, 10 k, series resistor</td>
@@ -396,7 +401,7 @@ pre{overflow-x:auto}
 <img src="cutoff-switch.jpg" width="360" alt="Two blue relays under a tangle of wires, with a transistor and resistors soldered on top">
 
 <p><em>The two relays, with their drivers soldered on top.</em></p>
-<p>Two 3 V relays, used only for the sound and the kick of the armature. The desktop picks which one plays each kind of click (Settings, Clicks).</p>
+<p>Two 3 V relays, used only for the sound and the kick of the armature. The desktop picks which one plays each kind of click (Settings, Clicks). Each relay also has an LED nood wired to it, blue on the soft one and pink on the main one, which flashes when it clicks. How the noods are wired is not on a drawing yet.</p>
 <p>Each relay has its own driver. <strong>A header pin never drives a coil itself:</strong> the coil wants about 120 mA, and the first coil wired straight to a pin held that pin low.</p>
 <div class="table-wrap"><table>
 <thead>
