@@ -96,17 +96,17 @@ main :not(pre)>code{overflow-wrap:break-word}
 <p>The relays, the trackball, the knob and the tilt sensor aren't there, so nothing clicks and the apps that use tilt have nothing to read. Settings' Reboot and Power off do nothing.</p>
 <h2 id="how-far-ive-tried-it">How far I've tried it</h2>
 <p>I've only ever run it on that one tablet, a Vulcan with an Atom processor and Linux Mint 20.2, out of my working folder, from December 21 to 23. The code has changed since then. Nobody has run the steps below from a fresh download on another computer yet, and that includes me.</p>
-<p>What I checked on December 30 is that the code in the two repos of step 2 builds the program and passes its checks on a Mac, and that the made-up magnet is found at the middle and at every edge of the picture. The window manager, the desktop starting up and the window itself weren't part of that, because a Mac can't run them.</p>
+<p>What I checked on December 30 is that step 2's downloads work as written, that the code they bring builds the program and passes its checks on a Mac, and that the made-up magnet is found at the middle and at every edge of the picture. The window manager, the desktop starting up and the window itself weren't part of that, because a Mac can't run them.</p>
 <p>If a step fails for you, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/issues">open an issue</a> and I'll fix this page.</p>
 <h2 id="what-you-need">What you need</h2>
 <ul>
 <li>A Linux computer with a desktop. I ran it under X11. On Wayland the window would go through XWayland, which I haven't tried.</li>
-<li>Python 3.11 or newer if you want every app. The tablet's Mint had 3.8, where the desktop ran but the Tools app didn't, so I built a newer Python for it.</li>
+<li>Python 3.11 or newer. The files all compile on 3.9, but the Tools app needs 3.11, and the device runs 3.13. The tablet's Mint had 3.8, which is too old for the Help and Tools apps, so I built a newer Python for it.</li>
 <li>The packages in step 1. Their names are Debian's and Ubuntu's.</li>
 </ul>
 <h2 id="1-packages">1. Packages</h2>
 <pre class="sh"><code>sudo apt install git g++ make xvfb xfonts-base xfonts-75dpi xfonts-100dpi x11-utils x11-apps xterm xdotool \
-  python3-xlib libx11-dev libxext-dev libxpm-dev</code></pre>
+  python3-xlib python3-pil libx11-dev libxext-dev libxpm-dev</code></pre>
 <p>This is the only step that uses <code>sudo</code>.</p>
 <h2 id="2-download">2. Download</h2>
 <pre class="sh"><code>mkdir guyght &amp;&amp; cd guyght
@@ -114,7 +114,7 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/Architeuthis-
 git -C GuyghtPhone sparse-checkout set Beagle src tools
 git clone --depth 1 --filter=blob:none --sparse -b v6-body https://github.com/Architeuthis-Flux/Testolomew
 git -C Testolomew sparse-checkout set src</code></pre>
-<p>The second repo is Testolomew, my firmware for tracking a probe over a breadboard. guyghtOS uses its magnet-locating code, so it has to sit beside GuyghtPhone, and it has to be the <code>v6-body</code> branch. The <code>sparse</code> lines leave out the films, the photos and the board files, which keeps the download small.</p>
+<p>The second repo is Testolomew, my firmware for tracking a probe over a breadboard. guyghtOS uses its magnet-locating code, so it has to sit beside GuyghtPhone, and it has to be the <code>v6-body</code> branch. The <code>sparse</code> lines leave out the films, the photos and the board files, which keeps the two downloads to about 40 MB.</p>
 <h2 id="3-build">3. Build</h2>
 <pre class="sh"><code>cd GuyghtPhone/Beagle
 make hubba desk
@@ -123,12 +123,12 @@ make -C sand &amp;&amp; make -C circuit &amp;&amp; make -C semi semi</code></pre
 <h2 id="4-run">4. Run</h2>
 <pre class="sh"><code>./tablet.sh</code></pre>
 <p>Two windows open. Closing the big one stops everything.</p>
-<p>The first start writes a settings file, <code>~/.guyghtos</code>, with my device's look, which is the list of words, the wand's light as I have it set, and a made-up magnet that's stronger than the real one. It has to be stronger because at the real wand's strength the program refuses a magnet over the top and bottom rows of the picture, and you couldn't reach the top line. If you already have that file, it's left alone.</p>
+<p>The first start writes a settings file, <code>~/.guyghtos</code>, with my device's look, which is the list of words, the wand's light as I have it set, no click from holding still, and a made-up magnet that's stronger than the real one. It has to be stronger because at the real wand's strength the program refuses a magnet over the top and bottom rows of the picture, and you couldn't reach the top line. If you already have that file, it's left alone.</p>
 <p>From there, <a href="tour.html">the tour</a> has things to try in each app and <a href="user-guide.html">the user guide</a> has what the controls do.</p>
 <h2 id="dont-run-it-as-root">Don't run it as root</h2>
 <p><code>tablet.sh</code> won't start as root. On the PocketBeagle the program runs as root and maps the board's memory to reach its pins, and as root on a PC it would open the PC's own memory the same way. So the <code>sudo make ...</code> and <code>sudo ./hubba</code> lines in the other guides are only for the board. Don't use them on a computer.</p>
 <h2 id="two-files-that-are-only-for-my-tablet">Two files that are only for my tablet</h2>
-<p><code>tablet_touch.py</code> reads the tablet's touch chip directly, so that a finger held over the glass counts as the wand in the air. <code>tablet_gain.py</code> changes that chip's stored settings. Both are written for one chip (a Goodix GT9271) in one tablet. The window only starts the reader on a computer that has that chip, and nothing starts <code>tablet_gain.py</code> by itself. Leave both alone on anything else.</p>
+<p><code>tablet_touch.py</code> reads the tablet's touch chip directly, so that a finger held over the glass counts as the wand in the air. <code>tablet_gain.py</code> changes that chip's stored settings. Both are written for one chip (a Goodix GT9271) in one tablet. The window only tries to start the reader on a computer whose touch screen is a Goodix one, the reader stops at once unless the chip says it's a GT9271, and nothing starts <code>tablet_gain.py</code> by itself. Leave both alone on anything else.</p>
 <h2 id="what-it-leaves-on-your-computer">What it leaves on your computer</h2>
 <div class="table-wrap"><table>
 <tbody>
