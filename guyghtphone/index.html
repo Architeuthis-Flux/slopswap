@@ -85,11 +85,14 @@ video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000
 .films video{margin:0;border-radius:6px}
 .films+.sim{color:var(--muted);margin:.6rem 0 0}
 .cuts{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem;font-size:.95rem}
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;margin-top:1.5rem}  /* (nine doors: three rows of three on a wide screen, not two of four and one alone) */
-.doors a{display:block;padding:1rem 1.1rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}  /* (a door to each guide, its picture over its name: four across, three on a narrower screen, two on a phone) */
+.doors a{display:block;background:var(--surface);border-top:4px solid var(--c,var(--accent));border-radius:4px;overflow:hidden;text-decoration:none;color:var(--fg)}
 .doors a:hover{background:var(--surface-2)}
-.doors b{display:block;font-family:var(--font-display);font-weight:400;font-size:.95rem;color:var(--c,var(--fg));margin-bottom:.3rem}
-.doors small{color:var(--muted)}
+.doors img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.doors b,.doors small{display:block;padding:0 .9rem}
+.doors b{font-family:var(--font-display);font-weight:400;font-size:.95rem;color:var(--c,var(--fg));margin:.8rem 0 .3rem}
+.doors small{color:var(--muted);padding-bottom:1rem}
+@media (max-width:60rem){.doors{grid-template-columns:repeat(3,minmax(0,1fr))}}
 footer{padding:2.5rem 1.4rem 3.5rem;text-align:center;color:var(--muted);font-size:.9rem}
 footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 /* The build film behind the page, a frame for every place of the scroll (the script at the end). One switch for all
@@ -101,7 +104,7 @@ body:has(#bgfilm.on) .calm:not(.hero){background:rgba(198,197,193,.8)}  /* (the 
 .filmsw:hover{color:var(--fg)}
 .filmsw[hidden]{display:none}
 .part video{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;display:block;margin:0;border-radius:0}
-@media (max-width:40rem){.films{grid-template-columns:repeat(2,minmax(0,1fr))}.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
+@media (max-width:40rem){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.films{grid-template-columns:repeat(2,minmax(0,1fr))}.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
 </style>
 </head>
 <body data-film="off">
@@ -224,6 +227,16 @@ body:has(#bgfilm.on) .calm:not(.hero){background:rgba(198,197,193,.8)}  /* (the 
         <a href="roadmap.html">next one</a> would be a single board with the panel on a flat cable.</p>
       </div>
     </article>
+    <article class="part big">
+      <img src="models-standing.png" alt="A drawing of the case standing on a table: a black frame round the panel, which shows the first list (Games, Apps, System, Tools, Settings, Help), leaning back on a flap that is folded out of its back" loading="lazy">
+      <div>
+        <h3>A printed case with a kickstand</h3>
+        <p>The case is a shell that the panel lies in and a back that closes it. A flap in the back folds out
+        and props it up. The picture is drawn from the print files with a simulated screen put in, so the wand
+        and the controls aren't in it. <a href="case.html">The case page</a> has every file, and you can
+        <a href="models-viewer.html">turn it round in 3D</a>.</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -267,15 +280,20 @@ body:has(#bgfilm.on) .calm:not(.hero){background:rgba(198,197,193,.8)}  /* (the 
   parts were never measured. If you got one of these panels at Supercon, the microcontroller build lights it
   with one board and twenty wires.</p>
   <div class="doors cycle">
-    <a href="build-hardware.html"><b>Build one</b><small>Parts, every connection, power, the clickers.</small></a>
-    <a href="build-software.html"><b>Set it up</b><small>From a Debian card to the desktop on the LEDs.</small></a>
-    <a href="rp2350-build.html"><b>Just light the panel</b><small>One microcontroller board and twenty wires.</small></a>
-    <a href="user-guide.html"><b>Use one</b><small>Controls, power, and what to do when it misbehaves.</small></a>
-    <a href="apps.html"><b>Apps and games</b><small>A page for each.</small></a>
-    <a href="developing.html"><b>Add to it</b><small>Tools, apps, the files it talks through.</small></a>
-    <a href="roadmap.html"><b>What is next</b><small>One board, sensor tiles, common LED panels.</small></a>
-    <a href="open-questions.html"><b>What is not known</b><small>Read this before copying anything that carries current.</small></a>
-    <a href="wiring-guide.html"><b>The wiring, drawn</b><small>Every wire on one page, drawn from the pin table in the code.</small></a>
+    <a href="tour.html"><img src="photos-studio-sand.jpg" alt="" loading="lazy"><b>Take the tour</b><small>Every app and game, with a film or a picture of each.</small></a>
+    <a href="how-it-works.html"><img src="photos-studio-close.jpg" alt="" loading="lazy"><b>How it works</b><small>The panel, the magnet wand, the desktop and the clicks.</small></a>
+    <a href="photos.html"><img src="photos-side-wand.jpg" alt="" loading="lazy"><b>The real one</b><small>Photos and short films of the device.</small></a>
+    <a href="user-guide.html"><img src="photos-studio-front.jpg" alt="" loading="lazy"><b>Use one</b><small>Controls, power, and what to do when it misbehaves.</small></a>
+    <a href="apps.html"><img src="photos-studio-3body.jpg" alt="" loading="lazy"><b>Apps and games</b><small>A page for each.</small></a>
+    <a href="build-hardware.html"><img src="back-sensors.jpg" alt="" loading="lazy"><b>Build one</b><small>Parts, every connection, power, the clickers.</small></a>
+    <a href="build-software.html"><img src="pocketbeagle.jpg" alt="" loading="lazy"><b>Set it up</b><small>From a Debian card to the desktop on the LEDs.</small></a>
+    <a href="case.html"><img src="models-standing-back.png" alt="" loading="lazy"><b>Print the case</b><small>What each file is, how they go together, and a 3D view to turn.</small></a>
+    <a href="rp2350-build.html"><img src="pictures-new-patterns.png" alt="" loading="lazy"><b>Just light the panel</b><small>One microcontroller board and twenty wires.</small></a>
+    <a href="wiring-guide.html"><img src="wiring-guide.jpg" alt="" loading="lazy"><b>The wiring, drawn</b><small>Every wire on one page, drawn from the pin table in the code.</small></a>
+    <a href="developing.html"><img src="photos-studio-htop.jpg" alt="" loading="lazy"><b>Add to it</b><small>Tools, apps, the files it talks through.</small></a>
+    <a href="roadmap.html"><img src="inside.jpg" alt="" loading="lazy"><b>What is next</b><small>One board, sensor tiles, common LED panels.</small></a>
+    <a href="open-questions.html"><img src="cutoff-switch.jpg" alt="" loading="lazy"><b>What is not known</b><small>Read this before copying anything that carries current.</small></a>
+    <a href="docs.html"><img src="screens-help.png" alt="" loading="lazy"><b>All the guides</b><small>Every page in one list, and the long references beside the code.</small></a>
   </div>
 </section>
 </main>
