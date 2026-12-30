@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The case | Guyght Phone</title>
 <meta name="short-title" content="The case">
-<meta name="description" content="The Guyght Phone lives in a printed case, which is a shell that the LED panel lies in and a back that closes it. Every file for it is in mech/. This...">
+<meta name="description" content="The Guyght Phone lives in a printed case, which is a shell that the LED panel lies in and a back that closes it. Every file for it is in mech/.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -19,33 +19,40 @@
 .gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+.gp-apps li{display:flex}
+.gp-apps a{flex:1}
 main img{max-width:100%;height:auto}
-.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+main.wide img{max-width:min(100%,46rem)}
+main.wide p,main.wide li{max-width:52rem}
+main td img[width]{max-width:none}
+main td img:not([width]){min-width:min(13rem,42vw)}
+.gp-film{max-width:min(100%,372px);height:auto;border-radius:6px;display:block;background:#0e0e10}
 pre{overflow-x:auto}
+main :not(pre)>code{overflow-wrap:break-word}
+.gp-nav a[aria-current="true"]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.3em}
+.gp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem;margin:1rem 0 1.6rem;align-items:start}
+.gp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-grid figure{margin:0}
+.gp-grid img,.gp-grid video,.gp-grid .gp-film{width:100%;max-width:none;height:auto;display:block;border-radius:4px}
+.gp-grid figcaption{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+.table-wrap{overflow-x:auto}
+@media (max-width:700px){
+.gp-grid.cols-3,.gp-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-wrap th,.table-wrap td{min-width:6.5rem}
+.table-wrap{background:linear-gradient(to right,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)),linear-gradient(to left,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)) 100% 0,linear-gradient(to right,rgba(255,255,255,.22),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.22),rgba(255,255,255,0)) 100% 0;background-repeat:no-repeat;background-size:2.2rem 100%,2.2rem 100%,.7rem 100%,.7rem 100%;background-attachment:local,local,scroll,scroll}
+}
 </style>
 </head>
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html" aria-current="true">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="the-case">The case</h1>
 <p>The Guyght Phone lives in a printed case, which is a shell that the LED panel lies in and a back that closes it. Every file for it is in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/mech">mech/</a>. This page shows what each one is, so you can find the ones you want before you open a slicer.</p>
 <p><video class="gp-film" autoplay loop muted playsinline poster="models-together.png" aria-label="The shell with its deep back on, turning"><source src="models-together.mp4" type="video/mp4"><img src="models-together.gif" alt="The shell with its deep back on, turning"></video></p>
 <p><em>The shell (grey) with the deep back on it, seen from behind. It's drawn from the files themselves by <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/media/make/render3d.py">media/make/render3d.py</a>, and the colours are only the drawing's (the plastic is black). <a href="models-together.mp4">The same as a film</a>.</em></p>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><img src="photos-back.jpg" width="250" alt="The back of the real device, held in a hand: black plastic with a round emblem cut through near the top, a slit across the middle where a flap is hinged, and coloured light from inside showing through both"></td>
-<td style="text-align: center;"><img src="photos-stand.jpg" width="250" alt="The real device from the side and a little behind, propped up by a thick black flap folded out of its back, the brass wand in a slot in its edge"></td>
-<td style="text-align: center;"><img src="photos-build-shell.jpg" width="250" alt="The printed shell lying empty on a workbench: a black frame with screw bosses round a large opening"></td>
-</tr>
-<tr>
-<td style="text-align: center;">The printed back on the device, 2026-12-29.</td>
-<td style="text-align: center;">The same back's flap folded out: it is a stand.</td>
-<td style="text-align: center;">The shell before anything was in it, 2026-12-25.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-3"><figure><img src="photos-back.jpg" width="250" alt="The back of the real device, held in a hand: black plastic with a round emblem cut through near the top, a slit across the middle where a flap is hinged, and coloured light from inside showing through both"><figcaption>The printed back on the device, 2026-12-29.</figcaption></figure><figure><img src="photos-stand.jpg" width="250" alt="The real device from the side and a little behind, propped up by a thick black flap folded out of its back, the brass wand in a slot in its edge"><figcaption>The same back's flap folded out: it is a stand.</figcaption></figure><figure><img src="photos-build-shell.jpg" width="250" alt="The printed shell lying empty on a workbench: a black frame with screw bosses round a large opening"><figcaption>The shell before anything was in it, 2026-12-25.</figcaption></figure></div>
 <p><em>Photos of the real plastic, which is black. <a href="photos.html">More of the real one</a>.</em></p>
 <p><strong>Want to turn it yourself?</strong> <a href="models-viewer.html">The case in 3D</a> is a page with every part to drag about and pull apart. It needs a web server under it, so it works on the website (GitHub's file view won't run it).</p>
 <h2 id="the-parts">The parts</h2>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The microcontroller build (RP2350) | Guyght Phone</title>
 <meta name="short-title" content="The microcontroller buil">
-<meta name="description" content="Who this is for. You were handed one of these panels and want light out of it today. You need one Waveshare RP2350-Plus, about twenty wires and a...">
+<meta name="description" content="Who this is for. You were handed one of these panels and want light out of it today.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -19,15 +19,35 @@
 .gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+.gp-apps li{display:flex}
+.gp-apps a{flex:1}
 main img{max-width:100%;height:auto}
-.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+main.wide img{max-width:min(100%,46rem)}
+main.wide p,main.wide li{max-width:52rem}
+main td img[width]{max-width:none}
+main td img:not([width]){min-width:min(13rem,42vw)}
+.gp-film{max-width:min(100%,372px);height:auto;border-radius:6px;display:block;background:#0e0e10}
 pre{overflow-x:auto}
+main :not(pre)>code{overflow-wrap:break-word}
+.gp-nav a[aria-current="true"]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.3em}
+.gp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem;margin:1rem 0 1.6rem;align-items:start}
+.gp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-grid figure{margin:0}
+.gp-grid img,.gp-grid video,.gp-grid .gp-film{width:100%;max-width:none;height:auto;display:block;border-radius:4px}
+.gp-grid figcaption{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+.table-wrap{overflow-x:auto}
+@media (max-width:700px){
+.gp-grid.cols-3,.gp-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-wrap th,.table-wrap td{min-width:6.5rem}
+.table-wrap{background:linear-gradient(to right,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)),linear-gradient(to left,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)) 100% 0,linear-gradient(to right,rgba(255,255,255,.22),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.22),rgba(255,255,255,0)) 100% 0;background-repeat:no-repeat;background-size:2.2rem 100%,2.2rem 100%,.7rem 100%,.7rem 100%;background-attachment:local,local,scroll,scroll}
+}
 </style>
 </head>
 <body>
 <main class="page wide">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html" aria-current="true">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="the-microcontroller-build-rp2350">The microcontroller build (RP2350)</h1>
 <blockquote>
 <p><strong>Who this is for.</strong> You were handed one of these panels and want light out of it today. You need one Waveshare RP2350-Plus, about twenty wires and a supply for the panel. You don't need Linux, sensors or a case.</p>
@@ -38,7 +58,7 @@ pre{overflow-x:auto}
 <h1 id="hubba">Hubba</h1>
 <p>This is a driver for surplus 160×135 P1.25 LED modules (PCB <code>C-H1.25F1010M6227D160135PV01.3</code>) on a Waveshare RP2350-Plus.</p>
 <p><strong>Status: throwaway bring-up firmware, running on the first panel.</strong> It drives the panel, takes USB video and shows its own patterns. The real driver and the SPI and parallel inputs still have to be designed, from the table at the bottom. There's an on-screen menu now (see On-screen menu). It was written before its encoder and buttons were wired, so it hasn't been tried with them yet.</p>
-<p><strong>There's a build for the PocketBeagle 2 in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/</a>.</strong> It's this same <code>src/</code>, unchanged, on that board's two PRUs, for higher frame rates and with a magnet fit beside it. That build is the one that became the Guyght Phone (when I wrote this page it ran on the board and hadn't driven a panel yet). Its wiring, build and status are in that folder's README, and everything below is the RP2350 build.</p>
+<p><strong>There's a build for the PocketBeagle 2 in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/</a>.</strong> It's this same <code>src/</code>, unchanged, on that board's two PRUs, for higher frame rates and with a magnet fit beside it. That build is the one that became the Guyght Phone. Its wiring, build and status are in that folder's README, and everything below is the RP2350 build.</p>
 <h2 id="the-panel">The panel</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -130,6 +150,7 @@ pre{overflow-x:auto}
 <li>Power the panel before, or together with, the RP2350.</li>
 </ul>
 <h2 id="build-and-run">Build and run</h2>
+<p>From the repo's top folder, where <code>platformio.ini</code> is:</p>
 <pre class="bash"><code>pio run -t upload</code></pre>
 <pre class="bash"><code>pio device monitor --raw</code></pre>
 <p>For the first upload, hold BOOT while plugging in USB.</p>
@@ -143,6 +164,7 @@ pre{overflow-x:auto}
 </ul>
 <p>The firmware shows a full-screen menu in the terminal. It needs a raw monitor for colour and arrow keys (<code>--raw</code>, also set in <code>platformio.ini</code>) and a terminal of at least 80 × 24. Press <code>r</code> if the page doesn't appear.</p>
 <p>On boot the firmware writes the config, loads a uniform dim white frame and starts scanning. If the panel was powered after the RP2350, run <strong>re-init panel</strong>.</p>
+<p>(The <code>known-good/</code> folder that the next three paragraphs talk about is in my working copy, and I haven't put it in this repo yet.)</p>
 <p>To roll back, <code>known-good/</code> holds the last line-console build, saved just before the menu replaced it. Drag its <code>firmware.uf2</code> onto the board in BOOT mode. Its <code>main.cpp</code> is the matching source.</p>
 <p>The build before the knob pages (2026-11-29) is in <code>known-good/before-knobs/</code>, with its <code>firmware.uf2</code> to drag on and the <code>src/</code>, test and README it was built from.</p>
 <p>The first build with the knob pages, at 150 MHz and before the wider ranges and the presets, is in <code>known-good/knobs-150MHz/</code> in the same way. The build before the on-screen menu and the six new patterns is in <code>known-good/before-screen-menu/</code>, and the one before the second way of settling and the presets without a fixed number in <code>known-good/before-settled-and-presets/</code>.</p>
@@ -1934,7 +1956,7 @@ rps seed gap=5.0</code></pre>
 </tbody>
 </table></div>
 <p>While the sender runs, <code>+</code> and <code>-</code> change the panel's brightness (the menu's <strong>level</strong>), and the new value is saved in the panel when the sender stops. It offers the newest frame each time and drops the rest. When it stops it prints where the last frame's time went and checks, by checksum, that the panel holds exactly what was sent.</p>
-<p><code>known-good/firmware-video.uf2</code> is the build these figures were measured on, and <code>known-good/firmware-menu.uf2</code> is the menu build from before pixel patterns and video.</p>
+<p><code>known-good/firmware-video.uf2</code> is the build these figures were measured on, and <code>known-good/firmware-menu.uf2</code> is the menu build from before pixel patterns and video (neither is in this repo yet).</p>
 <h2 id="start-up-picture">Start-up picture</h2>
 <pre class="bash"><code>tools/boot_image.sh picture.png</code></pre>
 <p>This crops the picture to fill 160 × 135, stores it in the panel's flash, and makes it the saved pattern ("saved image"). It replaces whatever picture was stored before. Close the serial monitor first.</p>
@@ -2306,7 +2328,7 @@ rps seed gap=5.0</code></pre>
 <h2 id="when-the-panel-is-dark-the-board-as-a-meter">When the panel is dark: the board as a meter</h2>
 <p>There are two ways to measure without a meter. Both read 0 to 3300 mV on an ADC pin, and neither drives the panel. <strong>Never put more than 3.3 V on an ADC pin.</strong> For the panel's supply, put two equal resistors in series from its plus to ground, the pin on their join, and double the reading.</p>
 <ul>
-<li><strong>The voltmeter firmware,</strong> in <code>voltmeter/</code>. It prints GP26, GP27 and GP28 four times a second, in millivolts and doubled, and prints <code>open</code> for a pin with nothing on it (a floating pin otherwise shows about 750 mV, which looks like a reading). Load it with <code>pio run -t upload</code> in that folder, or drag <code>voltmeter/voltmeter.uf2</code> onto the board in BOOT mode, and watch it in any serial terminal. <code>pio run -t upload</code> in this folder puts the panel firmware back.</li>
+<li><strong>The voltmeter firmware,</strong> in <code>voltmeter/</code> (also not in this repo yet). It prints GP26, GP27 and GP28 four times a second, in millivolts and doubled, and prints <code>open</code> for a pin with nothing on it (a floating pin otherwise shows about 750 mV, which looks like a reading). Load it with <code>pio run -t upload</code> in that folder, or drag <code>voltmeter/voltmeter.uf2</code> onto the board in BOOT mode, and watch it in any serial terminal. <code>pio run -t upload</code> in the repo's top folder puts the panel firmware back.</li>
 <li><strong>Parked mode</strong> of the panel firmware: send <code>park</code> from the computer (byte 0x03, <code>park</code>, newline). The signals stop and the fourteen panel pins become inputs until the board is reset. Then the key <code>t</code> drives each panel pin high and low and reads it back, and <code>v</code> prints the voltage on GP27.</li>
 </ul>
 <p>On 2026-11-29, after a night at level 32768 with the gain high, the panel went dark with scraps of garbage. The Nov 14 firmware showed the same, all fourteen pins tested good, the grounds were joined (8 to 10 mV between them), and the panel's supply read about 2.4 V with the panel connected, against the 4.2 V it needs.</p>

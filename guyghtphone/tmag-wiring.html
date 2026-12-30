@@ -2,6 +2,11 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sixteen TMAG5273 sensors to the PocketBeagle</title>
 <style>
+/* added by site/build_site.py: on a phone a table scrolls in its own place, and the way back to the guides */
+.gp-back{font:14px/1.4 system-ui,sans-serif;margin:0 0 1rem}
+@media (max-width:700px){table{display:block;max-width:100%;overflow-x:auto}}
+</style>
+<style>
 :root { --bg:#fbfaf7; --ink:#1c1e21; --muted:#6b7178; --line:#d7d3ca; --scl:#c98a00; --sda:#2563c9; --pwr:#d1382c; --gnd:#30343a; --bad:#b3261e; --card:#fff; }
 @media (prefers-color-scheme: dark) { :root { --bg:#15171a; --ink:#e8e6e1; --muted:#9aa0a6; --line:#3a3e44; --scl:#f0b429; --sda:#6ea8ff; --pwr:#ff6b5e; --gnd:#c9cdd3; --bad:#ff8a80; --card:#1d2024; } }
 body { background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; margin:0 auto; max-width:1040px; padding:20px; }
@@ -33,6 +38,7 @@ svg text.silk { font:600 26px ui-monospace, monospace; fill:var(--muted); letter
 ol, ul { margin:6px 0; padding-left:22px; } li { margin:3px 0; }
 code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
 </style>
+<p class="gp-back"><a href="./">Guyght Phone</a> / <a href="docs.html">all the guides</a></p>
 <h1>Sixteen TMAG5273 sensors to the PocketBeagle</h1>
 <p class="note">One clock shared by all sixteen, a data line for each, to header P1 through an FPC-40 breakout board, drawn from the side you solder with the numbers printed there. Drawn from <code>tmag_pins.h</code> by <code>tmag_wiring.py</code>.</p>
 <div class="sum">

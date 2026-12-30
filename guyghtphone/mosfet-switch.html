@@ -28,8 +28,15 @@
   th { background: #f4f4f4; }
   ul { font-size: 14px; max-width: 1080px; }
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* added by site/build_site.py: on a phone a table scrolls in its own place, and the way back to the guides */
+.gp-back{font:14px/1.4 system-ui,sans-serif;margin:0 0 1rem}
+@media (max-width:700px){table{display:block;max-width:100%;overflow-x:auto}}
+</style>
 </head>
 <body>
+<p class="gp-back"><a href="./">Guyght Phone</a> / <a href="docs.html">all the guides</a></p>
 <h1>Panel supply switch: a P-MOSFET with a slow start, in the relay's place</h1>
 <p class="lead">The relay's contact and its coil both come out. P2.33 high still means "panel on", so Hubba is not changed. Values were calculated from the scope captures of 2026-12-26. <b>Measured the same day, built as drawn:</b> at turn-on the cell's rail eased from 4.02 V to 3.92 V over 30 ms and never dipped; with the relay the board's rail had fallen to 2.4 V.</p>
 

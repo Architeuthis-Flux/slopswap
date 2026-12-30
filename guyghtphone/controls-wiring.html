@@ -2,6 +2,11 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The toy's controls: where each wire goes</title>
 <style>
+/* added by site/build_site.py: on a phone a table scrolls in its own place, and the way back to the guides */
+.gp-back{font:14px/1.4 system-ui,sans-serif;margin:0 0 1rem}
+@media (max-width:700px){table{display:block;max-width:100%;overflow-x:auto}}
+</style>
+<style>
 :root { --bg:#fafaf7; --ink:#1c1c1a; --muted:#6b6b66; --card:#fff; --line:#d8d8d0; --ours:#1e7bd8; --bad:#c7372f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#161614; --ink:#ecece6; --muted:#9a9a92; --card:#201f1d; --line:#3a3936; --ours:#5aa6f0; --bad:#ff6b61; } }
 body { font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); max-width:900px; margin:24px auto; padding:0 16px; }
@@ -20,6 +25,7 @@ th, td { text-align:left; padding:4px 10px; border-bottom:1px solid var(--line);
 .pad b { display:block; } .pad span { font-size:10.5px; color:var(--muted); } .pad.ours { border-color:var(--ours); border-width:2px; } .pad.ours span { color:var(--ours); font-weight:600; }
 code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 4px; } ol, ul { margin:6px 0; padding-left:22px; } li { margin:3px 0; }
 </style>
+<p class="gp-back"><a href="./">Guyght Phone</a> / <a href="docs.html">all the guides</a></p>
 <h1>The toy's controls: where each wire goes</h1>
 <p class="note">A drum, four buttons, a trackball and a tilt sensor, on the two FPC breakouts already plugged onto the PocketBeagle. Drawn from <code>toy_pins.h</code> and <code>board/link.h</code> by <code>controls_wiring.py</code>.</p>
 <div class="warn"><b>None of this has met a real part.</b> The pins were read on the board with nothing on them (each reads high, as it should), and the code was tried against controls made of software. Solder one thing, look at it on the panel (below), then the next.</div>

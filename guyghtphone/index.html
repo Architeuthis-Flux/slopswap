@@ -38,7 +38,7 @@ body{margin:0;padding:0}
 .top nav a.buy{background:var(--ink);color:#fff;padding:.45rem 1rem}
 .hero{position:relative;height:100vh;min-height:30rem;overflow:hidden;background:#d9d7d9}  /* (the lit table's grey: the picture's own edges are that) */
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.hero .down{position:absolute;left:50%;bottom:4.6rem;transform:translateX(-50%);color:var(--ink);font-size:1.4rem;text-decoration:none;opacity:.85;z-index:2}
+.hero .down{position:absolute;left:50%;bottom:4.6rem;transform:translateX(-50%);color:#fff;mix-blend-mode:difference;font-size:1.4rem;text-decoration:none;opacity:.85;z-index:2}  /* (white taken from what is under it: dark on the table, light on the panel) */
 .consent{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1rem;background:rgba(23,22,20,.6);color:#fff;font-family:var(--calm-font);font-size:.95rem;backdrop-filter:blur(6px)}
 .consent button{font:inherit;font-size:1.05rem;color:#fff;background:none;border:1px solid rgba(255,255,255,.85);padding:.35rem .9rem;cursor:pointer}
 .consent[hidden]{display:none}
@@ -51,8 +51,8 @@ body{margin:0;padding:0}
 .screen h2::before{content:none}
 .screen ul{list-style:none;margin:0;padding:0}
 .screen li span{font-weight:400;color:#8d8c88;font-size:1rem;margin-left:.6rem}
-.screen.no li{color:#6f6e6a;text-decoration:line-through;text-decoration-thickness:2px}
-.screen.no li span{text-decoration:none;display:inline-block;color:#fff}
+.screen.no li s{color:#6f6e6a;text-decoration:line-through;text-decoration-thickness:2px}
+.screen.no li span{color:#fff}
 .screen .dots{position:absolute;right:1.3rem;top:50%;display:grid;gap:.45rem}
 .screen .dots i{width:.5rem;height:.5rem;border-radius:50%;border:2px solid #fff;display:block}
 .screen .dots i:first-child{background:#fff}
@@ -85,7 +85,7 @@ video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000
 .films video{margin:0;border-radius:6px}
 .films+.sim{color:var(--muted);margin:.6rem 0 0}
 .cuts{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem;font-size:.95rem}
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:1.5rem}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;margin-top:1.5rem}  /* (nine doors: three rows of three on a wide screen, not two of four and one alone) */
 .doors a{display:block;padding:1rem 1.1rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .doors a:hover{background:var(--surface-2)}
 .doors b{display:block;font-family:var(--font-display);font-weight:400;font-size:.95rem;color:var(--c,var(--fg));margin-bottom:.3rem}
@@ -101,7 +101,7 @@ body:has(#bgfilm.on) .calm{background:rgba(198,197,193,.8)}  /* (the light part 
 .filmsw:hover{color:var(--fg)}
 .filmsw[hidden]{display:none}
 .part video{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;display:block;margin:0;border-radius:0}
-@media (max-width:40rem){.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
+@media (max-width:40rem){.films{grid-template-columns:repeat(2,minmax(0,1fr))}.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
 </style>
 </head>
 <body data-film="on">
@@ -137,12 +137,12 @@ body:has(#bgfilm.on) .calm{background:rgba(198,197,193,.8)}  /* (the light part 
     <div class="screen no">
       <h2>a phone</h2>
       <ul>
-        <li>Calls <span>no</span></li>
-        <li>Texts <span>no</span></li>
-        <li>Alarm <span>no clock</span></li>
-        <li>Directions <span>no</span></li>
-        <li>Music <span>relays</span></li>
-        <li>Hotspot <span>no</span></li>
+        <li><s>Calls</s> <span>no</span></li>
+        <li><s>Texts</s> <span>no</span></li>
+        <li><s>Alarm</s> <span>no clock</span></li>
+        <li><s>Directions</s> <span>no</span></li>
+        <li><s>Music</s> <span>relays</span></li>
+        <li><s>Hotspot</s> <span>no</span></li>
       </ul>
     </div>
     <div class="screen">
@@ -300,7 +300,7 @@ body:has(#bgfilm.on) .calm{background:rgba(198,197,193,.8)}  /* (the light part 
   var button = document.createElement("button");
   button.type = "button";
   button.className = "filmsw";
-  function label() { button.textContent = "background film: " + (on ? "on" : "off"); button.setAttribute("aria-pressed", on ? "true" : "false"); }
+  function label() { button.textContent = "film " + (on ? "on" : "off"); button.title = "The build film behind the page, a frame for every place of the scroll"; button.setAttribute("aria-pressed", on ? "true" : "false"); }
   function place() {
     due = 0;
     if (!film || !film.duration) return;
@@ -334,7 +334,7 @@ body:has(#bgfilm.on) .calm{background:rgba(198,197,193,.8)}  /* (the light part 
     if (on) start(); else stop();
   });
   label();
-  body.appendChild(button);
+  if (innerWidth >= 700 || on) body.appendChild(button);  // (a phone has no room for the switch and no film to switch, unless it was turned on there before)
   function shown() { button.hidden = scrollY < innerHeight * 0.9; }  // (not over the first screen, where the film does not show and the bar at the bottom has its own button)
   addEventListener("scroll", shown, { passive: true });
   shown();

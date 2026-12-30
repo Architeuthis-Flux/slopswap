@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build one: the hardware | Guyght Phone</title>
 <meta name="short-title" content="Build one: the hardware">
-<meta name="description" content="Who this is for. You have one of the panels, a soldering iron you trust, and you want the whole handheld, with the computer, the wand, the controls,...">
+<meta name="description" content="Who this is for.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -19,9 +19,29 @@
 .gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+.gp-apps li{display:flex}
+.gp-apps a{flex:1}
 main img{max-width:100%;height:auto}
-.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+main.wide img{max-width:min(100%,46rem)}
+main.wide p,main.wide li{max-width:52rem}
+main td img[width]{max-width:none}
+main td img:not([width]){min-width:min(13rem,42vw)}
+.gp-film{max-width:min(100%,372px);height:auto;border-radius:6px;display:block;background:#0e0e10}
 pre{overflow-x:auto}
+main :not(pre)>code{overflow-wrap:break-word}
+.gp-nav a[aria-current="true"]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.3em}
+.gp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem;margin:1rem 0 1.6rem;align-items:start}
+.gp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-grid figure{margin:0}
+.gp-grid img,.gp-grid video,.gp-grid .gp-film{width:100%;max-width:none;height:auto;display:block;border-radius:4px}
+.gp-grid figcaption{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+.table-wrap{overflow-x:auto}
+@media (max-width:700px){
+.gp-grid.cols-3,.gp-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-wrap th,.table-wrap td{min-width:6.5rem}
+.table-wrap{background:linear-gradient(to right,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)),linear-gradient(to left,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)) 100% 0,linear-gradient(to right,rgba(255,255,255,.22),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.22),rgba(255,255,255,0)) 100% 0;background-repeat:no-repeat;background-size:2.2rem 100%,2.2rem 100%,.7rem 100%,.7rem 100%;background-attachment:local,local,scroll,scroll}
+}
 </style>
 </head>
 <body>
@@ -501,22 +521,7 @@ bank board: cell on its B+ / B-, its USB-C fed from the case socket (charging)</
 
 <p><em>The panel's back beside the open case.</em></p>
 <p>Here are four more from the bench, in order. They're bigger, with notes on what's in each, in <a href="photos.html#inside-and-the-build">the real one</a>.</p>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><img src="photos-build-back.jpg" width="200" alt="The back of the panel covered in thin hand-soldered wires, two green adapter boards joined by a rainbow ribbon in the middle and no computer on them"></td>
-<td style="text-align: center;"><img src="photos-build-computer.jpg" width="200" alt="The same back with a small black computer board with a heat sink plugged in at the middle"></td>
-<td style="text-align: center;"><img src="photos-build-controls.jpg" width="200" alt="The shell from inside: a green potentiometer at the top edge, a small button on a twisted lead, a small black board where thin wires meet, and a pink flat cable"></td>
-<td style="text-align: center;"><img src="photos-inside-open.jpg" width="200" alt="The finished device face down with its back off: the computer board, two blue relays, a battery under black tape, and the panel's light showing round the boards"></td>
-</tr>
-<tr>
-<td style="text-align: center;">12-25: the back wired, the computer's socket empty</td>
-<td style="text-align: center;">12-26: the computer on</td>
-<td style="text-align: center;">12-26: inside the shell</td>
-<td style="text-align: center;">12-29: finished, the back off</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-4"><figure><img src="photos-build-back.jpg" width="200" alt="The back of the panel covered in thin hand-soldered wires, two green adapter boards joined by a rainbow ribbon in the middle and no computer on them"><figcaption>12-25: the back wired, the computer's socket empty</figcaption></figure><figure><img src="photos-build-computer.jpg" width="200" alt="The same back with a small black computer board with a heat sink plugged in at the middle"><figcaption>12-26: the computer on</figcaption></figure><figure><img src="photos-build-controls.jpg" width="200" alt="The shell from inside: a green potentiometer at the top edge, a small button on a twisted lead, a small black board where thin wires meet, and a pink flat cable"><figcaption>12-26: inside the shell</figcaption></figure><figure><img src="photos-inside-open.jpg" width="200" alt="The finished device face down with its back off: the computer board, two blue relays, a battery under black tape, and the panel's light showing round the boards"><figcaption>12-29: finished, the back off</figcaption></figure></div>
 <h2 id="9-before-you-power-it">9. Before you power it</h2>
 <ol type="1">
 <li>Meter from cell + to ground with everything connected: it shouldn't read as a short.</li>

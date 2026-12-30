@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The real one, in photos and films | Guyght Phone</title>
 <meta name="short-title" content="The real one, in photos ">
-<meta name="description" content="Most pictures of the screen in these guides are simulations. Everything on this page is real. These are photos and films of the one Guyght Phone that...">
+<meta name="description" content="Most pictures of the screen in these guides are simulations. Everything on this page is real.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -19,15 +19,35 @@
 .gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
 .gp-apps a:hover{background:var(--surface-2)}
 .gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+.gp-apps li{display:flex}
+.gp-apps a{flex:1}
 main img{max-width:100%;height:auto}
-.gp-film{max-width:min(100%,24rem);height:auto;border-radius:6px;display:block;background:#0e0e10}
+main.wide img{max-width:min(100%,46rem)}
+main.wide p,main.wide li{max-width:52rem}
+main td img[width]{max-width:none}
+main td img:not([width]){min-width:min(13rem,42vw)}
+.gp-film{max-width:min(100%,372px);height:auto;border-radius:6px;display:block;background:#0e0e10}
 pre{overflow-x:auto}
+main :not(pre)>code{overflow-wrap:break-word}
+.gp-nav a[aria-current="true"]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.3em}
+.gp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem;margin:1rem 0 1.6rem;align-items:start}
+.gp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-grid figure{margin:0}
+.gp-grid img,.gp-grid video,.gp-grid .gp-film{width:100%;max-width:none;height:auto;display:block;border-radius:4px}
+.gp-grid figcaption{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+.table-wrap{overflow-x:auto}
+@media (max-width:700px){
+.gp-grid.cols-3,.gp-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-wrap th,.table-wrap td{min-width:6.5rem}
+.table-wrap{background:linear-gradient(to right,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)),linear-gradient(to left,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)) 100% 0,linear-gradient(to right,rgba(255,255,255,.22),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.22),rgba(255,255,255,0)) 100% 0;background-repeat:no-repeat;background-size:2.2rem 100%,2.2rem 100%,.7rem 100%,.7rem 100%;background-attachment:local,local,scroll,scroll}
+}
 </style>
 </head>
 <body>
 <main class="page">
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
-<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html" aria-current="true">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="the-real-one-in-photos-and-films">The real one, in photos and films</h1>
 <p>Most pictures of the screen in these guides are simulations. Everything on this page is real. These are photos and films of the one Guyght Phone that exists. Most were taken with a phone on the bench I built it on, and the ones on a white table I took with a proper camera on 2026-12-30. The films are silent and a few seconds long.</p>
 <ul>
@@ -42,34 +62,7 @@ pre{overflow-x:auto}
 <img src="photos-studio-front.jpg" width="720" alt="The Guyght Phone lying on a white table: a black case round an LED panel that shows guyghtOS on its top line and the list Games, Apps, System, Tools, Settings, Help, with a round rainbow emblem under it; the brass wand stands in its slot at the left edge and a red cable leaves the top right corner">
 
 <p><em>The first list.</em></p>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><img src="photos-studio-wand.jpg" width="330" alt="A hand holds the brass wand over the dark panel, and a wide curl of rainbow light with sparks in it lies where the tip has been"></td>
-<td style="text-align: center;"><img src="photos-studio-close.jpg" width="330" alt="Very close on the LEDs: the wand's tip comes in from the left and a curved streak of blue-green light, a few LEDs wide, trails from it"></td>
-</tr>
-<tr>
-<td style="text-align: center;">The wand's light on a dark screen.</td>
-<td style="text-align: center;">The same light with the camera right up against the LEDs.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><img src="photos-studio-3body.jpg" width="330" alt="3 Body on the real panel: pale discs with thin coloured tails across a dark screen, a row of numbers along the bottom, and a hand holding the wand to one of the discs"></td>
-<td style="text-align: center;"><img src="photos-studio-sand.jpg" width="330" alt="Sand on the real panel: rows of small marks down both edges and along the top, loose streaks of purple, blue and orange in the middle, and a hand holding the wand to them"></td>
-</tr>
-<tr>
-<td style="text-align: center;">3 Body.</td>
-<td style="text-align: center;">Sand.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><img src="photos-studio-hubba.jpg" width="330" alt="The panel filled edge to edge with curling bands of green, blue, purple and red, and under them four rows of menu: PATTERN 1/66, save settings, pattern spirals, level 8192"></td>
-<td style="text-align: center;"><img src="photos-studio-htop.jpg" width="330" alt="htop on the real panel under a top line that says htop: four processor bars, memory and swap, and a list of processes with a row of function keys along the bottom"></td>
-</tr>
-<tr>
-<td style="text-align: center;">One of Hubba's patterns, with its menu under it.</td>
-<td style="text-align: center;">htop in the Terminal.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-2"><figure><img src="photos-studio-wand.jpg" width="330" alt="A hand holds the brass wand over the dark panel, and a wide curl of rainbow light with sparks in it lies where the tip has been"><figcaption>The wand's light on a dark screen.</figcaption></figure><figure><img src="photos-studio-close.jpg" width="330" alt="Very close on the LEDs: the wand's tip comes in from the left and a curved streak of blue-green light, a few LEDs wide, trails from it"><figcaption>The same light with the camera right up against the LEDs.</figcaption></figure><figure><img src="photos-studio-3body.jpg" width="330" alt="3 Body on the real panel: pale discs with thin coloured tails across a dark screen, a row of numbers along the bottom, and a hand holding the wand to one of the discs"><figcaption>3 Body.</figcaption></figure><figure><img src="photos-studio-sand.jpg" width="330" alt="Sand on the real panel: rows of small marks down both edges and along the top, loose streaks of purple, blue and orange in the middle, and a hand holding the wand to them"><figcaption>Sand.</figcaption></figure><figure><img src="photos-studio-hubba.jpg" width="330" alt="The panel filled edge to edge with curling bands of green, blue, purple and red, and under them four rows of menu: PATTERN 1/66, save settings, pattern spirals, level 8192"><figcaption>One of Hubba's patterns, with its menu under it.</figcaption></figure><figure><img src="photos-studio-htop.jpg" width="330" alt="htop on the real panel under a top line that says htop: four processor bars, memory and swap, and a list of processes with a row of function keys along the bottom"><figcaption>htop in the Terminal.</figcaption></figure></div>
 <img src="photos-studio-inside.jpg" width="720" alt="Inside the case from behind: a dense tangle of red, yellow, blue and white wires over green adapter boards, two blue relays in the middle, and the small black computer board with its heat sink at the bottom">
 
 <p><em>And the inside, from behind.</em></p>
@@ -77,75 +70,13 @@ pre{overflow-x:auto}
 <img src="photos-front.jpg" width="720" alt="The Guyght Phone standing on a cluttered workbench: a black case around an LED panel that shows a list in large pixels, Games, Apps, System, Tools, Settings, Help, with a round rainbow emblem under it and a small keyboard mark in the corner">
 
 <p><em>2026-12-29: the first list.</em></p>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><img src="photos-front-stand.jpg" width="330" alt="The device seen from its left front corner, leaning back on a stand: the brass wand stands in a slot in the left edge, and below it on that edge are a black ribbed part, something round lit pink and two small star-shaped posts"></td>
-<td style="text-align: center;"><img src="photos-side-wand.jpg" width="330" alt="The device held edge on, its screen lit: the brass wand in its slot in the edge, something round lit pink below it, and a black flap folded out behind"></td>
-</tr>
-<tr>
-<td style="text-align: center;">Leaning on its stand. The wand is in its holder in the left edge; below it, something round glows pink.</td>
-<td style="text-align: center;">Edge on: the wand in its holder, and the stand folded out behind.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><img src="photos-stand.jpg" width="330" alt="The device from the side and a little behind, propped up by a thick black flap folded out of its back; the brass wand lies in a slot in the edge with a ribbed black wheel under it"></td>
-<td style="text-align: center;"><img src="photos-back.jpg" width="330" alt="The back of the device, held in a hand: black plastic with a round emblem cut through near the top, a slit across the middle where a flap is hinged, and red and blue light from the LEDs' boards showing through both"></td>
-</tr>
-<tr>
-<td style="text-align: center;">From behind, on its stand. Under the wand's slot is a ribbed wheel.</td>
-<td style="text-align: center;">The back: the emblem cut through it, the stand folded flat, and light from inside.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-2"><figure><img src="photos-front-stand.jpg" width="330" alt="The device seen from its left front corner, leaning back on a stand: the brass wand stands in a slot in the left edge, and below it on that edge are a black ribbed part, something round lit pink and two small star-shaped posts"><figcaption>Leaning on its stand. The wand is in its holder in the left edge; below it, something round glows pink.</figcaption></figure><figure><img src="photos-side-wand.jpg" width="330" alt="The device held edge on, its screen lit: the brass wand in its slot in the edge, something round lit pink below it, and a black flap folded out behind"><figcaption>Edge on: the wand in its holder, and the stand folded out behind.</figcaption></figure><figure><img src="photos-stand.jpg" width="330" alt="The device from the side and a little behind, propped up by a thick black flap folded out of its back; the brass wand lies in a slot in the edge with a ribbed black wheel under it"><figcaption>From behind, on its stand. Under the wand's slot is a ribbed wheel.</figcaption></figure><figure><img src="photos-back.jpg" width="330" alt="The back of the device, held in a hand: black plastic with a round emblem cut through near the top, a slit across the middle where a flap is hinged, and red and blue light from the LEDs' boards showing through both"><figcaption>The back: the emblem cut through it, the stand folded flat, and light from inside.</figcaption></figure></div>
 <img src="photos-controls.jpg" width="560" alt="The left edge of the device, close: the brass wand standing in its slot, under it a black ribbed wheel, then something small and round lit pink, then two black star-shaped posts, with the lit list on the panel beside them">
 
 <p><em>The left edge, close. From the top: the wand in its holder, a ribbed wheel, something round lit pink, two star-shaped posts.</em></p>
 <p>Going by its width in these, the back is the one with the stand, which is the three files of 2026-12-27 in <a href="case.html#the-back">the case</a>.</p>
 <h2 id="in-use">In use</h2>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-glow-close.png" aria-label="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"><source src="filmed-glow-close.mp4" type="video/mp4"><img src="filmed-glow-close.gif" alt="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"></video></td>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-glow.png" aria-label="Filmed: a hand moves a brass wand over the dark panel on the bench, and a streak of coloured light follows the tip and fades behind it"><source src="filmed-glow.mp4" type="video/mp4"><img src="filmed-glow.gif" alt="Filmed: a hand moves a brass wand over the dark panel on the bench, and a streak of coloured light follows the tip and fades behind it"></video></td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong>Glow, close.</strong> The light under the wand's tip, on the LEDs themselves.</td>
-<td style="text-align: center;"><strong>Glow.</strong> The same from further back, with the hand that holds the wand.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-pointing.png" aria-label="Filmed: the wand hovers over the Apps list and the word nearest its tip is coloured; the wand is taken away to the side and the list stays"><source src="filmed-pointing.mp4" type="video/mp4"><img src="filmed-pointing.gif" alt="Filmed: the wand hovers over the Apps list and the word nearest its tip is coloured; the wand is taken away to the side and the list stays"></video></td>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-paint.png" aria-label="Filmed: the wand touches Paint in the Apps list, a canvas with a few marks on it opens, and the wand draws a line and a loop in changing colours"><source src="filmed-paint.mp4" type="video/mp4"><img src="filmed-paint.gif" alt="Filmed: the wand touches Paint in the Apps list, a canvas with a few marks on it opens, and the wand draws a line and a loop in changing colours"></video></td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong>Pointing.</strong> Over the Apps list, the word under the tip takes colour. Then the wand is put away.</td>
-<td style="text-align: center;"><strong>Paint.</strong> A touch on Paint in the list, and then the wand draws.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-sand.png" aria-label="Filmed: Sand on the panel, two thin columns falling into a pool at the bottom; a hand holds the wand over the picture and a name appears by the right edge, igniter and then gate"><source src="filmed-sand.mp4" type="video/mp4"><img src="filmed-sand.gif" alt="Filmed: Sand on the panel, two thin columns falling into a pool at the bottom; a hand holds the wand over the picture and a name appears by the right edge, igniter and then gate"></video></td>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-sand-tilt.png" aria-label="Filmed: the device with a Sand picture on it is turned onto its side in the hand and stood up again, and the blue and the orange run to whichever edge is down"><source src="filmed-sand-tilt.mp4" type="video/mp4"><img src="filmed-sand-tilt.gif" alt="Filmed: the device with a Sand picture on it is turned onto its side in the hand and stood up again, and the blue and the orange run to whichever edge is down"></video></td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong>Sand.</strong> The wand over a picture in progress. The words that come up at the right (igniter, gate) name what is under it.</td>
-<td style="text-align: center;"><strong>Sand, tipped.</strong> Turned onto its side and stood up again: what was poured runs to whichever edge is down.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-hubba.png" aria-label="Filmed: the whole panel filled edge to edge with patches of colour that push into one another, and four lines of menu along the bottom with RPS turf war in them"><source src="filmed-hubba.mp4" type="video/mp4"><img src="filmed-hubba.gif" alt="Filmed: the whole panel filled edge to edge with patches of colour that push into one another, and four lines of menu along the bottom with RPS turf war in them"></video></td>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-motion.png" aria-label="Filmed from above: the device is held flat and turned in the hand; a compass rose is on its screen and the bearing under it changes, 047 NE, 359 N, 100 E and back"><source src="filmed-motion.mp4" type="video/mp4"><img src="filmed-motion.gif" alt="Filmed from above: the device is held flat and turned in the hand; a compass rose is on its screen and the bearing under it changes, 047 NE, 359 N, 100 E and back"></video></td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong>Hubba.</strong> One of Hubba's own patterns over the whole panel: RPS turf war, by its menu in the rows along the bottom.</td>
-<td style="text-align: center;"><strong>Motion.</strong> The compass, with the device turned in the hand: the bearing under the rose goes round with it.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-knob.png" aria-label="Filmed: a hand at the top edge of the device, and the first list on the panel goes from dim to bright"><source src="filmed-knob.mp4" type="video/mp4"><img src="filmed-knob.gif" alt="Filmed: a hand at the top edge of the device, and the first list on the panel goes from dim to bright"></video></td>
-<td style="text-align: center;"><video class="gp-film" autoplay loop muted playsinline poster="filmed-knob-close.png" aria-label="Filmed: a finger pushes at the top edge and a small metal knob pops up out of it; turned, the list on the panel dims and brightens again; pushed once more, the knob sits flush with the edge"><source src="filmed-knob-close.mp4" type="video/mp4"><img src="filmed-knob-close.gif" alt="Filmed: a finger pushes at the top edge and a small metal knob pops up out of it; turned, the list on the panel dims and brightens again; pushed once more, the knob sits flush with the edge"></video></td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong>The knob.</strong> A hand at the top edge, and the picture goes from dim to bright.</td>
-<td style="text-align: center;"><strong>The knob, close.</strong> Pushed, it pops up out of the top edge. Turned, the picture dims and comes back. Pushed again, it's flush.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-2"><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-glow-close.png" aria-label="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"><source src="filmed-glow-close.mp4" type="video/mp4"><img src="filmed-glow-close.gif" alt="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"></video><figcaption><strong>Glow, close.</strong> The light under the wand's tip, on the LEDs themselves.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-glow.png" aria-label="Filmed: a hand moves a brass wand over the dark panel on the bench, and a streak of coloured light follows the tip and fades behind it"><source src="filmed-glow.mp4" type="video/mp4"><img src="filmed-glow.gif" alt="Filmed: a hand moves a brass wand over the dark panel on the bench, and a streak of coloured light follows the tip and fades behind it"></video><figcaption><strong>Glow.</strong> The same from further back, with the hand that holds the wand.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-pointing.png" aria-label="Filmed: the wand hovers over the Apps list and the word nearest its tip is coloured; the wand is taken away to the side and the list stays"><source src="filmed-pointing.mp4" type="video/mp4"><img src="filmed-pointing.gif" alt="Filmed: the wand hovers over the Apps list and the word nearest its tip is coloured; the wand is taken away to the side and the list stays"></video><figcaption><strong>Pointing.</strong> Over the Apps list, the word under the tip takes colour. Then the wand is put away.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-paint.png" aria-label="Filmed: the wand touches Paint in the Apps list, a canvas with a few marks on it opens, and the wand draws a line and a loop in changing colours"><source src="filmed-paint.mp4" type="video/mp4"><img src="filmed-paint.gif" alt="Filmed: the wand touches Paint in the Apps list, a canvas with a few marks on it opens, and the wand draws a line and a loop in changing colours"></video><figcaption><strong>Paint.</strong> A touch on Paint in the list, and then the wand draws.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-sand.png" aria-label="Filmed: Sand on the panel, two thin columns falling into a pool at the bottom; a hand holds the wand over the picture and a name appears by the right edge, igniter and then gate"><source src="filmed-sand.mp4" type="video/mp4"><img src="filmed-sand.gif" alt="Filmed: Sand on the panel, two thin columns falling into a pool at the bottom; a hand holds the wand over the picture and a name appears by the right edge, igniter and then gate"></video><figcaption><strong>Sand.</strong> The wand over a picture in progress. The words that come up at the right (igniter, gate) name what is under it.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-sand-tilt.png" aria-label="Filmed: the device with a Sand picture on it is turned onto its side in the hand and stood up again, and the blue and the orange run to whichever edge is down"><source src="filmed-sand-tilt.mp4" type="video/mp4"><img src="filmed-sand-tilt.gif" alt="Filmed: the device with a Sand picture on it is turned onto its side in the hand and stood up again, and the blue and the orange run to whichever edge is down"></video><figcaption><strong>Sand, tipped.</strong> Turned onto its side and stood up again: what was poured runs to whichever edge is down.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-hubba.png" aria-label="Filmed: the whole panel filled edge to edge with patches of colour that push into one another, and four lines of menu along the bottom with RPS turf war in them"><source src="filmed-hubba.mp4" type="video/mp4"><img src="filmed-hubba.gif" alt="Filmed: the whole panel filled edge to edge with patches of colour that push into one another, and four lines of menu along the bottom with RPS turf war in them"></video><figcaption><strong>Hubba.</strong> One of Hubba's own patterns over the whole panel: RPS turf war, by its menu in the rows along the bottom.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-motion.png" aria-label="Filmed from above: the device is held flat and turned in the hand; a compass rose is on its screen and the bearing under it changes, 047 NE, 359 N, 100 E and back"><source src="filmed-motion.mp4" type="video/mp4"><img src="filmed-motion.gif" alt="Filmed from above: the device is held flat and turned in the hand; a compass rose is on its screen and the bearing under it changes, 047 NE, 359 N, 100 E and back"></video><figcaption><strong>Motion.</strong> The compass, with the device turned in the hand: the bearing under the rose goes round with it.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-knob.png" aria-label="Filmed: a hand at the top edge of the device, and the first list on the panel goes from dim to bright"><source src="filmed-knob.mp4" type="video/mp4"><img src="filmed-knob.gif" alt="Filmed: a hand at the top edge of the device, and the first list on the panel goes from dim to bright"></video><figcaption><strong>The knob.</strong> A hand at the top edge, and the picture goes from dim to bright.</figcaption></figure><figure><video class="gp-film" autoplay loop muted playsinline poster="filmed-knob-close.png" aria-label="Filmed: a finger pushes at the top edge and a small metal knob pops up out of it; turned, the list on the panel dims and brightens again; pushed once more, the knob sits flush with the edge"><source src="filmed-knob-close.mp4" type="video/mp4"><img src="filmed-knob-close.gif" alt="Filmed: a finger pushes at the top edge and a small metal knob pops up out of it; turned, the list on the panel dims and brightens again; pushed once more, the knob sits flush with the edge"></video><figcaption><strong>The knob, close.</strong> Pushed, it pops up out of the top edge. Turned, the picture dims and comes back. Pushed again, it's flush.</figcaption></figure></div>
 <p>In some frames the panel looks washed out or striped. That comes from the camera, which doesn't see LEDs the way an eye does.</p>
 <p>The knob in the last two films is the brightness knob, a potentiometer that you push in and push out. Push it and it pops out of the case so you can turn it, then push it again and it goes back in and hides.</p>
 <h2 id="on-the-screen">On the screen</h2>
@@ -165,26 +96,7 @@ pre{overflow-x:auto}
 
 <p><em>Testolomew, the firmware made for a probe over a breadboard, given the wand for its probe.</em></p>
 <h2 id="inside-and-the-build">Inside, and the build</h2>
-<div class="table-wrap"><table>
-<tbody>
-<tr>
-<td style="text-align: center;"><img src="photos-build-back.jpg" width="330" alt="The back of the LED panel on a bench, covered in thin hand-soldered wires of many colours: two green adapter boards joined by a rainbow ribbon in the middle, a small blue sensor board above them, a board with a two-digit display at the left and a USB-C socket on a yellow-taped lead at the right"></td>
-<td style="text-align: center;"><img src="photos-build-shell.jpg" width="330" alt="The printed shell lying empty on a cluttered bench: a black frame with screw bosses round a large opening, pink showing at its edges, and a few thin wires glued into one corner"></td>
-</tr>
-<tr>
-<td style="text-align: center;">2026-12-25. The panel's back with no computer on its socket: the two adapter boards, the ribbon between them, and the wiring.</td>
-<td style="text-align: center;">2026-12-25. The printed shell, empty, with the first wires in one corner.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><img src="photos-build-computer.jpg" width="330" alt="The same back a day later with a small black computer board with a heat sink plugged in at the middle, a clear USB meter with a lit display above it, and at the right a small black board on a pink flat cable"></td>
-<td style="text-align: center;"><img src="photos-build-controls.jpg" width="330" alt="The shell from inside, lying on a painted bench: a green potentiometer at the top edge, a small red push button on a twisted lead at the left, a small black board where thin wires meet with a pink flat cable leaving it, twisted leads round the opening, and a loop of pink elastic cord across it"></td>
-</tr>
-<tr>
-<td style="text-align: center;">2026-12-26. The computer on: a PocketBeagle 2 under its heat sink. At the right, a small black board with a pink flat cable leaving it.</td>
-<td style="text-align: center;">2026-12-26. Inside the shell, at the other end of that cable: a second small board where thin wires meet, the knob's green potentiometer at the top, a red push button on its lead.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="gp-grid cols-2"><figure><img src="photos-build-back.jpg" width="330" alt="The back of the LED panel on a bench, covered in thin hand-soldered wires of many colours: two green adapter boards joined by a rainbow ribbon in the middle, a small blue sensor board above them, a board with a two-digit display at the left and a USB-C socket on a yellow-taped lead at the right"><figcaption>2026-12-25. The panel's back with no computer on its socket: the two adapter boards, the ribbon between them, and the wiring.</figcaption></figure><figure><img src="photos-build-shell.jpg" width="330" alt="The printed shell lying empty on a cluttered bench: a black frame with screw bosses round a large opening, pink showing at its edges, and a few thin wires glued into one corner"><figcaption>2026-12-25. The printed shell, empty, with the first wires in one corner.</figcaption></figure><figure><img src="photos-build-computer.jpg" width="330" alt="The same back a day later with a small black computer board with a heat sink plugged in at the middle, a clear USB meter with a lit display above it, and at the right a small black board on a pink flat cable"><figcaption>2026-12-26. The computer on: a PocketBeagle 2 under its heat sink. At the right, a small black board with a pink flat cable leaving it.</figcaption></figure><figure><img src="photos-build-controls.jpg" width="330" alt="The shell from inside, lying on a painted bench: a green potentiometer at the top edge, a small red push button on a twisted lead at the left, a small black board where thin wires meet with a pink flat cable leaving it, twisted leads round the opening, and a loop of pink elastic cord across it"><figcaption>2026-12-26. Inside the shell, at the other end of that cable: a second small board where thin wires meet, the knob's green potentiometer at the top, a red push button on its lead.</figcaption></figure></div>
 <img src="photos-inside-open.jpg" width="560" alt="The device face down with its back off, held in a hand: through the opening, the computer board with its heat sink, two blue relays under a cluster of resistors, a green terminal block, red and black power leads, a flat battery under black tape along the bottom, and strips of blue-green light glowing along both sides">
 
 <p><em>2026-12-29: finished, with the back off. The computer, the two relays under their resistors, the battery under its tape, and light along the sides.</em></p>
