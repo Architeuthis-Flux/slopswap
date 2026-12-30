@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | Guyght Phone</title>
 <meta name="short-title" content="How it works">
-<meta name="description" content="You do not need any of this to use the device or even to build it, but it is the fun part. The numbers here come from the long references beside the...">
+<meta name="description" content="You don&#x27;t need any of this to use the device or even to build it. It&#x27;s the fun part though. The numbers here come from the long references beside the...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -29,7 +29,7 @@ pre{overflow-x:auto}
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="how-it-works">How it works</h1>
-<p>You do not need any of this to use the device or even to build it, but it is the fun part. The numbers here come from the long references beside the code (<a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/README.md</a>, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">Beagle/desk/README.md</a>); where those say something was never measured or never tried, this page says so too.</p>
+<p>You don't need any of this to use the device or even to build it. It's the fun part though. The numbers here come from the long references beside the code (<a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/README.md">Beagle/README.md</a>, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">Beagle/desk/README.md</a>), and where I never measured or never tried something I say so.</p>
 <h2 id="the-short-version">The short version</h2>
 <pre><code> the wand&#39;s magnet
        |
@@ -40,55 +40,56 @@ pre{overflow-x:auto}
  apps draw on a screen nobody sees --------&gt; Hubba puts the picture and the light on the LEDs
                                              |
                                     two relays go click</code></pre>
-<p>One small computer, a PocketBeagle 2, does all of it. Its four ordinary cores run Linux, the desktop and the maths. Its two small real-time cores (the PRUs) do nothing but clock bits into the panel.</p>
+<p>One small computer, a PocketBeagle 2, does all of it. Its four ordinary cores run Linux, the desktop and the maths, and its two small real-time cores (the PRUs) spend all their time clocking bits into the panel.</p>
 <h2 id="the-panel">The panel</h2>
 <img src="first-light.jpg" width="420" alt="The LED panel lit edge to edge with a swirling coloured pattern, propped on a cardboard box on a workbench">
 
 <p><em>The panel showing one of its own patterns, before it had a case.</em></p>
-<p>The screen is a 160 x 135 LED module at 1.25 mm pitch, the kind made to be tiled into video walls. Here it stands on its side and is used as 135 across by 160 down. On its back are 50 driver chips (MBI5353), each looking after 48 LED channels and each with a memory of the frame it is showing. The chips are arranged in five bands of 27 rows, and each band has its own data line.</p>
+<p>The screen is a 160 x 135 LED module at 1.25 mm pitch, the kind made to be tiled into video walls. I stood it on its side, so it's used as 135 across by 160 down. On its back are 50 driver chips (MBI5353), each looking after 48 LED channels and each with a memory of the frame it's showing. The chips are arranged in five bands of 27 rows, and each band has its own data line.</p>
 <p>So to show a picture you clock five streams of bits into five chains of chips at once, and keep a fast clock running that the chips use to dim their LEDs.</p>
 <ul>
 <li><strong>One PRU writes the five data lines and their clock</strong> as one byte at a time, at 19.2 Mbit/s.</li>
 <li><strong>The other PRU runs the dimming clock</strong> (25 MHz) and the row address.</li>
-<li><strong>A frame is 207,360 symbols.</strong> At that rate the panel showed 79 frames a second with one of the patterns, measured on 2026-12-11. The desktop sends a picture only when something changed, about 80 a second at the most, and Settings, Panel, Frames holds it lower if you want the computer's time for something else: a picture is about 12 ms of one core.</li>
+<li><strong>A frame is 207,360 symbols.</strong> At that rate I measured the panel showing 79 frames a second with one of the patterns, on 2026-12-11. The desktop only sends a picture when something changed, about 80 a second at the most. A picture is about 12 ms of one core, so Settings, Panel, Frames holds it lower if you want the computer's time for something else.</li>
 </ul>
 <p>Two things about this panel are worth knowing before you copy anything:</p>
 <ul>
-<li><strong>What it draws at full white was never measured.</strong> One night at a high level left a panel dark for good, and on the battery a bright full picture sags the cells and restarts the computer. Everything built in keeps most pixels dark. <a href="build-hardware.html">The hardware guide</a> has the rules.</li>
-<li><strong>One line, CTRL, has to be held low.</strong> High takes the blue out of the picture; left alone it drifts.</li>
+<li><strong>I never measured what it draws at full white.</strong> One night at a high level left a panel dark for good, and on the battery a bright full picture sags the cells and restarts the computer. Everything built in keeps most pixels dark. <a href="build-hardware.html">The hardware guide</a> has the rules.</li>
+<li><strong>One line, CTRL, has to be held low.</strong> High takes the blue out of the picture, and left alone it drifts.</li>
 </ul>
-<p>More than you want to know: <a href="rp2350-build.html">the microcontroller build</a>, which is where the panel's own behaviour was worked out.</p>
+<p>Brightness has its own knob on the top edge, and it's an unusual one, a potentiometer that you push in and push out. Push it and it pops out of the case so you can turn it, then push it again and it goes back in and hides. It covers the whole range of the Brightness setting (4 % to 800 %), and whichever of the knob and the setting was moved last has the say.</p>
+<p>For more than you want to know there's <a href="rp2350-build.html">the microcontroller build</a>, which is where I worked out the panel's own behaviour.</p>
 <h2 id="the-wand">The wand</h2>
 <img src="back-sensors.jpg" width="480" alt="The back of the panel: a small computer board in the middle and many hand-soldered wires going out to small sensor boards on a grid of holes">
 
-<p><em>The back of the panel. The small boards on the grid are the sensors; the wires are why there is a <a href="roadmap.html">roadmap</a>.</em></p>
-<p>The pointer is a magnet on a stick. Behind the LEDs sit sixteen Hall sensors (TMAG5273), in two rows of eight. Each one reports the magnetic field at its own spot, in three directions.</p>
+<p><em>The back of the panel. The small boards on the grid are the sensors, and all those wires are why there's a <a href="roadmap.html">roadmap</a>.</em></p>
+<p>The pointer is a magnet on a stick. Behind the LEDs there are sixteen Hall sensors (TMAG5273), in two rows of eight, and each one reports the magnetic field at its own spot in three directions.</p>
 <ol type="1">
 <li><strong>Read.</strong> A hundred times a second the computer reads all sixteen. They share one clock wire and have a data wire each, so one transaction of 72 clock pulses reads the lot. (The bus is made by hand on seventeen plain pins, at 50 kHz.)</li>
-<li><strong>Fit.</strong> A magnet makes a particular pattern of field over sixteen places, and only one position and tilt of the magnet explains a given pattern. The fit finds it: where the magnet is across the screen, how high above it, and which way the stick leans. Timed early on with made-up readings, a fit took 0.15 to 0.35 ms as a rule on this board. The fitting code is shared with <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a>.</li>
-<li><strong>Point.</strong> The place across the screen is the pointer. The height is the button: nearer the sensors than the touch height and the button is down, and it stays down while the tip slides, so things drag. The touch height is 12 mm from the sensors as it comes, which the notes call a guess until measured; Settings, Magnets, "Touch = here" and Calibrate measure the real glass.</li>
+<li><strong>Fit.</strong> A magnet makes a particular pattern of field over sixteen places, and only one position and tilt of the magnet explains a given pattern. The fit finds it, which gives where the magnet is across the screen, how high above it, and which way the stick leans. When I timed it early on with made-up readings, a fit took 0.15 to 0.35 ms as a rule on this board. The fitting code is shared with <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a>.</li>
+<li><strong>Point.</strong> The place across the screen is the pointer, and the height is the button. When the tip is nearer the sensors than the touch height the button is down, and it stays down while the tip slides, so things drag. The touch height is 12 mm from the sensors as it comes, which is my guess until it's measured. Settings, Magnets, "Touch = here" and Calibrate measure the real glass.</li>
 <li><strong>Glow.</strong> Where the wand is, the panel shows a spot of light in place of an arrow. Its colour is the wand's height over the glass by default, it widens to a comet when the wand moves, and a ring spreads from it when the wand lands.</li>
 </ol>
 <p><video class="gp-film" autoplay loop muted playsinline poster="screens-light.png" aria-label="The wand&#39;s light alone on a dark screen: a coloured spot follows the tip, stretches when it moves fast, and rings where it touches"><source src="screens-light.mp4" type="video/mp4"><img src="screens-light.gif" alt="The wand&#39;s light alone on a dark screen: a coloured spot follows the tip, stretches when it moves fast, and rings where it touches"></video></p>
-<p><em>The light, simulated. This and the other films on this page are not footage: the device's own tracking and light code is fed a made-up magnet, the device's own desktop is filmed off-screen, and the result is shown as LEDs with the wand drawn in. The gap between the drawn stick's tip and its light is how high it is held; tip on the light is a touch. <a href="#how-the-films-on-these-pages-are-made">How the films are made</a> is at the end.</em></p>
+<p><em>The light, simulated. This and the other films on this page aren't footage. The device's own tracking and light code is fed a made-up magnet, the device's own desktop is filmed off-screen, and the result is shown as LEDs with the wand drawn in. The gap between the drawn stick's tip and its light is how high it's held, and tip on the light is a touch. <a href="#how-the-films-on-these-pages-are-made">How the films are made</a> is at the end.</em></p>
 <p><video class="gp-film" autoplay loop muted playsinline poster="filmed-glow-close.png" aria-label="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"><source src="filmed-glow-close.mp4" type="video/mp4"><img src="filmed-glow-close.gif" alt="Filmed close enough to count the LEDs: a brass wand&#39;s tip moves over the dark panel and a soft patch of coloured light follows under it, trailing and changing colour"></video></p>
-<p><em>And the light for real, filmed close on the one device: this one is footage.</em></p>
-<p>You can watch the sensors work on the device itself: System, Diagnostics, the Magnets page.</p>
+<p><em>And here's the light for real, filmed close on the one device. This one is footage.</em></p>
+<p>You can watch the sensors work on the device itself, under System, Diagnostics, the Magnets page.</p>
 <p><video class="gp-film" autoplay loop muted playsinline poster="screens-diagnostics.png" aria-label="Diagnostics, its Magnets page: sixteen cells, one a sensor, fill and change colour as the wand passes over them, with the fit&#39;s numbers under them"><source src="screens-diagnostics.mp4" type="video/mp4"><img src="screens-diagnostics.gif" alt="Diagnostics, its Magnets page: sixteen cells, one a sensor, fill and change colour as the wand passes over them, with the fit&#39;s numbers under them"></video></p>
 <img src="photos-diagnostics-magnets.jpg" width="420" alt="The Magnets page on the real panel: two rows of eight cells with coloured bars, and under them 16 of 16 answer, fit 16/16 97 rounds/s, at 55.5 -47.7 13.8 mm, misfit 3%, pixel 105,137 touching. The wand touches the glass at the bottom right">
 
 <p><em>The same page photographed on the device: all sixteen sensors answering, the fit at 97 rounds a second, and the wand found touching the glass at pixel 105, 137, which is where its tip is in the photo.</em></p>
-<p>Things that follow from "it is a magnet":</p>
+<p>A few things follow from it being a magnet:</p>
 <ul>
 <li><strong>Every start measures the sensors with no magnet near,</strong> and calls that zero. So you start it with the wand in its holder or well away.</li>
-<li><strong>The sensors feel the wand a little even in its holder.</strong> There is no sensor in the holder: Settings, Magnets, "Probe holder" teaches the panel what the holder looks like, and from then on the wand resting there is used to take a fresh zero.</li>
-<li><strong>Steel tools and other magnets confuse it</strong> while they are near.</li>
-<li><strong>The trackball's switches are Hall switches too.</strong> They feel the wand's magnet going by, so the ball's steps are not counted while the wand is moving near.</li>
-<li><strong>It is not cheap in pins:</strong> this spends seventeen pins and a processor core on the pointer. The <a href="roadmap.html">roadmap</a> has the plan that replaces it.</li>
+<li><strong>The sensors feel the wand a little even in its holder.</strong> There's no sensor in the holder. Settings, Magnets, "Probe holder" teaches the panel what the holder looks like, and from then on the wand resting there is used to take a fresh zero.</li>
+<li><strong>Steel tools and other magnets confuse it</strong> while they're near.</li>
+<li><strong>The trackball's switches are Hall switches too.</strong> They feel the wand's magnet going by, so the ball's steps aren't counted while the wand is moving near.</li>
+<li><strong>It costs a lot of pins.</strong> The pointer takes seventeen pins and a processor core. The <a href="roadmap.html">roadmap</a> has my plan for replacing it.</li>
 </ul>
-<p>The wand is also a first look at how Jumperless V6 will track its probe.</p>
+<p>The wand is also a first look at how Jumperless V6 is going to track its probe.</p>
 <h2 id="guyghtos">guyghtOS</h2>
-<p>The desktop is less exotic than it looks. It is an ordinary X server, the thing Linux programs have drawn windows on for decades, except that this one has no screen of its own: it keeps its picture, 135 x 160, in a file.</p>
+<p>The desktop is less exotic than it looks. It's an ordinary X server, the thing Linux programs have drawn windows on for decades. The odd part is that this one has no screen of its own, so it keeps its picture, 135 x 160, in a file.</p>
 <pre><code> the wand&#39;s place, many times a second          apps: ordinary X programs
               |                                        |
           deskd.py  -- pointer, taps, keys --&gt;  an X screen nobody sees
@@ -98,37 +99,37 @@ pre{overflow-x:auto}
         (reads the sensors,                        lays the wand&#39;s light over it,
          fits the magnet)                          dims it, sends it to the LEDs</code></pre>
 <ul>
-<li><strong>Hubba</strong> is the C++ program that owns the hardware: it drives the panel, reads the sensors and fits the wand, reads the controls and plays the clicks. While the file <code>/run/hubba/desk</code> exists it shows whatever the X screen holds; otherwise it shows its own patterns.</li>
-<li><strong>deskd.py</strong> is the desktop: it turns the wand's place into an X pointer, a low enough height into a button press, the drum into a scroll wheel, A and B into Return and Escape. It also draws the first list.</li>
+<li><strong>Hubba</strong> is the C++ program that owns the hardware. It drives the panel, reads the sensors and fits the wand, reads the controls and plays the clicks. While the file <code>/run/hubba/desk</code> exists it shows whatever the X screen holds, and the rest of the time it shows its own patterns.</li>
+<li><strong>deskd.py</strong> is the desktop. It turns the wand's place into an X pointer, a low enough height into a button press, the drum into a scroll wheel, A and B into Return and Escape. It also draws the first list.</li>
 <li><strong>The apps</strong> are plain X programs: Python for most, C++ for Sand, Circuit and Semi. Anything that draws in an X window 135 pixels wide runs here.</li>
 <li><strong>They talk through small text files</strong> in <code>/run/hubba</code>: where the wand is, what every control reads, which way is down. Commands go in as lines appended to one file. <a href="developing.html">Adding to it</a> has the list.</li>
 </ul>
-<p>Most of the built-in apps are lists, on purpose: the wand is not precise. Its place jitters by a pixel or two and it slides a little as it lands, so nothing changes where the pointer merely is. A row acts on a tap, a press and its release on the same row.</p>
+<p>I made most of the built-in apps lists on purpose, because the wand isn't precise. Its place jitters by a pixel or two and it slides a little as it lands, so nothing changes just because the pointer is over it. A row acts on a tap, which is a press and its release on the same row.</p>
 <img src="inside.jpg" width="420" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere">
 
 <p><em>Where all of that lives.</em></p>
 <h2 id="the-clicks">The clicks</h2>
-<p>The haptics are two small 3 V relays, a firm one and a softer one. They are only there for the sound and the kick of the armature. Each is also wired to an LED nood (blue on the soft relay, pink on the main one) that flashes when it clicks, so a click can be seen as well as felt.</p>
+<p>The haptics are two small 3 V relays, a firm one and a softer one. They're only there for the sound and the kick of the armature. Each one is also wired to an LED nood (blue on the soft relay, pink on the main one) that flashes when it clicks, so you can see a click as well as feel it.</p>
 <ul>
 <li>A click is a short pulse through a relay's coil: a few milliseconds in, and for some clicks out and in again. No click holds a coil longer than 60 ms.</li>
-<li>"Soft" and "Softer" are the same second relay let go sooner: 12 ms and 3 ms a pulse as it comes. Softer at 3 ms was chosen by ear; Soft at 12 ms had not been heard when the notes were written, and both will change as the cell runs down.</li>
+<li>"Soft" and "Softer" are the same second relay let go sooner: 12 ms and 3 ms a pulse as it comes. I picked Softer at 3 ms by ear. I hadn't heard Soft at 12 ms yet when I wrote my notes, and both will change as the cell runs down.</li>
 <li>Settings, Clicks picks which you feel for each kind of click: A, B, the drum's turn and its push, the ball's roll and its press, the wand's tap, and whatever an app asks for.</li>
-<li>A coil wants about 120 mA, far more than a pin gives, so each relay has a transistor of its own. (The 120 mA is a datasheet figure from memory, not a measurement.)</li>
-<li>Any program can ask for one: <code>echo "click tap" &gt;&gt; /run/hubba/say</code>.</li>
+<li>A coil wants about 120 mA, far more than a pin gives, so each relay has a transistor of its own. (The 120 mA is a datasheet figure from memory. I never measured it.)</li>
+<li>Any program can ask for one with <code>echo "click tap" &gt;&gt; /run/hubba/say</code>.</li>
 </ul>
 <h2 id="power-briefly">Power, briefly</h2>
-<p>One cell. The computer runs straight from it; a power bank board is there only to charge it. A transistor switch turns the panel's supply on slowly, because a panel that is powered with nothing driving it draws a lot of current, and a relay in that place pulled the supply low enough to restart the computer. The whole story, with what was never measured, is in <a href="build-hardware.html#6-power">the hardware guide</a>.</p>
+<p>There's one cell. The computer runs straight from it, and a power bank board is only there to charge it. A transistor switch turns the panel's supply on slowly, because a panel that's powered with nothing driving it draws a lot of current, and when I had a relay in that place it pulled the supply low enough to restart the computer. The whole story, including what I never measured, is in <a href="build-hardware.html#6-power">the hardware guide</a>.</p>
 <h2 id="how-the-films-on-these-pages-are-made">How the films on these pages are made</h2>
-<p>There is exactly one Guyght Phone, and until 2026-12-29 there was no good footage of its screen in use, so most films of the screen in these pages are simulations. (The ones marked <em>filmed</em> are footage; they are together in <a href="photos.html">the real one</a>.) The simulations are made from the device's own code, which is the interesting part: nothing in them is drawn by hand except the stick.</p>
+<p>There's exactly one Guyght Phone, and until 2026-12-29 I had no good footage of its screen in use, so most films of the screen in these pages are simulations. (The ones marked <em>filmed</em> are footage, and they're all together in <a href="photos.html">the real one</a>.) The simulations are made from the device's own code, which is the interesting part. The stick is the only thing in them that's drawn by hand.</p>
 <ol type="1">
-<li><strong>A scene is a few lines of Python:</strong> the wand comes in, goes somewhere, taps, draws, leaves. That becomes a path: the tip's place and height sixty times a second, with the little sway of a hand.</li>
-<li><strong><code>wandsim</code> plays the path to the real fit.</strong> It is the device's own fitting code and its own light code, the very objects Hubba links, running on a computer with the sixteen sensors made of software and a made-up magnet moved along the path over them. Out come the lines Hubba would have handed the desktop, and the light it would have laid over the picture.</li>
-<li><strong>Those lines are played to a second desktop on the device</strong> that nobody sees: the real guyghtOS, on a hidden screen with folders of its own, so that nothing it does reaches the panel or the owner's files. Its screen is filmed thirty times a second. (A scene with nothing on the screen but the light needs no device at all.)</li>
-<li><strong><code>film.py</code> puts it together</strong> in the order Hubba does: the screen's picture, the light over it, then every pixel as an LED: a round dot with a little of its light spilling onto its neighbours. Last, the wand is drawn where the path had it, which is where the magnet really was, not where the fit found it. What the light does under it is the device's own answer.</li>
+<li><strong>A scene is a few lines of Python</strong> that say the wand comes in, goes somewhere, taps, draws, leaves. That becomes a path, which is the tip's place and height sixty times a second, with the little sway of a hand.</li>
+<li><strong><code>wandsim</code> plays the path to the real fit.</strong> It's the device's own fitting code and its own light code (the same objects Hubba links), running on a computer with the sixteen sensors made of software and a made-up magnet moved along the path over them. What comes out is the lines Hubba would have handed the desktop, and the light it would have laid over the picture.</li>
+<li><strong>Those lines are played to a second desktop on the device</strong> that nobody sees. It's the real guyghtOS, on a hidden screen with folders of its own, so nothing it does reaches the panel or the real desktop's files. Its screen is filmed thirty times a second. (A scene with nothing on the screen but the light needs no device at all.)</li>
+<li><strong><code>film.py</code> puts it together</strong> in the order Hubba does. It starts with the screen's picture, puts the light over it, then draws every pixel as an LED, which is a round dot with a little of its light spilling onto its neighbours. Last, the wand is drawn where the path had it. That's where the magnet really was, and the place the fit found isn't used for it. What the light does under it is the device's own answer.</li>
 </ol>
-<p><strong>How to read one.</strong> The stick is drawn pulled back along its own length by its height over the glass. So the gap between its tip and its light is how high it is held, and tip on the light is a touch.</p>
-<p><strong>What they are not.</strong> They are not photographs, and the LEDs' real brightness, colour and glare are not in them: for those, look at <a href="photos.html#in-use">the filmed ones</a>. The light's settings are the ones on the one real device, copied on 2026-12-28. The fit runs on a computer's clock, not the board's, so its timing is only close.</p>
-<p>The tools are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a>: <code>scenes.py</code> (the scenes), <code>wandsim.cpp</code>, <code>desk.sh</code> and <code>record.py</code> (the hidden desktop and its filming), <code>film.py</code>. The case's pictures are made the same way, from the printable files themselves: <a href="case.html">the case</a>.</p>
+<p><strong>How to read one.</strong> The stick is drawn pulled back along its own length by its height over the glass. So the gap between its tip and its light is how high it's held, and tip on the light is a touch.</p>
+<p><strong>What they leave out.</strong> They aren't photographs, so the LEDs' real brightness, colour and glare aren't in them. For those, look at <a href="photos.html#in-use">the filmed ones</a>. The light's settings are the ones on the one real device, copied on 2026-12-28. The fit runs on a computer's clock rather than the board's, so its timing is only close.</p>
+<p>The tools are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a>: <code>scenes.py</code> (the scenes), <code>wandsim.cpp</code>, <code>desk.sh</code> and <code>record.py</code> (the hidden desktop and its filming), <code>film.py</code>. The case's pictures are made the same way, from the printable files themselves, and they're in <a href="case.html">the case</a>.</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

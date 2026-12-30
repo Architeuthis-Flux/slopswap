@@ -30,17 +30,17 @@ pre{overflow-x:auto}
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="build-one-the-software">Build one: the software</h1>
 <p><strong>Who this is for.</strong> You have <a href="build-hardware.html">the hardware</a> wired, or at least a PocketBeagle 2 on your desk, and you want the desktop on the LEDs.</p>
-<p><strong>What you end up with.</strong> A board that starts by itself into guyghtOS: a picture about six seconds after the button, the list of apps after about half a minute.</p>
-<p><strong>How long it takes.</strong> The build itself is eight to ten minutes on the board. The rest is typing: eight short steps. Be warned that this is the path the one existing unit took, written down afterwards. There is no installer that does it in one go, and the list at the end says which steps were never repeated on a second card.</p>
+<p><strong>What you end up with.</strong> A board that starts by itself into guyghtOS, with a picture about six seconds after the button and the list of apps after about half a minute.</p>
+<p><strong>How long it takes.</strong> The build itself is eight to ten minutes on the board. The rest is typing, in eight short steps. Fair warning, this is the path my one unit took, and I wrote it down afterwards. There's no installer that does it in one go, and the list at the end says which steps I never repeated on a second card.</p>
 <img src="pocketbeagle.jpg" width="420" alt="A PocketBeagle 2 on a workbench with a red USB cable plugged in and three wires soldered to one end">
 
-<p><em>The computer: a PocketBeagle 2.</em></p>
+<p><em>The computer, a PocketBeagle 2.</em></p>
 <h2 id="what-you-need">What you need</h2>
 <ul>
 <li>A PocketBeagle 2 with its Debian 13 image on a card (step 1 says which).</li>
-<li>A computer with <code>ssh</code>, and a USB cable to the board. A Mac was used; none of it was ever tried from Windows.</li>
+<li>A computer with <code>ssh</code>, and a USB cable to the board. I used a Mac, and I never tried any of it from Windows.</li>
 <li>This repo and a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> beside it (step 2).</li>
-<li>For the first start: the wand, and somewhere to put it that is not near the panel.</li>
+<li>For the first start you need the wand, and somewhere to put it that's away from the panel.</li>
 </ul>
 <h2 id="what-runs">What runs</h2>
 <div class="table-wrap"><table>
@@ -77,15 +77,15 @@ pre{overflow-x:auto}
 <p>Hubba shows whatever the X screen holds while the file <code>/run/hubba/desk</code> exists, and its own patterns otherwise. The two talk through files in <code>/run/hubba</code> (<a href="developing.html">developing.md</a> lists them).</p>
 <h2 id="1-the-card">1. The card</h2>
 <ul>
-<li>PocketBeagle 2 with its Debian 13 image (the unit runs kernel <code>7.3.5-arm64-k3-r13</code>, PREEMPT_RT). Which image file it began as was not written down; it was a BeagleBoard image that booted a "techlab workshop" entry by default.</li>
+<li>PocketBeagle 2 with its Debian 13 image (my unit runs kernel <code>7.3.5-arm64-k3-r13</code>, PREEMPT_RT). I didn't write down which image file it began as. It was a BeagleBoard image that booted a "techlab workshop" entry by default.</li>
 <li>The image already has g++, make, TI's PRU compiler (<code>clpru</code>), the device-tree compiler, python3 with libgpiod, and git.</li>
-<li>The board has no network of its own once Wi-Fi is off. To install packages, lend it the computer's: on the computer <code>ssh -N -R 1080 USER@&lt;board&gt;</code>, on the board <code>sudo apt-get -o Acquire::http::Proxy=socks5h://127.0.0.1:1080 -o Acquire::https::Proxy=socks5h://127.0.0.1:1080 install ...</code>.</li>
+<li>The board has no network of its own once Wi-Fi is off. To install packages, lend it your computer's: on the computer <code>ssh -N -R 1080 USER@&lt;board&gt;</code>, on the board <code>sudo apt-get -o Acquire::http::Proxy=socks5h://127.0.0.1:1080 -o Acquire::https::Proxy=socks5h://127.0.0.1:1080 install ...</code>.</li>
 </ul>
 <h2 id="2-the-sources">2. The sources</h2>
 <p>The build needs this repo and, beside it, a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> (the magnet-locating code is shared with it):</p>
 <pre><code>~/GuyghtPhone/        this repo (src/, Beagle/, tools/)
 ~/Testolomew/         its sibling</code></pre>
-<p>From a computer: <code>make -C Beagle push BEAGLE=user@host</code> copies both (by content, not by date: the board's clock is wrong whenever it has no network).</p>
+<p>From a computer, <code>make -C Beagle push BEAGLE=user@host</code> copies both. It goes by content and ignores the dates, because the board's clock is wrong whenever it has no network.</p>
 <h2 id="3-build-and-install-on-the-board">3. Build and install, on the board</h2>
 <pre class="sh"><code>cd ~/GuyghtPhone/Beagle
 sudo make desk-packages      # Xvfb, fonts, xterm, xdotool, python3-xlib, the X headers
@@ -97,9 +97,9 @@ sudo make desk-service       # guyghtos.service: the desktop, as your user
 sudo install -o root -g root -m 755 first-run/pmic-off /usr/lib/systemd/system-shutdown/pmic-off</code></pre>
 <ul>
 <li><code>hubba</code> runs as root (it maps <code>/dev/mem</code> and loads the PRUs). The desktop runs as your user.</li>
-<li><strong>The last line matters.</strong> Without that shutdown hook a power-off only halts the processor: the power light stays on and the button does nothing until it is held for eight seconds. The hook tells the board's power chip to switch off. No make target installs it yet.</li>
+<li><strong>Don't skip the last line.</strong> Without that shutdown hook a power-off only halts the processor, so the power light stays on and the button does nothing until you hold it for eight seconds. The hook tells the board's power chip to switch off. No make target installs it yet.</li>
 <li><code>./cross.sh sysroot</code> once and then <code>./cross.sh</code> compiles on a Mac in seconds and only links on the board.</li>
-<li><code>sh first-run/build_board.sh NAME</code> is the careful way to rebuild later: it keeps the program in place as <code>hubba.before-NAME</code>, builds beside it, runs the two checks that need the board, and swaps the new one in only if both pass.</li>
+<li><code>sh first-run/build_board.sh NAME</code> is the careful way to rebuild later. It keeps the program in place as <code>hubba.before-NAME</code>, builds beside it, runs the two checks that need the board, and swaps the new one in only if both pass.</li>
 </ul>
 <h2 id="4-boot-settings">4. Boot settings</h2>
 <p>In <code>/boot/firmware/extlinux/extlinux.conf</code> (keep a copy first):</p>
@@ -107,7 +107,7 @@ sudo install -o root -g root -m 755 first-run/pmic-off /usr/lib/systemd/system-s
 <li><code>timeout 10</code> and <code>quiet</code> on the default entry's <code>append</code> line. Never <code>timeout 0</code>.</li>
 <li><code>fdtoverlays /overlays/k3-am62-pocketbeagle2-leds-off.dtbo /overlays/hubba-usb-header.dtbo</code></li>
 </ul>
-<p>The second overlay turns the header's USB port into a device port. Build it on the board (<code>dtc -@ -I dts -O dtb -o hubba-usb-header.dtbo hubba-usb-header.dtso</code>) and copy it to <code>/boot/firmware/overlays/</code>. <strong>Install the USB gadget first (next step) and restart, then add the overlay:</strong> the other way round no port has a gadget at all.</p>
+<p>The second overlay turns the header's USB port into a device port. Build it on the board (<code>dtc -@ -I dts -O dtb -o hubba-usb-header.dtbo hubba-usb-header.dtso</code>) and copy it to <code>/boot/firmware/overlays/</code>. <strong>Install the USB gadget first (next step) and restart, then add the overlay.</strong> Do it the other way round and no port has a gadget at all.</p>
 <h2 id="5-usb">5. USB</h2>
 <p><code>sudo sh guyght-usb.sh --go</code>, then restart. Each device port then offers a computer two network cards (RNDIS for Windows, CDC ECM for Mac and Linux), a serial port and a 4 MB read-only drive with a start page on it.</p>
 <div class="table-wrap"><table>
@@ -131,27 +131,27 @@ sudo install -o root -g root -m 755 first-run/pmic-off /usr/lib/systemd/system-s
 </tr>
 </tbody>
 </table></div>
-<p>The board hands the computer an address itself; there is no router and no DNS. <code>sudo sh guyght-usb.sh --undo</code> takes it out.</p>
+<p>The board hands the computer an address itself, so there's no router and no DNS. <code>sudo sh guyght-usb.sh --undo</code> takes it back out.</p>
 <h2 id="6-names">6. Names</h2>
-<p><code>sudo sh guyghtphone.sh --go</code> renames the first user to <code>GuyghtPhone</code>, the host to <code>guyghtphone</code>, moves the tree to <code>~/GuyghtPhone</code>, and sets the account's password to the one written in that script. Change it with <code>passwd</code>: that account can <code>sudo</code>. Run without <code>--go</code> it only looks and says what it would do. It takes two restarts and puts everything back if a step fails. <strong>Its root part had not been run on the existing unit when this was written</strong>, so treat it as untried.</p>
+<p><code>sudo sh guyghtphone.sh --go</code> renames the first user to <code>GuyghtPhone</code>, the host to <code>guyghtphone</code>, moves the tree to <code>~/GuyghtPhone</code>, and sets the account's password to the one written in that script. Change it with <code>passwd</code>, because that account can <code>sudo</code>. Run it without <code>--go</code> and it only looks and says what it would do. It takes two restarts and puts everything back if a step fails. <strong>I hadn't run its root part on my unit when I wrote this</strong>, so treat it as untried.</p>
 <h2 id="7-what-was-switched-off">7. What was switched off</h2>
-<p>Docker, containerd, nginx, Cockpit, the Wi-Fi and Bluetooth daemons, unattended upgrades and two apt timers are disabled (not removed), and the journal is capped at 30 MB. It gets the desktop up in half a minute.</p>
+<p>I disabled Docker, containerd, nginx, Cockpit, the Wi-Fi and Bluetooth daemons, unattended upgrades and two apt timers (they're still installed, only switched off), and capped the journal at 30 MB. That gets the desktop up in half a minute.</p>
 <h2 id="8-first-start">8. First start</h2>
 <ul>
-<li>Start it with the wand away from the panel or in its holder: every start measures the sensors' zero.</li>
-<li>The picture appears about six seconds after the button; the list of apps after about half a minute.</li>
+<li>Start it with the wand away from the panel or in its holder, because every start measures the sensors' zero.</li>
+<li>The picture appears about six seconds after the button, and the list of apps after about half a minute.</li>
 <li>Then, on the device: Settings, Magnets, Calibrate (three strength taps and nine crosses), then Trace glass; Settings, Controls, Ball set-up; Settings, Panel for brightness and which way up.</li>
-<li>The scale of the battery reading is <code>battery_times</code> in <code>~/.guyghtos</code>: measure the cell with a meter and adjust it until Diagnostics agrees.</li>
+<li>The scale of the battery reading is <code>battery_times</code> in <code>~/.guyghtos</code>. Measure the cell with a meter and adjust it until Diagnostics agrees.</li>
 </ul>
 <h2 id="checks">Checks</h2>
-<p><code>make check</code> in <code>Beagle/</code> builds and runs every check that needs no hardware (it runs on a Mac or a PC: Hubba drives a model of the PRUs there). <code>make check-desk-apps</code> runs each Python app's own <code>--check</code>.</p>
+<p><code>make check</code> in <code>Beagle/</code> builds and runs every check that needs no hardware (it runs on a Mac or a PC, where Hubba drives a model of the PRUs). <code>make check-desk-apps</code> runs each Python app's own <code>--check</code>.</p>
 <h2 id="backing-up-the-card">Backing up the card</h2>
 <ul>
 <li><code>clone_card.sh copy | read FILE | write FILE</code> on a Mac with the card in a reader, the board shut down.</li>
-<li><code>first-run/clone_card.py</code> copies a running board's card to a second card in the computer's reader and reads it back to compare. It was written for one card size and one machine; read it before using it.</li>
+<li><code>first-run/clone_card.py</code> copies a running board's card to a second card in the computer's reader and reads it back to compare. It was written for one card size and one machine, so read it before you use it.</li>
 </ul>
 <h2 id="not-repeated-on-a-second-card">Not repeated on a second card</h2>
-<p>Everything above was done once, by hand, over two weeks. Never tried: the whole list in one sitting on a fresh image; <code>guyghtphone.sh --go</code>; any of it from Windows.</p>
+<p>I did everything above once, by hand, over two weeks. What I never tried is the whole list in one sitting on a fresh image, <code>guyghtphone.sh --go</code>, and any of it from Windows.</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

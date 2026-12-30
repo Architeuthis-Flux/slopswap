@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build one: the hardware | Guyght Phone</title>
 <meta name="short-title" content="Build one: the hardware">
-<meta name="description" content="Who this is for. You have one of the panels, a soldering iron you trust, and you want the whole handheld: the computer, the wand, the controls, the...">
+<meta name="description" content="Who this is for. You have one of the panels, a soldering iron you trust, and you want the whole handheld, with the computer, the wand, the controls,...">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -29,11 +29,11 @@ pre{overflow-x:auto}
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html" aria-current="page">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="build-one-the-hardware">Build one: the hardware</h1>
-<p><strong>Who this is for.</strong> You have one of the panels, a soldering iron you trust, and you want the whole handheld: the computer, the wand, the controls, the clicks and a battery.</p>
+<p><strong>Who this is for.</strong> You have one of the panels, a soldering iron you trust, and you want the whole handheld, with the computer, the wand, the controls, the clicks and a battery.</p>
 <p><strong>What you end up with.</strong> A panel with a PocketBeagle 2, sixteen sensor boards, two relays, a power bank board and about two hundred hand-soldered wires on its back, in a printed case. Then <a href="build-software.html">the software</a> makes it a Guyght Phone.</p>
-<p><strong>How long it takes.</strong> It has only been built once, over seventeen days of December on one workbench, with the wiring diagram written afterwards. With the diagram in hand it should go quicker.</p>
-<p><strong>The quick way, if you only want light out of the panel today:</strong> the microcontroller build (<a href="rp2350-build.html">rp2350-build.md</a>). One RP2350 board, twenty wires, no Linux. The handheld below adds a computer, a pointer, controls and a battery.</p>
-<p>Everything here is the device as it stood on 2026-12-27, taken from the program's own pin tables and the wiring pages they generate. It is one hand-wired unit and there is no kit. Where something was never measured or never seen working, this page says so, and <a href="open-questions.html">open-questions.md</a> collects those in one list. Read that list before you copy anything that carries current.</p>
+<p><strong>How long it takes.</strong> I've only built it once, over seventeen days of December on one workbench, and the wiring diagram got written afterwards. With the diagram in hand it should go quicker.</p>
+<p><strong>The quick way, if you only want light out of the panel today,</strong> is the microcontroller build (<a href="rp2350-build.html">rp2350-build.md</a>). That's one RP2350 board and twenty wires, with no Linux. The handheld below adds a computer, a pointer, controls and a battery.</p>
+<p>Everything here is the device as it stood on 2026-12-27, taken from the program's own pin tables and the wiring pages they generate. It's one hand-wired unit and there's no kit. Where I never measured something or never saw it working I say so, and <a href="open-questions.html">open-questions.md</a> collects those in one list. Read that list before you copy anything that carries current.</p>
 <img src="inside.jpg" width="420" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere">
 
 <p><em>The inside of the finished unit, which is where this page ends up.</em></p>
@@ -49,7 +49,7 @@ pre{overflow-x:auto}
 <li><a href="#8-the-case">The case</a></li>
 <li><a href="#9-before-you-power-it">Before you power it</a></li>
 </ol>
-<p><strong>The drawings.</strong> The pin tables in the code draw their own pages; open these beside this text:</p>
+<p><strong>The drawings.</strong> The pin tables in the code draw their own pages, and it helps to have these open beside this text:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -84,7 +84,7 @@ pre{overflow-x:auto}
 </tr>
 <tr>
 <td><a href="power-guide.html">power-guide.html</a></td>
-<td>section 4 only: the clicker relays' driver (the rest is a plan that was not built)</td>
+<td>section 4 only: the clicker relays' driver (the rest is a plan that wasn't built)</td>
 </tr>
 </tbody>
 </table></div>
@@ -215,20 +215,21 @@ pre{overflow-x:auto}
 </tr>
 </tbody>
 </table></div>
+<p>The potentiometer is the push-in, push-out kind, which is a very unusual part. Push it and it pops out of the case so you can turn it, then push it again and it goes back in and hides. Here it sits on the top edge and sets the panel's brightness (I still need to write down its part number).</p>
 <h2 id="1-get-to-know-the-panel">1. Get to know the panel</h2>
 <ul>
 <li>50 MBI5353GFN LED drivers (48-channel PWM with frame memory), 74HC245 input buffers, 74HC138 row decoders, MBI5908 row switches. Five bands of 27 rows, one DATA line a band, ten chips (160 columns) a band.</li>
 <li>Connector: FPC-26, 1 mm pitch. Odd tails are signals; 26 is CTRL; even tails 10 to 24 are ground. Tails 2, 4, 6, 8 (CS, SPCK, MOSI, MISO) stay unconnected.</li>
-<li>Supply: about 4.2 V. The first switch-on was done from a bench supply limited to 0.3 A, then 2 A. At 5 V the input buffers want 3.5 V for a high, which 3.3 V logic does not give: run it near 4.2 V with 3.3 V signals, no level shifter.</li>
-<li>CTRL must be held low. High takes the blue out; floating drifts.</li>
-<li><strong>Do not run a full bright picture.</strong> What the panel draws at full white was never measured. One night at a high level with the drivers' gain high, on a large supply, left a panel dark for good. On the battery a bright full picture sags the cells and the computer restarts. Everything built in keeps most pixels dark.</li>
+<li>Supply: about 4.2 V. I did the first switch-on from a bench supply limited to 0.3 A, then 2 A. At 5 V the input buffers want 3.5 V for a high, which 3.3 V logic doesn't give, so run it near 4.2 V with 3.3 V signals and no level shifter.</li>
+<li>CTRL has to be held low. High takes the blue out, and left floating it drifts.</li>
+<li><strong>Don't run a full bright picture.</strong> I never measured what the panel draws at full white. One night at a high level with the drivers' gain high, on a large supply, left a panel dark for good. On the battery a bright full picture sags the cells and the computer restarts. Everything built in keeps most pixels dark.</li>
 <li>A powered panel with nothing driving its inputs draws a lot of current, and a computer driving an unpowered panel feeds it through its pins. The supply switch below exists for both reasons.</li>
 </ul>
 <h2 id="2-wire-the-computer-to-the-panel">2. Wire the computer to the panel</h2>
 <img src="day-one.jpg" width="480" alt="The back of the panel on a workbench: a rainbow ribbon runs from its connector to a small green breakout board">
 
 <p><em>The panel's back early on: a ribbon from its connector to a breakout board.</em></p>
-<p>All on the P2 header, 3.3 V, no level shifting. "Right n" on the wiring pages is the P2 breakout's pad n.</p>
+<p>It's all on the P2 header at 3.3 V, with no level shifting. "Right n" on the wiring pages is the P2 breakout's pad n.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -307,22 +308,22 @@ pre{overflow-x:auto}
 </tr>
 </tbody>
 </table></div>
-<p>PRU0 writes the five DATA lines and DCLK as one byte; PRU1 runs GCLK and the row address. Data goes out at 19.2 Mbit/s, GCLK at 25 MHz. Series resistors of 100 to 220 ohm in the panel lines are a good idea; whether this unit has them was not recorded.</p>
+<p>PRU0 writes the five DATA lines and DCLK as one byte; PRU1 runs GCLK and the row address. Data goes out at 19.2 Mbit/s, GCLK at 25 MHz. Series resistors of 100 to 220 ohm in the panel lines are a good idea. I didn't record whether this unit has them.</p>
 <p>Rules for the headers: 3.3 V only on signal pins; nothing on a pin while the board is off; every part takes its 3.3 V from P1.14 or P2.23. No signal wire ever on P1.01, P1.03, P1.05, P1.07, P1.09, P1.11, P1.17, P1.18, P1.24, P2.12, P2.13, P2.16, P2.26.</p>
 <h2 id="3-the-sensors">3. The sensors</h2>
 <img src="back-sensors.jpg" width="480" alt="The back of the panel: a small computer board in the middle and many hand-soldered wires going out to small sensor boards on a grid of holes">
 
 <p><em>The sensors on their boards behind the panel, with the computer between them.</em></p>
-<p>Sixteen TMAG5273 behind the panel, in two rows of eight, on boards with a 2.54 mm hole grid.</p>
+<p>These are what track the wand. There are sixteen TMAG5273 Hall sensors behind the panel, in two rows of eight, on boards with a 2.54 mm hole grid.</p>
 <ul>
 <li>I2C by hand on plain GPIO at 50 kHz: <strong>one clock for all sixteen, a data line each.</strong> That way every sensor answers at its factory address (0x35, 0x22, 0x78, 0x44 for the A, B, C, D parts) and no address has to be programmed.</li>
-<li>Clock P1.02, supply P1.14 (3.3 V; the part's limit is 3.6 V), ground P1.16. Each sensor: pin 1 SCL, 2 GND, 3 TEST to GND, 4 VCC, 5 INT to GND, 6 SDA. No pull-up resistors: the pads' own are used.</li>
+<li>Clock P1.02, supply P1.14 (3.3 V; the part's limit is 3.6 V), ground P1.16. Each sensor: pin 1 SCL, 2 GND, 3 TEST to GND, 4 VCC, 5 INT to GND, 6 SDA. There are no pull-up resistors, since the pads' own are used.</li>
 <li>Data lines, sensor 1 to 16: P1.04, P1.06, P1.10, P1.12, P1.13, P1.20, P1.23, P1.25, P1.26, P1.28, P1.30, P1.27, P1.31, P1.32, P1.33, P1.36.</li>
 <li>Where each sits (mm from the panel's middle, seen from the back in mirror image) is the table <code>PLACE</code> in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/tmag_pins.h">tmag_pins.h</a>. Calibrate, in Settings, measures the rest.</li>
 <li>The P1 breakout is fitted so that the wires land on the side marked "FPC-40P 1.0MM", which faces away from the PocketBeagle. The other way round the sensors' supply pad is P1.24, which is 5 V.</li>
-<li>The wand is a magnet on a stick. There is no sensor in its holder: the sixteen feel it there, and Settings, Magnets, "Probe holder" teaches the panel what that looks like.</li>
+<li>The wand is a magnet on a stick. There's no sensor in its holder. The sixteen feel it there, and Settings, Magnets, "Probe holder" teaches the panel what that looks like.</li>
 </ul>
-<p>This spends seventeen pins and a processor core on the pointer. The <a href="roadmap.html">roadmap</a> has the plan that replaces it.</p>
+<p>All of this spends seventeen pins and a processor core on the pointer. The <a href="roadmap.html">roadmap</a> has my plan for replacing it.</p>
 <h2 id="4-the-controls">4. The controls</h2>
 <p>Every control is a switch to ground on a plain GPIO with the pad's own pull-up. Five lines have 1 k in series (the pins the board itself drives until the program starts).</p>
 <div class="table-wrap"><table>
@@ -393,16 +394,16 @@ pre{overflow-x:auto}
 </table></div>
 <ul>
 <li><strong>The drum has no common leg.</strong> At every detent two of its three legs are joined (B-C, A-C, A-B). C is held low by a pin; for A-B the program drives A low for five microseconds and looks at B. A quadrature decoder reads this part as one click for three detents.</li>
-<li><strong>The trackball's four lines change level once a step</strong> (Hall switches). Which line is which way depends on how it sits in the case: Settings, Controls, "Ball set-up" learns it. Feed it 3.3 V only. Its four lights are bridged to its own outputs. On this unit the "right" line flickers at some rests; the cause was not found.</li>
-<li><strong>Never more than 3.3 V on P1.19 or P1.21.</strong> Only analog inputs 0 and 1 are ever read; the other analog inputs share pins with the sensors, LAT and CTRL.</li>
-<li>The trackball's switches feel the wand's magnet: its steps are not counted while the wand is moving near.</li>
+<li><strong>The trackball's four lines change level once a step</strong> (Hall switches). Which line is which way depends on how it sits in the case, and Settings, Controls, "Ball set-up" learns it. Feed it 3.3 V only. Its four lights are bridged to its own outputs. On this unit the "right" line flickers at some rests, and I haven't found the cause.</li>
+<li><strong>Never more than 3.3 V on P1.19 or P1.21.</strong> Only analog inputs 0 and 1 are ever read, and the other analog inputs share pins with the sensors, LAT and CTRL.</li>
+<li>The trackball's switches feel the wand's magnet, so its steps aren't counted while the wand is moving near.</li>
 </ul>
 <h2 id="5-the-clickers">5. The clickers</h2>
 <img src="cutoff-switch.jpg" width="360" alt="Two blue relays under a tangle of wires, with a transistor and resistors soldered on top">
 
 <p><em>The two relays, with their drivers soldered on top.</em></p>
-<p>Two 3 V relays, used only for the sound and the kick of the armature. The desktop picks which one plays each kind of click (Settings, Clicks). Each relay also has an LED nood wired to it, blue on the soft one and pink on the main one, which flashes when it clicks. How the noods are wired is not on a drawing yet.</p>
-<p>Each relay has its own driver. <strong>A header pin never drives a coil itself:</strong> the coil wants about 120 mA, and the first coil wired straight to a pin held that pin low.</p>
+<p>The haptics are two 3 V relays, and I'm only using them for the sound and the kick of the armature. The desktop picks which one plays each kind of click (Settings, Clicks). Each relay also has an LED nood wired to it, blue on the soft one and pink on the main one, which flashes when it clicks. How the noods are wired isn't on a drawing yet.</p>
+<p>Each relay has its own driver. <strong>Never let a header pin drive a coil itself.</strong> The coil wants about 120 mA, and the first coil I wired straight to a pin held that pin low.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -439,7 +440,7 @@ pre{overflow-x:auto}
 </tr>
 </tbody>
 </table></div>
-<p>Main clicker: P2.30. Soft clicker: P2.19, the same circuit with a larger Rs (4.7 ohm still pulls in down to 3.0 V on the cells; 10 ohm is softer and stops under about 3.45 V). Those Rs figures come from a 25 ohm coil taken from the datasheet, not measured, and which value is on this unit was not written down. Mount the relays away from the sensors. No stretch of a click holds a coil longer than 60 ms.</p>
+<p>The main clicker is on P2.30. The soft clicker is on P2.19, the same circuit with a larger Rs (4.7 ohm still pulls in down to 3.0 V on the cells; 10 ohm is softer and stops under about 3.45 V). Those Rs figures come from a 25 ohm coil that I took from the datasheet and never measured, and I didn't write down which value is on this unit. Mount the relays away from the sensors. No stretch of a click holds a coil longer than 60 ms.</p>
 <h2 id="6-power">6. Power</h2>
 <pre><code>cell + --[fuse 5 A]--+--[cutoff switch]-- P2.14 (the board&#39;s battery pin)
                      +--[MOSFET switch]--- panel +
@@ -448,9 +449,9 @@ pre{overflow-x:auto}
 cell - --------------+-- panel -, P2.15, everything&#39;s ground
 bank board: cell on its B+ / B-, its USB-C fed from the case socket (charging)</code></pre>
 <ul>
-<li><strong>The computer runs from the cell itself</strong>, on its battery pin P2.14. That pin comes on at 3.2 V, lets go at 2.9 V and refuses more than 4.6 V. The power bank board's 5 V output goes nowhere: its only job is charging.</li>
-<li><strong>Battery cutoff switch:</strong> a small slide switch in the lead to P2.14. With the cell connected the board is live even with every cable out, so this is the only way to take power off a board that answers nothing (apart from an eight-second hold of the power button). It is on no drawing yet; a photo shows it beside the relays.</li>
-<li><strong>Panel supply switch:</strong> an FDN340P P-MOSFET, source on cell +, drain on panel +. 100 k gate to source, 2.2 uF gate to drain (a slow start), 10 k from the gate to an NPN's collector, emitter to ground, 1 k from P2.33 to the base, 10 k base to ground. Measured at switch-on: the rail goes from 4.02 V to 3.92 V over 30 ms. A relay in the same place pulled it to 2.4 V and restarted the computer. Panel minus goes straight to cell minus, never through a header pin.</li>
+<li><strong>The computer runs from the cell itself</strong>, on its battery pin P2.14. That pin comes on at 3.2 V, lets go at 2.9 V and refuses more than 4.6 V. The power bank board's 5 V output isn't wired to anything, and all that board does is charge the cell.</li>
+<li><strong>Battery cutoff switch:</strong> a small slide switch in the lead to P2.14. With the cell connected the board is live even with every cable out, so this is the only way to take power off a board that answers nothing (apart from an eight-second hold of the power button). It isn't on any drawing yet. A photo shows it beside the relays.</li>
+<li><strong>Panel supply switch:</strong> an FDN340P P-MOSFET, source on cell +, drain on panel +. 100 k gate to source, 2.2 uF gate to drain (a slow start), 10 k from the gate to an NPN's collector, emitter to ground, 1 k from P2.33 to the base, 10 k base to ground. I measured it at switch-on, and the rail goes from 4.02 V to 3.92 V over 30 ms. A relay in the same place pulled it to 2.4 V and restarted the computer. Panel minus goes straight to cell minus and never through a header pin.</li>
 <li><strong>Cell voltage tap:</strong> two equal resistors from cell + to ground, the middle on P1.21. The software's scale is the setting <code>battery_times</code> (2.05 on this unit, set against a meter at two voltages).</li>
 <li><strong>Power button:</strong> P2.12 to ground. What it does is in the <a href="user-guide.html">user guide</a>.</li>
 </ul>
@@ -487,19 +488,19 @@ bank board: cell on its B+ / B-, its USB-C fed from the case socket (charging)</
 </table></div>
 <ul>
 <li>The 12 k from the charge cable's CC wire to its red makes the bank board charge at its full rate.</li>
-<li><strong>P1.05 needs the socket's 5 V or the port never attaches</strong> to a computer. It powers nothing.</li>
-<li><strong>Three 5 V that never meet:</strong> the socket's VBUS, the bank's 5 V output, and the board's own USB-C 5 V (P1.07). Any two joined is two supplies fighting; the bank's 5 V on P1.07 would charge the cell from itself.</li>
-<li><strong>Never 5 V on P1.09 or P1.11.</strong> They go straight to the processor. The first board of this project died while a cable's red wire was being moved near them.</li>
+<li><strong>P1.05 needs the socket's 5 V or the port never attaches</strong> to a computer. It doesn't power anything.</li>
+<li><strong>There are three 5 V lines and they must never meet:</strong> the socket's VBUS, the bank's 5 V output, and the board's own USB-C 5 V (P1.07). Join any two and you have two supplies fighting, and the bank's 5 V on P1.07 would charge the cell from itself.</li>
+<li><strong>Never 5 V on P1.09 or P1.11.</strong> They go straight to the processor. The first board of this project died while I was moving a cable's red wire near them.</li>
 <li>The header port is wired by hand, so it runs at full speed (12 Mbit/s) only.</li>
 </ul>
 <h2 id="8-the-case">8. The case</h2>
 <img src="models-family.png" width="480" alt="The case's printed parts drawn side by side: the shell, a flat cover and two backs">
 
-<p>The printed parts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/mech">mech/</a> as 3MF. They are the files as they came off the printer queue, with their working names; nothing there is a finished, documented assembly yet. <a href="case.html">The case</a> shows what each file is, drawn in 3D, so you can find the ones you want before you open a slicer.</p>
+<p>The printed parts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/mech">mech/</a> as 3MF. They're the files as they came off the printer queue, with their working names, and none of it is a finished, documented assembly yet. <a href="case.html">The case</a> shows what each file is, drawn in 3D, so you can find the ones you want before you open a slicer.</p>
 <img src="back-and-case.jpg" width="360" alt="The panel's back with its wiring, and below it the empty case lying over the clutter of the bench">
 
 <p><em>The panel's back beside the open case.</em></p>
-<p>Four more from the bench, in order. They are larger, with what is in each, in <a href="photos.html#inside-and-the-build">the real one</a>.</p>
+<p>Here are four more from the bench, in order. They're bigger, with notes on what's in each, in <a href="photos.html#inside-and-the-build">the real one</a>.</p>
 <div class="table-wrap"><table>
 <tbody>
 <tr>
@@ -518,12 +519,12 @@ bank board: cell on its B+ / B-, its USB-C fed from the case socket (charging)</
 </table></div>
 <h2 id="9-before-you-power-it">9. Before you power it</h2>
 <ol type="1">
-<li>Meter from cell + to ground with everything connected: not a short.</li>
+<li>Meter from cell + to ground with everything connected: it shouldn't read as a short.</li>
 <li>Board out, cutoff switch off: 3.3 V pins and signal pins read no voltage.</li>
 <li>Panel alone on a bench supply at 4.2 V, limited to 0.3 A, CTRL low: nothing lights, nothing gets warm.</li>
 <li>Then the board, with the panel's supply switch off, and let the software switch the panel on.</li>
 </ol>
-<p>Then: <a href="build-software.html">the software</a>.</p>
+<p>Then it's on to <a href="build-software.html">the software</a>.</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

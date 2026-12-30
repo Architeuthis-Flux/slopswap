@@ -31,13 +31,13 @@ pre{overflow-x:auto}
 <h1 id="adding-to-it">Adding to it</h1>
 <p><strong>Who this is for.</strong> You have a Guyght Phone, or just this repo, and you want it to do one more thing.</p>
 <p><strong>What you end up with.</strong> Your own row in its list. The smallest kind, a tool, is one command and a five-line file.</p>
-<p>The device is a Linux computer with an X screen 135 pixels wide and 160 high. Anything that draws in an X window runs on it, and it is meant to be changed. This page is the map; <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/TOOLS.md">TOOLS.md</a> and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">desk/README.md</a> are the full references, and they are on the device too.</p>
+<p>The device is a Linux computer with an X screen 135 pixels wide and 160 high. Anything that draws in an X window runs on it, and I built it to be changed. This page is the map. <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/TOOLS.md">TOOLS.md</a> and <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/README.md">desk/README.md</a> are the full references, and they're on the device too.</p>
 <img src="screens-tools.png" width="300" alt="The Tools list on the panel: Back, a tool, Manage, How to add one">
 
-<p><em>Where a tool of yours shows up. (A still from a simulation of the screen, not a photo: <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how those are made</a>.)</em></p>
+<p><em>Where a tool of yours shows up. (This is a still from a simulation of the screen, so it isn't a photo. Here's <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how those are made</a>.)</em></p>
 <h2 id="three-ways-in-smallest-first">Three ways in, smallest first</h2>
 <h3 id="1-a-tool">1. A tool</h3>
-<p>A folder in <code>~/tools</code> with a manifest. Modelled on the Light SDK on purpose.</p>
+<p>A tool is a folder in <code>~/tools</code> with a manifest. I modelled it on the Light SDK on purpose.</p>
 <pre class="sh"><code>cd ~/GuyghtPhone/Beagle
 python3 desk/tools.py new you.name.thing &quot;Thing&quot;      # a working two-screen tool
 python3 desk/tools.py install tools-examples/phone.guyght.level
@@ -51,13 +51,13 @@ def tap(row, steps): ...
 listapp.run(&quot;Mine&quot;, rows, tap)</code></pre>
 <p><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/desk/files.py">files.py</a> is 80 lines and a good one to copy.</p>
 <h3 id="3-any-x-program">3. Any X program</h3>
-<p>Python with Xlib (as the games are), C++ with Xlib (Sand, Circuit, Semi), or anything else. To put it on the desktop:</p>
+<p>Python with Xlib (that's how the games are done), C++ with Xlib (Sand, Circuit, Semi), or anything else. To put it on the desktop:</p>
 <ul>
 <li><code>desk/apps/NAME</code>: an executable starter, usually two lines: <code>exec python3 "$DESK/NAME.py" "$@"</code></li>
-<li><code>desk/apps/NAME.xpm</code>: a 16 x 16 picture. Without it the app is in no list.</li>
+<li><code>desk/apps/NAME.xpm</code>: a 16 x 16 picture. Without it the app won't be in any list.</li>
 <li><code>desk/help/NAME.md</code>: its help page (below).</li>
 </ul>
-<p>It is in the list at the desktop's next start, under Apps. Which folder it is in, and the order, are <code>FOLDERS</code> and <code>ORDER</code> in <code>desk/deskd.py</code>; Settings, Desktop, "Top menu" puts any app on the first list.</p>
+<p>It shows up in the list at the desktop's next start, under Apps. Which folder it's in, and the order, are <code>FOLDERS</code> and <code>ORDER</code> in <code>desk/deskd.py</code>. Settings, Desktop, "Top menu" puts any app on the first list.</p>
 <h2 id="what-the-controls-send">What the controls send</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -112,11 +112,11 @@ listapp.run(&quot;Mine&quot;, rows, tap)</code></pre>
 </tr>
 <tr>
 <td><code>_HUBBA_BALL_KEYS</code></td>
-<td>the trackball comes as KP_Left, KP_Right, KP_Up, KP_Down and its press as KP_Begin; it does not move the pointer</td>
+<td>the trackball comes as KP_Left, KP_Right, KP_Up, KP_Down and its press as KP_Begin; it doesn't move the pointer</td>
 </tr>
 <tr>
 <td><code>_HUBBA_BOTH_HANDS</code></td>
-<td>the drum does not take the pointer from the wand (two players)</td>
+<td>the drum doesn't take the pointer from the wand (two players)</td>
 </tr>
 <tr>
 <td><code>_HUBBA_NO_DWELL</code></td>
@@ -132,9 +132,9 @@ listapp.run(&quot;Mine&quot;, rows, tap)</code></pre>
 </tr>
 </tbody>
 </table></div>
-<p>What every control should do in every app is a table in TOOLS.md. The rule of the house: every button does something on every screen.</p>
+<p>TOOLS.md has a table of what every control should do in every app. The house rule is that every button does something on every screen.</p>
 <h2 id="files-instead-of-an-api">Files instead of an API</h2>
-<p>Hubba publishes what it knows as small text files in <code>/run/hubba</code>, and takes commands as lines appended to one.</p>
+<p>Hubba publishes what it knows as small text files in <code>/run/hubba</code>, and takes commands as lines appended to one of them.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -183,11 +183,11 @@ echo &quot;click soft 12&quot; &gt;&gt; /run/hubba/say          # on the second,
 echo &quot;re-init panel&quot; &gt;&gt; /run/hubba/say          # set the LED chips up again
 echo &quot;panel off&quot; &gt;&gt; /run/hubba/say              # the panel&#39;s supply off (&quot;panel on&quot;: back)
 echo &quot;reboot&quot; &gt;&gt; /run/hubba/say</code></pre>
-<p>Settings are <code>name=value</code> lines in <code>~/.guyghtos</code>; <code>desk/set NAME VALUE</code> writes one safely. A new row on a Settings page is one tuple in <code>desk/settings.py</code> (<code>table()</code>, <code>magnets()</code>, <code>controls()</code>, <code>clicks()</code>).</p>
+<p>Settings are <code>name=value</code> lines in <code>~/.guyghtos</code>, and <code>desk/set NAME VALUE</code> writes one safely. A new row on a Settings page is one tuple in <code>desk/settings.py</code> (<code>table()</code>, <code>magnets()</code>, <code>controls()</code>, <code>clicks()</code>).</p>
 <h2 id="help-pages">Help pages</h2>
-<p>One file an app, <code>desk/help/NAME.md</code>, in a small subset of Markdown: <code># Name</code>, a sentence, then <code>## How it works</code>, <code>## Controls</code>, <code>## Tips</code>, <code>## Leaving</code> with paragraphs and <code>- </code> bullets. No tables, links or formatting, ASCII only: the panel's pager shows nothing else. The same files become the pages in <a href="apps.html">docs/apps/</a> and on the web. <code>python3 desk/help.py --check</code> fails if an app has no page.</p>
+<p>Each app gets one file, <code>desk/help/NAME.md</code>, in a small subset of Markdown: <code># Name</code>, a sentence, then <code>## How it works</code>, <code>## Controls</code>, <code>## Tips</code>, <code>## Leaving</code> with paragraphs and <code>- </code> bullets. No tables, links or formatting, and ASCII only, because that's all the panel's pager shows. The same files become the pages in <a href="apps.html">docs/apps/</a> and on the web. <code>python3 desk/help.py --check</code> fails if an app has no page.</p>
 <h2 id="trying-things-without-the-device">Trying things without the device</h2>
-<p>You do not need the device to write for it. Everything below runs on an ordinary computer or on a second, hidden screen.</p>
+<p>You don't need the device to write for it. Everything below runs on an ordinary computer or on a second, hidden screen.</p>
 <ul>
 <li><code>make check</code> in <code>Beagle/</code> builds Hubba against a model of the PRUs and runs every check on any computer.</li>
 <li><code>HUBBA_MODEL=1 ./hubba</code> runs the whole program on that model.</li>
@@ -195,11 +195,11 @@ echo &quot;reboot&quot; &gt;&gt; /run/hubba/say</code></pre>
 <li>On the device, a second hidden screen keeps a test off the live one: <code>first-run/try_app.sh NAME</code> starts an app on <code>Xvfb :7</code> and sweeps a pointer over it.</li>
 <li><code>python3 desk/fake_probe.py 30,62,40,0.5</code> is a pretend wand.</li>
 <li>Every app answers <code>--check</code> with its own asserts; <code>make check-desk-apps</code> runs them all.</li>
-<li><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a> plays a made-up wand to the device's own fit and light and films the result. The films in these pages are made with it: <a href="how-it-works.html#how-the-films-on-these-pages-are-made">how</a>.</li>
+<li><a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/Beagle/sim">Beagle/sim/</a> plays a made-up wand to the device's own fit and light and films the result. The films in these pages are made with it (<a href="how-it-works.html#how-the-films-on-these-pages-are-made">how</a>).</li>
 </ul>
 <h2 id="changing-hubba-itself">Changing Hubba itself</h2>
-<p><code>cd ~/GuyghtPhone/Beagle &amp;&amp; make hubba</code> takes eight to ten minutes on the board and the panel lags meanwhile. <code>sh first-run/build_board.sh NAME</code> is the safe way (it keeps the old program and only swaps a checked one in); <code>./cross.sh</code> from a Mac is the fast way. Restart Hubba with the wand in its holder or away.</p>
-<p>Hubba's sources are split: <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/src">src/</a> is shared with the microcontroller build (<a href="rp2350-build.html">rp2350-build.md</a>); <code>Beagle/</code> holds what is the PocketBeagle's: the PRU link (<code>board/link.h</code>), the sensors (<code>tmag.h</code>, <code>fit.cpp</code>), the controls (<code>toy.h</code>), the clickers (<code>click.h</code>), the desktop's side (<code>desk.h</code>).</p>
+<p><code>cd ~/GuyghtPhone/Beagle &amp;&amp; make hubba</code> takes eight to ten minutes on the board, and the panel lags while it runs. <code>sh first-run/build_board.sh NAME</code> is the safe way to do it (it keeps the old program and only swaps a checked one in), and if you're on a Mac <code>./cross.sh</code> is the fast way. Restart Hubba with the wand in its holder or away.</p>
+<p>Hubba's sources are split in two. <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/tree/main/src">src/</a> is shared with the microcontroller build (<a href="rp2350-build.html">rp2350-build.md</a>), and <code>Beagle/</code> holds the parts that are only the PocketBeagle's: the PRU link (<code>board/link.h</code>), the sensors (<code>tmag.h</code>, <code>fit.cpp</code>), the controls (<code>toy.h</code>), the clickers (<code>click.h</code>), the desktop's side (<code>desk.h</code>).</p>
 
 <hr>
 <p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>

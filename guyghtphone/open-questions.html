@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What is not known | Guyght Phone</title>
 <meta name="short-title" content="What is not known">
-<meta name="description" content="Read this before you copy anything that carries current. It lists what was never written down, measured or tried on the device.">
+<meta name="description" content="Read this before you copy anything that carries current. It&#x27;s the list of what I never wrote down, measured or tried on the device.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -29,47 +29,47 @@ pre{overflow-x:auto}
 <p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
 <nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
 <h1 id="what-is-not-known">What is not known</h1>
-<p>Read this before you copy anything that carries current. It lists what was never written down, measured or tried on the device.</p>
-<p>These are the gaps that matter to anyone copying it, collected from the working notes on 2026-12-27. "Not seen" means the code or the wiring exists but it was never watched working on the device.</p>
+<p>Read this before you copy anything that carries current. It's the list of what I never wrote down, measured or tried on the device.</p>
+<p>These are the gaps that matter if you're copying it, collected from my working notes on 2026-12-27. "Not seen" means the code or the wiring exists and nobody has watched it work on the device.</p>
 <h2 id="hardware">Hardware</h2>
 <ul>
-<li><strong>Panel current.</strong> What the panel draws at full white was never measured. Do not find out on a battery.</li>
-<li><strong>The relay coils.</strong> 25 ohm and 120 mA are datasheet figures from memory, not measurements. Every series resistor value for the clickers rests on them, and which value is fitted on either relay was not written down.</li>
-<li><strong>The LED noods on the relays.</strong> One is wired to each relay and flashes with its clicks. Whether they sit across the coils or on the contacts, and through what resistor, was not written down.</li>
-<li><strong>The clickers' transistor.</strong> The notes say BC337; a photo of the unit shows a 2N3904. The base resistor is 680 ohm on three pages and 1 k on two.</li>
-<li><strong>The cell.</strong> The drawings say "cells"; the notes have one 3.7 V 10 Ah pouch, two pouches and two 18650s at different dates. Measure yours.</li>
-<li><strong>The fuse.</strong> Drawn in the cell's positive lead; whether it is fitted was asked and not answered.</li>
-<li><strong>The battery cutoff switch.</strong> Fitted (a photo shows it) and on no drawing. This guide places it in the lead to the board's battery pin from Kevin's description; it has not been traced.</li>
-<li><strong>Series resistors in the panel lines.</strong> Recommended on the wiring page; whether fitted is not recorded.</li>
-<li><strong>The cell tap's resistors.</strong> "Two equal resistors"; 100 k each appears only in an older plan.</li>
-<li><strong>Trackball "right" line</strong> flickers at some rests. Cause not found. The drum's middle leg and the ball's press were moved to new pins on Kevin's word and not re-checked by the software's pin test.</li>
-<li><strong>The power button and the bank board's key.</strong> Whether the case button still also presses the bank's own button was not said after the board moved onto the cell.</li>
-<li><strong>A 1.5 F supercapacitor</strong> across the battery cured restarts for a day; whether it stayed after the MOSFET switch went in is not recorded.</li>
-<li><strong>Sensor numbering against the photo:</strong> two possibilities; no wire was traced.</li>
+<li><strong>Panel current.</strong> I never measured what the panel draws at full white. Don't find out on a battery.</li>
+<li><strong>The relay coils.</strong> 25 ohm and 120 mA are datasheet figures from memory, and I never measured either. Every series resistor value for the clickers rests on them, and I didn't write down which value is fitted on either relay.</li>
+<li><strong>The LED noods on the relays.</strong> One is wired to each relay and flashes with its clicks. I didn't write down whether they sit across the coils or on the contacts, or through what resistor.</li>
+<li><strong>The clickers' transistor.</strong> My notes say BC337, and a photo of the unit shows a 2N3904. The base resistor is 680 ohm on three pages and 1 k on two.</li>
+<li><strong>The cell.</strong> The drawings say "cells", and my notes have one 3.7 V 10 Ah pouch, two pouches and two 18650s at different dates. Measure yours.</li>
+<li><strong>The fuse.</strong> It's drawn in the cell's positive lead. Whether it's actually fitted isn't recorded anywhere.</li>
+<li><strong>The battery cutoff switch.</strong> It's fitted (a photo shows it) and it isn't on any drawing. These guides put it in the lead to the board's battery pin because that's how I described it, and I haven't traced it.</li>
+<li><strong>Series resistors in the panel lines.</strong> The wiring page recommends them. Whether this unit has them isn't recorded.</li>
+<li><strong>The cell tap's resistors.</strong> They're down as "two equal resistors", and 100 k each only shows up in an older plan.</li>
+<li><strong>Trackball "right" line</strong> flickers at some rests, and I haven't found the cause. I moved the drum's middle leg and the ball's press to new pins, and the software's pin test hasn't been run on them since.</li>
+<li><strong>The power button and the bank board's key.</strong> It isn't recorded whether the case button still also presses the bank's own button now that the board has moved onto the cell.</li>
+<li><strong>A 1.5 F supercapacitor</strong> across the battery cured restarts for a day. Whether it stayed in after the MOSFET switch went in isn't recorded.</li>
+<li><strong>Sensor numbering against the photo:</strong> there are two possibilities, and I haven't traced a wire to settle it.</li>
 </ul>
 <h2 id="software-and-behaviour">Software and behaviour</h2>
 <ul>
 <li><strong>Not seen on the device:</strong> sleeping by itself after the idle time; turning itself off by itself; waking by being picked up, in a hand; the eight-second hard cut; the low-battery cut (<code>cells_low</code>, off unless set); the menu's Power off row (seen on a hidden screen only).</li>
-<li><strong>Help</strong> (the app, the A-and-B press, the pages) was added the night this was written and had been run only by its checks.</li>
-<li><strong>The clicks' lengths.</strong> "Softer" at 3 ms was chosen by ear; "Soft" at 12 ms was not heard before this was written. Both will change as the cells run down.</li>
-<li><strong>A full charge and a full run-down</strong> in the case: not timed.</li>
-<li><strong>The draw while asleep:</strong> never measured.</li>
-<li><strong>Whether the picture always comes back whole after a sleep:</strong> not known. Holding a button five seconds sets the LED chips up again if it does not.</li>
-<li><strong>The rename script</strong> (<code>guyghtphone.sh --go</code>): its root part has not been run.</li>
-<li><strong>From a blank card in one sitting:</strong> never done. Which Debian image file the card began as is not recorded.</li>
-<li><strong>Windows:</strong> the USB side was written for it and never tried.</li>
-<li><strong>One check</strong> (<code>check_desk</code>, the wand's light) fails about once in several runs on the loaded board and passes at the second try. Not looked into.</li>
+<li><strong>Help</strong> (the app, the A-and-B press, the pages) was added the night I wrote this, and at that point only its checks had run it.</li>
+<li><strong>The clicks' lengths.</strong> I picked "Softer" at 3 ms by ear. I hadn't heard "Soft" at 12 ms yet when I wrote this. Both will change as the cells run down.</li>
+<li><strong>A full charge and a full run-down</strong> in the case: I haven't timed either.</li>
+<li><strong>The draw while asleep:</strong> I've never measured it.</li>
+<li><strong>Whether the picture always comes back whole after a sleep:</strong> I don't know yet. If it doesn't, holding a button five seconds sets the LED chips up again.</li>
+<li><strong>The rename script</strong> (<code>guyghtphone.sh --go</code>): its root part hasn't been run.</li>
+<li><strong>From a blank card in one sitting:</strong> never done. I didn't record which Debian image file the card began as.</li>
+<li><strong>Windows:</strong> the USB side was written for it and never tried on it.</li>
+<li><strong>One check</strong> (<code>check_desk</code>, the wand's light) fails about once in several runs on the loaded board and passes on the second try. I haven't looked into it.</li>
 </ul>
 <h2 id="licences">Licences</h2>
-<p><strong>This repo's own work is under three licences, by kind of work: the same three as Jumperless</strong> (Kevin's choice, 2026-12-29). The full texts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/LICENSE">LICENSE</a>.</p>
+<p><strong>This repo's own work is under three licences, by kind of work. They're the same three as Jumperless</strong> (I chose them on 2026-12-29). The full texts are in <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/LICENSE">LICENSE</a>.</p>
 <ul>
 <li><strong>The code: the MIT License.</strong> The programs and scripts, wherever they sit: <code>Beagle/</code>, <code>src/</code>, <code>tools/</code>, <code>test/</code>, <code>scripts/</code>, <code>site/</code>, <code>media/make/</code>, and the scripts that draw the wiring pages. Use it for anything; keep the copyright line and the licence text with a copy.</li>
-<li><strong>The hardware: CERN-OHL-W v2</strong>, the weakly reciprocal one of CERN's three. The case's files in <code>mech/</code>, and the wiring pages and drawings. Make it, change it, sell it; whoever passes on a changed design, or a thing made from one, shares the changed files under the same licence.</li>
-<li><strong>The guides, pictures and films: CC BY 4.0.</strong> <code>docs/</code>, the README files, and what is in <code>media/</code> and <code>docs/pictures/</code>. Use and change them for anything; say where they came from.</li>
+<li><strong>The hardware: CERN-OHL-W v2</strong>, the weakly reciprocal one of CERN's three. The case's files in <code>mech/</code>, and the wiring pages and drawings. You can make it, change it and sell it. Whoever passes on a changed design, or a thing made from one, shares the changed files under the same licence.</li>
+<li><strong>The guides, pictures and films: CC BY 4.0.</strong> <code>docs/</code>, the README files, and what is in <code>media/</code> and <code>docs/pictures/</code>. Use and change them for anything, and say where they came from.</li>
 </ul>
-<p>Three parts are made from other people's work, which is not this repo's to give away. They keep their licences:</p>
+<p>Three parts are made from other people's work, which isn't mine to give away, so they keep their licences:</p>
 <ul>
-<li><p><strong>Semi</strong> (<code>Beagle/semi/</code>) follows the code of Brandon Li's SemiSim in places and says so in its source: all of it is under SemiSim's licence, the GNU GPL version 3 (<code>Beagle/semi/examples/his/LICENSE.txt</code>). The example files in <code>Beagle/semi/examples/</code> were made by Semi itself; SemiSim's own example files are not in this repo.</p></li>
+<li><p><strong>Semi</strong> (<code>Beagle/semi/</code>) follows the code of Brandon Li's SemiSim in places and says so in its source: all of it is under SemiSim's licence, the GNU GPL version 3 (<code>Beagle/semi/examples/his/LICENSE.txt</code>). The example files in <code>Beagle/semi/examples/</code> were made by Semi itself; SemiSim's own example files aren't in this repo.</p></li>
 <li><p><strong>Circuit</strong> (<code>Beagle/circuit/</code>) is made from Paul Falstad's circuit simulator: some of its parts follow his code, and it reads and writes his files. All of it is under his licence, the GNU GPL version 2 or later (<code>Beagle/circuit/examples/09 Falstad's own/COPYING</code>). That folder holds example circuits from his simulator as they are.</p></li>
 <li><p><strong>The Mac skin's window manager</strong>, mlvwm, is here as its own sources under its own terms (<code>Beagle/desk/mlvwm-src</code>).</p></li>
 <li><p><strong>Testolomew</strong>, which the build needs beside this repo, is a separate repo.</p></li>

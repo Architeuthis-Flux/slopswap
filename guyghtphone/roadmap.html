@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap: one board instead of a nest of wires | Guyght Phone</title>
 <meta name="short-title" content="Roadmap: one board inste">
-<meta name="description" content="The argument for a circuit board, in one photo.">
+<meta name="description" content="This is why I want a circuit board.">
 <link rel="stylesheet" href="../styles/jumperless.css">
 <style>
 .gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -31,21 +31,21 @@ pre{overflow-x:auto}
 <h1 id="roadmap-one-board-instead-of-a-nest-of-wires">Roadmap: one board instead of a nest of wires</h1>
 <img src="inside.jpg" width="420" alt="The inside of the case: a computer board, a battery wrapped in tape, and wires everywhere">
 
-<p><em>The argument for a circuit board, in one photo.</em></p>
-<p>The first unit is a panel with a computer, sixteen sensor boards, a relay board, a power bank board and about two hundred hand-soldered wires on its back. It works, but it is not something to build twice. This page is where it could go. <strong>None of this is designed, drawn or ordered.</strong> It is a direction, written down so that a second builder knows what would be worth making.</p>
+<p><em>This is why I want a circuit board.</em></p>
+<p>The first unit is a panel with a computer, sixteen sensor boards, a relay board, a power bank board and about two hundred hand-soldered wires on its back. It works, and I wouldn't want to build it that way twice. This page is where I'd take it next. <strong>None of this is designed, drawn or ordered yet.</strong> I'm writing the direction down so whoever builds a second one knows what would be worth making.</p>
 <h2 id="the-idea">The idea</h2>
 <p>One PCB the size of the panel that carries everything the wires carry now:</p>
 <ul>
-<li><strong>A socket for the PocketBeagle 2</strong>, both headers, so the computer plugs in and comes out.</li>
+<li><strong>A socket for the PocketBeagle 2</strong>, both headers, so the computer plugs in and can come back out.</li>
 <li><strong>The panel's connector</strong> on an FFC, in place of twenty ribbon wires. The panel side is an FPC-26 at 1 mm (signals on the odd tails, ground on the even ones from 10 to 24, CTRL on 26); see <a href="build-hardware.html">build-hardware.md</a>.</li>
-<li><strong>Battery management</strong>: the cell, charging from USB-C, a fuel gauge the software can read (today nothing on the device can tell that it is charging), and the cutoff switch where a finger reaches it.</li>
-<li><strong>The panel's supply switch</strong> (a P-MOSFET with a slow start: <a href="mosfet-switch.html">mosfet-switch.html</a>) and the clickers' drivers, as parts on the board and not as boards on wires.</li>
+<li><strong>Battery management</strong>: the cell, charging from USB-C, a fuel gauge the software can read (right now nothing on the device can tell that it's charging), and the cutoff switch somewhere a finger can reach it.</li>
+<li><strong>The panel's supply switch</strong> (a P-MOSFET with a slow start: <a href="mosfet-switch.html">mosfet-switch.html</a>) and the clickers' drivers, as parts on the board rather than boards on wires.</li>
 <li><strong>The magnetometers</strong>, either on the board itself or as tiles (below).</li>
-<li><strong>Headers for the controls</strong>: drum, trackball, two buttons, knob, tilt sensor.</li>
-<li><strong>A second panel connector</strong> for the common HUB75 kind of LED panel, so the same board, wand and desktop work for people who do not have this particular surplus panel. The software side is a second "link" beside <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/board/link.h">board/link.h</a>: HUB75 panels have no frame memory, so the PRU would refresh them itself.</li>
+<li><strong>Headers for the controls</strong>: drum, trackball, two buttons, tilt sensor, and the brightness knob (a potentiometer that pops out of the case when you push it, and hides again when you push it back in).</li>
+<li><strong>A second panel connector</strong> for the common HUB75 kind of LED panel, so the same board, wand and desktop work for people who don't have this particular surplus panel. The software side is a second "link" beside <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/blob/main/Beagle/board/link.h">board/link.h</a>: HUB75 panels have no frame memory, so the PRU would refresh them itself.</li>
 </ul>
 <h2 id="magnetometer-tiles">Magnetometer tiles</h2>
-<p>Separately from this device, there is a design for small square boards that tile into a sensor array of any size, for anything that wants a tracked magnet pointer: this device, Jumperless V6, something else. It is a written design with firmware logic that runs on a computer; no board is drawn.</p>
+<p>Separately from this device, I have a design for small square boards that tile into a sensor array of any size, for anything that wants a tracked magnet pointer (this device, Jumperless V6, something else). So far it's a written design with firmware logic that runs on a computer, and no board is drawn.</p>
 <div class="table-wrap"><table>
 <tbody>
 <tr>
@@ -78,8 +78,8 @@ pre{overflow-x:auto}
 </tr>
 </tbody>
 </table></div>
-<p>Why it suits this device: the sixteen TMAG5273s here spend seventeen GPIO lines and a whole processor core, and their I2C trick (one clock, a data line each) does not scale. Four tiles across fit the panel board's 163.5 mm height. A host with LEDs wants the sensors read in its dark time, which is what the shared trigger line is for. A lone tile can imitate the frames Hubba's fit already reads.</p>
-<p>Still open there: how loose tiles join (a row of plated holes, or a sprung interlocking edge), whether tiles should be hexagons with an LED each, and timing the position fit on the real microcontroller before any board is ordered.</p>
+<p>Here's why it suits this device. The sixteen TMAG5273s on it now use up seventeen GPIO lines and a whole processor core, and their I2C trick (one clock, a data line each) doesn't scale. Four tiles across fit the panel board's 163.5 mm height. A host with LEDs wants the sensors read in its dark time, which is what the shared trigger line is for. A lone tile can imitate the frames Hubba's fit already reads.</p>
+<p>I still have to work out how loose tiles join (a row of plated holes, or a sprung interlocking edge) and whether tiles should be hexagons with an LED each, and I want the position fit timed on the real microcontroller before any board is ordered.</p>
 <h2 id="smaller-things-in-the-order-they-would-help">Smaller things, in the order they would help</h2>
 <ol type="1">
 <li>A make target that installs everything <a href="build-software.html">build-software.md</a> lists by hand, shutdown hook included.</li>

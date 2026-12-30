@@ -30,16 +30,16 @@
 html{scroll-behavior:smooth}
 body{margin:0;padding:0}
 .calm{background:var(--calm);color:var(--ink);font-family:var(--calm-font)}
-.top{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;color:#fff;font-family:var(--calm-font);text-shadow:0 1px 8px rgba(0,0,0,.45)}
-.top .mark{font-size:1.5rem;font-style:italic;letter-spacing:.02em;text-decoration:none;color:#fff}
+.top{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;color:var(--ink);font-family:var(--calm-font)}
+.top .mark{font-size:1.5rem;font-style:italic;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
 .top .news{font-size:.72rem;opacity:.9;text-align:center;flex:1}
 .top nav{display:flex;align-items:center;gap:1rem;font-size:.95rem}
-.top nav a{color:#fff;text-decoration:none}
-.top nav a.buy{background:#fff;color:var(--ink);padding:.45rem 1rem;text-shadow:none}
-.hero{position:relative;height:100vh;min-height:30rem;overflow:hidden;background:var(--ink)}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero .down{position:absolute;left:50%;bottom:4.6rem;transform:translateX(-50%);color:#fff;font-size:1.4rem;text-decoration:none;opacity:.85;z-index:2}
-.consent{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1rem;background:rgba(120,120,118,.55);color:#fff;font-family:var(--calm-font);font-size:.95rem;backdrop-filter:blur(6px)}
+.top nav a{color:var(--ink);text-decoration:none}
+.top nav a.buy{background:var(--ink);color:#fff;padding:.45rem 1rem}
+.hero{position:relative;height:100vh;min-height:30rem;overflow:hidden;background:#d9d7d9}  /* (the lit table's grey: the picture's own edges are that) */
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.hero .down{position:absolute;left:50%;bottom:4.6rem;transform:translateX(-50%);color:var(--ink);font-size:1.4rem;text-decoration:none;opacity:.85;z-index:2}
+.consent{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1rem;background:rgba(23,22,20,.6);color:#fff;font-family:var(--calm-font);font-size:.95rem;backdrop-filter:blur(6px)}
 .consent button{font:inherit;font-size:1.05rem;color:#fff;background:none;border:1px solid rgba(255,255,255,.85);padding:.35rem .9rem;cursor:pointer}
 .consent[hidden]{display:none}
 .say{padding:clamp(4rem,12vw,9rem) 1.4rem;text-align:center}
@@ -92,10 +92,18 @@ video{width:100%;max-width:60rem;display:block;border-radius:4px;background:#000
 .doors small{color:var(--muted)}
 footer{padding:2.5rem 1.4rem 3.5rem;text-align:center;color:var(--muted);font-size:.9rem}
 footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
+/* The build film behind the page, a frame for every place of the scroll (the script at the end). One switch for all
+   of it: data-film="off" on the body. */
+#bgfilm{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;border-radius:0;background:none;object-fit:cover;z-index:-1;opacity:0;transition:opacity .8s;pointer-events:none}
+#bgfilm.on{opacity:.26}
+.filmsw{position:fixed;right:.8rem;bottom:.8rem;z-index:5;font:inherit;font-size:.78rem;padding:.35rem .7rem;background:rgba(22,22,24,.82);color:var(--muted);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.filmsw:hover{color:var(--fg)}
+.filmsw[hidden]{display:none}
+.part video{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;display:block;margin:0;border-radius:0}
 @media (max-width:40rem){.top .news{display:none}.screen{font-size:1.25rem}.hero .down{bottom:6.5rem}.hero img{object-fit:cover;object-position:50% 50%}}
 </style>
 </head>
-<body>
+<body data-film="on">
 
 <header class="top">
   <a class="mark" href="#top" aria-label="Guyght Phone">guyght</a>
@@ -105,8 +113,8 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 
 <section class="hero calm" id="top">
   <picture>
-    <source media="(max-width:40rem)" srcset="photos-front-stand.jpg">
-    <img src="photos-front.jpg" alt="The Guyght Phone standing on a cluttered workbench: a black case around an LED panel that shows a list in large pixels: Games, Apps, System, Tools, Settings, Help">
+    <source media="(max-width:40rem)" srcset="photos-hero-tall.jpg">
+    <img src="photos-hero-wide.jpg" alt="The Guyght Phone on a white table: a black case round an LED panel that shows a list in large pixels (Games, Apps, System, Tools, Settings, Help) under the word guyghtOS, a brass wand standing in the case's left edge">
   </picture>
   <a class="down" href="#say" aria-label="Down">&#8964;</a>
   <div class="consent" id="consent">
@@ -117,8 +125,8 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 
 <section class="say calm" id="say">
   <h1>A phone that does none of the necessary parts.</h1>
-  <p>Some phones only do the necessary parts of a phone. The Guyght Phone does none of those and only the
-  very extra ones. It was mostly an excuse for me to use all the cool input parts I had.</p>
+  <p>The Light Phone only does the necessary parts of a phone. The Guyght Phone does none of the necessary
+  parts and only the very extra ones. It was mostly an excuse for me to use all the cool input parts I had.</p>
   <video autoplay loop muted playsinline poster="screens-home.png" aria-label="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"><source src="screens-home.mp4" type="video/mp4"><img src="screens-home.gif" alt="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"></video>
   <p class="sim">This is a simulation of the screen, made by running the device's code with a made-up magnet. <a href="how-it-works.html#how-the-films-on-these-pages-are-made">How it's made.</a></p>
 </section>
@@ -160,7 +168,7 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
   then built the handheld around it over seventeen days in December as a gift.</p>
   <div class="parts cycle">
     <article class="part big">
-      <img src="photos-hubba.jpg" alt="The Guyght Phone held on the bench with its whole panel lit edge to edge in patches of pink, green, blue and orange; the menu along the bottom of the panel reads pattern, RPS turf war" loading="lazy">
+      <img src="photos-studio-hubba.jpg" alt="The Guyght Phone on a white table with its whole panel lit in curling bands of pink, green and blue; the menu along the bottom of the panel reads pattern, spirals" loading="lazy">
       <div>
         <h3>An LED display that makes no sense for a phone</h3>
         <p>It's a 160 x 135 LED module with 1.25 mm pitch, the kind made for video walls. Someone was giving
@@ -170,7 +178,7 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
       </div>
     </article>
     <article class="part">
-      <img src="photos-testolomew.jpg" alt="A hand holds the brass wand at a slant over the lit panel; the screen shows where it is in millimetres and a small drawing in perspective with a line coming down to it" loading="lazy">
+      <img src="photos-studio-wand.jpg" alt="A hand holds the brass wand over the dark panel, and a wide swirl of coloured light with bright specks lies where its tip has been" loading="lazy">
       <div>
         <h3>A magnet on a stick</h3>
         <p>The pointer is a wand, a magnet on a stick. Sixteen Hall sensors behind the LEDs track the
@@ -180,13 +188,21 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
       </div>
     </article>
     <article class="part">
+      <video autoplay loop muted playsinline poster="filmed-knob.png" aria-label="Filmed: a hand at the knob on the top edge, and the picture goes from dim to bright"><source src="filmed-knob.mp4" type="video/mp4"></video>
+      <div>
+        <h3>A knob that clicks in and out</h3>
+        <p>The brightness knob is a click-in, click-out potentiometer, which is a pretty unusual part. Push it
+        and it pops out of the top edge so you can turn it. Push it again and it clicks back in and hides. It
+        takes the panel from 4 % to 800 %.</p>
+      </div>
+    </article>
+    <article class="part">
       <img src="photos-controls.jpg" alt="The left edge of the device, close: the brass wand standing in its slot, under it a black ribbed wheel, then something small and round lit pink, then two black star-shaped posts, with the lit list on the panel beside them" loading="lazy">
       <div>
-        <h3>A drum encoder, a trackball and a hiding knob</h3>
+        <h3>A drum encoder and a trackball</h3>
         <p>The drum is a clicky edge encoder for scrolling lists. The trackball moves the pointer while the
-        wand is in its holder. The brightness knob is a push-in, push-out pot that hides when you don't need
-        it. The drum has no common pin and the trackball's switches pick up the wand's magnet, so both needed
-        their own code to read them.</p>
+        wand is in its holder. The drum has no common pin and the trackball's switches pick up the wand's
+        magnet, so both needed their own code to read them.</p>
       </div>
     </article>
     <article class="part">
@@ -198,7 +214,7 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
         LED nood, blue for the soft one and pink for the main one, so every click comes with a flash.</p>
       </div>
     </article>
-    <article class="part">
+    <article class="part big">
       <img src="photos-inside.jpg" alt="The device face down with its back off: the computer board with its heat sink, two blue relays under resistors, wires everywhere, a flat battery under black tape, and strips of pink and blue-white light glowing along both sides" loading="lazy">
       <div>
         <h3>Inside</h3>
@@ -269,5 +285,60 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
   <p>Made for Guy Dupont. A <a href="https://jumperless.org">Jumperless</a> side project.</p>
   <p>Not affiliated with Light or the Light Phone. The name is an affectionate joke.</p>
 </footer>
+<script>
+/* The build film as the page's background: where the page is scrolled to is where the film is. A button turns it
+   off and on (kept between visits); it starts off for anyone who asks for less motion or less data, and on a
+   narrow screen. To take the whole thing out: data-film="off" on the body. */
+(function () {
+  var body = document.body, KEY = "guyght-film";
+  if (body.dataset.film === "off") return;
+  var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData) || innerWidth < 700;
+  var kept = null;
+  try { kept = localStorage.getItem(KEY); } catch (e) {}
+  var on = kept ? kept === "on" : !quiet, film = null, due = 0;
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "filmsw";
+  function label() { button.textContent = "background film: " + (on ? "on" : "off"); button.setAttribute("aria-pressed", on ? "true" : "false"); }
+  function place() {
+    due = 0;
+    if (!film || !film.duration) return;
+    var room = document.documentElement.scrollHeight - innerHeight;
+    film.currentTime = Math.max(0, Math.min(film.duration - 0.05, (room > 0 ? scrollY / room : 0) * film.duration));
+  }
+  function moved() { if (!due) due = requestAnimationFrame(place); }
+  function start() {
+    if (!film) {
+      film = document.createElement("video");
+      film.id = "bgfilm";
+      film.muted = true;
+      film.playsInline = true;
+      film.preload = "auto";
+      film.tabIndex = -1;
+      film.setAttribute("aria-hidden", "true");
+      film.addEventListener("loadedmetadata", place);
+      film.addEventListener("seeked", function () { if (on) film.classList.add("on"); });
+      film.src = "timelapse-2min-scrub.mp4";
+      body.appendChild(film);
+    } else film.classList.add("on");
+    addEventListener("scroll", moved, { passive: true });
+    addEventListener("resize", moved);
+    place();
+  }
+  function stop() { if (film) film.classList.remove("on"); removeEventListener("scroll", moved); removeEventListener("resize", moved); }
+  button.addEventListener("click", function () {
+    on = !on;
+    try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (e) {}
+    label();
+    if (on) start(); else stop();
+  });
+  label();
+  body.appendChild(button);
+  function shown() { button.hidden = scrollY < innerHeight * 0.9; }  // (not over the first screen, where the film does not show and the bar at the bottom has its own button)
+  addEventListener("scroll", shown, { passive: true });
+  shown();
+  if (on) start();
+})();
+</script>
 </body>
 </html>
