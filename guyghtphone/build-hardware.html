@@ -460,7 +460,7 @@ main :not(pre)>code{overflow-wrap:break-word}
 </tr>
 </tbody>
 </table></div>
-<p>The main clicker is on P2.30. The soft clicker is on P2.19, the same circuit with a larger Rs (4.7 ohm still pulls in down to 3.0 V on the cells; 10 ohm is softer and stops under about 3.45 V). Those Rs figures come from a 25 ohm coil that I took from the datasheet and never measured, and I didn't write down which value is on this unit. Mount the relays away from the sensors. No stretch of a click holds a coil longer than 60 ms.</p>
+<p>The main clicker is on P2.30. The soft clicker is on P2.19, the same circuit with a larger Rs (4.7 ohm still pulls in down to 3.0 V on the cells; 10 ohm is softer and stops under about 3.45 V). Those Rs figures come from a 25 ohm coil that I took from the datasheet and never measured, and I didn't write down which value is on this unit. Mount the relays away from the sensors. No stretch of a click holds a coil longer than 60 ms. The hold row on <a href="app-diagnostics.html">Diagnostics</a>' Ctrl page is the one thing that keeps a coil in for longer, until you tap it again or ten minutes have passed.</p>
 <h2 id="6-power">6. Power</h2>
 <pre><code>cell + --[fuse 5 A]--+--[cutoff switch]-- P2.14 (the board&#39;s battery pin)
                      +--[MOSFET switch]--- panel +

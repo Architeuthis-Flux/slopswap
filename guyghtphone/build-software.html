@@ -59,7 +59,7 @@ main :not(pre)>code{overflow-wrap:break-word}
 <ul>
 <li>A PocketBeagle 2 with its Debian 13 image on a card (step 1 says which).</li>
 <li>A computer with <code>ssh</code>, and a USB cable to the board. I used a Mac, and I never tried any of it from Windows.</li>
-<li>This repo and a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> beside it (step 2).</li>
+<li>This repo and a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a>'s <code>v6-body</code> branch beside it (step 2).</li>
 <li>For the first start you need the wand, and somewhere to put it that's away from the panel.</li>
 </ul>
 <h2 id="what-runs">What runs</h2>
@@ -102,9 +102,9 @@ main :not(pre)>code{overflow-wrap:break-word}
 <li>The board has no network of its own once Wi-Fi is off. To install packages, lend it your computer's: on the computer <code>ssh -N -R 1080 USER@&lt;board&gt;</code>, on the board <code>sudo apt-get -o Acquire::http::Proxy=socks5h://127.0.0.1:1080 -o Acquire::https::Proxy=socks5h://127.0.0.1:1080 install ...</code>.</li>
 </ul>
 <h2 id="2-the-sources">2. The sources</h2>
-<p>The build needs this repo and, beside it, a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> (the magnet-locating code is shared with it):</p>
+<p>The build needs this repo and, beside it, a checkout of <a href="https://github.com/Architeuthis-Flux/Testolomew">Testolomew</a> (the magnet-locating code is shared with it). It has to be Testolomew's <code>v6-body</code> branch (<code>git clone -b v6-body ...</code>), because its <code>main</code> is older and lacks files this build compiles:</p>
 <pre><code>~/GuyghtPhone/        this repo (src/, Beagle/, tools/)
-~/Testolomew/         its sibling</code></pre>
+~/Testolomew/         its sibling, on v6-body</code></pre>
 <p>From a computer, <code>make -C Beagle push BEAGLE=user@host</code> copies both. It goes by content and ignores the dates, because the board's clock is wrong whenever it has no network.</p>
 <h2 id="3-build-and-install-on-the-board">3. Build and install, on the board</h2>
 <pre class="sh"><code>cd ~/GuyghtPhone/Beagle

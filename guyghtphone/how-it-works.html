@@ -131,7 +131,7 @@ main :not(pre)>code{overflow-wrap:break-word}
 <h2 id="the-clicks">The clicks</h2>
 <p>The haptics are two small 3 V relays, a firm one and a softer one. They're only there for the sound and the kick of the armature. Each one is also wired to an LED nood (blue on the soft relay, pink on the main one) that flashes when it clicks, so you can see a click as well as feel it.</p>
 <ul>
-<li>A click is a short pulse through a relay's coil: a few milliseconds in, and for some clicks out and in again. No click holds a coil longer than 60 ms.</li>
+<li>A click is a short pulse through a relay's coil: a few milliseconds in, and for some clicks out and in again. No click holds a coil longer than 60 ms. (The one thing that does is the hold row on <a href="app-diagnostics.html">Diagnostics</a>' Ctrl page, which keeps a relay in until you tap it again, for ten minutes at the most.)</li>
 <li>"Soft" and "Softer" are the same second relay let go sooner: 12 ms and 3 ms a pulse as it comes. I picked Softer at 3 ms by ear. I hadn't heard Soft at 12 ms yet when I wrote my notes, and both will change as the cell runs down.</li>
 <li>Settings, Clicks picks which you feel for each kind of click: A, B, the drum's turn and its push, the ball's roll and its press, the wand's tap, and whatever an app asks for.</li>
 <li>A coil wants about 120 mA, far more than a pin gives, so each relay has a transistor of its own. (The 120 mA is a datasheet figure from memory. I never measured it.)</li>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try guyghtOS on a Linux computer | Guyght Phone</title>
+<meta name="short-title" content="Try guyghtOS on a Linux ">
+<meta name="description" content="Partway through the build I blew the PocketBeagle somehow.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+.gp-nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:0 0 2rem;padding:0 0 .8rem;border-bottom:1px solid var(--line);font-size:.9rem}
+.gp-nav a{color:var(--c,var(--fg));text-decoration:none;white-space:nowrap}
+.gp-nav a:hover,.gp-nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.gp-shot{margin:0 0 1.5rem}
+.gp-shot img{max-width:min(100%,22rem);height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.gp-shot figcaption{max-width:24rem;margin-top:.5rem;color:var(--muted);font-size:.85rem}
+.gp-apps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.gp-apps img{width:3.4rem;height:auto;border-radius:3px;flex:none}
+.gp-apps a{display:flex;gap:.8rem;align-items:center;padding:.7rem .9rem;background:var(--surface);border-left:4px solid var(--c,var(--accent));border-radius:4px;text-decoration:none;color:var(--fg)}
+.gp-apps a:hover{background:var(--surface-2)}
+.gp-apps small{display:block;color:var(--muted);margin-top:.2rem}
+.gp-apps li{display:flex}
+.gp-apps a{flex:1}
+main img{max-width:100%;height:auto}
+main.wide img{max-width:min(100%,46rem)}
+main.wide p,main.wide li{max-width:52rem}
+main td img[width]{max-width:none}
+main td img:not([width]){min-width:min(13rem,42vw)}
+.gp-film{max-width:min(100%,372px);height:auto;border-radius:6px;display:block;background:#0e0e10}
+pre{overflow-x:auto}
+main :not(pre)>code{overflow-wrap:break-word}
+.gp-nav a[aria-current="true"]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.3em}
+.gp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem;margin:1rem 0 1.6rem;align-items:start}
+.gp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp-grid figure{margin:0}
+.gp-grid img,.gp-grid video,.gp-grid .gp-film{width:100%;max-width:none;height:auto;display:block;border-radius:4px}
+.gp-grid figcaption{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+.table-wrap{overflow-x:auto}
+@media (max-width:700px){
+.gp-grid.cols-3,.gp-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-wrap th,.table-wrap td{min-width:6.5rem}
+.table-wrap{background:linear-gradient(to right,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)),linear-gradient(to left,var(--bg,#1b1b1f) 30%,rgba(27,27,31,0)) 100% 0,linear-gradient(to right,rgba(255,255,255,.22),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.22),rgba(255,255,255,0)) 100% 0;background-repeat:no-repeat;background-size:2.2rem 100%,2.2rem 100%,.7rem 100%,.7rem 100%;background-attachment:local,local,scroll,scroll}
+}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">guyght phone</a></p>
+<nav class="gp-nav cycle"><a href="index.html">Guyght Phone</a><a href="tour.html">Tour</a><a href="user-guide.html" aria-current="true">Use</a><a href="apps.html">Apps</a><a href="build-hardware.html">Build</a><a href="how-it-works.html">How it works</a><a href="developing.html">Add to it</a><a href="docs.html">All pages</a></nav>
+<h1 id="try-guyghtos-on-a-linux-computer">Try guyghtOS on a Linux computer</h1>
+<p>Partway through the build I blew the PocketBeagle somehow. While I waited for a new one I put guyghtOS on a Linux tablet, with the tablet's screen standing in for the LED panel and my finger for the wand. That stand-in is still in the repo, and it works with a mouse too, so you can try the desktop and the apps on a Linux computer without building any hardware.</p>
+<p><video class="gp-film" autoplay loop muted playsinline poster="screens-home.png" aria-label="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"><source src="screens-home.mp4" type="video/mp4"><img src="screens-home.gif" alt="The first list, simulated: a wand comes down over it, the word under its tip turns rainbow, and a tap opens a folder"></video></p>
+<p><em>This film is one of the simulations from <a href="tour.html">the tour</a>, because I don't have a screenshot of the window itself. The window shows the same picture as plain square pixels, five to an LED.</em></p>
+<h2 id="what-you-get">What you get</h2>
+<p>It's the same <code>hubba</code> program, the same desktop and the same apps as on the device. On a computer the sixteen Hall sensors are made of software, and wherever your mouse is, a made-up magnet is put over them. The program then finds that magnet the way it finds the real wand, so the pointer and the light under it are its own work.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the computer</th>
+<th>On the device</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The mouse moved with no button held</td>
+<td>the wand held 25 mm over the glass, so the pointer and its light follow it</td>
+</tr>
+<tr>
+<td>The mouse button held</td>
+<td>the wand on the glass, which is a tap or a drag</td>
+</tr>
+<tr>
+<td>The mouse wheel</td>
+<td>the drum</td>
+</tr>
+<tr>
+<td>A finger on a touch screen</td>
+<td>the wand on the glass</td>
+</tr>
+<tr>
+<td>Esc, Enter, F3</td>
+<td>Back, OK, Next</td>
+</tr>
+<tr>
+<td>F1, F2</td>
+<td>the A and B buttons (both together open an app's help page, as on the device)</td>
+</tr>
+<tr>
+<td>Page Up, Page Down, End</td>
+<td>the drum turned one way, the other way, and pushed</td>
+</tr>
+</tbody>
+</table></div>
+<p>A second small window has the same buttons to click. Anything else you type at the big window goes to the desktop as keys.</p>
+<p>The relays, the trackball, the knob and the tilt sensor aren't there, so nothing clicks and the apps that use tilt have nothing to read. Settings' Reboot and Power off do nothing.</p>
+<h2 id="how-far-ive-tried-it">How far I've tried it</h2>
+<p>I've only ever run it on that one tablet, a Vulcan with an Atom processor and Linux Mint 20.2, out of my working folder, from December 21 to 23. The code has changed since then. Nobody has run the steps below from a fresh download on another computer yet, and that includes me.</p>
+<p>What I checked on December 30 is that the code in the two repos of step 2 builds the program and passes its checks on a Mac, and that the made-up magnet is found at the middle and at every edge of the picture. The window manager, the desktop starting up and the window itself weren't part of that, because a Mac can't run them.</p>
+<p>If a step fails for you, <a href="https://github.com/Architeuthis-Flux/GuyghtPhone/issues">open an issue</a> and I'll fix this page.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A Linux computer with a desktop. I ran it under X11. On Wayland the window would go through XWayland, which I haven't tried.</li>
+<li>Python 3.11 or newer if you want every app. The tablet's Mint had 3.8, where the desktop ran but the Tools app didn't, so I built a newer Python for it.</li>
+<li>The packages in step 1. Their names are Debian's and Ubuntu's.</li>
+</ul>
+<h2 id="1-packages">1. Packages</h2>
+<pre class="sh"><code>sudo apt install git g++ make xvfb xfonts-base xfonts-75dpi xfonts-100dpi x11-utils x11-apps xterm xdotool \
+  python3-xlib libx11-dev libxext-dev libxpm-dev</code></pre>
+<p>This is the only step that uses <code>sudo</code>.</p>
+<h2 id="2-download">2. Download</h2>
+<pre class="sh"><code>mkdir guyght &amp;&amp; cd guyght
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Architeuthis-Flux/GuyghtPhone
+git -C GuyghtPhone sparse-checkout set Beagle src tools
+git clone --depth 1 --filter=blob:none --sparse -b v6-body https://github.com/Architeuthis-Flux/Testolomew
+git -C Testolomew sparse-checkout set src</code></pre>
+<p>The second repo is Testolomew, my firmware for tracking a probe over a breadboard. guyghtOS uses its magnet-locating code, so it has to sit beside GuyghtPhone, and it has to be the <code>v6-body</code> branch. The <code>sparse</code> lines leave out the films, the photos and the board files, which keeps the download small.</p>
+<h2 id="3-build">3. Build</h2>
+<pre class="sh"><code>cd GuyghtPhone/Beagle
+make hubba desk
+make -C sand &amp;&amp; make -C circuit &amp;&amp; make -C semi semi</code></pre>
+<p>The first <code>make</code> builds the program and the window manager that the Mac skin uses. The second line builds Sand, Circuit and Semi, which are the three apps written in C++.</p>
+<h2 id="4-run">4. Run</h2>
+<pre class="sh"><code>./tablet.sh</code></pre>
+<p>Two windows open. Closing the big one stops everything.</p>
+<p>The first start writes a settings file, <code>~/.guyghtos</code>, with my device's look, which is the list of words, the wand's light as I have it set, and a made-up magnet that's stronger than the real one. It has to be stronger because at the real wand's strength the program refuses a magnet over the top and bottom rows of the picture, and you couldn't reach the top line. If you already have that file, it's left alone.</p>
+<p>From there, <a href="tour.html">the tour</a> has things to try in each app and <a href="user-guide.html">the user guide</a> has what the controls do.</p>
+<h2 id="dont-run-it-as-root">Don't run it as root</h2>
+<p><code>tablet.sh</code> won't start as root. On the PocketBeagle the program runs as root and maps the board's memory to reach its pins, and as root on a PC it would open the PC's own memory the same way. So the <code>sudo make ...</code> and <code>sudo ./hubba</code> lines in the other guides are only for the board. Don't use them on a computer.</p>
+<h2 id="two-files-that-are-only-for-my-tablet">Two files that are only for my tablet</h2>
+<p><code>tablet_touch.py</code> reads the tablet's touch chip directly, so that a finger held over the glass counts as the wand in the air. <code>tablet_gain.py</code> changes that chip's stored settings. Both are written for one chip (a Goodix GT9271) in one tablet. The window only starts the reader on a computer that has that chip, and nothing starts <code>tablet_gain.py</code> by itself. Leave both alone on anything else.</p>
+<h2 id="what-it-leaves-on-your-computer">What it leaves on your computer</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><code>~/.guyghtos</code></td>
+<td>the desktop's settings</td>
+</tr>
+<tr>
+<td><code>~/hubba-data</code></td>
+<td>Hubba's own saved settings</td>
+</tr>
+<tr>
+<td><code>~/Pictures/hubba</code></td>
+<td>what you paint in Paint</td>
+</tr>
+<tr>
+<td><code>~/tools</code> and <code>~/.local/share/light-tools</code></td>
+<td>tools, if you install any in the Tools app</td>
+</tr>
+</tbody>
+</table></div>
+<p>While it runs it also keeps working files in a folder called <code>hubba</code> under <code>$XDG_RUNTIME_DIR</code> (or <code>/tmp</code>). To get rid of all of it, delete the <code>guyght</code> folder and the ones in this table.</p>
+<h2 id="how-its-put-together">How it's put together</h2>
+<p><code>tablet.sh</code> starts three things. <code>hubba</code> runs on a model of the board instead of the board. The desktop runs on a hidden X screen of 135 x 160 pixels, the same way it does on the device. <code>tablet_view.py</code> is the window. It asks Hubba for its picture up to thirty times a second, and it writes the mouse's place into a file that the fit reads as a magnet. <a href="developing.html">Adding to it</a> lists the files they talk through.</p>
+<p>Two lines of Circuit's own <code>make check</code> and two of Semi's fail in this copy, because some of the files they compare against aren't in the repo.</p>
+
+<hr>
+<p class="muted">Guyght Phone: a phone that does none of the necessary parts. A <a href="https://jumperless.org">Jumperless</a> side project, not affiliated with Light. These pages are made from the <a href="https://github.com/Architeuthis-Flux/GuyghtPhone">repo's docs</a>.</p>
+</main>
+</body>
+</html>
