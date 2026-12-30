@@ -18,6 +18,9 @@ select, input { font: inherit; }
 select { padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--fg); max-width: 70vw; }
 #note { position: absolute; left: .8rem; right: .8rem; bottom: .6rem; color: var(--dim); font-size: 13px; }
 #key { display: flex; gap: .3rem .9rem; flex-wrap: wrap; margin-bottom: .3rem; }
+/* ?bare: laid over a picture of the same thing on another page (the main page's case card), and nothing but the thing */
+body.bare #bar, body.bare #note { display: none; }
+body.bare canvas { touch-action: pan-y; }  /* a finger going up or down scrolls the page it is on; going across, it turns the case */
 #key span::before { content: ""; display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .35em; background: var(--c); vertical-align: -1px; }
 </style>
 </head>
@@ -27,16 +30,21 @@ select { padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 4p
   <label><input type="range" id="apart" min="0" max="90" value="0"> pulled apart</label>
 </div>
 <canvas id="c"></canvas>
-<div id="note"><div id="key"></div><span id="say">Drag to turn it, scroll or pinch to come closer. This side up is the back; the screen lies in the other side.
-These meshes are thinned for the web: the files to print from are in the repo's mech/ folder.</span></div>
+<div id="note"><div id="key"></div><span id="say"></span></div>
 <script>
 "use strict";
-const DATA = {"parts": {"shell": [{"file": "shell.bin", "from": "HubbaShell copy.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 69817}], "cover": [{"file": "cover.bin", "from": "HubbaCover.3mf", "colour": [0.82, 0.8, 0.75], "triangles": 39745}], "back": [{"file": "back-1.bin", "from": "back (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 35911}, {"file": "back-2.bin", "from": "back.3mf", "colour": [0.68, 0.42, 0.36], "triangles": 35738}], "newback": [{"file": "newback-1.bin", "from": "back (1) (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 25560}, {"file": "newback-2.bin", "from": "back (1) (1) (1) (3).3mf", "colour": [0.55, 0.66, 0.52], "triangles": 2374}, {"file": "newback-3.bin", "from": "back (1) (1) (2).3mf", "colour": [0.8, 0.68, 0.38], "triangles": 776}], "pieces": [{"file": "pieces-1.bin", "from": "Body255.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 21698}, {"file": "pieces-2.bin", "from": "Body247.3mf", "colour": [0.78, 0.5, 0.4], "triangles": 21206}, {"file": "pieces-3.bin", "from": "Body240.3mf", "colour": [0.55, 0.66, 0.52], "triangles": 21805}, {"file": "pieces-4.bin", "from": "Body261.3mf", "colour": [0.8, 0.68, 0.38], "triangles": 21349}]}, "scenes": [{"name": "together", "title": "Shell and deep back", "parts": ["shell", "back"], "out": 0}, {"name": "together-flat", "title": "Shell and flat cover", "parts": ["shell", "cover"], "out": 0}, {"name": "together-new", "title": "Shell and the newest back", "parts": ["shell", "newback"], "out": 0}, {"name": "shell", "title": "Shell alone", "parts": ["shell"], "out": 0}, {"name": "pieces", "title": "The shell in its four printed pieces", "parts": ["pieces"], "out": 14}, {"name": "back", "title": "Deep back alone", "parts": ["back"], "out": 0}, {"name": "newback", "title": "Newest back alone", "parts": ["newback"], "out": 0}]};
+const DATA = {"parts": {"shell": [{"file": "shell.bin", "from": "HubbaShell copy.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 69817}], "cover": [{"file": "cover.bin", "from": "HubbaCover.3mf", "colour": [0.82, 0.8, 0.75], "triangles": 39745}], "back": [{"file": "back-1.bin", "from": "back (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 35911}, {"file": "back-2.bin", "from": "back.3mf", "colour": [0.68, 0.42, 0.36], "triangles": 35738}], "newback": [{"file": "newback-1.bin", "from": "back (1) (1).3mf", "colour": [0.78, 0.5, 0.4], "triangles": 25560}, {"file": "newback-2.bin", "from": "back (1) (1) (1) (3).3mf", "colour": [0.55, 0.66, 0.52], "triangles": 2374}, {"file": "newback-3.bin", "from": "back (1) (1) (2).3mf", "colour": [0.8, 0.68, 0.38], "triangles": 776}], "pieces": [{"file": "pieces-1.bin", "from": "Body255.3mf", "colour": [0.43, 0.48, 0.55], "triangles": 21698}, {"file": "pieces-2.bin", "from": "Body247.3mf", "colour": [0.78, 0.5, 0.4], "triangles": 21206}, {"file": "pieces-3.bin", "from": "Body240.3mf", "colour": [0.55, 0.66, 0.52], "triangles": 21805}, {"file": "pieces-4.bin", "from": "Body261.3mf", "colour": [0.8, 0.68, 0.38], "triangles": 21349}]}, "scenes": [{"name": "standing", "title": "Standing on its flap", "parts": ["shell", "newback"], "out": 0, "view": [52.0, 14.0], "ink": [0.17, 0.17, 0.19], "ground": [236, 234, 229], "floor": -100.103, "stand": [-1.0, 0.0, 0.0, 0.0, 0.551383, 0.834252, 0.0, 0.834252, -0.551383], "frame": {"at": [5.411, 0.803, 13.507], "rx": 113.961, "ry": 115.319, "size": [1200, 900], "fill": 0.92}, "screen": {"file": "screen.png", "corners": [[84.549, 100.041, 3.543], [-84.415, 100.041, 3.543], [84.549, -100.041, 3.543], [-84.415, -100.041, 3.543]]}}, {"name": "together", "title": "Shell and deep back", "parts": ["shell", "back"], "out": 0}, {"name": "together-flat", "title": "Shell and flat cover", "parts": ["shell", "cover"], "out": 0}, {"name": "together-new", "title": "Shell and the newest back", "parts": ["shell", "newback"], "out": 0}, {"name": "shell", "title": "Shell alone", "parts": ["shell"], "out": 0}, {"name": "pieces", "title": "The shell in its four printed pieces", "parts": ["pieces"], "out": 14}, {"name": "back", "title": "Deep back alone", "parts": ["back"], "out": 0}, {"name": "newback", "title": "Newest back alone", "parts": ["newback"], "out": 0}]};
+const bare = new URLSearchParams(location.search).has("bare");
+if (bare) document.body.classList.add("bare");
+const LYING = "Drag to turn it, scroll or pinch to come closer. This side up is the back; the screen lies in the other side.";
+const STOOD = "Drag to turn it, scroll or pinch to come closer. The screen's picture is a simulation laid into the hollow where the panel goes.";
+const THINNED = " These meshes are thinned for the web: the files to print from are in the repo's mech/ folder.";
 const canvas = document.getElementById("c"), say = document.getElementById("say");
 const gl = canvas.getContext("webgl2", { antialias: true });
 const pick = document.getElementById("scene"), apart = document.getElementById("apart"), key = document.getElementById("key");
 const meshes = {};  // a file's name -> what is on the card for it, once it has come
 let az = -35, el = 32, zoom = 1, spin = true, dirty = true, middle = [0, 0, 0], reach = 150;
+let scene = null;  // the scene that shows, once its files have come
 
 function shader(kind, text) {
   const s = gl.createShader(kind);
@@ -72,26 +80,57 @@ function mesh(file) {
   return meshes[file];
 }
 
+// The screen of a scene that has one (render3d.py: web()): a picture on two triangles. Its corners are the design's, the
+// picture's top left, top right, bottom left, bottom right; `flip` says which way the picture runs along the box.
+function glass(s) {
+  return fetched(s.file).then(buf => createImageBitmap(new Blob([buf]))).then(img => {
+    const xs = s.corners.map(c => c[0]), ys = s.corners.map(c => c[1]);
+    const low = [Math.min(...xs), Math.min(...ys), s.corners[0][2]], span = [Math.max(...xs) - low[0], Math.max(...ys) - low[1], 0];
+    const p = new Uint16Array(s.corners.flatMap(c => [Math.round((c[0] - low[0]) / span[0] * 65535), Math.round((c[1] - low[1]) / span[1] * 65535), 0]));
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, p, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0), gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, false, 6, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 1, 3, 2]), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return { vao, count: 6, type: gl.UNSIGNED_SHORT, low, span, tex, flip: [p[0] ? 1 : 0, p[1] ? 1 : 0] };
+  });
+}
+
 let shown = [];  // what is drawn: [{mesh, colour, rank, away}]
 function show(name) {
-  const scene = DATA.scenes.find(s => s.name === name) || DATA.scenes[0];
-  const wanted = scene.parts.flatMap((part, rank) => DATA.parts[part].map(f => ({ f, rank })));
+  const sc = DATA.scenes.find(s => s.name === name) || DATA.scenes[0];
+  const wanted = sc.parts.flatMap((part, rank) => DATA.parts[part].map(f => ({ f, rank, colour: sc.ink || f.colour })));  // (ink: every part in the plastic's own black)
   key.innerHTML = "";
-  for (const { f } of wanted) {
+  for (const { f, colour } of wanted) {
     const dot = document.createElement("span");
-    dot.style.setProperty("--c", "rgb(" + f.colour.map(c => Math.round(c * 255)).join(",") + ")");
+    dot.style.setProperty("--c", "rgb(" + colour.map(c => Math.round(c * 255)).join(",") + ")");
     dot.textContent = f.from;
     key.appendChild(dot);
   }
-  apart.parentElement.style.display = scene.parts.length > 1 || wanted.length > 1 ? "" : "none";
-  Promise.all(wanted.map(w => mesh(w.f.file))).then(got => {
+  say.textContent = (sc.stand ? STOOD : LYING) + THINNED;
+  apart.parentElement.style.display = sc.parts.length > 1 || wanted.length > 1 ? "" : "none";
+  Promise.all([...wanted.map(w => mesh(w.f.file)), sc.screen ? glass(sc.screen) : null]).then(got => {
+    const lit = got.pop();
     const low = [0, 1, 2].map(k => Math.min(...got.map(m => m.low[k]))), high = [0, 1, 2].map(k => Math.max(...got.map(m => m.low[k] + m.span[k])));
     middle = low.map((l, k) => (l + high[k]) / 2), reach = Math.hypot(...high.map((h, k) => h - low[k])) / 2;
     shown = got.map((m, i) => {
       const own = m.low.map((l, k) => l + m.span[k] / 2 - middle[k]), far = Math.hypot(own[0], own[1]) || 1;
-      return { mesh: m, colour: wanted[i].f.colour, rank: wanted[i].rank, away: [own[0] / far, own[1] / far], one: scene.parts.length === 1 };
+      return { mesh: m, colour: wanted[i].colour, rank: wanted[i].rank, away: [own[0] / far, own[1] / far], one: sc.parts.length === 1 };
     });
-    dirty = true;
+    if (lit) shown.push({ mesh: lit, colour: [0.02, 0.02, 0.02], rank: 0, away: [0, 0], one: false });  // (it goes where the shell goes)
+    if (sc.frame) middle = sc.frame.at;  // the middle of the picture this scene begins as (draw())
+    if (sc.view) [az, el] = sc.view, zoom = 1;
+    if (bare && sc.ground) document.body.style.background = "rgb(" + sc.ground.join(",") + ")";
+    scene = sc, dirty = true;
   }).catch(err => { say.textContent = "The models did not load (" + err.message + "). This page wants to be opened from a web server, with its web/ folder beside it."; });
 }
 
@@ -103,15 +142,38 @@ function draw() {
   // the world (z up) to the eye: turned az about z, looked down on by el, as render3d.py's turned()
   const a = az * Math.PI / 180, e = el * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
   const r = [ca, -sa, 0, se * sa, se * ca, ce, -ce * sa, -ce * ca, se];  // rows: the eye's x, y and z in the world
-  const far = reach * 3.6 / zoom, near = Math.max(1, far - reach * 1.6), deep = far + reach * 1.6, f = 1 / Math.tan(15 * Math.PI / 180), wide = Math.min(1, w / h);
-  for (const s of shown) {
+  const up = scene && scene.stand || [1, 0, 0, 0, 1, 0, 0, 0, 1], fr = scene && scene.frame;  // up: the design stood up in the world (a scene that stands)
+  let far = reach * 3.6 / zoom, lx = 0, ly = 0;
+  if (fr) {
+    // A scene that begins as a picture of itself (standing.png: render3d.py): that picture's frame, laid over the canvas
+    // as the picture would cover it, through a long lens, so that what is drawn first is the picture, and it turns
+    // about the picture's middle. k: canvas pixels to a mm.
+    const k = fr.fill * Math.min(fr.size[0] / (2 * fr.rx), fr.size[1] / (2 * fr.ry)) * Math.max(w / fr.size[0], h / fr.size[1]) * zoom;
+    far = reach * 14, lx = 2 * far * k / w, ly = 2 * far * k / h;
+  } else {
+    const f = 1 / Math.tan(15 * Math.PI / 180), wide = Math.min(1, w / h);
+    lx = f * wide * h / w, ly = f * wide;
+  }
+  const near = Math.max(1, far - reach * 1.6), deep = far + reach * 1.6;
+  // Laid on another page, a thing that stands has its shadow, as its picture there has: every part once more, pressed
+  // flat onto the floor, in one colour (the ground's, darkened) with nothing in front of anything, and before the parts.
+  const floor = bare && scene && scene.stand ? scene.floor - (up[6] * middle[0] + up[7] * middle[1] + up[8] * middle[2]) : null;  // the floor, from the middle it turns about
+  const shade = floor === null ? null : scene.ground.map((g, k) => (g * 0.8 + [40, 38, 36][k] * 0.2) / 255);
+  for (const pass of floor === null ? ["parts"] : ["shadows", "parts"]) for (const s of shown) {
+    const dark = pass === "shadows";
+    dark ? gl.disable(gl.DEPTH_TEST) : gl.enable(gl.DEPTH_TEST);
     const pull = +apart.value, shift = s.one ? [s.away[0] * pull * .4, s.away[1] * pull * .4, 0] : [0, 0, s.rank * (pull + 0.1)];  // (0.1 mm: of two faces in one plane, the later part's shows)
     gl.uniform3fv(u.low, s.mesh.low), gl.uniform3fv(u.span, s.mesh.span), gl.uniform3fv(u.shift, shift.map((x, k) => x - middle[k] + (k === 2 && !s.one ? -(shown.at(-1).rank * pull) / 2 : 0)));
-    gl.uniformMatrix3fv(u.turn, true, r), gl.uniform4f(u.lens, f * wide * h / w, f * wide, far, (deep + near) / (deep - near)), gl.uniform1f(u.lens2, 2 * deep * near / (deep - near));
-    gl.uniform3fv(u.colour, s.colour);
+    gl.uniformMatrix3fv(u.turn, true, r), gl.uniformMatrix3fv(u.stand, true, up), gl.uniform4f(u.lens, lx, ly, far, (deep + near) / (deep - near)), gl.uniform1f(u.lens2, 2 * deep * near / (deep - near));
+    gl.uniform3fv(u.colour, dark ? shade : s.colour), gl.uniform1f(u.pressed, dark ? floor : 1e9);
+    // the screen shows its picture from its own side (the design's low z looks out along -z: toward the eye when the eye's z of that is over 0); from behind it is dark
+    const lit = !dark && s.mesh.tex && -(r[6] * up[2] + r[7] * up[5] + r[8] * up[8]) > 0;
+    gl.uniform1i(u.lit, dark ? 2 : lit ? 1 : 0);
+    if (lit) gl.bindTexture(gl.TEXTURE_2D, s.mesh.tex), gl.uniform2fv(u.flip, s.mesh.flip);
     gl.bindVertexArray(s.mesh.vao);
     gl.drawElements(gl.TRIANGLES, s.mesh.count, s.mesh.type, 0);
   }
+  if (bare && scene && !draw.told) draw.told = true, parent.postMessage("guyght-case-drawn", "*");  // the page it is laid on may show it now (nothing in the word but that)
 }
 
 let u = {};
@@ -120,16 +182,21 @@ else {
   const prog = gl.createProgram();
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
     layout(location = 0) in vec3 p;
-    uniform vec3 low, span, shift; uniform mat3 turn; uniform vec4 lens; uniform float lens2;
-    out vec3 eye;
+    uniform vec3 low, span, shift; uniform mat3 turn, stand; uniform vec4 lens; uniform float lens2, pressed;
+    out vec3 eye; out vec2 uv;
     void main() {
-      eye = turn * (low + p / 65535.0 * span + shift) - vec3(0.0, 0.0, lens.z);  // the eye looks along -z from lens.z away
+      uv = p.xy / 65535.0;
+      vec3 world = stand * (low + p / 65535.0 * span + shift);
+      if (pressed < 1e8) world.z = pressed;  // its shadow: the same thing pressed onto the floor
+      eye = turn * world - vec3(0.0, 0.0, lens.z);  // the eye looks along -z from lens.z away
       gl_Position = vec4(eye.x * lens.x, eye.y * lens.y, -eye.z * lens.w - lens2, -eye.z);
     }`));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float;
-    in vec3 eye; uniform vec3 colour; out vec4 o;
+    in vec3 eye; in vec2 uv; uniform vec3 colour; uniform int lit; uniform vec2 flip; uniform sampler2D tex; out vec4 o;
     void main() {  // no normals in the files: a face's own, from how the place changes across the pixel
+      if (lit == 1) { o = vec4(texture(tex, abs(flip - uv)).rgb, 1.0); return; }  // the screen: its own light, whatever the lamp does
+      if (lit == 2) { o = vec4(colour, 1.0); return; }  // a shadow: one colour
       vec3 n = normalize(cross(dFdx(eye), dFdy(eye)));
       if (n.z < 0.0) n = -n;
       float light = 0.30 + 0.62 * max(dot(n, normalize(vec3(-0.50, 0.62, 0.60))), 0.0) + 0.20 * max(dot(n, normalize(vec3(0.70, 0.10, 0.50))), 0.0);
@@ -138,10 +205,10 @@ else {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   gl.useProgram(prog), gl.enable(gl.DEPTH_TEST);
-  for (const name of ["low", "span", "shift", "turn", "lens", "lens2", "colour"]) u[name] = gl.getUniformLocation(prog, name);
+  for (const name of ["low", "span", "shift", "turn", "stand", "lens", "lens2", "pressed", "colour", "lit", "flip"]) u[name] = gl.getUniformLocation(prog, name);
   for (const s of DATA.scenes) pick.add(new Option(s.title, s.name));
   const asked = new URLSearchParams(location.search).get("show");
-  if (asked && DATA.scenes.some(s => s.name === asked)) pick.value = asked;
+  pick.value = asked && DATA.scenes.some(s => s.name === asked) ? asked : DATA.scenes.find(s => !s.stand).name;  // (the page by itself opens on the parts lying down, as it always did)
   pick.onchange = () => { apart.value = 0; show(pick.value); };
   apart.oninput = () => { dirty = true; };
   show(pick.value);
@@ -154,21 +221,28 @@ else {
     if (!down.has(ev.pointerId)) return;
     const was = down.get(ev.pointerId);
     down.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (down.size === 1) az -= (ev.clientX - was[0]) * 0.4, el = Math.max(-89, Math.min(89, el + (ev.clientY - was[1]) * 0.4));
-    else {
+    const least = scene && scene.stand ? 0 : -89;  // (a thing that stands on a table is not looked at from under the table)
+    // (laid on another page it only goes round: its frame there is set for the height it is seen from, and a finger going up or down is the page's)
+    if (down.size === 1) az -= (ev.clientX - was[0]) * 0.4, el = bare ? el : Math.max(least, Math.min(89, el + (ev.clientY - was[1]) * 0.4));
+    else if (!bare) {
       const [p, q] = [...down.values()], now = Math.hypot(p[0] - q[0], p[1] - q[1]);
       if (gap) zoom = Math.max(0.4, Math.min(8, zoom * now / gap));
       gap = now;
     }
     dirty = true;
   };
-  canvas.addEventListener("wheel", ev => { ev.preventDefault(); spin = false; zoom = Math.max(0.4, Math.min(8, zoom * Math.exp(-ev.deltaY * 0.0015))); dirty = true; }, { passive: false });
+  if (!bare) canvas.addEventListener("wheel", ev => { ev.preventDefault(); spin = false; zoom = Math.max(0.4, Math.min(8, zoom * Math.exp(-ev.deltaY * 0.0015))); dirty = true; }, { passive: false });
   addEventListener("resize", () => { dirty = true; });
+  // Out of sight (the page it is laid on scrolled away) it neither turns nor draws; and it does not turn by itself
+  // for someone who has asked their computer for less motion.
+  let seen = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; dirty = true; }).observe(canvas);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) spin = false;
   let last = performance.now();
   (function frame(now) {
-    if (spin) az += (now - last) * 0.012, dirty = true;  // it turns slowly by itself until it is touched
+    if (spin && seen && scene) az += (now - last) * 0.012, dirty = true;  // it turns slowly by itself until it is touched
     last = now;
-    if (dirty) dirty = false, draw();
+    if (dirty && seen) dirty = false, draw();
     requestAnimationFrame(frame);
   })(last);
 }

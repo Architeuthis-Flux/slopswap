@@ -69,6 +69,11 @@ body{margin:0;padding:0}
 .part.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
 .part.big img{flex:1 1 20rem;aspect-ratio:auto;max-height:30rem}
 .part.big div{flex:1 1 18rem;align-self:center}
+/* The case to turn round: the 3D page laid over its own still picture, shown once it has drawn itself (the script by the card) */
+.part.big .turn{flex:1 1 20rem;align-self:stretch;aspect-ratio:4/3;max-height:30rem;padding:0;position:relative;overflow:hidden}
+.part.big .turn img,.turn iframe{position:absolute;inset:0;width:100%;height:100%;max-height:none;border:0}
+.turn iframe{opacity:0;pointer-events:none;transition:opacity .5s}
+.turn.live iframe{opacity:1;pointer-events:auto}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin-top:1.5rem}
 .shots img{width:100%;height:auto;display:block;border-radius:4px}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0 0}
@@ -228,13 +233,17 @@ body:has(#bgfilm.on) .calm:not(.hero){background:rgba(198,197,193,.8)}  /* (the 
       </div>
     </article>
     <article class="part big">
-      <img src="models-standing.png" alt="A drawing of the case standing on a table: a black frame round the panel, which shows the first list (Games, Apps, System, Tools, Settings, Help), leaning back on a flap that is folded out of its back" loading="lazy">
+      <div class="turn" id="turn">
+        <img src="models-standing.png" alt="A drawing of the case standing on a table: a black frame round the panel, which shows the first list (Games, Apps, System, Tools, Settings, Help), leaning back on a flap that is folded out of its back" loading="lazy">
+        <iframe src="models-viewer.html?show=standing&amp;bare" title="The same case in 3D: drag across it to turn it" loading="lazy"></iframe>
+      </div>
+      <script>addEventListener("message", ev => { const turn = document.getElementById("turn"); if (ev.data === "guyght-case-drawn" && ev.source === turn.querySelector("iframe").contentWindow) turn.classList.add("live"); });</script>
       <div>
         <h3>A printed case with a kickstand</h3>
         <p>The case is a shell that the panel lies in and a back that closes it. A flap in the back folds out
-        and props it up. The picture is drawn from the print files with a simulated screen put in, so the wand
-        and the controls aren't in it. <a href="case.html">The case page</a> has every file, and you can
-        <a href="models-viewer.html">turn it round in 3D</a>.</p>
+        and props it up. Drag across the picture to turn it round. It's drawn from the print files with a
+        simulated screen put in, so the wand and the controls aren't in it. <a href="case.html">The case
+        page</a> has every file, and <a href="models-viewer.html">the 3D page</a> has the other parts to turn.</p>
       </div>
     </article>
   </div>
@@ -264,9 +273,9 @@ body:has(#bgfilm.on) .calm:not(.hero){background:rgba(198,197,193,.8)}  /* (the 
     <img src="apps-paint.jpg" alt="Paint on the panel" loading="lazy"><img src="apps-circuit.jpg" alt="Circuit on the panel: a two-transistor oscillator and its scope trace" loading="lazy"><img src="apps-bricks.jpg" alt="Bricks on the panel" loading="lazy"><img src="apps-motion.jpg" alt="Motion on the panel: a compass" loading="lazy"><img src="apps-help.jpg" alt="Help on the panel: the page for Paint" loading="lazy"><img src="menu-line.jpg" alt="The top line's menu on the panel: Sleep now, Sleep 10 min, Off 15 min, Desk mode on, Help, Power off" loading="lazy">
   </div>
   <ul class="chips cycle"><li><a href="app-desktop.html">guyghtOS</a></li><li><a href="app-help.html">Help</a></li><li><a href="app-settings.html">Settings</a></li><li><a href="app-3body.html">3 Body</a></li><li><a href="app-bricks.html">Bricks</a></li><li><a href="app-buttons.html">Buttons</a></li><li><a href="app-calibrate.html">Calibrate</a></li><li><a href="app-circuit.html">Circuit</a></li><li><a href="app-crawl.html">Crawl</a></li><li><a href="app-diagnostics.html">Diagnostics</a></li><li><a href="app-dream.html">Dream</a></li><li><a href="app-duel.html">Duel</a></li><li><a href="app-fence.html">Fence</a></li><li><a href="app-files.html">Files</a></li><li><a href="app-glow.html">Glow</a></li><li><a href="app-hubba.html">Hubba</a></li><li><a href="app-motion.html">Motion</a></li><li><a href="app-paint.html">Paint</a></li><li><a href="app-sand.html">Sand</a></li><li><a href="app-semi.html">Semi</a></li><li><a href="app-swarm.html">Swarm</a></li><li><a href="app-terminal.html">Terminal</a></li><li><a href="app-testolomew.html">Testolomew</a></li><li><a href="app-tools.html">Tools</a></li><li><a href="app-wrangle.html">Wrangle</a></li></ul>
-  <p class="lead" style="margin-top:2rem">You can run guyghtOS on a Linux computer too, in a window with your
-  mouse as the wand. I've only ever run it on one tablet, so <a href="try-it.html">the steps to try it</a> are
-  untested anywhere else.</p>
+  <p class="lead" style="margin-top:2rem">You can run guyghtOS on your own computer too, in a window with your
+  mouse as the wand. <a href="try-it.html">The page for trying it</a> has a Docker way that shows it in a browser
+  tab, a ready-built download for Linux, and the steps from source.</p>
 </section>
 
 <section class="wrap" id="film">
