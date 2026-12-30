@@ -95,7 +95,8 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
 /* The build film behind the page, a frame for every place of the scroll (the script at the end). One switch for all
    of it: data-film="off" on the body. */
 #bgfilm{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;border-radius:0;background:none;object-fit:cover;z-index:-1;opacity:0;transition:opacity .8s;pointer-events:none}
-#bgfilm.on{opacity:.26}
+#bgfilm.on{opacity:.34}
+body:has(#bgfilm.on) .calm{background:rgba(198,197,193,.8)}  /* (the light part lets a little of the film through too; without the film it is solid) */
 .filmsw{position:fixed;right:.8rem;bottom:.8rem;z-index:5;font:inherit;font-size:.78rem;padding:.35rem .7rem;background:rgba(22,22,24,.82);color:var(--muted);border:1px solid var(--line);border-radius:4px;cursor:pointer}
 .filmsw:hover{color:var(--fg)}
 .filmsw[hidden]{display:none}
@@ -188,7 +189,7 @@ footer img{height:2rem;width:auto;display:block;margin:0 auto 1rem}
       </div>
     </article>
     <article class="part">
-      <video autoplay loop muted playsinline poster="filmed-knob.png" aria-label="Filmed: a hand at the knob on the top edge, and the picture goes from dim to bright"><source src="filmed-knob.mp4" type="video/mp4"></video>
+      <video autoplay loop muted playsinline poster="filmed-knob-close.png" aria-label="Filmed: a finger pushes at the top edge and a small metal knob pops up out of it; turned, the list on the panel dims and brightens again; pushed once more, the knob sits flush with the edge"><source src="filmed-knob-close.mp4" type="video/mp4"></video>
       <div>
         <h3>A knob that clicks in and out</h3>
         <p>The brightness knob is a click-in, click-out potentiometer, which is a pretty unusual part. Push it
