@@ -148,7 +148,8 @@ function draw() {
     // A scene that begins as a picture of itself (standing.png: render3d.py): that picture's frame, laid over the canvas
     // as the picture would cover it, through a long lens, so that what is drawn first is the picture, and it turns
     // about the picture's middle. k: canvas pixels to a mm.
-    const k = fr.fill * Math.min(fr.size[0] / (2 * fr.rx), fr.size[1] / (2 * fr.ry)) * Math.max(w / fr.size[0], h / fr.size[1]) * zoom;
+    // (laid over the picture it covers the canvas as the picture does; by itself the whole frame is in the canvas, whatever its shape)
+    const k = fr.fill * Math.min(fr.size[0] / (2 * fr.rx), fr.size[1] / (2 * fr.ry)) * (bare ? Math.max : Math.min)(w / fr.size[0], h / fr.size[1]) * zoom;
     far = reach * 14, lx = 2 * far * k / w, ly = 2 * far * k / h;
   } else {
     const f = 1 / Math.tan(15 * Math.PI / 180), wide = Math.min(1, w / h);
