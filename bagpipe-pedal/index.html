@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All-tube bagpipe pedal: simulated part by part</title>
+<meta name="short-title" content="Bagpipe pedal">
+<meta name="description" content="A bagpipe pedal for bass from four tubes and three neon lamps: every stage simulated, a Falstad version to play with, and wiring diagrams.">
+<link rel="stylesheet" href="../styles/jumperless.css">
+<style>
+  figure{margin:1.2em 0 1.6em}
+  .scroll{overflow-x:auto;background:#fbfcfb;border-radius:8px;border:1px solid var(--line)}
+  .scroll img{display:block;max-width:none;height:auto}
+  .fit img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .clip{margin:0 0 1em}
+  .clip audio{display:block;width:100%;max-width:34rem;margin-top:.3em}
+  td,th{vertical-align:top}
+  .refs{color:var(--muted);font-size:.85em}
+  .num td:not(:first-child),.num th:not(:first-child){text-align:right;white-space:nowrap}
+  .linkbox{word-break:break-all;font-family:var(--font-mono);font-size:.75rem;max-height:6.5em;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.6em .8em}
+  .btn{display:inline-block;padding:.55em 1em;border-radius:8px;background:var(--accent);color:#111;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="page wide">
+<p class="eyebrow"><a href="../">slopswap</a> / <a href="./">bagpipe pedal</a></p>
+<h1>All-tube bagpipe pedal</h1>
+<p class="muted">Third pass, 31 December 2026. Simulated, not built.</p>
+
+<p>Four tubes that are already on the shelf (6N2P-EV, 6AU6, 6DJ8, 6BN6) and three neon lamps turn a bass note into a chanter two octaves up over two drones. There are no chips and no transistors: the phase-locked loop of the second pass is replaced by a neon lamp that is fired again by every string cycle, so it cannot drift off the note. The only semiconductors are six signal diodes, one zener and the supply.</p>
+<p>Every stage was run in SPICE with tube models, alone and together, on sine notes and on a plucked-bass model. The numbers on this page are from those runs. A second copy of the circuit runs in Falstad's simulator for changing values by hand.</p>
+
+<div class="callout"><span class="label">What is and is not checked</span>
+<p>Checked in simulation: tracking from E1 to C4, the lock, every control, the supply current, sensitivity to the supply voltage and to the 6BN6's plate current. The Falstad file was run in the current CircuitJS engine and locks at every note of its selector.</p>
+<p>Not checked: anything on a bench. The 6BN6 model is built from its published curves and is the least certain part. The lamps are modelled as ideal (strike at 90 V, hold at 58 V); real ones differ from lamp to lamp and age.</p></div>
+
+<h2>Listen</h2>
+<p>The same phrase each time (the opening of Amazing Grace on a bass model, E2 to E3), through the simulated circuit.</p>
+<div class="clip"><b>Dry bass</b><audio controls preload="none" src="bagpipe-c-dry.mp3"></audio></div>
+<div class="clip"><b>Plain</b> <span class="muted">every control at its default</span><audio controls preload="none" src="bagpipe-c-plain.mp3"></audio></div>
+<div class="clip"><b>Dirty</b> <span class="muted">SYNC at half, PULL at half, CHAOS at 0.6, REED at a quarter</span><audio controls preload="none" src="bagpipe-c-dirty.mp3"></audio></div>
+<div class="clip"><b>Chopped</b> <span class="muted">CHAOS and PULL at maximum: the drones gate the chanter</span><audio controls preload="none" src="bagpipe-c-chopped.mp3"></audio></div>
+<div class="clip"><b>Overtone</b> <span class="muted">TRACK off: the chanter stays near one pitch and jumps between harmonics of the note played</span><audio controls preload="none" src="bagpipe-c-overtone.mp3"></audio></div>
+
+<h2>The circuit</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>V1 6N2P-EV</td><td>Input gain, then a second gain stage after two filter poles at 34 Hz that leave the string's fundamental on top.</td></tr>
+<tr><td>V2 6AU6</td><td>Limiter. Its plate swings about 130 V once per string cycle, whatever the playing level.</td></tr>
+<tr><td>D3, D4</td><td>A diode pump turns the edge rate into a voltage: 19 mV per hertz.</td></tr>
+<tr><td>V3a, half a 6DJ8</td><td>Turns that voltage into a current that drains the chanter lamp's capacitor, so the lamp's rate follows the note.</td></tr>
+<tr><td>NE3</td><td>The chanter: a neon relaxation oscillator. Left alone it fires about 3.6 times per string cycle; each limiter edge forces one more firing, which makes it exactly 4.</td></tr>
+<tr><td>V4 6BN6</td><td>Reed. Its first grid slices each tooth of the lamp's ramp into a narrow pulse; its second grid lets the drones chop the result.</td></tr>
+<tr><td>L1, C21</td><td>A 1.5 kHz tank: the nasal formant.</td></tr>
+<tr><td>V3b</td><td>Cathode follower to the output.</td></tr>
+<tr><td>NE1, NE2</td><td>Drones at 220 and 110 Hz, free-running.</td></tr>
+</tbody></table></div>
+<figure><div class="scroll"><img src="schematic.svg" alt="Schematic of the pedal in nine blocks, A to J" width="1342" height="1331"></div>
+<figcaption>Schematic (<a href="schematic.svg">open it alone</a>). Small teal numbers are socket pins. Flags with the same name are one net. 105 parts, counting the tubes and lamps.</figcaption></figure>
+
+<h2>Part by part</h2>
+<figure class="fit"><img src="fig-chain.png" alt="Eleven waveforms from the input to the output over three cycles of a 110 Hz note"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>What the simulation shows</th></tr></thead>
+<tbody>
+<tr><td>A · input</td><td>150 mV in gives 12 V peak to peak on the first plate.</td></tr>
+<tr><td>B · filter</td><td>Two poles at 34 Hz (100 k with 47 n, 470 k with 10 n), then a diode clamp and SENS. The second plate swings 28 V.</td></tr>
+<tr><td>C · limiter</td><td>Plate from 7 to 135 V, one edge per cycle. Smallest input for a full swing with exactly one edge per cycle: 3 mV at E1, 6 mV at E2, 25 mV at D3, 50 mV at C4 and at 330 Hz.</td></tr>
+<tr><td>D · pump</td><td>0.79 V at E1, 2.08 V at A2, 4.79 V at C4: a straight line through zero.</td></tr>
+<tr><td>E · chanter</td><td>Ramp between 50 and 80 V. Free-running ratio 3.53 to 3.68 across the range; with sync, 4.00 at every note.</td></tr>
+<tr><td>F · reed</td><td>Gate plate pulses down to 80 V. The pulse lasts 32% of a tooth with REED at minimum and 4% at maximum.</td></tr>
+<tr><td>G · tank and output</td><td>219 mV rms out with VOLUME at 0.7.</td></tr>
+<tr><td>H · drones</td><td>220.7 and 110.0 Hz, steady to 0.1%. They feed a bus that peaks at 2.4 V.</td></tr>
+<tr><td>J · supply</td><td>10.3 mA from 150 V. Heaters take 0.67 A from 12 V.</td></tr>
+</tbody></table></div>
+
+<h3>Tracking</h3>
+<figure class="fit"><img src="fig-track.png" alt="Chanter lamp firings per string cycle against note, with and without sync"></figure>
+<div class="table-wrap"><table class="num">
+<thead><tr><th>Note, Hz</th><th>Pump, V</th><th>Lamp per cycle, sync off</th><th>Sync on</th><th>Chanter, Hz</th></tr></thead>
+<tbody>
+<tr><td>41.2</td><td>0.79</td><td>3.53</td><td>4.00</td><td>164.8</td></tr>
+<tr><td>55.0</td><td>1.05</td><td>3.61</td><td>4.00</td><td>220.0</td></tr>
+<tr><td>82.4</td><td>1.56</td><td>3.66</td><td>4.00</td><td>329.6</td></tr>
+<tr><td>110.0</td><td>2.08</td><td>3.68</td><td>4.00</td><td>440.0</td></tr>
+<tr><td>146.8</td><td>2.76</td><td>3.66</td><td>4.00</td><td>587.2</td></tr>
+<tr><td>196.0</td><td>3.65</td><td>3.61</td><td>4.00</td><td>784.0</td></tr>
+<tr><td>261.6</td><td>4.79</td><td>3.53</td><td>4.00</td><td>1046.4</td></tr>
+</tbody></table></div>
+<p>On the plucked-bass phrase the chanter lamp fired between 3.94 and 4.06 times per cycle of the played note on all 16 notes. The limiter plate shows the right number of edges (within two) on 12 of them; on the rest it shows extra edges, mostly on the last note as it dies away, and the lamp still fired four times per cycle.</p>
+<figure class="fit"><img src="fig-phrase.png" alt="Limiter and chanter rates over the phrase, with TRACK on and off"></figure>
+<details><summary>Every note of the phrase</summary>
+<div class="table-wrap"><table class="num">
+<thead><tr><th>Note, Hz</th><th>Cycles played</th><th>Limiter edges</th><th>Lamp firings</th><th>Firings per cycle played</th></tr></thead>
+<tbody>
+<tr><td>82.4</td><td>42.9</td><td>44</td><td>169</td><td>3.94</td></tr>
+<tr><td>110.0</td><td>123.2</td><td>125</td><td>493</td><td>4.00</td></tr>
+<tr><td>138.6</td><td>30.5</td><td>32</td><td>123</td><td>4.03</td></tr>
+<tr><td>110.0</td><td>24.2</td><td>24</td><td>97</td><td>4.01</td></tr>
+<tr><td>138.6</td><td>155.2</td><td>156</td><td>622</td><td>4.01</td></tr>
+<tr><td>123.5</td><td>64.2</td><td>64</td><td>256</td><td>3.99</td></tr>
+<tr><td>110.0</td><td>123.2</td><td>123</td><td>494</td><td>4.01</td></tr>
+<tr><td>92.5</td><td>48.1</td><td>48</td><td>193</td><td>4.01</td></tr>
+<tr><td>82.4</td><td>92.3</td><td>92</td><td>369</td><td>4.00</td></tr>
+<tr><td>82.4</td><td>42.9</td><td>43</td><td>172</td><td>4.01</td></tr>
+<tr><td>110.0</td><td>123.2</td><td>126</td><td>500</td><td>4.06</td></tr>
+<tr><td>138.6</td><td>30.5</td><td>34</td><td>122</td><td>4.00</td></tr>
+<tr><td>110.0</td><td>24.2</td><td>24</td><td>97</td><td>4.01</td></tr>
+<tr><td>138.6</td><td>155.2</td><td>199</td><td>621</td><td>4.00</td></tr>
+<tr><td>123.5</td><td>64.2</td><td>64</td><td>257</td><td>4.00</td></tr>
+<tr><td>164.8</td><td>283.5</td><td>405</td><td>1126</td><td>3.97</td></tr>
+</tbody></table></div></details>
+
+<h2>What the simulation changed</h2>
+<ul>
+<li><b>The lamp is set to 3.6 per cycle, not 4.</b> A forced firing adds one to the whole part of the free-running ratio. Trimmed to 3.9, the few percent more pump voltage that the bass model gave tipped some notes to 5 per cycle. At 3.6 there is room both ways.</li>
+<li><b>Filter corners moved from 50 to 34 Hz, and the limiter's screen resistor from 47 k to 150 k.</b> With the old corners the E string's attack doubled: 57 limiter edges for 43 cycles of E2, 49 for 21 of E1. With the new ones, 44 and 25. Lower corners cost level at the top, and the lower screen voltage gives it back: the sensitivity figures above are with both changes.</li>
+<li><b>The reed network was rebuilt.</b> With a 10 MΩ resistor in series with the grid, the pulse stayed near 40% of a tooth wherever REED sat. Now a 100 pF capacitor goes straight to the grid, which clamps the top of the ramp at once, and REED sets how much of the ramp arrives.</li>
+<li><b>The 6BN6 cathode resistor went from 330 to 680 Ω.</b> At 330 the second grid could not shut the gate between drone pulses, and CHAOS did almost nothing.</li>
+<li><b>Drone values.</b> The first values put the drones more than an octave low. They are now 220.7 and 110.0 Hz with the tune pots two thirds up. The PULL capacitors add about 10% to each timing capacitor.</li>
+</ul>
+
+<h2>Controls</h2>
+<p>One control moved at a time, A2 played. "Lamp" is firings per string cycle and how uneven the teeth are. Drones: frequency and cycle-to-cycle scatter.</p>
+<div class="table-wrap"><table class="num">
+<thead><tr><th>Setting</th><th>Lamp</th><th>Uneven</th><th>Tenor, Hz</th><th>Bass, Hz</th><th>Reed pulse</th><th>Out, mV</th></tr></thead>
+<tbody>
+<tr><td>All controls at their defaults</td><td>×4.00</td><td>18%</td><td>220.7 (0.1%)</td><td>110.0 (0.1%)</td><td>12%</td><td>219</td></tr>
+<tr><td>SYNC at 0.7</td><td>×4.00</td><td>10%</td><td>220.7 (0.1%)</td><td>110.0 (0.1%)</td><td>8%</td><td>193</td></tr>
+<tr><td>SYNC at half</td><td>×4.00</td><td>6%</td><td>220.8 (0.1%)</td><td>110.0 (0.1%)</td><td>7%</td><td>184</td></tr>
+<tr><td>SYNC at 0.3</td><td>×3.92</td><td>5%</td><td>220.8 (0.1%)</td><td>110.1 (0.1%)</td><td>6%</td><td>203</td></tr>
+<tr><td>SYNC off</td><td>×3.67</td><td>5%</td><td>220.8 (0.1%)</td><td>110.1 (0.1%)</td><td>7%</td><td>204</td></tr>
+<tr><td>CHANTER down (free ratio 2.6)</td><td>×3.00</td><td>11%</td><td>220.5 (0.1%)</td><td>110.0 (0.1%)</td><td>16%</td><td>266</td></tr>
+<tr><td>CHANTER up (free ratio 4.6)</td><td>×5.00</td><td>30%</td><td>220.7 (0.1%)</td><td>110.1 (0.0%)</td><td>7%</td><td>232</td></tr>
+<tr><td>CHANTER at maximum</td><td>×5.00</td><td>8%</td><td>220.8 (0.1%)</td><td>110.0 (0.1%)</td><td>7%</td><td>187</td></tr>
+<tr><td>REED at minimum</td><td>×4.00</td><td>18%</td><td>220.2 (0.1%)</td><td>110.0 (0.0%)</td><td>32%</td><td>331</td></tr>
+<tr><td>REED at a quarter</td><td>×4.00</td><td>18%</td><td>220.3 (0.1%)</td><td>110.0 (0.0%)</td><td>30%</td><td>318</td></tr>
+<tr><td>REED at maximum</td><td>×4.00</td><td>18%</td><td>220.9 (0.1%)</td><td>110.2 (0.0%)</td><td>4%</td><td>160</td></tr>
+<tr><td>CHAOS at 0.6</td><td>×4.00</td><td>18%</td><td>220.0 (0.4%)</td><td>110.0 (0.1%)</td><td>10%</td><td>197</td></tr>
+<tr><td>CHAOS at 0.8</td><td>×4.00</td><td>18%</td><td>220.1 (0.3%)</td><td>110.1 (0.1%)</td><td>3%</td><td>133</td></tr>
+<tr><td>CHAOS at maximum</td><td>×4.00</td><td>17%</td><td>220.3 (0.3%)</td><td>110.1 (0.1%)</td><td>0%</td><td>96</td></tr>
+<tr><td>PULL at a quarter</td><td>×4.00</td><td>10%</td><td>221.8 (1.3%)</td><td>112.3 (13.4%)</td><td>8%</td><td>193</td></tr>
+<tr><td>PULL at half</td><td>×4.00</td><td>7%</td><td>220.7 (1.0%)</td><td>110.1 (0.1%)</td><td>9%</td><td>174</td></tr>
+<tr><td>PULL at maximum</td><td>×4.00</td><td>9%</td><td>222.6 (1.6%)</td><td>110.0 (0.3%)</td><td>9%</td><td>185</td></tr>
+<tr><td>NASAL at minimum</td><td>×4.00</td><td>18%</td><td>220.1 (0.4%)</td><td>110.1 (0.0%)</td><td>12%</td><td>380</td></tr>
+<tr><td>NASAL at maximum</td><td>×4.00</td><td>18%</td><td>220.1 (0.3%)</td><td>110.1 (0.0%)</td><td>12%</td><td>129</td></tr>
+<tr><td>6BN6 passing half the plate current assumed</td><td>×4.00</td><td>18%</td><td>220.8 (0.1%)</td><td>110.1 (0.0%)</td><td>11%</td><td>143</td></tr>
+<tr><td>6BN6 passing three times as much</td><td>×4.00</td><td>19%</td><td>220.0 (0.1%)</td><td>109.8 (0.2%)</td><td>21%</td><td>600</td></tr>
+<tr><td>Supply at 140 V</td><td>×3.00</td><td>21%</td><td>187.6 (0.3%)</td><td>93.8 (0.1%)</td><td>15%</td><td>237</td></tr>
+<tr><td>Supply at 145 V</td><td>×4.00</td><td>48%</td><td>204.5 (0.1%)</td><td>102.0 (0.1%)</td><td>10%</td><td>215</td></tr>
+<tr><td>Supply at 155 V</td><td>×5.00</td><td>40%</td><td>236.8 (0.1%)</td><td>118.1 (0.1%)</td><td>7%</td><td>222</td></tr>
+<tr><td>Supply at 160 V</td><td>×5.00</td><td>15%</td><td>252.7 (0.1%)</td><td>126.1 (0.2%)</td><td>8%</td><td>250</td></tr>
+</tbody></table></div>
+<p>With TRACK off the lamp's rate is set by PITCH alone, and the sync snaps it to the next harmonic of the played note above its free rate:</p>
+<div class="table-wrap"><table class="num">
+<thead><tr><th></th><th>E2 played</th><th>A2 played</th><th>D3 played</th></tr></thead>
+<tbody>
+<tr><td>PITCH at 0.3</td><td>×4 = 330 Hz</td><td>×3 = 330 Hz</td><td>×2 = 294 Hz</td></tr>
+<tr><td>PITCH at 0.5</td><td>×6 = 494 Hz</td><td>×5 = 550 Hz</td><td>×4 = 587 Hz</td></tr>
+<tr><td>PITCH at 0.7</td><td>×9 = 742 Hz</td><td>×7 = 770 Hz</td><td>×5 = 734 Hz</td></tr>
+</tbody></table></div>
+<figure class="fit"><img src="fig-spectrum.png" alt="Output spectrum at three REED settings"><figcaption>REED: a narrower pulse lifts the harmonics above the tank.</figcaption></figure>
+
+<h2>Better, simpler, stranger</h2>
+<h3>Better</h3>
+<ul>
+<li><b>Hold the supply still.</b> At 145 and 150 V the chanter locked at 4 per cycle. At 140 V it fell to 3 and at 155 V it rose to 5. The drones move 3.3 Hz per volt (tenor). A regulated boost module set once is enough; an unregulated supply is not. A zener of 68 to 82 V clamping the limiter plate should take the supply out of the pump; I did not simulate that.</li>
+<li><b>Run SYNC around half.</b> The lock holds down to half, and the teeth are more even: 18% uneven at full, 6% at half. Below about 0.3 it lets go.</li>
+<li><b>For guitar, 33 n and 6.8 n in the filter</b> halve the level needed at the top (25 mV instead of 50 mV at 330 Hz). The price is the chirp on the attack of the low E string, as in the figures above.</li>
+</ul>
+<h3>Simpler</h3>
+<ul>
+<li><b>Nine knobs, not thirteen.</b> ZERO, SENS and the two TUNE pots are set once: make them trimmers.</li>
+<li><b>Leave out PULL and CHAOS</b> (two pots, four capacitors and a resistor; tie the 6BN6's second grid to the 5 V reference through R24). Lock and drones are the same as with both at zero, which is the default row above.</li>
+<li><b>Leave out TRACK and PITCH</b> if the overtone mode is not wanted: wire the pump straight to V3a's grid.</li>
+<li><b>Three tubes.</b> Without the 6BN6, V3b could buffer the lamp's ramp into the tank instead of buffering the output. That loses REED and CHAOS. Not simulated.</li>
+</ul>
+<h3>Stranger</h3>
+<ul>
+<li><b>CHANTER picks the harmonic</b>: 3, 4 or 5 per cycle. Three is an octave and a fifth above the bass; five is two octaves and a major third.</li>
+<li><b>TRACK off</b> turns the bass into a switch between overtones of whatever is played (table above).</li>
+<li><b>SYNC at 0.3</b>: the lamp slips against the string, 3.92 per cycle, and beats.</li>
+<li><b>PULL</b> lets the chanter kick the drones: their cycle-to-cycle scatter goes from 0.1% to as much as 14%, and which drone takes the hit changes with the setting.</li>
+<li><b>A bag.</b> Dropping the supply 10 V flattens both drones 15% and drops the chanter from 4 per cycle to 3, a fourth down. A momentary switch or a treadle that sags the supply would be the bag running out of air.</li>
+</ul>
+
+<h2>The Falstad version</h2>
+<p><a class="btn" href="https://www.falstad.com/circuit/circuitjs.html?ctz=CQAgDCCsCmC0YDYQEYwDoBMYwYOy4GYwAODBATnNygmUgnoChlcAWEBdjSJcpZchnAps2cGgK56IAAoAZAIIBNAJIA5AOIg5AUQBqOuYwDmHLjzMg8QiGEYB3SwKEEhz8A5CuUgr0IwY7HYAyn5WgSCw3gFBXiAAZgCGADYAztDCCJ5R-hawrMRWFnaO+YXcSGVeBEglkQXVlXyNHgBKkc0ENZHIGIVdtSggrMiY4rG2aJDZ0awQsJxWcx6li4Hza8SFdQtcWx1IfduM7bDNRz19Vvu0UJBokxPi06XREbDEEDErkZ-h7B8vssdn91gclrYTuCwbBeuVgUNSGggsjhJMXpFoiRfl9sSDcYVAT4bNk-u4zvxfHZTs1yXDicJkChUA9xmjnjM3L5dgydotyfzWEFsoKAbShW1wcgJbCrtLYkzpQg0NtUbYOa83LhKg0WLVsrrtfVCs0dg1mhSQKaoZaLfTTUMBMrHuz0NMAB49CUEYhipA+9jsaUgNQAeQAKjoAFwAHVSAGNkgBLeMAazjABcABbQOOpexJjPxrOMT2wiVzebNSvDFDsHTIOMKRupHQYJvt1IAEQIcY0BAANHGAEYAewzGdHAFtM6PZwAHTznCL0752LDUVcruW+djqRgAJxQV2+q5uIlE2BMx-K+3pRAmh5v-wZa+qomYhFfEW+b62aHIKAsEYDcXy3dhqxAAAhDAn1PE8VypC8P0cLBygsZAEC+YpGHjFAsKKfgCNcdUMEwOBIGeYgEEot1qOmUxMIgEj8OY7pISPNDCKsbEWNoeg7FMLiWOE9iflPXwKl5XDuPcFj3FoOBqGIAhMGlIQVLU1hYKPeTfADXlkKvPCDLk31uIgVg0FwOBVWwYhqHQezcGvAypLc3AbA8XTzPcIVCgU4ZcEvGT-IZMKpMUj5xFEOz7OvCKLAizy0U8MK-NpKk0syoRIAlBTPDyoNfAQRCSQAE2GHKqsODDxE+SByDAVhcBUhLziS84UshSqiu4vr3CZdAGqalq2tMPqpMm7qPBYdhSvMJAaMpLzUEvSZKGkYIdDUYJrwW7iDusVLHGWl8EH2NdPwIDhLoiTyvgiCB-0AyBgKPB7n0+wK1pQsCrm+q47A+5ruOC9g+JQATr3BvwIFhgYTpAWGpKkXJ9TwtGwbeuHhDIjAKKohBaimaislMLGWMpsS6m+3wsYKzGcfcYhMMMqybOi-9tQwQDudK8gQLAZS2ZZ3VdxDAgheoPhaF8QQAoltQpaPWWGVQMrGXWp8NeKtwcEWrXtcYg3ZNN47IUcXX1eFrkSWHEQUtFZicbsT1UD+XzkG8fYg3YPROwQBQAFUEDzDNEgAO3K2Ak0jzxUBSwaMFFrKACtj1TtxAkVrz4AAmLmoTnOUCNXpdQIupy4Cgj5VoSvr2rniApLt9gbrZYpO9o1Ituj9GMkWr+EHqwZvbuurX4IV6-VX6r1AifxWWRZ2Cg5AE+nyeoawLfx7eiBaX31jGQEq8raPpjt+w-Vz53rvN8imS6DvjCj8h5A4CQVhVMgPLqG-qYf9G5vx3s-Nigwq6b0vtKJODcF4tTcLXegQYCLsHkNLLeWFCiLCwbWdBeFmi4Mvrg2gUw4CoBAP+XmYA+bEEwE1QWlViGwIgEQ+qYBGrNValLRiBEEAsNutsDwTC+HYm+Gw4aHDRrcJkuIsRER+FeQ5rZKwDxv5MjIs1Ag68hIKJSuI88dQ5G3mwXiOC+xcEXEUUbEKQkLH6IsYYzwVjeI7xIRgliuCCA41wf7AAYhg7+uVejDG8AUSy0F15HiCVAEJMTIBGlYZ8K8AAvUJQhOCWW8Ak-g7DOFjRuvcHR6SzBZIycUH48SjSsGaDkyptSjSNVyokwqvg6lYzqbTHGdTklQBaXhGpSA6mDNKYyQmRSagMDQN7LC7UlrLBGWdSEc0oAlWXhETpRl0SiFkCocMABhAAEteJpozTlLI8KBA6uCzq+JAHoGQn52BY0ycjcymy56TAIOQZYAAtHQrRQwwx8csF5FT1zC0oWIHp2Tqn3NaDoAJjhWrzWxKzJaZjHDoo4Giho7i8LYtwYSmaH8FiqK6D88l3zWDXmJRpNmF0hEQuUnitFfw7m-NaIwUIMTCBf2aHy9kSQ0gZC+IE7wgqaySpABocMgSBU7zeoUT6-j5VIA6QDHG-tHmgUoBklKatrHsFlUuEqSdTbWLsCwG61trGoAsJa64x5mUiAsJAEJ9qv5-FXuvPCnrYn6zdYkyh5FYTw2VEQVmyMI0kHXlbDhQyy4JtGVXZN7q3AzIDd5Zk3R005sTYMOejA0nIEzUQzNdShoqikVwlSUBiDMAcvmnFAUy0IkrIpfoNgHjYF6Bif1rzS3dFeVXNttBMLYOBBg0tF1Rm9DEK89gagnkiFBaDROQhtRCNPmIYan0jkKDUJGLl8aUqCo3cjUGqaz3ruavDK9Os73RoCk+lSXkLofgXq+7wqBljUUDCATl06MDeCIVgVh2I0FGD9SBjJ2JeiELxCgJSlDyAqn4cpND1F8AroQ0tJOrhTFCM+RtcgW0lBqH2Y3Xm+Hs6EKcX6wjc7vkZPbdZch8xPjWW4DdQE3HIBSyYSxy9QZhODrydItqC9hOw29vTboS7GBCbWbQVgDrlhVpGrWqW8Cg1TzdRWSJOs1MFrrOp9UPAQpHmlOZsz6qr2UPA1eRiJmRN2eRjvS27nB1HxHU-XzGmj6wyiiygCARnpWUEMBRiQX11Bc87NNgYFzYYRIMR9akxsDSAPaGPaoFTzmwiHq2segEUBM4qliw8lk20Ay84lcaWwLzuzaeZrrXzKPVsU18y8Fd0eD9bXNrK5mshciMNUqlRxtkGnYN0BcpmvsC7FBYDLdzT8BLopmDq3c7HgaFFChCBVKUAQEyQ7AE+BRPViXQa2jVoZZdTdj1vhvaGYANIaATs91uGES5GJ+w0eSv3ZH-fQsPEJrCVQcbG2gRRTJ86w5XV3EeFxvbg62c8HZCKdBdmvEjnuGFhNeZRwQCUxPwfOLvLd2SVO7AOxYgrZ9KAR5uz8CaAHfwyNCD9vc1gcYEBQTUGHVIqQI7R1jvHRw1Wkpkhq4weIwwZduo9TVyIZEbpOWwHgQqyvlh5utnUPXpst0iCep4QHDRwm7eOBnS3Tc9e-dVxIQuOAXKOENylPXz8fie+6R62D2affNP4F72r2s3dly95Wknwo3d+8WHr6P3uPWJ6jxKA3ZdE9EMT3ULPEo7XZ88Ln1FAVmeeGN6WnxScQ+MCTBwKvlfs5-Ey1owvSc+isII2np8xu1bl9NqHz9kKe8ER71cH1ZfZ3W2xfrjB0-Ta+hfRENBH3kWT69-+5krsnwb49oUHfIeUDJJdTvxrJ+kpGYJfydf-IU6FsJqVNSRAOD429oJShN+2Y7-9xxFtTOjREM3iSTfwAOXng1cy8yz3-wI36TrzcBHjtUANUQJlgEolGBqTIxQGRE2n2iTk3gQPBQwXzyNFkxHnYHe2nVNl3ytGe0a2XyfkoMayoKoK+FDVbXuBAyfwr0wC6HHkYMYK92YPCBCmSE331jvAEIPzdH60zn4EYNv1ELxlYOd2byvGs3bxEDvHUIry8h4LPgUKYPkOYOLlFjkJlxuATgkOZkMOrytmsKsN1BsKt30K0OrxWV6FFgEOu3kOwh2XQCwjEDUAUGCAUCMEYkMPCNFm-x+CblLV8mu2ry21q0p3yka0snY2ig1zACrVEEuxeyDEYLmBfXPHC1ULrHgwEMKI0KERKIe0qO0LKNbXMnYAAHUcc-U6iCjzVzxSVqAogrIaJvZMR+j3UVY6xzUVwEEqibFB9NxJjrYYEhBitx9rM5jOiM1XZ3x+4xj1i3A5iJ0kYFipiwEpirUvxjimDf4xDqiW494cZis6BmYVc6AZioY7jntLjJ4Ik14E4Pj-VMJ+RZcBsASMJiYgwRtkMyVS0rJvEo0oSJBIBWZG5QTmRQFkSh0IEdYBNg9QEsTmQOshDnMoZuhYigxcT511Qq4yTmsmJx1PME5-CUSZ5x1Z07ABsxAZ0a4r8WSIT-RcAHhiZKJJB+SaJcM0T-dMJaR9iB9d1rIdk9BQw5Bg4ABZHQJEm-H9MUvbaIigdbdkzyG4yEUMUuOUcDUuMuU09cUtY0g06048RYdEIQ6QdeBefU51WgV0jk2sUMYOOVL9O8DoynOFb4+Nf0+DRPaUMxazAo+DNYvGJzK8Nwxgqk0BSYhgDLcQfhMQSMMMdocMYONQVUq2ak5BRkokm+UsugYkpM9iegu8Mkxghklg5AwCbUaZXmZ5ZUBDGlE2O8Bkpgk7DEosnE4k-Yys-UEtUcngVtSfMkiTbTetRtTcSctfSfRs4YHZD+LtZ3PtadSc4k00sc2scMZdIs1c9k0cgc7NT0zCDw1cpvIyRuC8skC8h0ceC8yIjUtmTreeSFXoT89bfkS8xbZbazcMuosCmaGohMpLPIssv-KeGaHdGUj9CAKCII0IPMgshOEeZ40TMuXEquHCsk8Mgip+Ei4k8Mtc5RM4ZGe4YgHgdVOihixuSi9kyir86Ioi4k7SUkmsktHiqGSfASw8zTGtApBc5AJtdSUkoSlcKijc6ALczInc+BFcMk1zQ81eE8usOS9k4Sy88efS0WfS+8otFzOSskfS184zOS4y3sjimo6dAoGuUWC+ICkAJbGbdkksmk7Y2sTyq2PsnyzgAKEsquEKqGddHUyK4UNk-iKK7y7k0lOyUqdXfkkDJExKmuby-E8eCK3C-CXUKc4QFqLrTCIq1coq3Kp+aKgqvUeKhUFDJyQ7EmRAGoXDbUfiSfXAd4hzT5dhMQLsQFAsvaRiTqwSgKcaugaql0944k0gXir+EAVoigjCKayg8azbV1fgKa6k8apsqHM7VwYdVSY6rIIc90wbZmfa3DAQhais-arZZvaQGQYOOQUI-Q+6+oyShEUdUBHqjNf6huP1AQqawwx6-GKHWAVshDeYGG6hYDUWMGw0VBEAY8iw66q6rUcnEG66v3JGtHSGsNSIKQFUHgIQaGpi0qRGnav3Q0OJaCZddoOgbqpBYkx6yyeK1kCkqYTE1m+uH9R636GqwW2uQ7Nwe6tIzmVA75GHVwOAtDcW2CXhH9L68Ww-X6+k0WgWrUIGGbQWuUdWiUpa4M-CbW-CfkG66zNEqaj0iGpzJ+O22uD0yWpAwmXoNXMgIMAICQL2xuF2lcF2zWq2J290uUV0h7O28Ow2yCGCadV02kaKyCfcI0lgK4WkfAXgfUF0uUfKWqwzdBVOj0-KTOjuS5X8j057WqpWRgIuncLUMuLKHO+Eeuc4BZWQD7Oulus0w4KdT0WpYeDFWsSSkABQOMWAOMOOecAAVwzHDkSGMFzFSDjBXuXrXtXtXqgnHrjHiGnujkSCnGgEjgjmSB3qTGSAzGgAPCHATGSAPvnBvvSHjFHGjnnsXtLE+KgFkIXQiRHv2W3tSGTCnELCvo-urAIy-jhRHq7AAegHKkXrjAPESEvtnDjAADdRwL7Ugb6DxoB4gr6j74xoBsG4xwxWgFB9lXswHUFzUxAWolqR6dAAHiwo5L6Dw4w76pwH64x4xp6DxcHj68w45UxH6ABPSOeMD++0VEk0JfQ-EAPxAB3BuBuMYwZB6AKR02TnEQRYMjBhwoDQAB+IUcA8KcVhzMKOERuMcqA8F+pe4B90G++MZBrMUccqJe4x5IZIUcewUB92RgmoVtOUSQLneRw5ABmxuxkh1ISJyOJe4cae6J1696qRskxlKGMuCgUJkegAKQAdSGnvnHnGSFEcYFHD8EAm8Esm7VommWEFhDKeqCZCqeGEQUmEVB6Eaa6Buhae0mPnQA0U6fKa6EFKUTafEGaaGaKEqbGcwO4AmdrAaaAA">Open it in Falstad</a></p>
+<p>If the link is too long for your browser, open the simulator, choose File, Import From Text, and paste <a href="bagpipe-revc-falstad.txt">this file</a>.</p>
+<ul>
+<li><b>NOTE</b>: click the six-way switch at the left to step through E1, A1, E2, A2, D3, G3.</li>
+<li><b>Sliders</b> on the right are the thirteen controls and PLAYING LEVEL. Any resistor or capacitor can be edited with a double click.</li>
+<li><b>Scopes</b>, left to right: input, limiter plate, chanter ramp, gate plate, output. Play Audio plays the output once half a second of it has been simulated.</li>
+</ul>
+<figure class="fit"><img src="falstad-screen.png" alt="The circuit running in CircuitJS: note selector at the left, sliders at the right, five scopes below"><figcaption>The file running in the current CircuitJS page, 150 ms in.</figcaption></figure>
+<p>I ran this file in the current CircuitJS engine (the TypeScript version, source of 29 December 2026). It starts from charged capacitors, needs 3.0 solver passes per step, and ran about 7 ms of circuit time per second on the machine I used: one string cycle of A2 every second and a half. The chanter locked at each note of the selector:</p>
+<div class="table-wrap"><table class="num">
+<thead><tr><th>Note, Hz</th><th>Limiter, Hz</th><th>Chanter, Hz</th><th>Firings per cycle</th></tr></thead>
+<tbody>
+<tr><td>41.2</td><td>41.2</td><td>164.8</td><td>4.00</td></tr><tr><td>55.0</td><td>55.0</td><td>220.0</td><td>4.00</td></tr><tr><td>82.4</td><td>82.4</td><td>329.6</td><td>4.00</td></tr><tr><td>110.0</td><td>110.0</td><td>440.0</td><td>4.00</td></tr><tr><td>146.8</td><td>146.8</td><td>587.2</td><td>4.00</td></tr><tr><td>196.0</td><td>196.0</td><td>784.0</td><td>4.00</td></tr>
+</tbody></table></div>
+<p>I could not open falstad.com from here, so I do not know which build it serves today. In the older Java-built version (the one at lushprojects.com) the same file loads and runs about 70 times slower.</p>
+<p>CircuitJS has a triode but no pentode, no gated-beam tube and no neon lamp, so three things are stood in for, each inside a dashed box:</p>
+<ul>
+<li><b>6AU6</b>: one JFET with a sharp cutoff, and a resistor that draws the screen current.</li>
+<li><b>6BN6</b>: a JFET and a MOSFET in series, one per control grid, so current flows only when both are open, and a current source for the accelerator.</li>
+<li><b>Each lamp</b>: a spark gap in series with a 58 V zener. It strikes at 90 V and goes out at 58 V.</li>
+</ul>
+<p>The two triodes of V1 and V3 are its own triode element. Its tube law is simpler than the SPICE models, so ZERO and CHANTER sit at different positions there. Keep PLAYING LEVEL where it is or lower: its triode switches a 6 kΩ resistor onto the grid at +0.01 V, and a grid driven positive through a large resistance stalls the solver.</p>
+
+<h2>Wiring</h2>
+<p>One drawing per stage, generated from the same netlist as the simulation. Each stage is laid out as a terminal strip: a lug per net in signal order, the supply rail above, ground below, parts soldered lug to lug or lug to rail. Sockets are seen from below, pins counted clockwise from the gap. Pots are seen from the back with lugs down: "cw" is the end the wiper reaches turned fully clockwise. An arrow under a lug names the other stages that lug's wire goes to.</p>
+<p>Pin numbers are from the tube data sheets. Check them against the sheet for the tubes in hand before power goes on.</p>
+<figure><div class="scroll"><img src="wiring-power.svg" alt="Power and heater wiring" width="980" height="330"></div></figure>
+<figure><div class="scroll"><img src="wiring-a.svg" alt="Wiring of stage A: input stage" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-b.svg" alt="Wiring of stage B: fundamental filter, clamp, second stage" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-c.svg" alt="Wiring of stage C: limiter" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-d.svg" alt="Wiring of stage D: edge rate to volts, references, TRACK" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-e.svg" alt="Wiring of stage E: chanter lamp, current sink, sync" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-f.svg" alt="Wiring of stage F: reed gate" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-g.svg" alt="Wiring of stage G: formant tank, drone mix, cathode follower" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-h.svg" alt="Wiring of stage H: drones, drone bus, PULL" loading="lazy"></div></figure><figure><div class="scroll"><img src="wiring-j.svg" alt="Wiring of stage J: supply filter" loading="lazy"></div></figure>
+
+<h3>Parts</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Kind</th><th>Values</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Resistors</td><td><b>680</b> ×1 <span class='refs'>R20</span><br><b>1k</b> ×1 <span class='refs'>R40</span><br><b>1.5k</b> ×2 <span class='refs'>R4 R8</span><br><b>10k</b> ×3 <span class='refs'>R16 R34 R37</span><br><b>15k</b> ×1 <span class='refs'>R31</span><br><b>18k</b> ×1 <span class='refs'>R21</span><br><b>22k</b> ×6 <span class='refs'>R27 R28 R32 R35 R38 R41</span><br><b>33k</b> ×2 <span class='refs'>R2 R26</span><br><b>68k</b> ×2 <span class='refs'>R14 R15</span><br><b>100k</b> ×6 <span class='refs'>R3 R5 R7 R9 R11 R22</span><br><b>150k</b> ×1 <span class='refs'>R12</span><br><b>220k</b> ×2 <span class='refs'>R23 R25</span><br><b>330k</b> ×1 <span class='refs'>R30</span><br><b>470k</b> ×2 <span class='refs'>R6 R39</span><br><b>560k</b> ×1 <span class='refs'>R17</span><br><b>820k</b> ×1 <span class='refs'>R18</span><br><b>1M</b> ×5 <span class='refs'>R1 R10 R13 R24 R29</span><br><b>2.2M</b> ×2 <span class='refs'>R33 R36</span><br><b>10M</b> ×1 <span class='refs'>R19</span></td><td></td></tr>
+<tr><td>Tubes</td><td><b>6N2P-EV</b> ×1 <span class='refs'>V1</span><br><b>6AU6</b> ×1 <span class='refs'>V2</span><br><b>6DJ8</b> ×1 <span class='refs'>V3</span><br><b>6BN6</b> ×1 <span class='refs'>V4</span></td><td>on hand</td></tr>
+<tr><td>Capacitors, electrolytic</td><td><b>1µ</b> ×4 <span class='refs'>C7 C11 C24 C25</span><br><b>10µ</b> ×2 <span class='refs'>C10 C18</span><br><b>22µ</b> ×4 <span class='refs'>C1 C5 C17 C34</span><br><b>47µ</b> ×1 <span class='refs'>C33</span></td><td></td></tr>
+<tr><td>Capacitors, film or ceramic</td><td><b>100p</b> ×1 <span class='refs'>C16</span><br><b>150p</b> ×1 <span class='refs'>C8</span><br><b>220p</b> ×3 <span class='refs'>C30 C31 C32</span><br><b>470p</b> ×1 <span class='refs'>C14</span><br><b>680p</b> ×1 <span class='refs'>C35</span><br><b>820p</b> ×1 <span class='refs'>C12</span><br><b>2.2n</b> ×1 <span class='refs'>C26</span><br><b>4.7n</b> ×1 <span class='refs'>C27</span><br><b>10n</b> ×2 <span class='refs'>C4 C28</span><br><b>22n</b> ×2 <span class='refs'>C20 C21</span><br><b>47n</b> ×4 <span class='refs'>C3 C6 C9 C22</span><br><b>100n</b> ×6 <span class='refs'>C2 C13 C15 C19 C23 C29</span></td><td></td></tr>
+<tr><td>Diodes</td><td><b>1N4148</b> ×6 <span class='refs'>D1 D2 D3 D4 D6 D7</span><br><b>5.1 V zener</b> ×1 <span class='refs'>D5</span></td><td>1N4148 from the kit; the 5.1 V zener on hand is SMD</td></tr>
+<tr><td>Pots</td><td><b>1M SENS</b> ×1 <span class='refs'>RV1</span><br><b>100k PITCH</b> ×1 <span class='refs'>RV2</span><br><b>100k ZERO</b> ×1 <span class='refs'>RV3</span><br><b>500k CHANTER</b> ×1 <span class='refs'>RV4</span><br><b>1M SYNC</b> ×1 <span class='refs'>RV5</span><br><b>100k REED</b> ×1 <span class='refs'>RV6</span><br><b>1M CHAOS</b> ×1 <span class='refs'>RV7</span><br><b>25k NASAL</b> ×1 <span class='refs'>RV8</span><br><b>100k VOLUME</b> ×1 <span class='refs'>RV9</span><br><b>5M TENOR TUNE</b> ×1 <span class='refs'>RV10</span><br><b>5M BASS TUNE</b> ×1 <span class='refs'>RV11</span><br><b>100k DRONES</b> ×1 <span class='refs'>RV12</span><br><b>1M PULL</b> ×1 <span class='refs'>RV13</span></td><td>ZERO, SENS and the two TUNE pots can be trimmers</td></tr>
+<tr><td>Switch</td><td><b>SPDT TRACK</b> ×1 <span class='refs'>SW1</span></td><td></td></tr>
+<tr><td>Neon lamps</td><td><b>NE-2</b> ×3 <span class='refs'>NE3 NE1 NE2</span></td><td>on hand (the 6 × 16 mm bulbs); pick three that strike near the same voltage</td></tr>
+<tr><td>Inductor</td><td><b>500 mH</b> ×1 <span class='refs'>L1</span></td><td>not on hand: a wah inductor, or the primary of a small audio transformer that measures near 0.5 H</td></tr>
+<tr><td>Also</td><td><b>B9A sockets</b> ×2, <b>B7G sockets</b> ×2, <b>250 Ω 1 W</b> heater resistor, jacks, 12 V 1 A adapter, HV boost module set to 150 V</td><td>sockets are not on hand; the adapter and boost modules are</td></tr>
+</tbody></table></div>
+
+<h2>Before building</h2>
+<ul>
+<li><b>150 V is on the board.</b> With the tubes cold or out, nothing drains C33; add a 470 k bleeder across it.</li>
+<li><b>The lamps decide the tuning.</b> Real neon lamps strike anywhere from about 65 to 100 V, drift as they age and shift with light. The trims (ZERO, CHANTER, the two TUNE pots) are there for that, but I have not simulated how far they reach. Run the lamps for a day before tuning and keep them in the dark of the box.</li>
+<li><b>The 6BN6 is modelled from its curves.</b> Tripling or halving its plate current only changed the level (143 to 600 mV), not the lock. Its grid thresholds are the part to check first on the bench.</li>
+<li><b>The inductor</b> is the only part not on hand besides the sockets. Anything from 0.4 to 0.6 H moves the formant by about 10% either way.</li>
+<li><b>Enclosure.</b> Four sockets and nine knobs need more room than a 1590BB.</li>
+</ul>
+<hr>
+<p class="muted">Simulated with ngspice 42. Tube models: Koren triode and pentode forms fitted to the data-sheet points of the 6N2P, 6DJ8 and 6AU6; the 6BN6 from its published transfer curves. The first two passes (four 12AX7s, then a 6BN6 with a CMOS loop) are in an earlier write-up.</p>
+</main>
+</body>
+</html>
